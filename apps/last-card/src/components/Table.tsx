@@ -1,9 +1,12 @@
-import { useState } from 'react'
-import type { Action, PlayerView, Suit } from '../game/types.ts'
+import { useEffect, useRef, useState } from 'react'
+import type { Action, Card as CardData, PlayerView, Suit } from '../game/types.ts'
 import { SUITS } from '../game/types.ts'
 import { SUIT_COLOR, SUIT_LABEL } from '../suits.ts'
-import Card from './Card.tsx'
+import { isMuted, setMuted, sfx, unlockAudio } from '../sound.ts'
+import Card, { CardBack } from './Card.tsx'
 import SuitIcon from './SuitIcon.tsx'
+import HowTo from './HowTo.tsx'
+import { IconBot, IconFlow, IconHelp, IconLeave, IconSound } from './Icons.tsx'
 import { useWakeLock } from '../useWakeLock.ts'
 import './Table.css'
 
@@ -13,8 +16,23 @@ interface Props {
   onLeave: () => void
 }
 
+interface PileCard {
+  card: CardData
+  /** Whether you played it (it flies up from your hand) or someone else did (it drops from the seats). */
+  mine: boolean
+}
+
+/** Stable small tilt per card so the discard pile looks hand-stacked. */
+function tilt(id: string): number {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0
+  return (Math.abs(h) % 17) - 8
+}
+
 export default function Table({ view, onAction, onLeave }: Props) {
   const [pickFor, setPickFor] = useState<string | null>(null)
+  const [help, setHelp] = useState(false)
+  const [muted, setMutedState] = useState(isMuted)
   useWakeLock(view.phase === 'playing')
 
   const meIdx = view.players.findIndex((p) => p.id === view.youId)
@@ -22,15 +40,50 @@ export default function Table({ view, onAction, onLeave }: Props) {
   const others = Array.from({ length: Math.max(0, n - 1) }, (_, i) => view.players[(meIdx + 1 + i) % n])
   const turnPlayer = view.players.find((p) => p.id === view.turnPlayerId)
   const myTurn = view.turnPlayerId === view.youId && view.phase === 'playing'
+  const top = view.topDiscard
+  const topId = top?.id ?? null
+
+  // Remember the last few discards so the pile shows what was played, and who played the top card.
+  const [pile, setPile] = useState<PileCard[]>(top ? [{ card: top, mine: false }] : [])
+  const [seen, setSeen] = useState({ topId, round: view.round, turnId: view.turnPlayerId })
+  if (seen.topId !== topId || seen.round !== view.round || seen.turnId !== view.turnPlayerId) {
+    if (seen.round !== view.round) {
+      setPile(top ? [{ card: top, mine: false }] : [])
+    } else if (seen.topId !== topId && top) {
+      const mine = seen.turnId === view.youId
+      setPile((p) => [...p.filter((x) => x.card.id !== top.id), { card: top, mine }].slice(-3))
+    }
+    setSeen({ topId, round: view.round, turnId: view.turnPlayerId })
+  }
+
+  // Sounds and a short buzz when it becomes your turn.
+  const last = useRef({ topId, myTurn, hand: view.hand.length, phase: view.phase })
+  useEffect(() => {
+    const p = last.current
+    if (view.phase === 'roundOver' && p.phase !== 'roundOver') sfx(view.winnerId === view.youId ? 'win' : 'lose')
+    else if (topId !== p.topId && topId) sfx('place')
+    else if (view.hand.length > p.hand) sfx('draw')
+    if (myTurn && !p.myTurn) {
+      sfx('turn')
+      try {
+        if (!isMuted()) navigator.vibrate?.(40)
+      } catch {
+        /* not supported */
+      }
+    }
+    last.current = { topId, myTurn, hand: view.hand.length, phase: view.phase }
+  }, [topId, myTurn, view.hand.length, view.phase, view.winnerId, view.youId])
 
   let status: string
   if (view.phase === 'roundOver') status = 'Round over'
-  else if (myTurn && view.pendingDraw > 0) status = `Play a +2 or draw ${view.pendingDraw}`
+  else if (myTurn && view.pendingDraw > 0) status = `Answer with a +2, or draw ${view.pendingDraw}`
   else if (myTurn && view.canPass) status = 'Play the card you drew, or pass'
+  else if (myTurn && !view.hand.some((c) => c.playable)) status = 'Nothing fits. Draw a card'
   else if (myTurn) status = 'Your turn'
-  else status = `${turnPlayer?.name ?? ''}'s turn…`
+  else status = `${turnPlayer?.name ?? 'Someone'} is playing`
 
   const lastLog = view.log.length ? view.log[view.log.length - 1] : ''
+  const mustDraw = myTurn && view.canDraw && !view.hand.some((c) => c.playable)
 
   const playCard = (id: string, suited: boolean) => {
     if (suited) onAction({ type: 'play', cardId: id })
@@ -40,73 +93,113 @@ export default function Table({ view, onAction, onLeave }: Props) {
     if (pickFor) onAction({ type: 'play', cardId: pickFor, suit })
     setPickFor(null)
   }
+  const toggleSound = () => {
+    unlockAudio()
+    setMuted(!muted)
+    setMutedState(!muted)
+  }
+
+  const count = view.hand.length
+  const spread = Math.min(3, 18 / Math.max(count, 1))
+  const half = (count - 1) / 2
+  const glow = view.activeSuit ? SUIT_COLOR[view.activeSuit] : 'transparent'
 
   return (
-    <div className="table">
-      <header className="table__top">
-        <ul className="opps" aria-label="Opponents">
-          {others.map((p) => (
-            <li
-              key={p.id}
-              className={`opp${p.id === view.turnPlayerId ? ' is-turn' : ''}${p.connected ? '' : ' is-off'}`}
-              aria-current={p.id === view.turnPlayerId ? 'true' : undefined}
-            >
-              <span className="opp__name">{p.name}</span>
-              <span className="opp__count" aria-label={`${p.cardCount} cards`}>
-                <span className="opp__fan" aria-hidden="true">
-                  {Array.from({ length: Math.min(p.cardCount, 4) }, (_, i) => (
-                    <i key={i} />
-                  ))}
-                </span>
-                {p.cardCount}
-              </span>
-              <span className="opp__meta">{p.connected ? `${p.wins} win${p.wins === 1 ? '' : 's'}` : 'offline'}</span>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="table__leave" onClick={onLeave} aria-label="Leave game">
-          Leave
+    <div className="table" style={{ '--glow': glow } as React.CSSProperties}>
+      <header className="table__bar">
+        <p className="table__room">
+          Room <strong>{view.roomCode}</strong>
+          <span>Round {view.round}</span>
+        </p>
+        <button type="button" className="iconbtn" onClick={() => setHelp(true)} aria-label="How to play">
+          <IconHelp />
+        </button>
+        <button type="button" className="iconbtn" onClick={toggleSound} aria-label={muted ? 'Turn sound on' : 'Turn sound off'} aria-pressed={!muted}>
+          <IconSound off={muted} />
+        </button>
+        <button type="button" className="iconbtn" onClick={onLeave} aria-label="Leave game">
+          <IconLeave />
         </button>
       </header>
+
+      <ul className="seats" aria-label="Other players">
+        {others.map((p) => (
+          <li
+            key={p.id}
+            className={`seat${p.id === view.turnPlayerId ? ' is-turn' : ''}${p.connected ? '' : ' is-off'}`}
+            aria-current={p.id === view.turnPlayerId ? 'true' : undefined}
+          >
+            <span className="avatar seat__avatar" aria-hidden="true">
+              {p.isBot ? <IconBot size={18} /> : (Array.from(p.name)[0] ?? '').toUpperCase()}
+            </span>
+            <span className="seat__name">{p.name}</span>
+            <span className={`seat__count${p.cardCount === 1 ? ' is-last' : ''}`}>
+              <span className="seat__back" aria-hidden="true" />
+              <span aria-label={`${p.cardCount} card${p.cardCount === 1 ? '' : 's'}`}>{p.cardCount}</span>
+            </span>
+            <span className="seat__meta">
+              {!p.connected ? 'Offline' : p.cardCount === 1 ? 'Last card' : `${p.wins} won`}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {n > 2 && (
+        <p className="flow">
+          <IconFlow reverse={view.direction !== 1} />
+          <span>{view.direction === 1 ? 'Play moves right' : 'Play moves left'}</span>
+        </p>
+      )}
 
       <main className="table__mid">
         <div className="piles">
           <button
             type="button"
-            className="deck"
+            className={`deck${mustDraw ? ' is-nudge' : ''}`}
             onClick={() => onAction({ type: 'draw' })}
             disabled={!view.canDraw}
             aria-label={`Draw pile, ${view.deckCount} cards${view.canDraw ? '. Tap to draw' : ''}`}
           >
-            <span className="deck__stack" aria-hidden="true" />
+            <CardBack />
             <span className="deck__count">{view.deckCount}</span>
           </button>
-          {view.topDiscard && <Card card={view.topDiscard} size="pile" />}
-          <div className="suitbadge" style={{ color: view.activeSuit ? SUIT_COLOR[view.activeSuit] : undefined }}>
-            {view.activeSuit && <SuitIcon suit={view.activeSuit} size={40} />}
-            <span className="suitbadge__label">{view.activeSuit ? SUIT_LABEL[view.activeSuit] : ''}</span>
-            <span className="sr-only">Active suit</span>
+          <div className="discard" aria-live="off">
+            {pile.map((pc, i) => (
+              <Card
+                key={pc.card.id}
+                card={pc.card}
+                size="pile"
+                style={
+                  {
+                    '--tilt': `${i === pile.length - 1 ? tilt(pc.card.id) / 2 : tilt(pc.card.id)}deg`,
+                    '--from': pc.mine ? '150px' : '-150px',
+                  } as React.CSSProperties
+                }
+              />
+            ))}
           </div>
         </div>
-        <div className="flags">
-          <span className="dir" aria-label={view.direction === 1 ? 'Play order to the left' : 'Play order to the right'}>
-            {view.direction === 1 ? '→ order' : '← order'}
-          </span>
+        <div className="chips">
+          {view.activeSuit && (
+            <span className="suitchip" key={view.activeSuit} style={{ background: SUIT_COLOR[view.activeSuit] }}>
+              <SuitIcon suit={view.activeSuit} size={20} />
+              Match {SUIT_LABEL[view.activeSuit]}
+            </span>
+          )}
           {view.pendingDraw > 0 && <span className="pending">+{view.pendingDraw} waiting</span>}
         </div>
       </main>
 
-      <section className="table__bottom">
+      <section className={`table__bottom${myTurn ? ' is-mine' : ''}`}>
         <p className={`status${myTurn ? ' status--me' : ''}`} aria-live="polite">
           {status}
         </p>
         <p className="events" aria-live="polite">
-          {lastLog}
+          <span key={lastLog}>{lastLog}</span>
         </p>
         <div className="acts">
           {view.canDraw && (
-            <button type="button" className="btn btn--primary" onClick={() => onAction({ type: 'draw' })}>
-              {view.pendingDraw > 0 ? `Draw ${view.pendingDraw}` : 'Draw'}
+            <button type="button" className={mustDraw || view.pendingDraw > 0 ? 'btn btn--primary' : 'btn'} onClick={() => onAction({ type: 'draw' })}>
+              {view.pendingDraw > 0 ? `Draw ${view.pendingDraw}` : 'Draw a card'}
             </button>
           )}
           {view.canPass && (
@@ -115,8 +208,13 @@ export default function Table({ view, onAction, onLeave }: Props) {
             </button>
           )}
         </div>
-        <div className="hand" role="group" aria-label="Your hand">
-          {view.hand.map((c) => (
+        <div
+          className="hand"
+          role="group"
+          aria-label="Your hand"
+          style={{ '--gaps': Math.max(count - 1, 1), '--n': count } as React.CSSProperties}
+        >
+          {view.hand.map((c, i) => (
             <Card
               key={c.id}
               card={c}
@@ -124,27 +222,29 @@ export default function Table({ view, onAction, onLeave }: Props) {
               dim={myTurn && !c.playable}
               disabled={!c.playable}
               onClick={() => playCard(c.id, c.suit !== null)}
+              style={
+                {
+                  '--rot': `${(i - half) * spread}deg`,
+                  '--dy': `${Math.round(Math.abs(i - half) ** 2 * (half > 0 ? 8 / half ** 2 : 0))}px`,
+                  '--delay': `${Math.min(i, 8) * 35}ms`,
+                } as React.CSSProperties
+              }
             />
           ))}
-          {view.hand.length === 0 && <p className="hand__empty">No cards</p>}
+          {count === 0 && <p className="hand__empty">No cards left</p>}
         </div>
       </section>
 
       {pickFor && (
-        <div className="overlay" role="dialog" aria-modal="true" aria-label="Choose a suit">
+        <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="pick-title">
           <div className="sheet">
-            <h2>Choose the next suit</h2>
+            <h2 id="pick-title">Choose the next suit</h2>
             <div className="suits">
               {SUITS.map((s, i) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`suitbtn suitbtn--${s}`}
-                  onClick={() => pick(s)}
-                  autoFocus={i === 0}
-                >
-                  <SuitIcon suit={s} size={36} />
+                <button key={s} type="button" className="suitbtn" style={{ background: SUIT_COLOR[s] }} onClick={() => pick(s)} autoFocus={i === 0}>
+                  <SuitIcon suit={s} size={40} />
                   {SUIT_LABEL[s]}
+                  <small>{view.hand.filter((c) => c.suit === s).length} in hand</small>
                 </button>
               ))}
             </div>
@@ -154,6 +254,7 @@ export default function Table({ view, onAction, onLeave }: Props) {
           </div>
         </div>
       )}
+      <HowTo open={help} onClose={() => setHelp(false)} />
     </div>
   )
 }

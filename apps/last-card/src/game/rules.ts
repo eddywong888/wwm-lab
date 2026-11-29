@@ -239,5 +239,6 @@ export function applyAction(
 export function describeCard(c: Card): string {
   if (c.suit === null) return c.rank === 'wild' ? 'Wild' : 'Storm'
   const suit = c.suit[0].toUpperCase() + c.suit.slice(1)
-  return `${suit} ${c.rank}`
+  const rank = c.rank === 'plus2' ? '+2' : c.rank === 'skip' ? 'Skip' : c.rank === 'turn' ? 'Turn' : c.rank
+  return `${suit} ${rank}`
 }

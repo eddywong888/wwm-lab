@@ -1,17 +1,65 @@
-.lobby__label { margin: 8px 0 0; text-align: center; font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
-.lobby__code { margin: 0; text-align: center; font-family: var(--mono); font-weight: 700; font-size: clamp(3rem, 18vw, 5rem); letter-spacing: 0.18em; padding-left: 0.18em; color: var(--accent); }
-.lobby__invite { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 8px 0 20px; }
-.lobby__h { font-family: var(--mono); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; }
+.lobby__ticket { text-align: center; padding: 18px 16px 16px; border-radius: 22px; background: var(--panel); border: 1.500px dashed var(--line); }
+.lobby__label { margin: 0 0 8px; font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+.lobby__code { margin: 0; display: flex; justify-content: center; gap: 8px; }
+.lobby__code span {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 17vw, 68px);
+  aspect-ratio: 100 / 130;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.200rem, 11vw, 3rem);
+  line-height: 1;
+  box-shadow: 0 4px 0 #c9bf9f;
+}
+.lobby__code span:nth-child(odd) { rotate: -2.500deg; }
+.lobby__code span:nth-child(even) { rotate: 2deg; }
+.lobby__tip { margin: 16px auto 12px; max-width: 30ch; color: var(--muted); font-size: 0.95rem; }
+.lobby__invite { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.lobby__h { display: flex; align-items: baseline; justify-content: space-between; font-size: 1.300rem; margin: 26px 0 10px; }
+.lobby__h span { font-family: var(--sans); font-size: 0.9rem; font-weight: 500; color: var(--muted); }
 .lobby__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.lobby__player { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 8px 4px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.lobby__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lobby__badge { margin-left: 8px; font-family: var(--mono); font-size: 0.7rem; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
-.lobby__rm { min-height: 44px; padding: 0 12px; }
-.dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; display: inline-block; }
-.dot--on { background: #4ade80; }
-.dot--off { background: transparent; border: 2px solid #8793d6; }
-.lobby__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.lobby__actions .btn--primary { flex: 1; }
-.lobby__hint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.9rem; }
-.lobby__wait { margin: 20px 0; text-align: center; color: var(--muted); }
-.lobby__leave { margin-top: 16px; width: 100%; }
+.lobby__player { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 8px 6px 10px; border: 1.500px solid var(--line); border-radius: 16px; background: var(--panel); }
+.lobby__player.is-off { opacity: 0.6; }
+.lobby__name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lobby__name small { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+.lobby__rm { min-height: 44px; padding: 0 12px; border-color: transparent; }
+.lobby__add {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  border: 1.500px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lobby__add:hover { color: var(--text); border-color: rgba(251, 243, 224, 0.55); }
+.avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.200rem;
+  line-height: 1;
+}
+.lobby__actions { margin-top: 20px; }
+.lobby__actions .btn--primary { width: 100%; min-height: 56px; font-size: 1.100rem; }
+.lobby__hint { margin: 10px 0 0; color: var(--muted); font-size: 0.95rem; }
+.lobby__wait { margin: 22px 0 6px; text-align: center; color: var(--muted); }
+.lobby__foot { display: flex; gap: 10px; margin-top: 14px; }
+.lobby__foot .btn { flex: 1; padding: 0 12px; }

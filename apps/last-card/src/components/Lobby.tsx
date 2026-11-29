@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { PlayerView } from '../game/types.ts'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
+import HowTo from './HowTo.tsx'
+import { IconBot, IconCheck, IconCopy, IconHelp, IconPlus, IconShare } from './Icons.tsx'
 import './Lobby.css'
 
 export interface HostControls {
@@ -17,8 +19,10 @@ interface Props {
 
 export default function Lobby({ view, host, onLeave }: Props) {
   const [copied, setCopied] = useState(false)
+  const [help, setHelp] = useState(false)
   const link = `${location.origin}${location.pathname}?room=${view.roomCode}`
   const canShare = typeof navigator.share === 'function'
+  const openSeats = MAX_PLAYERS - view.players.length
 
   const copy = async () => {
     try {
@@ -39,32 +43,45 @@ export default function Lobby({ view, host, onLeave }: Props) {
 
   return (
     <div className="screen lobby">
-      <p className="lobby__label">Room code</p>
-      <p className="lobby__code" aria-label={`Room code ${view.roomCode.split('').join(' ')}`}>
-        {view.roomCode}
-      </p>
-      <div className="lobby__invite">
-        <button type="button" className="btn" onClick={copy}>
-          {copied ? 'Copied!' : 'Copy invite link'}
-        </button>
-        {canShare && (
-          <button type="button" className="btn" onClick={share}>
-            Share
+      <div className="lobby__ticket">
+        <p className="lobby__label">Room code</p>
+        <p className="lobby__code" role="img" aria-label={`Room code ${view.roomCode.split('').join(' ')}`}>
+          {view.roomCode.split('').map((ch, i) => (
+            <span key={i} aria-hidden="true">
+              {ch}
+            </span>
+          ))}
+        </p>
+        <p className="lobby__tip">Friends open this page on their own device and enter this code.</p>
+        <div className="lobby__invite">
+          <button type="button" className="btn" onClick={copy}>
+            {copied ? <IconCheck /> : <IconCopy />}
+            {copied ? 'Link copied' : 'Copy invite link'}
           </button>
-        )}
+          {canShare && (
+            <button type="button" className="btn" onClick={share}>
+              <IconShare />
+              Share
+            </button>
+          )}
+        </div>
       </div>
 
       <h2 className="lobby__h">
-        Players ({view.players.length}/{MAX_PLAYERS})
+        Players <span>{view.players.length} of {MAX_PLAYERS}</span>
       </h2>
       <ul className="lobby__list">
         {view.players.map((p) => (
-          <li key={p.id} className="lobby__player">
-            <span className={`dot ${p.connected ? 'dot--on' : 'dot--off'}`} role="img" aria-label={p.connected ? 'connected' : 'offline'} />
+          <li key={p.id} className={`lobby__player${p.connected ? '' : ' is-off'}`}>
+            <span className="avatar" aria-hidden="true">
+              {p.isBot ? <IconBot size={20} /> : (Array.from(p.name)[0] ?? '').toUpperCase()}
+            </span>
             <span className="lobby__name">
               {p.name}
-              {p.id === view.youId && ' (you)'}
-              {p.isBot && <span className="lobby__badge">bot</span>}
+              <small>
+                {p.id === view.youId ? 'You' : p.isBot ? 'Bot' : p.connected ? 'Joined' : 'Offline'}
+                {p.id === view.players[0]?.id && !p.isBot ? ', host' : ''}
+              </small>
             </span>
             {host && p.id !== view.youId && (
               <button type="button" className="btn btn--ghost btn--danger lobby__rm" onClick={() => host.removePlayer(p.id)} aria-label={`Remove ${p.name}`}>
@@ -73,24 +90,36 @@ export default function Lobby({ view, host, onLeave }: Props) {
             )}
           </li>
         ))}
+        {host && openSeats > 0 && (
+          <li>
+            <button type="button" className="lobby__add" onClick={host.addBot}>
+              <IconPlus size={20} />
+              Add a bot
+            </button>
+          </li>
+        )}
       </ul>
 
       {host ? (
         <div className="lobby__actions">
-          <button type="button" className="btn" onClick={host.addBot} disabled={view.players.length >= MAX_PLAYERS}>
-            Add bot
-          </button>
           <button type="button" className="btn btn--primary" onClick={host.start} disabled={view.players.length < MIN_PLAYERS}>
             Start game
           </button>
-          {view.players.length < MIN_PLAYERS && <p className="lobby__hint">Need at least 2 players. Add a bot or share the code.</p>}
+          {view.players.length < MIN_PLAYERS && <p className="lobby__hint">You need at least 2 players. Share the code or add a bot.</p>}
         </div>
       ) : (
-        <p className="lobby__wait">Waiting for the host to start…</p>
+        <p className="lobby__wait">Waiting for the host to start the game</p>
       )}
-      <button type="button" className="btn btn--ghost lobby__leave" onClick={onLeave}>
-        Leave room
-      </button>
+      <div className="lobby__foot">
+        <button type="button" className="btn btn--ghost" onClick={() => setHelp(true)}>
+          <IconHelp />
+          How to play
+        </button>
+        <button type="button" className="btn btn--ghost" onClick={onLeave}>
+          Leave room
+        </button>
+      </div>
+      <HowTo open={help} onClose={() => setHelp(false)} />
     </div>
   )
 }

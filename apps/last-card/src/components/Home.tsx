@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import type { SavedHost } from '../net/host.ts'
 import { isValidCode, normalizeCode } from '../net/protocol.ts'
+import Card from './Card.tsx'
+import HowTo from './HowTo.tsx'
+import { IconHelp } from './Icons.tsx'
 import './Home.css'
 
 interface Props {
@@ -16,13 +19,21 @@ interface Props {
 export default function Home({ initialName, initialCode, saved, onCreate, onJoin, onResume, onDiscardSaved }: Props) {
   const [name, setName] = useState(initialName)
   const [code, setCode] = useState(initialCode)
+  const [help, setHelp] = useState(false)
   const trimmed = name.trim()
   const codeOk = isValidCode(code)
 
   return (
     <div className="screen home">
-      <h1 className="home__title">Last Card</h1>
-      <p className="home__tag">A shedding card game for 2 to 6 players. Everyone plays on their own device.</p>
+      <div className="home__hero">
+        <div className="home__fan" aria-hidden="true">
+          <Card card={{ suit: 'moon', rank: 'skip' }} />
+          <Card card={{ suit: 'sun', rank: 7 }} />
+          <Card card={{ suit: null, rank: 'wild' }} />
+        </div>
+        <h1 className="home__title">Last Card</h1>
+        <p className="home__tag">A card game for 2 to 6 players. Everyone plays on their own phone or computer.</p>
+      </div>
 
       {saved && (
         <div className="home__resume">
@@ -50,12 +61,14 @@ export default function Home({ initialName, initialCode, saved, onCreate, onJoin
         maxLength={16}
         autoComplete="nickname"
         onChange={(e) => setName(e.target.value)}
-        placeholder="e.g. Mei"
+        placeholder="Mei"
       />
 
       <button type="button" className="btn btn--primary home__wide" disabled={!trimmed} onClick={() => onCreate(trimmed)}>
         Create room
       </button>
+
+      <p className="home__or">or join a friend's room</p>
 
       <form
         className="home__join"
@@ -85,27 +98,14 @@ export default function Home({ initialName, initialCode, saved, onCreate, onJoin
             Join room
           </button>
         </div>
+        {!trimmed && <p className="home__hint">Enter your name first.</p>}
       </form>
 
-      <details className="home__how">
-        <summary>How to play</summary>
-        <div className="home__how-body">
-          <p>
-            Be the first to empty your hand. Everyone starts with 7 cards. There are four suits (Sun, Moon, Star, Wave),
-            numbers 1 to 8, and some special cards.
-          </p>
-          <ul>
-            <li>On your turn, play one card that matches the active suit or the rank of the top card (same number, or same special card).</li>
-            <li>Wild and Storm cards can be played any time. You then pick the new active suit.</li>
-            <li>Skip: the next player loses their turn.</li>
-            <li>Turn: play order reverses (with two players, you simply go again).</li>
-            <li>+2: the next player must draw 2, unless they answer with another +2. Then it grows to 4, and so on. If you cannot answer, you draw the whole pile and your turn ends.</li>
-            <li>Storm: every other player draws 1 card, and you choose the suit.</li>
-            <li>Nothing to play? Draw 1 card. You may then play that card if it fits, or pass.</li>
-            <li>When someone is down to one card, everyone is told. Empty your hand to win the round.</li>
-          </ul>
-        </div>
-      </details>
+      <button type="button" className="btn btn--ghost home__wide home__howbtn" onClick={() => setHelp(true)}>
+        <IconHelp />
+        How to play
+      </button>
+      <HowTo open={help} onClose={() => setHelp(false)} />
     </div>
   )
 }
