@@ -1,0 +1,17 @@
+.lobby__label { margin: 8px 0 0; text-align: center; font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.lobby__code { margin: 0; text-align: center; font-family: var(--mono); font-weight: 700; font-size: clamp(3rem, 18vw, 5rem); letter-spacing: 0.18em; padding-left: 0.18em; color: var(--accent); }
+.lobby__invite { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 8px 0 20px; }
+.lobby__h { font-family: var(--mono); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; }
+.lobby__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lobby__player { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 8px 4px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.lobby__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lobby__badge { margin-left: 8px; font-family: var(--mono); font-size: 0.7rem; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
+.lobby__rm { min-height: 44px; padding: 0 12px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; display: inline-block; }
+.dot--on { background: #4ade80; }
+.dot--off { background: transparent; border: 2px solid #8793d6; }
+.lobby__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.lobby__actions .btn--primary { flex: 1; }
+.lobby__hint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.9rem; }
+.lobby__wait { margin: 20px 0; text-align: center; color: var(--muted); }
+.lobby__leave { margin-top: 16px; width: 100%; }

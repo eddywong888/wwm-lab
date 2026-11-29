@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && npm run build --prefix apps/memory-card && npm run build --prefix apps/wwm-edu && node scripts/copy-prebuilt.mjs",
+    "build": "tsc -b && vite build && npm run build --prefix apps/memory-card && npm run build --prefix apps/last-card && npm run build --prefix apps/wwm-edu && node scripts/copy-prebuilt.mjs",
     "pack:thane-war": "npm run build --prefix apps/thane-war && node apps/thane-war/scripts/pack.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "pack:thane-war-2": "npm run build --prefix apps/thane-war-2 && node apps/thane-war-2/scripts/pack.mjs"
   },
   "dependencies": {
+    "peerjs": "^1.5.5",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
   },

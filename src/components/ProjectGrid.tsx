@@ -31,6 +31,14 @@ const PROJECTS: Project[] = [
     status: 'live',
   },
   {
+    title: 'Last Card',
+    description: 'An original multiplayer card game for 2-6 players, everyone on their own phone or computer. Create a room, share the code, and fill empty seats with bots. Peer-to-peer over WebRTC, no game server.',
+    tags: ['game', 'multiplayer', 'react', 'webrtc'],
+    liveUrl: '/apps/last-card/',
+    sourceUrl: 'https://github.com/eddywong888/wwm-lab/tree/main/apps/last-card',
+    status: 'live',
+  },
+  {
     title: 'Thane War: Shadow of the Horde',
     description:
       'A retro real-time strategy game in the spirit of the 1994 classics. Gather gold and lumber, lay roads, raise farms and barracks, and crush the Gharok Horde. Canvas engine with A* pathfinding, fog of war, minimap, and procedural chiptune sound. Play in the browser, or download the single-file version to play offline.',

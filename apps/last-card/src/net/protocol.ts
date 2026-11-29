@@ -1,0 +1,124 @@
+import type { Action, PlayerView, Suit } from '../game/types.ts'
+import { isSuit } from '../game/deck.ts'
+
+export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+export const PEER_PREFIX = 'wwmlab-lastcard-'
+
+export type RejectReason = 'full' | 'in-progress' | 'bad-request'
+
+export type GuestMessage =
+  | { t: 'hello'; playerId: string; name: string }
+  | { t: 'action'; action: Action }
+  | { t: 'leave' }
+
+export type HostMessage =
+  | { t: 'state'; view: PlayerView }
+  | { t: 'reject'; reason: RejectReason }
+
+export function generateCode(rand: () => number = Math.random): string {
+  let s = ''
+  for (let i = 0; i < 4; i++) s += CODE_ALPHABET[Math.floor(rand() * CODE_ALPHABET.length)]
+  return s
+}
+
+export function normalizeCode(raw: string): string {
+  return raw.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4)
+}
+
+export function isValidCode(code: string): boolean {
+  return code.length === 4 && [...code].every((ch) => CODE_ALPHABET.includes(ch))
+}
+
+export function hostPeerId(code: string): string {
+  return PEER_PREFIX + code
+}
+
+export function randomId(len = 16): string {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
+  const bytes = new Uint8Array(len)
+  crypto.getRandomValues(bytes)
+  let s = ''
+  for (const b of bytes) s += chars[b % chars.length]
+  return s
+}
+
+const PLAYER_ID_RE = /^[a-z0-9]{8,32}$/
+
+export function sanitizeName(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null
+  let cleaned = ''
+  for (const ch of raw) {
+    const code = ch.codePointAt(0) as number
+    if (code < 32 || (code >= 127 && code <= 159)) continue
+    cleaned += ch
+  }
+  cleaned = cleaned.trim().slice(0, 16).trim()
+  return cleaned
+}
+
+function isRecord(x: unknown): x is Record<string, unknown> {
+  return typeof x === 'object' && x !== null && !Array.isArray(x)
+}
+
+export function parseAction(x: unknown): Action | null {
+  if (!isRecord(x)) return null
+  if (x.type === 'draw') return { type: 'draw' }
+  if (x.type === 'pass') return { type: 'pass' }
+  if (x.type === 'play') {
+    if (typeof x.cardId !== 'string' || x.cardId.length === 0 || x.cardId.length > 24) return null
+    if (x.suit === undefined) return { type: 'play', cardId: x.cardId }
+    if (!isSuit(x.suit)) return null
+    return { type: 'play', cardId: x.cardId, suit: x.suit as Suit }
+  }
+  return null
+}
+
+/** Validates an untrusted guest->host message. Returns null for anything malformed. */
+export function parseGuestMessage(x: unknown): GuestMessage | null {
+  if (!isRecord(x) || typeof x.t !== 'string') return null
+  if (x.t === 'leave') return { t: 'leave' }
+  if (x.t === 'hello') {
+    if (typeof x.playerId !== 'string' || !PLAYER_ID_RE.test(x.playerId)) return null
+    const name = sanitizeName(x.name)
+    if (!name) return null
+    return { t: 'hello', playerId: x.playerId, name }
+  }
+  if (x.t === 'action') {
+    const action = parseAction(x.action)
+    return action ? { t: 'action', action } : null
+  }
+  return null
+}
+
+export function parseHostMessage(x: unknown): HostMessage | null {
+  if (!isRecord(x)) return null
+  if (x.t === 'state' && isRecord(x.view)) return { t: 'state', view: x.view as unknown as PlayerView }
+  if (x.t === 'reject' && (x.reason === 'full' || x.reason === 'in-progress' || x.reason === 'bad-request')) {
+    return { t: 'reject', reason: x.reason }
+  }
+  return null
+}
+
+export function safeStorageGet(key: string, area: 'local' | 'session' = 'local'): string | null {
+  try {
+    return (area === 'local' ? localStorage : sessionStorage).getItem(key)
+  } catch {
+    return null
+  }
+}
+
+export function safeStorageSet(key: string, value: string, area: 'local' | 'session' = 'local'): void {
+  try {
+    ;(area === 'local' ? localStorage : sessionStorage).setItem(key, value)
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function safeStorageRemove(key: string, area: 'local' | 'session' = 'local'): void {
+  try {
+    ;(area === 'local' ? localStorage : sessionStorage).removeItem(key)
+  } catch {
+    /* storage unavailable */
+  }
+}

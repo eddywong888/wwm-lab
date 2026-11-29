@@ -1,0 +1,210 @@
+// Rules simulation + assertions. Run: node scripts/simulate.ts (from apps/last-card)
+import type { Action, Card, GameState } from '../src/game/types.ts'
+import { buildDeck } from '../src/game/deck.ts'
+import { addPlayer, applyAction, createLobby, startRound } from '../src/game/rules.ts'
+import { chooseBotAction } from '../src/game/bot.ts'
+import { toView } from '../src/game/view.ts'
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+let failures = 0
+function check(cond: boolean, msg: string): void {
+  if (!cond) {
+    failures += 1
+    console.error('FAIL: ' + msg)
+    if (failures > 20) process.exit(1)
+  }
+}
+
+function newGame(n: number, rng: () => number): GameState {
+  let s = createLobby()
+  for (let i = 0; i < n; i++) s = addPlayer(s, `p${i}`, `P${i}`, true)
+  return startRound(s, rng)
+}
+
+function totalIds(s: GameState): string[] {
+  const ids: string[] = []
+  for (const c of s.deck) ids.push(c.id)
+  for (const c of s.discard) ids.push(c.id)
+  for (const p of s.players) for (const c of p.hand) ids.push(c.id)
+  return ids
+}
+
+function invariants(s: GameState, ctx: string): void {
+  const ids = totalIds(s)
+  check(ids.length === 94, `${ctx}: card count ${ids.length}`)
+  check(new Set(ids).size === ids.length, `${ctx}: duplicate card ids`)
+  check(s.turn >= 0 && s.turn < s.players.length && Number.isInteger(s.turn), `${ctx}: bad turn`)
+  check(s.pendingDraw >= 0 && s.pendingDraw % 2 === 0, `${ctx}: bad pendingDraw ${s.pendingDraw}`)
+}
+
+function must(s: GameState, id: string, a: Action, rng: () => number): GameState {
+  const r = applyAction(s, id, a, rng)
+  check(!r.error, `expected success for ${JSON.stringify(a)} got ${r.error}`)
+  return r.state
+}
+
+// Build a controlled state: every player gets the given hand, explicit top discard.
+let uid = 0
+function c(suit: Card['suit'], rank: Card['rank']): Card {
+  return { id: `t${uid++}`, suit, rank }
+}
+function fixture(hands: Card[][], top: Card, deck: Card[] = []): GameState {
+  let s = createLobby()
+  hands.forEach((_, i) => (s = addPlayer(s, `p${i}`, `P${i}`, false)))
+  s = startRound(s, mulberry32(1))
+  s = structuredClone(s)
+  s.players.forEach((p, i) => (p.hand = hands[i]))
+  s.discard = [top]
+  s.activeSuit = top.suit
+  s.deck = deck
+  s.turn = 0
+  s.direction = 1
+  s.pendingDraw = 0
+  s.hasDrawn = false
+  s.drawnCardId = null
+  return s
+}
+const filler = (n: number): Card[] => Array.from({ length: n }, () => c('wave', 1))
+
+// ---------- bulk simulation ----------
+let games = 0
+let totalActions = 0
+let maxActions = 0
+for (let g = 0; g < 3600; g++) {
+  const n = 2 + (g % 5)
+  const rng = mulberry32(1000 + g)
+  let s = newGame(n, rng)
+  invariants(s, `g${g} start`)
+  let actions = 0
+  while (s.phase === 'playing' && actions < 5000) {
+    const pid = s.players[s.turn].id
+    const act = chooseBotAction(s, pid)
+    const before = s.turn
+    const r = applyAction(s, pid, act, rng)
+    check(!r.error, `g${g} bot action rejected: ${r.error} ${JSON.stringify(act)}`)
+    if (r.error) break
+    check(before === s.turn, `g${g}: acting player was not turn player`)
+    s = r.state
+    actions += 1
+    invariants(s, `g${g} a${actions}`)
+  }
+  check(s.phase === 'roundOver' && s.winnerId !== null, `g${g} (n=${n}) no winner in ${actions} actions`)
+  games += 1
+  totalActions += actions
+  maxActions = Math.max(maxActions, actions)
+}
+console.log(`simulated ${games} games, ${totalActions} actions, longest ${maxActions}`)
+
+// ---------- unit assertions ----------
+const rng = mulberry32(42)
+{
+  check(buildDeck().length === 94, 'deck is 94 cards')
+  // illegal moves
+  const hand0 = [c('sun', 5), c('moon', 3), c(null, 'wild')]
+  let s = fixture([hand0, filler(3), filler(3)], c('sun', 2), filler(10))
+  const sunFive = hand0[0], moonThree = hand0[1], wild = hand0[2]
+  check(!!applyAction(s, 'p1', { type: 'draw' }, rng).error, 'wrong turn rejected')
+  check(!!applyAction(s, 'p0', { type: 'play', cardId: 'nope' }, rng).error, 'card not in hand rejected')
+  check(!!applyAction(s, 'p0', { type: 'play', cardId: moonThree.id }, rng).error, 'unplayable rejected')
+  check(!!applyAction(s, 'p0', { type: 'play', cardId: wild.id }, rng).error, 'wild without suit rejected')
+  check(!!applyAction(s, 'p0', { type: 'play', cardId: wild.id, suit: 'bogus' as never }, rng).error, 'wild with bad suit rejected')
+  check(!!applyAction(s, 'p0', { type: 'pass' }, rng).error, 'pass before draw rejected')
+  const before = JSON.stringify(s)
+  applyAction(s, 'p0', { type: 'play', cardId: sunFive.id }, rng)
+  check(JSON.stringify(s) === before, 'input state not mutated')
+  s = must(s, 'p0', { type: 'draw' }, rng)
+  check(!!applyAction(s, 'p0', { type: 'draw' }, rng).error, 'second draw rejected')
+  const drawn = s.players[0].hand.find((x) => x.id === s.drawnCardId) as Card
+  const other = s.players[0].hand.find((x) => x.id !== drawn.id && x.suit === 'sun') as Card
+  check(!!applyAction(s, 'p0', { type: 'play', cardId: other.id }, rng).error, 'after draw only drawn card playable')
+  s = must(s, 'p0', { type: 'pass' }, rng)
+  check(s.turn === 1 && !s.hasDrawn, 'pass advances turn')
+}
+{
+  // +2 stacking: p0 plays +2, p1 stacks +2, p2 must draw 4 and is skipped (turn goes to p0).
+  const s0 = fixture(
+    [[c('sun', 'plus2'), c('sun', 7)], [c('moon', 'plus2'), c('moon', 1)], filler(3)],
+    c('sun', 3),
+    filler(20),
+  )
+  let s = must(s0, 'p0', { type: 'play', cardId: s0.players[0].hand[0].id }, rng)
+  check(s.pendingDraw === 2 && s.turn === 1, '+2 pending 2')
+  check(!!applyAction(s, 'p1', { type: 'play', cardId: s.players[1].hand[1].id }, rng).error, 'non-plus2 rejected while pending')
+  s = must(s, 'p1', { type: 'play', cardId: s.players[1].hand[0].id }, rng)
+  check(s.pendingDraw === 4 && s.turn === 2, '+2 stacked to 4')
+  const v = toView(s, 'p2', { roomCode: 'ABCD', hostPlayerId: 'p0' })
+  check(v.hand.every((h) => !h.playable) && v.canDraw, 'view: nothing playable, can draw under pending')
+  s = must(s, 'p2', { type: 'draw' }, rng)
+  check(s.players[2].hand.length === 7 && s.pendingDraw === 0 && s.turn === 0, 'third player draws 4 and is skipped')
+}
+{
+  // turn with 2 players acts like skip; with 3 reverses
+  const s0 = fixture([[c('sun', 'turn'), c('sun', 7)], filler(3)], c('sun', 3), filler(5))
+  const s = must(s0, 'p0', { type: 'play', cardId: s0.players[0].hand[0].id }, rng)
+  check(s.turn === 0, 'turn w/ 2 players: same player again')
+  const t0 = fixture([[c('sun', 'turn'), c('sun', 7)], filler(3), filler(3)], c('sun', 3), filler(5))
+  const t = must(t0, 'p0', { type: 'play', cardId: t0.players[0].hand[0].id }, rng)
+  check(t.direction === -1 && t.turn === 2, 'turn w/ 3 players reverses')
+  const k0 = fixture([[c('sun', 'skip'), c('sun', 7)], filler(3), filler(3)], c('sun', 3), filler(5))
+  const k = must(k0, 'p0', { type: 'play', cardId: k0.players[0].hand[0].id }, rng)
+  check(k.turn === 2, 'skip jumps a player')
+}
+{
+  // storm
+  const s0 = fixture([[c(null, 'storm'), c('sun', 7)], filler(3), filler(3), filler(2)], c('sun', 3), filler(10))
+  const s = must(s0, 'p0', { type: 'play', cardId: s0.players[0].hand[0].id, suit: 'star' }, rng)
+  check(s.players[1].hand.length === 4 && s.players[2].hand.length === 4 && s.players[3].hand.length === 3, 'storm: others +1')
+  check(s.players[0].hand.length === 1 && s.activeSuit === 'star' && s.turn === 1, 'storm: suit set, turn advances')
+  check(s.log.some((l) => l.includes('is on their last card!')), 'last card announced')
+}
+{
+  // win ends round, wins counted
+  const s0 = fixture([[c('sun', 4)], filler(3)], c('sun', 3), filler(5))
+  const s = must(s0, 'p0', { type: 'play', cardId: s0.players[0].hand[0].id }, rng)
+  check(s.phase === 'roundOver' && s.winnerId === 'p0' && s.players[0].wins === 1, 'win handling')
+  const s2 = startRound(s, rng)
+  check(s2.phase === 'playing' && s2.round === 2 && s2.turn === 1 && s2.players[0].wins === 1, 'next round rotates start, keeps wins')
+}
+{
+  // reshuffle path: empty deck, 5 cards in discard
+  const d = [c('sun', 1), c('sun', 2), c('sun', 3), c('sun', 4)]
+  const top = c('moon', 6)
+  let s = fixture([[c('star', 2)], filler(2)], top, [])
+  s = structuredClone(s)
+  s.discard = [...d, top]
+  s = must(s, 'p0', { type: 'draw' }, rng)
+  check(s.players[0].hand.length === 2 && s.discard.length === 1 && s.discard[0].id === top.id && s.deck.length === 3, 'reshuffle keeps top, refills deck')
+  // truly empty: draws nothing, still carries on
+  let e = fixture([[c('star', 2)], filler(2)], top, [])
+  e = must(e, 'p0', { type: 'draw' }, rng)
+  check(e.players[0].hand.length === 1 && e.hasDrawn && e.drawnCardId === null, 'empty deck draw gives nothing')
+  e = must(e, 'p0', { type: 'pass' }, rng)
+  check(e.turn === 1, 'can pass after empty draw')
+}
+{
+  // view never leaks
+  const s = newGame(4, mulberry32(7))
+  const v = toView(s, 'p1', { roomCode: 'ABCD', hostPlayerId: 'p0' })
+  const json = JSON.stringify(v)
+  const mine = new Set(s.players[1].hand.map((x) => x.id))
+  const forbidden = [...s.deck, ...s.players.filter((p) => p.id !== 'p1').flatMap((p) => p.hand)]
+  check(forbidden.every((x) => !json.includes(`"${x.id}"`) || mine.has(x.id)), 'view leaks no foreign card ids')
+  check(!('deck' in v) && v.deckCount === s.deck.length, 'view exposes only deck count')
+  check(v.hand.length === 7 && !v.youAreHost, 'view hand ok')
+}
+
+if (failures > 0) {
+  console.error(`${failures} failure(s)`)
+  process.exit(1)
+}
+console.log('all rule checks passed')

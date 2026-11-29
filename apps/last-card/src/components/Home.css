@@ -1,0 +1,29 @@
+.home__title {
+  font-family: var(--mono);
+  font-size: 2.6rem;
+  margin: 8px 0 4px;
+  letter-spacing: -0.02em;
+}
+.home__tag { color: var(--muted); margin: 0 0 24px; line-height: 1.5; }
+.home__label { display: block; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); margin: 16px 0 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+.home__input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: #0f1536;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-family: var(--sans);
+}
+.home__code { font-family: var(--mono); font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; text-align: center; flex: 1; min-width: 0; }
+.home__row { display: flex; gap: 10px; align-items: stretch; }
+.home__wide { width: 100%; margin-top: 16px; }
+.home__resume { background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+.home__resume p { margin: 0 0 10px; }
+.home__how { margin-top: 28px; border: 1px solid var(--line); border-radius: 12px; background: #10173d; }
+.home__how summary { min-height: 48px; display: flex; align-items: center; padding: 0 14px; cursor: pointer; font-weight: 500; }
+.home__how-body { padding: 0 16px 14px; line-height: 1.5; color: var(--text); font-size: 0.95rem; }
+.home__how-body ul { padding-left: 18px; margin: 8px 0 0; }
+.home__how-body li { margin-bottom: 6px; }

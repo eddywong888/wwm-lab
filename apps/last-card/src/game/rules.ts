@@ -1,0 +1,243 @@
+import type { Action, Card, GameState, PlayerState, Suit } from './types.ts'
+import { HAND_SIZE, MAX_PLAYERS, MIN_PLAYERS } from './types.ts'
+import { buildDeck, isNumberRank, isSuit, shuffle } from './deck.ts'
+
+const LOG_CAP = 60
+
+export function createLobby(): GameState {
+  return {
+    phase: 'lobby',
+    players: [],
+    deck: [],
+    discard: [],
+    activeSuit: null,
+    turn: 0,
+    direction: 1,
+    pendingDraw: 0,
+    hasDrawn: false,
+    drawnCardId: null,
+    winnerId: null,
+    round: 0,
+    log: [],
+    version: 0,
+  }
+}
+
+function bump(s: GameState): GameState {
+  s.version += 1
+  if (s.log.length > LOG_CAP) s.log = s.log.slice(-LOG_CAP)
+  return s
+}
+
+export function addPlayer(
+  state: GameState,
+  id: string,
+  name: string,
+  isBot: boolean,
+): GameState {
+  if (state.phase !== 'lobby') return state
+  if (state.players.length >= MAX_PLAYERS) return state
+  if (state.players.some((p) => p.id === id)) return state
+  const next = structuredClone(state)
+  next.players.push({ id, name, isBot, connected: true, hand: [], wins: 0 })
+  next.log.push(`${name} joined`)
+  return bump(next)
+}
+
+/** Removes a seat. Only allowed outside of a running round. */
+export function removePlayer(state: GameState, id: string): GameState {
+  if (state.phase === 'playing') return state
+  const idx = state.players.findIndex((p) => p.id === id)
+  if (idx < 0) return state
+  const next = structuredClone(state)
+  const [gone] = next.players.splice(idx, 1)
+  next.log.push(`${gone.name} left`)
+  return bump(next)
+}
+
+export function setConnected(state: GameState, id: string, connected: boolean): GameState {
+  const p = state.players.find((x) => x.id === id)
+  if (!p || p.connected === connected) return state
+  const next = structuredClone(state)
+  const q = next.players.find((x) => x.id === id) as PlayerState
+  q.connected = connected
+  return bump(next)
+}
+
+export function startRound(state: GameState, rng: () => number): GameState {
+  if (state.phase === 'playing') return state
+  const n = state.players.length
+  if (n < MIN_PLAYERS || n > MAX_PLAYERS) return state
+  const next = structuredClone(state)
+  next.round += 1
+  let deck = shuffle(buildDeck(), rng)
+  for (const p of next.players) p.hand = []
+  for (let i = 0; i < HAND_SIZE; i++) {
+    for (const p of next.players) p.hand.push(deck.pop() as Card)
+  }
+  let flipped = deck.pop() as Card
+  while (!isNumberRank(flipped.rank)) {
+    const at = Math.floor(rng() * (deck.length + 1))
+    deck = [...deck.slice(0, at), flipped, ...deck.slice(at)]
+    flipped = deck.pop() as Card
+  }
+  next.deck = deck
+  next.discard = [flipped]
+  next.activeSuit = flipped.suit
+  next.turn = (next.round - 1) % n
+  next.direction = 1
+  next.pendingDraw = 0
+  next.hasDrawn = false
+  next.drawnCardId = null
+  next.winnerId = null
+  next.phase = 'playing'
+  next.log.push(`Round ${next.round} begins. ${next.players[next.turn].name} goes first`)
+  return bump(next)
+}
+
+export function topDiscard(state: GameState): Card | null {
+  return state.discard.length ? state.discard[state.discard.length - 1] : null
+}
+
+/** Whether `card` may be played right now by the turn player (turn ownership is checked elsewhere). */
+export function isPlayable(state: GameState, card: Card): boolean {
+  if (state.phase !== 'playing') return false
+  if (state.hasDrawn && card.id !== state.drawnCardId) return false
+  if (state.pendingDraw > 0) return card.rank === 'plus2'
+  if (card.suit === null) return true
+  if (card.suit === state.activeSuit) return true
+  const top = topDiscard(state)
+  return top !== null && top.rank === card.rank
+}
+
+function step(s: GameState, steps: number): void {
+  const n = s.players.length
+  s.turn = (((s.turn + s.direction * steps) % n) + n) % n
+}
+
+function endTurn(s: GameState, steps: number): void {
+  step(s, steps)
+  s.hasDrawn = false
+  s.drawnCardId = null
+}
+
+/** Draws up to `count` cards into a player's hand, reshuffling the discard if needed. Returns the cards drawn. */
+function drawInto(s: GameState, player: PlayerState, count: number, rng: () => number): Card[] {
+  const got: Card[] = []
+  for (let i = 0; i < count; i++) {
+    if (s.deck.length === 0 && s.discard.length > 1) {
+      const top = s.discard[s.discard.length - 1]
+      s.deck = shuffle(s.discard.slice(0, -1), rng)
+      s.discard = [top]
+    }
+    const c = s.deck.pop()
+    if (!c) break
+    player.hand.push(c)
+    got.push(c)
+  }
+  return got
+}
+
+export function applyAction(
+  state: GameState,
+  playerId: string,
+  action: Action,
+  rng: () => number,
+): { state: GameState; error?: string } {
+  const fail = (error: string) => ({ state, error })
+  if (state.phase !== 'playing') return fail('Round is not in progress')
+  const seat = state.players.findIndex((p) => p.id === playerId)
+  if (seat < 0) return fail('Unknown player')
+  if (seat !== state.turn) return fail('Not your turn')
+
+  if (action.type === 'play') {
+    const card = state.players[seat].hand.find((c) => c.id === action.cardId)
+    if (!card) return fail('Card not in hand')
+    if (!isPlayable(state, card)) return fail('Card cannot be played now')
+    if (card.suit === null && !isSuit(action.suit)) return fail('Choose a suit')
+
+    const s = structuredClone(state)
+    const me = s.players[seat]
+    const idx = me.hand.findIndex((c) => c.id === card.id)
+    const [played] = me.hand.splice(idx, 1)
+    s.discard.push(played)
+    if (played.suit !== null) s.activeSuit = played.suit
+    else s.activeSuit = action.suit as Suit
+    s.log.push(`${me.name} played ${describeCard(played)}`)
+
+    if (me.hand.length === 0) {
+      s.phase = 'roundOver'
+      s.winnerId = me.id
+      me.wins += 1
+      s.hasDrawn = false
+      s.drawnCardId = null
+      s.log.push(`${me.name} wins round ${s.round}!`)
+      return { state: bump(s) }
+    }
+    if (me.hand.length === 1) s.log.push(`${me.name} is on their last card!`)
+
+    const n = s.players.length
+    switch (played.rank) {
+      case 'skip':
+        endTurn(s, 2)
+        s.log.push(`${s.players[(((s.turn - s.direction) % n) + n) % n].name} is skipped`)
+        break
+      case 'turn':
+        s.direction = s.direction === 1 ? -1 : 1
+        if (n === 2) endTurn(s, 2)
+        else endTurn(s, 1)
+        s.log.push('Direction reversed')
+        break
+      case 'plus2':
+        s.pendingDraw += 2
+        endTurn(s, 1)
+        break
+      case 'storm':
+        for (const p of s.players) if (p.id !== me.id) drawInto(s, p, 1, rng)
+        s.log.push(`Storm! Everyone else draws 1. Suit is now ${s.activeSuit}`)
+        endTurn(s, 1)
+        break
+      case 'wild':
+        s.log.push(`Suit is now ${s.activeSuit}`)
+        endTurn(s, 1)
+        break
+      default:
+        endTurn(s, 1)
+    }
+    return { state: bump(s) }
+  }
+
+  if (action.type === 'draw') {
+    if (state.hasDrawn) return fail('Already drew this turn')
+    const s = structuredClone(state)
+    const me = s.players[seat]
+    if (s.pendingDraw > 0) {
+      const got = drawInto(s, me, s.pendingDraw, rng)
+      s.log.push(`${me.name} draws ${got.length}`)
+      s.pendingDraw = 0
+      endTurn(s, 1)
+    } else {
+      const got = drawInto(s, me, 1, rng)
+      s.hasDrawn = true
+      s.drawnCardId = got.length ? got[0].id : null
+      s.log.push(`${me.name} draws a card`)
+    }
+    return { state: bump(s) }
+  }
+
+  if (action.type === 'pass') {
+    if (!state.hasDrawn) return fail('Draw before passing')
+    const s = structuredClone(state)
+    s.log.push(`${s.players[seat].name} passes`)
+    endTurn(s, 1)
+    return { state: bump(s) }
+  }
+
+  return fail('Unknown action')
+}
+
+export function describeCard(c: Card): string {
+  if (c.suit === null) return c.rank === 'wild' ? 'Wild' : 'Storm'
+  const suit = c.suit[0].toUpperCase() + c.suit.slice(1)
+  return `${suit} ${c.rank}`
+}
