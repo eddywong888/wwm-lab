@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { PlayerView } from '../game/types.ts'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
 import HowTo from './HowTo.tsx'
+import QrCode from './QrCode.tsx'
 import { IconBot, IconCheck, IconCopy, IconHelp, IconPlus, IconShare } from './Icons.tsx'
 import './Lobby.css'
 
@@ -52,7 +53,8 @@ export default function Lobby({ view, host, onLeave }: Props) {
             </span>
           ))}
         </p>
-        <p className="lobby__tip">Friends open this page on their own device and enter this code.</p>
+        <p className="lobby__tip">Friends scan this with their phone camera, or open this page and enter the code.</p>
+        <QrCode text={link} label={`QR code to join room ${view.roomCode}`} />
         <div className="lobby__invite">
           <button type="button" className="btn" onClick={copy}>
             {copied ? <IconCheck /> : <IconCopy />}

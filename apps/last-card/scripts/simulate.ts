@@ -80,6 +80,7 @@ const filler = (n: number): Card[] => Array.from({ length: n }, () => c('wave', 
 let games = 0
 let totalActions = 0
 let maxActions = 0
+let catches = 0
 for (let g = 0; g < 3600; g++) {
   const n = 2 + (g % 5)
   const rng = mulberry32(1000 + g)
@@ -87,14 +88,28 @@ for (let g = 0; g < 3600; g++) {
   invariants(s, `g${g} start`)
   let actions = 0
   while (s.phase === 'playing' && actions < 5000) {
+    // Sometimes another player catches someone who forgot to say "Last card".
+    if (s.uncalled && rng() < 0.5) {
+      const catcher = s.players.find((p) => p.id !== s.uncalled) as GameState['players'][number]
+      const slowId = s.uncalled
+      const had = (s.players.find((p) => p.id === slowId) as GameState['players'][number]).hand.length
+      const r = applyAction(s, catcher.id, { type: 'catch' }, rng)
+      check(!r.error, `g${g} catch rejected: ${r.error}`)
+      s = r.state
+      catches += 1
+      const now = (s.players.find((p) => p.id === slowId) as GameState['players'][number]).hand.length
+      check(s.uncalled === null && now >= had && now <= had + 2, `g${g}: catch drew ${now - had}`)
+      invariants(s, `g${g} catch`)
+    }
     const pid = s.players[s.turn].id
-    const act = chooseBotAction(s, pid)
+    const act = chooseBotAction(s, pid, 0.3, rng)
     const before = s.turn
+    const beforeId = pid
     const r = applyAction(s, pid, act, rng)
     check(!r.error, `g${g} bot action rejected: ${r.error} ${JSON.stringify(act)}`)
     if (r.error) break
-    check(before === s.turn, `g${g}: acting player was not turn player`)
     s = r.state
+    if (act.type === 'call') check(s.turn === before && s.players[s.turn].id === beforeId, `g${g}: call moved the turn`)
     actions += 1
     invariants(s, `g${g} a${actions}`)
   }
@@ -103,7 +118,8 @@ for (let g = 0; g < 3600; g++) {
   totalActions += actions
   maxActions = Math.max(maxActions, actions)
 }
-console.log(`simulated ${games} games, ${totalActions} actions, longest ${maxActions}`)
+console.log(`simulated ${games} games, ${totalActions} actions, longest ${maxActions}, ${catches} catches`)
+check(catches > 100, 'simulation exercised catches')
 
 // ---------- unit assertions ----------
 const rng = mulberry32(42)
@@ -165,7 +181,68 @@ const rng = mulberry32(42)
   const s = must(s0, 'p0', { type: 'play', cardId: s0.players[0].hand[0].id, suit: 'star' }, rng)
   check(s.players[1].hand.length === 4 && s.players[2].hand.length === 4 && s.players[3].hand.length === 3, 'storm: others +1')
   check(s.players[0].hand.length === 1 && s.activeSuit === 'star' && s.turn === 1, 'storm: suit set, turn advances')
+  check(s.uncalled === 'p0', 'storm down to one card without calling: can be caught')
+}
+{
+  // Last card: call first, then play. Nobody can catch.
+  const mk = () => fixture([[c('sun', 4), c('sun', 7)], filler(3), filler(3)], c('sun', 3), filler(10))
+  let s = mk()
+  check(!!applyAction(s, 'p1', { type: 'call' }, rng).error, 'call rejected when not your turn')
+  check(!!applyAction(s, 'p1', { type: 'catch' }, rng).error, 'catch rejected when nobody forgot')
+  let v = toView(s, 'p0', { roomCode: 'ABCD', hostPlayerId: 'p0' })
+  check(v.canCall && v.catchId === null, 'view: can call with two cards on your turn')
+  s = must(s, 'p0', { type: 'call' }, rng)
+  check(s.declared === 'p0' && !!applyAction(s, 'p0', { type: 'call' }, rng).error, 'call is once only')
+  s = must(s, 'p0', { type: 'play', cardId: s.players[0].hand[0].id }, rng)
+  check(s.uncalled === null && s.declared === null && s.turn === 1, 'called player is safe')
   check(s.log.some((l) => l.includes('is on their last card!')), 'last card announced')
+  check(!!applyAction(s, 'p1', { type: 'catch' }, rng).error, 'cannot catch a player who called')
+
+  // Forget to call: caught, draws 2.
+  s = mk()
+  s = must(s, 'p0', { type: 'play', cardId: s.players[0].hand[0].id }, rng)
+  check(s.uncalled === 'p0', 'forgot to call')
+  v = toView(s, 'p2', { roomCode: 'ABCD', hostPlayerId: 'p0' })
+  check(v.catchId === 'p0' && !v.canCall, 'view: others can catch')
+  v = toView(s, 'p0', { roomCode: 'ABCD', hostPlayerId: 'p0' })
+  check(v.canCall && v.catchId === null, 'view: slow player can still call')
+  check(!!applyAction(s, 'p0', { type: 'catch' }, rng).error, 'cannot catch yourself')
+  const caught = must(s, 'p2', { type: 'catch' }, rng)
+  check(caught.players[0].hand.length === 3 && caught.uncalled === null && caught.turn === 1, 'caught player draws 2, turn unchanged')
+  check(!!applyAction(caught, 'p1', { type: 'catch' }, rng).error, 'only one catch')
+
+  // Forget, then call late before anyone catches.
+  const late = must(s, 'p0', { type: 'call' }, rng)
+  check(late.uncalled === null && late.players[0].hand.length === 1, 'late call saves you')
+  check(!!applyAction(late, 'p2', { type: 'catch' }, rng).error, 'no catch after late call')
+
+  // The window closes when the next player acts.
+  const moved = must(s, 'p1', { type: 'draw' }, rng)
+  check(moved.uncalled === null && !!applyAction(moved, 'p2', { type: 'catch' }, rng).error, 'window closes on next action')
+
+  // Two players: after a Skip the turn comes straight back. You must call before playing on.
+  let two = fixture([[c('sun', 'skip'), c('sun', 7)], filler(3)], c('sun', 3), filler(10))
+  check(!applyAction(fixture([[c('sun', 1), c('sun', 2)], filler(3)], c('sun', 3), filler(5)), 'p0', { type: 'call' }, rng).error, 'early call ok with a playable card')
+  check(!!applyAction(fixture([[c('moon', 4), c('star', 7)], filler(3)], c('sun', 3), filler(5)), 'p0', { type: 'call' }, rng).error, 'early call rejected with nothing playable')
+  two = must(two, 'p0', { type: 'play', cardId: two.players[0].hand[0].id }, rng)
+  check(two.turn === 0 && two.uncalled === 'p0', 'skip with two players: same player, still uncalled')
+  check(!!applyAction(two, 'p0', { type: 'play', cardId: two.players[0].hand[0].id }, rng).error, 'cannot win without calling')
+  check(!!applyAction(two, 'p0', { type: 'draw' }, rng).error, 'cannot draw without calling')
+  const tv = toView(two, 'p0', { roomCode: 'ABCD', hostPlayerId: 'p0' })
+  check(tv.canCall && !tv.canDraw && tv.hand.every((h) => !h.playable), 'view: must call first')
+  check(chooseBotAction(two, 'p0').type === 'call', 'bot owns up when the turn comes back')
+  const twoCaught = must(two, 'p1', { type: 'catch' }, rng)
+  check(twoCaught.players[0].hand.length === 3 && twoCaught.turn === 0, 'caught on own turn draws 2')
+  two = must(two, 'p0', { type: 'call' }, rng)
+  two = must(two, 'p0', { type: 'play', cardId: two.players[0].hand[0].id }, rng)
+  check(two.phase === 'roundOver' && two.uncalled === null, 'wins after calling')
+
+  // Calling does not survive into the next turn.
+  let d = fixture([[c('moon', 4), c('sun', 7)], filler(3)], c('sun', 3), filler(10))
+  d = must(d, 'p0', { type: 'call' }, rng)
+  d = must(d, 'p0', { type: 'draw' }, rng)
+  d = must(d, 'p0', { type: 'pass' }, rng)
+  check(d.declared === null, 'call cleared at end of turn')
 }
 {
   // win ends round, wins counted

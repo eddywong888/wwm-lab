@@ -26,6 +26,12 @@ import {
 const SAVE_KEY = 'wwmlab-lastcard-host'
 const BOT_DELAY_MS = 900
 const OFFLINE_GRACE_MS = 8000
+/** How long a person has to say "Last card" before a bot catches them. */
+const BOT_CATCH_MS = 2500
+/** While someone can be caught, the next bot waits this long so people get a chance to tap. */
+const CATCH_WINDOW_MS = 3000
+/** Chance that a bot forgets to say "Last card". */
+const BOT_FORGET = 0.15
 const ID_RETRY_MS = 2000
 const ID_RETRY_MAX = 6
 const BOT_NAMES = ['Mei', 'Arjun', 'Sofia', 'Kenji', 'Zara', 'Omar', 'Lena', 'Ravi']
@@ -58,6 +64,9 @@ export class HostRoom {
   private destroyed = false
   private timer: ReturnType<typeof setTimeout> | null = null
   private retryTimer: ReturnType<typeof setTimeout> | null = null
+  /** Who the bots are waiting to catch, and when; kept so unrelated updates do not restart the countdown. */
+  private catchFor: string | null = null
+  private catchAt = 0
   private readonly conns = new Map<string, DataConnection>()
   private readonly connPlayer = new Map<DataConnection, string>()
   private readonly listeners = new Set<() => void>()
@@ -222,18 +231,49 @@ export class HostRoom {
   /** Single timer: bots move after a short delay; offline humans are played by the bot after a grace period. */
   private schedule(): void {
     this.clearTimer()
-    if (this.destroyed || this.state.phase !== 'playing') return
+    if (this.destroyed || this.state.phase !== 'playing') {
+      this.catchFor = null
+      return
+    }
     const p = this.state.players[this.state.turn]
-    let delay: number
-    if (p.isBot) delay = BOT_DELAY_MS
+    const slow = this.state.players.find((x) => x.id === this.state.uncalled)
+    let delay: number | null = null
+    if (p.isBot) delay = slow ? CATCH_WINDOW_MS : BOT_DELAY_MS
     else if (!p.connected && p.id !== this.hostPlayerId) delay = OFFLINE_GRACE_MS
-    else return
+    // A bot catches a person who forgot to call. Bots do not catch each other.
+    const catcher = slow && !slow.isBot ? this.state.players.find((x) => x.isBot) : undefined
+    let catchIn = 0
+    if (catcher && slow) {
+      if (this.catchFor !== slow.id) {
+        this.catchFor = slow.id
+        this.catchAt = Date.now() + BOT_CATCH_MS
+      }
+      catchIn = Math.max(0, this.catchAt - Date.now())
+    } else {
+      this.catchFor = null
+    }
+    if (catcher && (delay === null || catchIn < delay)) {
+      this.arm(catchIn, () => this.applyFor(catcher.id, { type: 'catch' }))
+    } else if (delay !== null) {
+      this.arm(delay, () => {
+        const cur = this.state.players[this.state.turn]
+        const forget = cur.isBot ? BOT_FORGET : 0
+        const first = chooseBotAction(this.state, cur.id, forget)
+        this.applyFor(cur.id, first)
+        // Saying "Last card" is not a move; make the move in the same beat.
+        if (first.type === 'call' && this.state.phase === 'playing' && this.state.players[this.state.turn].id === cur.id) {
+          this.applyFor(cur.id, chooseBotAction(this.state, cur.id, forget))
+        }
+      })
+    }
+  }
+
+  private arm(delay: number, run: () => void): void {
     const version = this.state.version
     this.timer = setTimeout(() => {
       this.timer = null
       if (this.destroyed || this.state.version !== version) return
-      const cur = this.state.players[this.state.turn]
-      this.applyFor(cur.id, chooseBotAction(this.state, cur.id))
+      run()
     }, delay)
   }
 

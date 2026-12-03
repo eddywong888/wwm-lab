@@ -16,6 +16,8 @@ export function createLobby(): GameState {
     pendingDraw: 0,
     hasDrawn: false,
     drawnCardId: null,
+    declared: null,
+    uncalled: null,
     winnerId: null,
     round: 0,
     log: [],
@@ -89,6 +91,8 @@ export function startRound(state: GameState, rng: () => number): GameState {
   next.pendingDraw = 0
   next.hasDrawn = false
   next.drawnCardId = null
+  next.declared = null
+  next.uncalled = null
   next.winnerId = null
   next.phase = 'playing'
   next.log.push(`Round ${next.round} begins. ${next.players[next.turn].name} goes first`)
@@ -119,6 +123,7 @@ function endTurn(s: GameState, steps: number): void {
   step(s, steps)
   s.hasDrawn = false
   s.drawnCardId = null
+  s.declared = null
 }
 
 /** Draws up to `count` cards into a player's hand, reshuffling the discard if needed. Returns the cards drawn. */
@@ -148,7 +153,36 @@ export function applyAction(
   if (state.phase !== 'playing') return fail('Round is not in progress')
   const seat = state.players.findIndex((p) => p.id === playerId)
   if (seat < 0) return fail('Unknown player')
+
+  // "Last card" calls and catches are not tied to whose turn it is.
+  if (action.type === 'call') {
+    const me = state.players[seat]
+    const late = state.uncalled === playerId
+    const early =
+      seat === state.turn &&
+      me.hand.length === 2 &&
+      state.declared !== playerId &&
+      me.hand.some((c) => isPlayable(state, c))
+    if (!late && !early) return fail('Nothing to call')
+    const s = structuredClone(state)
+    if (late) s.uncalled = null
+    else s.declared = playerId
+    s.log.push(`${me.name} says Last card!`)
+    return { state: bump(s) }
+  }
+  if (action.type === 'catch') {
+    if (!state.uncalled || state.uncalled === playerId) return fail('Nobody to catch')
+    const s = structuredClone(state)
+    const slow = s.players.find((p) => p.id === s.uncalled) as PlayerState
+    s.uncalled = null
+    const got = drawInto(s, slow, 2, rng)
+    s.log.push(`${s.players[seat].name} caught ${slow.name}! ${slow.name} draws ${got.length}`)
+    return { state: bump(s) }
+  }
+
   if (seat !== state.turn) return fail('Not your turn')
+  // After a Skip or Turn the same player can be up again; they must own up before moving on.
+  if (state.uncalled === playerId) return fail('Say Last card first')
 
   if (action.type === 'play') {
     const card = state.players[seat].hand.find((c) => c.id === action.cardId)
@@ -157,6 +191,7 @@ export function applyAction(
     if (card.suit === null && !isSuit(action.suit)) return fail('Choose a suit')
 
     const s = structuredClone(state)
+    s.uncalled = null // the catch window closes once the next card is played
     const me = s.players[seat]
     const idx = me.hand.findIndex((c) => c.id === card.id)
     const [played] = me.hand.splice(idx, 1)
@@ -171,10 +206,15 @@ export function applyAction(
       me.wins += 1
       s.hasDrawn = false
       s.drawnCardId = null
+      s.declared = null
+      s.uncalled = null
       s.log.push(`${me.name} wins round ${s.round}!`)
       return { state: bump(s) }
     }
-    if (me.hand.length === 1) s.log.push(`${me.name} is on their last card!`)
+    if (me.hand.length === 1) {
+      if (s.declared === me.id) s.log.push(`${me.name} is on their last card!`)
+      else s.uncalled = me.id
+    }
 
     const n = s.players.length
     switch (played.rank) {
@@ -210,6 +250,7 @@ export function applyAction(
   if (action.type === 'draw') {
     if (state.hasDrawn) return fail('Already drew this turn')
     const s = structuredClone(state)
+    s.uncalled = null
     const me = s.players[seat]
     if (s.pendingDraw > 0) {
       const got = drawInto(s, me, s.pendingDraw, rng)

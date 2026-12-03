@@ -17,6 +17,7 @@
 }
 .lobby__code span:nth-child(odd) { rotate: -2.500deg; }
 .lobby__code span:nth-child(even) { rotate: 2deg; }
+.lobby .qr { display: block; margin: 0 auto 14px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
 .lobby__tip { margin: 16px auto 12px; max-width: 30ch; color: var(--muted); font-size: 0.95rem; }
 .lobby__invite { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .lobby__h { display: flex; align-items: baseline; justify-content: space-between; font-size: 1.300rem; margin: 26px 0 10px; }

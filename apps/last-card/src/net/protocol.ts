@@ -64,6 +64,8 @@ export function parseAction(x: unknown): Action | null {
   if (!isRecord(x)) return null
   if (x.type === 'draw') return { type: 'draw' }
   if (x.type === 'pass') return { type: 'pass' }
+  if (x.type === 'call') return { type: 'call' }
+  if (x.type === 'catch') return { type: 'catch' }
   if (x.type === 'play') {
     if (typeof x.cardId !== 'string' || x.cardId.length === 0 || x.cardId.length > 24) return null
     if (x.suit === undefined) return { type: 'play', cardId: x.cardId }

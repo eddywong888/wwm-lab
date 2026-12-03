@@ -37,6 +37,10 @@ export interface GameState {
   hasDrawn: boolean
   /** Id of the card drawn this turn, or null (nothing drawn / deck was empty). */
   drawnCardId: string | null
+  /** Player who said "Last card" before playing this turn. Cleared when the turn ends. */
+  declared: string | null
+  /** Player who went down to one card without saying "Last card"; others may catch them. */
+  uncalled: string | null
   winnerId: string | null
   round: number
   log: string[]
@@ -47,6 +51,8 @@ export type Action =
   | { type: 'play'; cardId: string; suit?: Suit }
   | { type: 'draw' }
   | { type: 'pass' }
+  | { type: 'call' }
+  | { type: 'catch' }
 
 export interface ViewCard extends Card {
   playable: boolean
@@ -77,6 +83,10 @@ export interface PlayerView {
   pendingDraw: number
   canDraw: boolean
   canPass: boolean
+  /** You may say "Last card" now (before playing your second-to-last card, or just after). */
+  canCall: boolean
+  /** Another player who forgot to say "Last card" and can be caught, or null. */
+  catchId: string | null
   /** Only set for the player whose turn it is. */
   drawnCardId: string | null
   winnerId: string | null

@@ -18,10 +18,23 @@ function priority(c: Card): number {
   return 0 // wild / storm: last resort
 }
 
-export function chooseBotAction(state: GameState, playerId: string): Action {
+/**
+ * Picks a move for the turn player. `forget` is the chance that the bot plays its second-to-last
+ * card without saying "Last card" first, which lets the other players catch it.
+ */
+export function chooseBotAction(
+  state: GameState,
+  playerId: string,
+  forget = 0,
+  rng: () => number = Math.random,
+): Action {
   const me = state.players.find((p) => p.id === playerId)
   if (!me) return { type: 'draw' }
+  if (state.uncalled === playerId) return { type: 'call' }
   const playable = me.hand.filter((c) => isPlayable(state, c))
+  if (me.hand.length === 2 && playable.length > 0 && state.declared !== playerId && rng() >= forget) {
+    return { type: 'call' }
+  }
 
   if (state.pendingDraw > 0) {
     const p2 = playable[0]

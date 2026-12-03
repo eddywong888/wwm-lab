@@ -122,7 +122,17 @@
 @keyframes lc-fade {
   from { opacity: 0; translate: 0 4px; }
 }
-.acts { display: flex; gap: 10px; justify-content: center; min-height: 48px; }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 48px; }
+.calls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 48px; margin-top: 10px; }
+.btn.btn--call { background: var(--gold); border-color: var(--gold); color: var(--ink); font-family: var(--display); font-weight: 800; }
+.btn.btn--call:hover:not(:disabled) { border-color: #fff; }
+.btn--call.is-urgent { animation: lc-urgent 0.7s ease-in-out infinite; }
+@keyframes lc-urgent {
+  50% { scale: 1.06; box-shadow: 0 0 0 6px rgba(246, 183, 60, 0.28); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn--call.is-urgent { animation: none; box-shadow: 0 0 0 4px rgba(246, 183, 60, 0.4); }
+}
 .hand {
   container-type: inline-size;
   display: flex;

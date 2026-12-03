@@ -57,10 +57,12 @@ export default function Table({ view, onAction, onLeave }: Props) {
   }
 
   // Sounds and a short buzz when it becomes your turn.
-  const last = useRef({ topId, myTurn, hand: view.hand.length, phase: view.phase })
+  const catchable = view.catchId !== null || (view.canCall && view.hand.length === 1)
+  const last = useRef({ topId, myTurn, hand: view.hand.length, phase: view.phase, catchable })
   useEffect(() => {
     const p = last.current
     if (view.phase === 'roundOver' && p.phase !== 'roundOver') sfx(view.winnerId === view.youId ? 'win' : 'lose')
+    else if (catchable && !p.catchable) sfx('alert')
     else if (topId !== p.topId && topId) sfx('place')
     else if (view.hand.length > p.hand) sfx('draw')
     if (myTurn && !p.myTurn) {
@@ -71,11 +73,15 @@ export default function Table({ view, onAction, onLeave }: Props) {
         /* not supported */
       }
     }
-    last.current = { topId, myTurn, hand: view.hand.length, phase: view.phase }
-  }, [topId, myTurn, view.hand.length, view.phase, view.winnerId, view.youId])
+    last.current = { topId, myTurn, hand: view.hand.length, phase: view.phase, catchable }
+  }, [topId, myTurn, catchable, view.hand.length, view.phase, view.winnerId, view.youId])
+
+  const slow = view.players.find((p) => p.id === view.catchId)
+  const callLate = view.canCall && view.hand.length === 1
 
   let status: string
   if (view.phase === 'roundOver') status = 'Round over'
+  else if (callLate) status = 'Say Last card before someone catches you'
   else if (myTurn && view.pendingDraw > 0) status = `Answer with a +2, or draw ${view.pendingDraw}`
   else if (myTurn && view.canPass) status = 'Play the card you drew, or pass'
   else if (myTurn && !view.hand.some((c) => c.playable)) status = 'Nothing fits. Draw a card'
@@ -186,6 +192,19 @@ export default function Table({ view, onAction, onLeave }: Props) {
             </span>
           )}
           {view.pendingDraw > 0 && <span className="pending">+{view.pendingDraw} waiting</span>}
+        </div>
+        {/* Own row, away from Draw and Pass: these come and go with the network, and nothing tappable slides into their place. */}
+        <div className="calls">
+          {view.canCall && (
+            <button type="button" className={`btn btn--call${callLate ? ' is-urgent' : ''}`} onClick={() => onAction({ type: 'call' })}>
+              Last card!
+            </button>
+          )}
+          {slow && (
+            <button type="button" className="btn btn--call is-urgent" onClick={() => onAction({ type: 'catch' })}>
+              Catch {slow.name}
+            </button>
+          )}
         </div>
       </main>
 

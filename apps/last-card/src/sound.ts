@@ -1,7 +1,7 @@
 import { safeStorageGet, safeStorageSet } from './net/protocol.ts'
 
 /** Tiny synthesised sound effects (no audio files). */
-export type Sfx = 'place' | 'draw' | 'turn' | 'win' | 'lose'
+export type Sfx = 'place' | 'draw' | 'turn' | 'alert' | 'win' | 'lose'
 
 const KEY = 'wwmlab-lastcard-muted'
 let muted = safeStorageGet(KEY) === '1'
@@ -22,6 +22,10 @@ const NOTES: Record<Sfx, Array<[freq: number, at: number, len: number]>> = {
   turn: [
     [660, 0, 0.1],
     [880, 0.1, 0.16],
+  ],
+  alert: [
+    [988, 0, 0.07],
+    [988, 0.1, 0.07],
   ],
   win: [
     [523, 0, 0.12],

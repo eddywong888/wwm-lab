@@ -54,7 +54,7 @@ export default function HowTo({ open, onClose }: Props) {
         <h3>Get everyone in</h3>
         <ol className="howto__steps">
           <li>One person taps Create room and gets a 4-letter room code.</li>
-          <li>Everyone else opens this page on their own phone or computer, types the code and taps Join room. The host can also send an invite link.</li>
+          <li>Everyone else opens this page on their own phone or computer, scans the QR code on the host's screen, or types the code and taps Join room. The host can also send an invite link.</li>
           <li>When 2 to 6 players are in, the host taps Start game. The host can add bots to fill seats.</li>
         </ol>
 
@@ -73,8 +73,15 @@ export default function HowTo({ open, onClose }: Props) {
         <ul className="howto__list">
           <li>Nothing fits? Tap the draw pile to take 1 card. You may play that card straight away if it fits, or pass.</li>
           <li>After a Wild or Storm, the suit shown beside the pile is the one to match.</li>
-          <li>Everyone is told when a player is down to their last card.</li>
         </ul>
+
+        <h3>Say Last card</h3>
+        <p>
+          When you are about to play your second-to-last card, tap Last card first. If you forget, you can still tap it
+          afterwards, but any other player can tap Catch before you do, and then you draw 2. The chance to catch ends
+          when the next player makes their move. Bots catch you after a couple of seconds, and sometimes forget
+          themselves.
+        </p>
 
         <h3>Special cards</h3>
         <ul className="howto__specials">

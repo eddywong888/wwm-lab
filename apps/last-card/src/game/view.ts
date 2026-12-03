@@ -10,6 +10,8 @@ export function toView(state: GameState, playerId: string, meta: ViewMeta): Play
   const me = state.players.find((p) => p.id === playerId)
   const turnPlayer = state.phase === 'playing' ? state.players[state.turn] : undefined
   const myTurn = !!me && !!turnPlayer && turnPlayer.id === playerId
+  /** You forgot to say "Last card" and the turn came back to you: call before doing anything else. */
+  const mustCall = state.phase === 'playing' && state.uncalled === playerId
   return {
     roomCode: meta.roomCode,
     youId: playerId,
@@ -28,7 +30,7 @@ export function toView(state: GameState, playerId: string, meta: ViewMeta): Play
           id: c.id,
           suit: c.suit,
           rank: c.rank,
-          playable: myTurn && isPlayable(state, c),
+          playable: myTurn && !mustCall && isPlayable(state, c),
         }))
       : [],
     topDiscard: topDiscard(state),
@@ -37,8 +39,13 @@ export function toView(state: GameState, playerId: string, meta: ViewMeta): Play
     turnPlayerId: turnPlayer ? turnPlayer.id : null,
     direction: state.direction,
     pendingDraw: state.pendingDraw,
-    canDraw: myTurn && !state.hasDrawn,
-    canPass: myTurn && state.hasDrawn,
+    canDraw: myTurn && !mustCall && !state.hasDrawn,
+    canPass: myTurn && !mustCall && state.hasDrawn,
+    canCall:
+      !!me &&
+      (mustCall ||
+        (myTurn && me.hand.length === 2 && state.declared !== playerId && me.hand.some((c) => isPlayable(state, c)))),
+    catchId: state.phase === 'playing' && state.uncalled && state.uncalled !== playerId ? state.uncalled : null,
     drawnCardId: myTurn ? state.drawnCardId : null,
     winnerId: state.winnerId,
     round: state.round,
