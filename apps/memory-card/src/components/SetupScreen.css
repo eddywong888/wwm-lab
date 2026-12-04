@@ -63,7 +63,15 @@
   display: grid;
   gap: 0.5rem;
 }
+.choice-row--2 { grid-template-columns: repeat(2, 1fr); }
 .choice-row--3 { grid-template-columns: repeat(3, 1fr); }
+.choice-row--sub { margin-top: 0.5rem; }
+
+.setup-hint {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
 .choice-row--4 { grid-template-columns: repeat(4, 1fr); }
 .choice-row--6 { grid-template-columns: repeat(6, 1fr); }
 

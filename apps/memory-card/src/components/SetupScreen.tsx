@@ -1,12 +1,14 @@
 import React from 'react';
-import type { GameTheme } from '../App';
+import type { CpuLevel, GameTheme, MatchStyle, SoloMode } from '../App';
+import { recordKey } from '../App';
 import type { CustomImage } from '../utils/db';
 import { UploadManager } from './UploadManager';
 import { getFlagUrl } from '../data/countries';
-import { ANIMALS } from '../data/emojis';
+import { ANIMALS, FOOD, VEHICLES } from '../data/emojis';
 import { toggleMute, getMuteState, playFlip } from '../utils/audio';
 import { getBest } from '../utils/storage';
 import { formatTime } from '../utils/format';
+import { timeLimitFor, moveLimitFor } from '../utils/limits';
 import './SetupScreen.css';
 
 interface SetupScreenProps {
@@ -18,7 +20,15 @@ interface SetupScreenProps {
   setLevel: (level: number) => void;
   theme: GameTheme;
   setTheme: (theme: GameTheme) => void;
+  soloMode: SoloMode;
+  setSoloMode: (mode: SoloMode) => void;
+  cpuLevel: CpuLevel;
+  setCpuLevel: (level: CpuLevel) => void;
+  matchStyle: MatchStyle;
+  setMatchStyle: (style: MatchStyle) => void;
   customImages: CustomImage[];
+  /** False until the saved photo library has been read. */
+  imagesLoaded: boolean;
   setCustomImages: React.Dispatch<React.SetStateAction<CustomImage[]>>;
   onStartGame: () => void;
 }
@@ -31,8 +41,31 @@ export const LEVELS = [6, 8, 12, 16, 20, 24];
 export const THEMES: { value: GameTheme; label: string }[] = [
   { value: 'flags', label: 'Flags' },
   { value: 'emojis', label: 'Animals' },
+  { value: 'food', label: 'Food' },
+  { value: 'vehicles', label: 'Vehicles' },
+  { value: 'letters', label: 'ABC' },
   { value: 'uploads', label: 'Your photos' },
 ];
+
+const SOLO_MODES: { value: SoloMode; label: string }[] = [
+  { value: 'free', label: 'Free play' },
+  { value: 'timed', label: 'Beat the clock' },
+  { value: 'moves', label: 'Move limit' },
+  { value: 'cpu', label: 'vs Computer' },
+];
+
+const CPU_LEVELS: { value: CpuLevel; label: string }[] = [
+  { value: 'easy', label: 'Easy' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'hard', label: 'Hard' },
+];
+
+const PREVIEW_EMOJI: Partial<Record<GameTheme, string>> = {
+  emojis: ANIMALS[5].emoji,
+  food: FOOD[0].emoji,
+  vehicles: VEHICLES[0].emoji,
+  letters: 'A',
+};
 
 export const SetupScreen: React.FC<SetupScreenProps> = ({
   playerCount,
@@ -43,7 +76,14 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   setLevel,
   theme,
   setTheme,
+  soloMode,
+  setSoloMode,
+  cpuLevel,
+  setCpuLevel,
+  matchStyle,
+  setMatchStyle,
   customImages,
+  imagesLoaded,
   setCustomImages,
   onStartGame,
 }) => {
@@ -86,10 +126,20 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
     if (!isMuted) playFlip();
   };
 
-  const isUploadThemeValid = theme === 'flags' || theme === 'emojis' || customImages.length >= level;
+  const isUploadThemeValid = theme !== 'uploads' || customImages.length >= level;
 
   const cardCount = level * 2;
-  const soloBest = playerCount === 1 ? getBest(theme, cardCount) : null;
+  const soloBest =
+    playerCount === 1 && soloMode !== 'cpu' ? getBest(recordKey(theme, matchStyle), cardCount) : null;
+
+  const soloHint =
+    soloMode === 'timed'
+      ? `Clear the board in ${formatTime(timeLimitFor(level))}.`
+      : soloMode === 'moves'
+        ? `Clear the board in ${moveLimitFor(level)} moves.`
+        : soloMode === 'cpu'
+          ? 'Take turns with the computer. Most pairs wins.'
+          : 'No limits. Go for three stars.';
   const cols = cardCount <= 16 ? 4 : cardCount === 24 ? 6 : 8;
   const rows = cardCount / cols;
   // Two diagonal neighbours near the middle of the board are shown face up.
@@ -99,8 +149,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   const previewFace =
     theme === 'flags' ? (
       <img src={getFlagUrl('my')} alt="" className="preview-flag" />
-    ) : theme === 'emojis' ? (
-      <span className="preview-emoji">{ANIMALS[5].emoji}</span>
+    ) : theme !== 'uploads' ? (
+      <span className="preview-emoji">{PREVIEW_EMOJI[theme]}</span>
     ) : customImages[0] ? (
       <img src={customImages[0].dataUrl} alt="" className="preview-photo" />
     ) : (
@@ -160,6 +210,48 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             </div>
           </fieldset>
 
+          {playerCount === 1 && (
+            <fieldset className="setup-field">
+              <legend className="setup-legend">Solo game</legend>
+              <div className="choice-row choice-row--4">
+                {SOLO_MODES.map((m) => (
+                  <button
+                    key={m.value}
+                    type="button"
+                    className="choice"
+                    aria-pressed={soloMode === m.value}
+                    onClick={() => {
+                      playFlip();
+                      setSoloMode(m.value);
+                    }}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              {soloMode === 'cpu' && (
+                <div className="choice-row choice-row--3 choice-row--sub">
+                  {CPU_LEVELS.map((l) => (
+                    <button
+                      key={l.value}
+                      type="button"
+                      className="choice"
+                      aria-pressed={cpuLevel === l.value}
+                      aria-label={`Computer level: ${l.label}`}
+                      onClick={() => {
+                        playFlip();
+                        setCpuLevel(l.value);
+                      }}
+                    >
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <p className="setup-hint">{soloHint}</p>
+            </fieldset>
+          )}
+
           <fieldset className="setup-field">
             <legend className="setup-legend">Cards</legend>
             <div className="choice-row choice-row--6">
@@ -194,7 +286,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               ))}
             </div>
 
-            {theme === 'uploads' && (
+            {theme === 'uploads' && imagesLoaded && (
               <div className="theme-upload-container">
                 <UploadManager
                   customImages={customImages}
@@ -202,6 +294,37 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   requiredPairs={level}
                 />
               </div>
+            )}
+          </fieldset>
+
+          <fieldset className="setup-field">
+            <legend className="setup-legend">Match</legend>
+            <div className="choice-row choice-row--2">
+              <button
+                type="button"
+                className="choice"
+                aria-pressed={matchStyle === 'same'}
+                onClick={() => {
+                  playFlip();
+                  setMatchStyle('same');
+                }}
+              >
+                Same picture
+              </button>
+              <button
+                type="button"
+                className="choice"
+                aria-pressed={matchStyle === 'name'}
+                onClick={() => {
+                  playFlip();
+                  setMatchStyle('name');
+                }}
+              >
+                Picture to name
+              </button>
+            </div>
+            {matchStyle === 'name' && (
+              <p className="setup-hint">Harder: one card shows the picture, its pair shows only the name.</p>
             )}
           </fieldset>
 

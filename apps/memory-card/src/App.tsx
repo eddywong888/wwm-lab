@@ -2,13 +2,32 @@ import { useState, useEffect } from 'react';
 import { SetupScreen, LEVELS, THEMES } from './components/SetupScreen';
 import { GameBoard } from './components/GameBoard';
 import { COUNTRIES, getFlagUrl } from './data/countries';
-import { ANIMALS } from './data/emojis';
+import { ANIMALS, FOOD, VEHICLES, LETTERS } from './data/emojis';
 import { getCustomImages } from './utils/db';
 import type { CustomImage } from './utils/db';
 import { loadSetup, saveSetup } from './utils/storage';
 import './App.css';
 
-export type GameTheme = 'flags' | 'uploads' | 'emojis';
+export type GameTheme = 'flags' | 'uploads' | 'emojis' | 'food' | 'vehicles' | 'letters';
+/** Solo only: free play, a time limit, a move limit, or a computer opponent. */
+export type SoloMode = 'free' | 'timed' | 'moves' | 'cpu';
+export type CpuLevel = 'easy' | 'normal' | 'hard';
+/** 'same': two identical cards. 'name': one card shows the picture, its pair shows the name. */
+export type MatchStyle = 'same' | 'name';
+export type Challenge = 'none' | 'timed' | 'moves';
+
+const EMOJI_SETS: Partial<Record<GameTheme, { emoji: string; name: string }[]>> = {
+  emojis: ANIMALS,
+  food: FOOD,
+  vehicles: VEHICLES,
+  letters: LETTERS,
+};
+
+/** Board key for solo records: picture-to-name is a different, harder game. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function recordKey(theme: GameTheme, matchStyle: MatchStyle): string {
+  return matchStyle === 'name' ? `${theme}+name` : theme;
+}
 
 export interface Player {
   id: number;
@@ -16,6 +35,7 @@ export interface Player {
   score: number;
   /** Games won since this group started playing (multiplayer). */
   wins: number;
+  isComputer?: boolean;
 }
 
 export interface CardItem {
@@ -23,6 +43,8 @@ export interface CardItem {
   pairKey: string;
   name: string;
   image: string;
+  /** What the face shows. Picture-to-name pairs split into a 'picture' and a 'name' card. */
+  face: 'both' | 'picture' | 'name';
 }
 
 export default function App() {
@@ -33,7 +55,11 @@ export default function App() {
   const [playerNames, setPlayerNames] = useState<string[]>(saved?.playerNames ?? ['Player 1']);
   const [level, setLevel] = useState<number>(saved?.level ?? 8); // pairs count
   const [theme, setTheme] = useState<GameTheme>((saved?.theme as GameTheme | undefined) ?? 'flags');
+  const [soloMode, setSoloMode] = useState<SoloMode>((saved?.soloMode as SoloMode | undefined) ?? 'free');
+  const [cpuLevel, setCpuLevel] = useState<CpuLevel>((saved?.cpuLevel as CpuLevel | undefined) ?? 'normal');
+  const [matchStyle, setMatchStyle] = useState<MatchStyle>((saved?.matchStyle as MatchStyle | undefined) ?? 'same');
   const [customImages, setCustomImages] = useState<CustomImage[]>([]);
+  const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
   const [players, setPlayers] = useState<Player[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
 
@@ -42,6 +68,7 @@ export default function App() {
     async function loadImages() {
       const images = await getCustomImages();
       setCustomImages(images);
+      setImagesLoaded(true);
     }
     loadImages();
   }, []);
@@ -67,9 +94,9 @@ export default function App() {
         name: c.name,
         image: getFlagUrl(c.code),
       }));
-    } else if (theme === 'emojis') {
-      const shuffledAnimals = shuffle(ANIMALS).slice(0, level);
-      selectedPairs = shuffledAnimals.map((a) => ({
+    } else if (theme !== 'uploads') {
+      const picked = shuffle(EMOJI_SETS[theme] ?? ANIMALS).slice(0, level);
+      selectedPairs = picked.map((a) => ({
         pairKey: a.emoji,
         name: a.name,
         image: a.emoji,
@@ -78,9 +105,10 @@ export default function App() {
       // custom uploads theme
       // Random pick, so a library bigger than the board rotates its pictures
       const selectedUploads = shuffle(customImages).slice(0, level);
-      selectedPairs = selectedUploads.map((img) => ({
+      selectedPairs = selectedUploads.map((img, idx) => ({
         pairKey: img.id,
-        name: img.name,
+        // A name card needs something to show even if the photo was left unnamed
+        name: img.name.trim() || `Photo ${idx + 1}`,
         image: img.dataUrl,
       }));
     }
@@ -93,18 +121,23 @@ export default function App() {
         pairKey: pair.pairKey,
         name: pair.name,
         image: pair.image,
+        face: matchStyle === 'name' ? 'picture' : 'both',
       });
       boardCards.push({
         id: `${pair.pairKey}-card-2`,
         pairKey: pair.pairKey,
         name: pair.name,
         image: pair.image,
+        face: matchStyle === 'name' ? 'name' : 'both',
       });
     });
 
     // Shuffle the final board cards
     setCards(shuffle(boardCards));
   };
+
+  const vsComputer = playerCount === 1 && soloMode === 'cpu';
+  const challenge: Challenge = playerCount === 1 && (soloMode === 'timed' || soloMode === 'moves') ? soloMode : 'none';
 
   const handleStartGame = () => {
     // Generate initial players list
@@ -115,9 +148,25 @@ export default function App() {
       wins: 0,
     }));
 
-    saveSetup({ playerCount, playerNames: initialPlayers.map((p) => p.name), level, theme });
+    saveSetup({
+      playerCount,
+      playerNames: initialPlayers.map((p) => p.name),
+      level,
+      theme,
+      soloMode,
+      cpuLevel,
+      matchStyle,
+    });
 
-    setPlayers(initialPlayers);
+    if (vsComputer) {
+      initialPlayers.push({ id: 2, name: 'Computer', score: 0, wins: 0, isComputer: true });
+    }
+
+    // The same group coming back through settings keeps its tally of games won
+    const sameGroup =
+      players.length === initialPlayers.length &&
+      players.every((p, i) => p.name === initialPlayers[i].name && !!p.isComputer === !!initialPlayers[i].isComputer);
+    setPlayers(sameGroup ? initialPlayers.map((p, i) => ({ ...p, wins: players[i].wins })) : initialPlayers);
     generateGameBoard();
     setGameState('playing');
   };
@@ -143,7 +192,14 @@ export default function App() {
             setLevel={setLevel}
             theme={theme}
             setTheme={setTheme}
+            soloMode={soloMode}
+            setSoloMode={setSoloMode}
+            cpuLevel={cpuLevel}
+            setCpuLevel={setCpuLevel}
+            matchStyle={matchStyle}
+            setMatchStyle={setMatchStyle}
             customImages={customImages}
+            imagesLoaded={imagesLoaded}
             setCustomImages={setCustomImages}
             onStartGame={handleStartGame}
           />
@@ -151,7 +207,9 @@ export default function App() {
           <GameBoard
             cards={cards}
             players={players}
-            theme={theme}
+            recordBoard={recordKey(theme, matchStyle)}
+            challenge={challenge}
+            cpuLevel={cpuLevel}
             setPlayers={setPlayers}
             onNewGame={handleNewGame}
             onRestartGame={handleRestartGame}

@@ -6,6 +6,9 @@ export interface SavedSetup {
   playerNames: string[];
   level: number;
   theme: string;
+  soloMode: string;
+  cpuLevel: string;
+  matchStyle: string;
 }
 
 export interface BestRecord {
@@ -41,6 +44,14 @@ function writeJson(key: string, value: unknown): void {
   }
 }
 
+const SOLO_MODES = ['free', 'timed', 'moves', 'cpu'];
+const CPU_LEVELS = ['easy', 'normal', 'hard'];
+const MATCH_STYLES = ['same', 'name'];
+
+function oneOf(value: unknown, allowed: string[], fallback: string): string {
+  return typeof value === 'string' && allowed.includes(value) ? value : fallback;
+}
+
 export function loadSetup(validLevels: number[], validThemes: string[]): SavedSetup | null {
   const data = readJson(SETUP_KEY) as Partial<SavedSetup> | null;
   if (!data || typeof data !== 'object') return null;
@@ -53,7 +64,16 @@ export function loadSetup(validLevels: number[], validThemes: string[]): SavedSe
     const name = playerNames[i];
     return typeof name === 'string' && name.trim() ? name.slice(0, 15) : `Player ${i + 1}`;
   });
-  return { playerCount, playerNames: names, level, theme };
+  return {
+    playerCount,
+    playerNames: names,
+    level,
+    theme,
+    // Added later: older saves do not have these
+    soloMode: oneOf(data.soloMode, SOLO_MODES, 'free'),
+    cpuLevel: oneOf(data.cpuLevel, CPU_LEVELS, 'normal'),
+    matchStyle: oneOf(data.matchStyle, MATCH_STYLES, 'same'),
+  };
 }
 
 export function saveSetup(setup: SavedSetup): void {
@@ -66,9 +86,14 @@ function isRecord(value: unknown): value is BestRecord {
   return Number.isFinite(r.time) && Number.isFinite(r.moves) && r.time >= 0 && r.moves > 0;
 }
 
+// Kept in memory as well, so records still work for this visit when storage is blocked
+let bestCache: Record<string, BestRecord> | null = null;
+
 function readAllBest(): Record<string, BestRecord> {
+  if (bestCache) return bestCache;
   const data = readJson(BEST_KEY);
-  return data && typeof data === 'object' ? (data as Record<string, BestRecord>) : {};
+  bestCache = data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, BestRecord>) : {};
+  return bestCache;
 }
 
 /** Solo best for one board: a picture set at a card count. */
