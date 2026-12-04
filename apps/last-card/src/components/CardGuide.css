@@ -1,0 +1,53 @@
+.guide { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
+.guide h2 { margin: 0 0 6px; font-size: 1.900rem; font-weight: 800; letter-spacing: -0.015em; color: var(--paper); }
+.guide h3 { margin: 30px 0 6px; font-size: 1.250rem; }
+.guide__lead, .guide__note { margin: 0 0 14px; max-width: 46ch; color: var(--muted); }
+.guide__note { font-size: 0.95rem; }
+
+/* One turn, acted out */
+.demo { margin: 18px 0 0; padding: 16px 0 14px; border: 1.500px solid var(--line); border-radius: 20px; background: var(--panel); }
+.demo__stage { position: relative; width: 280px; height: 250px; margin: 0 auto; }
+.demo__deck, .demo__card { position: absolute; width: 58px; }
+.demo__deck { aspect-ratio: 100 / 144; filter: drop-shadow(0 3px 5px rgba(4, 4, 24, 0.55)); }
+.demo__deck svg { display: block; width: 100%; height: 100%; }
+.demo__deck.is-nudge { animation: demo-nudge 0.9s ease-in-out infinite; }
+.demo__card { top: 0; left: 0; transition: translate 0.55s cubic-bezier(0.3, 0.8, 0.3, 1) 0.4s, opacity 0.2s ease 0.4s; }
+.demo__card .card { --cw: 58px; }
+.demo__card.is-dim .card__art { opacity: 0.42; }
+.demo__card.is-hidden { opacity: 0; }
+/* Back to the first beat: put the cards back without flying them across the table. */
+.demo__stage[data-step='0'] .demo__card { transition: none; }
+.demo__tap { position: absolute; z-index: 9; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid var(--paper); background: rgba(251, 243, 224, 0.25); pointer-events: none; animation: demo-tap 0.75s ease-out both; }
+.demo__label { position: absolute; top: 98px; width: 58px; text-align: center; font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.demo__label--hand { top: 226px; left: 0; width: 100%; }
+.demo__text { min-height: 4.5em; margin: 10px auto 0; padding: 0 16px; max-width: 34ch; text-align: center; font-weight: 600; line-height: 1.4; }
+.demo__ctl { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; }
+.demo__btn { min-height: 44px; min-width: 92px; padding: 0 18px; }
+.demo__dots { display: flex; }
+.demo__dots button { position: relative; width: 28px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.demo__dots button::after { content: ''; position: absolute; inset: 17px 9px; border-radius: 50%; background: var(--line); transition: background 0.2s ease, scale 0.2s ease; }
+.demo__dots button.is-on::after { background: var(--gold); scale: 1.3; }
+@keyframes demo-tap {
+  0% { scale: 1.6; opacity: 0; }
+  35% { scale: 0.8; opacity: 1; }
+  100% { scale: 1.5; opacity: 0; }
+}
+@keyframes demo-nudge {
+  50% { translate: 0 -5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo__card { transition: none; }
+  .demo__tap { animation: none; opacity: 0.9; }
+  .demo__deck.is-nudge { animation: none; }
+  .demo__dots button::after { transition: none; }
+}
+
+/* The deck */
+.guide__suit { margin-bottom: 16px; }
+.guide__suitname { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: var(--display); font-weight: 800; font-size: 1.100rem; }
+.guide__row { display: flex; flex-wrap: wrap; gap: 7px; }
+.guide__row .card { --cw: clamp(44px, 13.200vw, 58px); }
+.guide__actions { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.guide__actions li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+.guide__actions p { margin: 0; color: var(--muted); }
+.guide__actions strong { display: block; font-family: var(--display); font-size: 1.100rem; color: var(--text); }

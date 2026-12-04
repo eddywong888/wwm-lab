@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { SavedHost } from '../net/host.ts'
 import { isValidCode, normalizeCode } from '../net/protocol.ts'
 import Card from './Card.tsx'
+import CardGuide from './CardGuide.tsx'
 import HowTo from './HowTo.tsx'
 import { IconHelp } from './Icons.tsx'
 import './Home.css'
@@ -105,6 +106,7 @@ export default function Home({ initialName, initialCode, saved, onCreate, onJoin
         <IconHelp />
         How to play
       </button>
+      <CardGuide />
       <HowTo open={help} onClose={() => setHelp(false)} />
     </div>
   )
