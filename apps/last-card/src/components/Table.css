@@ -393,7 +393,7 @@
 .lastfx small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 1.050rem; line-height: 1.1; }
 .lastfx strong { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 10vw, 3.4rem); line-height: 0.95; letter-spacing: -0.02em; white-space: nowrap; }
 /* An action card's stamp and this one can land together: keep them apart. */
-.fx + .lastfx { align-items: end; padding-bottom: 6px; }
+.lastfx.is-low { align-items: end; padding-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) {
   .lastfx p { animation: lc-fade 0.2s ease both; }
 }
