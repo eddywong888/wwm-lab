@@ -4,7 +4,6 @@ import { HAND_SIZES, MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
 import HowTo from './HowTo.tsx'
 import QrCode from './QrCode.tsx'
 import { IconBot, IconCheck, IconCopy, IconHelp, IconPlus, IconShare } from './Icons.tsx'
-import { getHideLift, setHideLift } from '../prefs.ts'
 import './Lobby.css'
 
 export interface HostControls {
@@ -23,7 +22,6 @@ interface Props {
 export default function Lobby({ view, host, onLeave }: Props) {
   const [copied, setCopied] = useState(false)
   const [help, setHelp] = useState(false)
-  const [hideLift, setHideLiftState] = useState(getHideLift)
   const link = `${location.origin}${location.pathname}?room=${view.roomCode}`
   const canShare = typeof navigator.share === 'function'
   const openSeats = MAX_PLAYERS - view.players.length
@@ -173,31 +171,6 @@ export default function Lobby({ view, host, onLeave }: Props) {
           <li>Everyone starts with {view.rules.handSize} cards.</li>
           <li>{view.rules.hints ? 'Cards you can play lift out of your hand.' : 'Cards you can play are not marked.'}</li>
         </ul>
-      )}
-
-      {view.rules.hints && (
-        <>
-          <h2 className="lobby__h" id="mine-h">
-            Just for you
-          </h2>
-          <div className="rules" role="group" aria-labelledby="mine-h">
-            <label className="rules__row">
-              <span>
-                Play without the lift
-                <small>Only on your screen. The other players keep theirs. You can change it during the game.</small>
-              </span>
-              <input
-                type="checkbox"
-                className="switch"
-                checked={hideLift}
-                onChange={(e) => {
-                  setHideLift(e.target.checked)
-                  setHideLiftState(e.target.checked)
-                }}
-              />
-            </label>
-          </div>
-        </>
       )}
 
       {host ? (
