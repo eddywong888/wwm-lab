@@ -16,6 +16,12 @@
   --amber-glow:  rgba(232,150,10,0.25);
   --amber-text:  #c47d00;
 
+  /* Poster palette: ink, paper, amber */
+  --ink:         #0a0a0a;
+  --paper:       #fafaf8;
+  --amber-deep:  #b36f00;
+  --font-display: 'Archivo', 'Arial Black', sans-serif;
+
   /* Text */
   --text-1:      #0a0a0a;
   --text-2:      #4a4a52;
@@ -37,7 +43,7 @@
   --s9: 7rem;
 
   /* Layout */
-  --max-w: 1080px;
+  --max-w: 1200px;
   --radius: 4px;
   --radius-lg: 8px;
 
@@ -61,11 +67,11 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background: var(--ink);
   color: var(--text-1);
   font-family: var(--font-sans);
   font-size: 1rem;
-  line-height: 1.65;
+  line-height: 1.5;
   min-height: 100dvh;
   overflow-x: hidden;
 }
@@ -90,6 +96,48 @@ button {
   max-width: var(--max-w);
   margin: 0 auto;
   padding: 0 var(--s5);
+}
+
+/* ── Shared pieces ── */
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.section-heading {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+.section-sub {
+  margin-top: var(--s4);
+  font-size: 1.125rem;
+  font-weight: 500;
+  max-width: 34rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+}
+.btn__icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
 }
 
 /* ── Utility ── */

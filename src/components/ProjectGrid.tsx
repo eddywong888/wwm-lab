@@ -13,15 +13,6 @@ interface Project {
 
 const PROJECTS: Project[] = [
   {
-    title: 'wwm-lab',
-    description: 'This site — personal lab for experiments, games, and ideas. Built with React + Vite, deployed on Cloudflare Pages.',
-    tags: ['meta', 'react', 'cloudflare'],
-    liveUrl: '#',
-    sourceUrl: 'https://github.com/eddywong888/wwm-lab',
-    previewImage: '/previews/wwm-lab.jpg?v=2',
-    status: 'live',
-  },
-  {
     title: 'Memory Card Match',
     description: 'A classic card matching game. Play solo or with up to 4 players. Features multiple difficulty levels, default country flags theme, custom image uploads (persisted via IndexedDB), and procedural sound effects.',
     tags: ['game', 'react', 'indexeddb', 'webaudio'],
@@ -60,6 +51,15 @@ const PROJECTS: Project[] = [
     status: 'live',
   },
   {
+    title: 'wwm-lab',
+    description: 'This site: a personal lab for experiments, games, and ideas. Built with React + Vite, deployed on Cloudflare Pages.',
+    tags: ['meta', 'react', 'cloudflare'],
+    liveUrl: '#',
+    sourceUrl: 'https://github.com/eddywong888/wwm-lab',
+    previewImage: '/previews/wwm-lab.jpg?v=2',
+    status: 'live',
+  },
+  {
     title: 'Experiment #1',
     description: 'Testing an idea around SEO + interactivity. Details soon.',
     tags: ['seo', 'experiment'],
@@ -85,21 +85,24 @@ const GithubIcon = () => (
   </svg>
 );
 
+// Live is the normal case, so only the exceptions get a label.
 function StatusBadge({ status }: { status: Project['status'] }) {
-  if (!status) return null;
-  const labels = { live: 'live', wip: 'in progress', soon: 'coming soon' };
-  return <span className={`project-card__status project-card__status--${status}`}>{labels[status]}</span>;
+  if (!status || status === 'live') return null;
+  const labels = { wip: 'In progress', soon: 'Coming soon' };
+  return <span className="project-card__status">{labels[status]}</span>;
 }
 
 function ProjectCard({ project }: { project: Project }) {
   const isSoon = project.status === 'soon';
   return (
     <article className={`project-card ${isSoon ? 'project-card--dim' : ''}`}>
-      {project.previewImage && (
-        <div className="project-card__preview">
-          <img src={project.previewImage} alt={`${project.title} thumbnail`} loading="lazy" />
-        </div>
-      )}
+      <div className="project-card__preview">
+        {project.previewImage ? (
+          <img src={project.previewImage} alt="" loading="lazy" width={1800} height={1125} />
+        ) : (
+          <span className="project-card__blank">Not built yet</span>
+        )}
+      </div>
       <header className="project-card__header">
         <h3 className="project-card__title">{project.title}</h3>
         <StatusBadge status={project.status} />
@@ -118,7 +121,7 @@ function ProjectCard({ project }: { project: Project }) {
           {project.liveUrl && (
             <a href={project.liveUrl} className="project-card__link project-card__link--main" target="_blank" rel="noopener noreferrer">
               <ExternalIcon />
-              <span>Live</span>
+              <span>Open</span>
             </a>
           )}
           {project.sourceUrl && (
@@ -144,9 +147,8 @@ export default function ProjectGrid() {
     <section id="projects" className="projects" aria-label="Lab Experiments">
       <div className="container">
         <header className="projects__header">
-          <span className="projects__eyebrow">// experiments</span>
-          <h2 className="projects__heading">Lab Experiments</h2>
-          <p className="projects__sub">Small things I build, ship, and learn from.</p>
+          <h2 className="section-heading">Lab experiments</h2>
+          <p className="section-sub">Small things I build, ship, and learn from.</p>
         </header>
 
         <div className="projects__grid">

@@ -1,205 +1,162 @@
-/* ─── Projects — Ink on Paper ─── */
+/* Projects: a wall of covers on paper */
 
 .projects {
-  padding: var(--s9) 0;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
+  padding: clamp(4rem, 10vw, 8rem) 0;
+  background: var(--paper);
+  color: var(--ink);
 }
+.projects :focus-visible { outline-color: var(--ink); }
 
 .projects__header {
-  margin-bottom: var(--s7);
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
 }
 
-.projects__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  color: var(--amber);
-  display: block;
-  margin-bottom: var(--s3);
-}
-
-.projects__heading {
-  font-family: var(--font-mono);
-  font-size: clamp(1.5rem, 3.5vw, 2.2rem);
-  font-weight: 700;
-  color: var(--text-1);
-  letter-spacing: -0.02em;
-  margin-bottom: var(--s3);
-}
-
-.projects__sub {
-  font-size: 0.95rem;
-  color: var(--text-2);
-  max-width: 400px;
-}
-
-/* ── Grid ── */
 .projects__grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  border: 1.5px solid rgba(0,0,0,0.12);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: rgba(0,0,0,0.07);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(3rem, 6vw, 5rem) clamp(1.75rem, 4vw, 3.5rem);
 }
 
-@media (max-width: 860px) {
-  .projects__grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 540px) {
-  .projects__grid { grid-template-columns: 1fr; }
+@media (max-width: 760px) {
+  .projects__grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ── Card ── */
 .project-card {
-  background: var(--surface);
-  padding: var(--s6);
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--s4);
-  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-  position: relative;
+  align-items: flex-start;
+  gap: var(--s3);
 }
 
-.project-card:hover {
-  background: var(--bg);
-  z-index: 1;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.10), 4px 4px 0 rgba(0,0,0,0.06);
-}
-
-.project-card--dim {
-  opacity: 0.5;
-}
-.project-card--dim:hover {
-  opacity: 0.75;
-}
-
+/* The cover: the whole card is one link, so the cover lifts when any part is hovered */
 .project-card__preview {
-  /* full-bleed against the card padding */
-  margin: calc(var(--s6) * -1) calc(var(--s6) * -1) 0;
+  width: 100%;
   aspect-ratio: 16 / 10;
+  margin-bottom: var(--s4);
+  border-radius: 12px;
   overflow: hidden;
-  border-bottom: 1px solid var(--border);
-  background: #14120e;
+  background: var(--ink);
+  box-shadow: 8px 9px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.project-card:hover .project-card__preview {
+  transform: translate(-3px, -3px);
+  box-shadow: 11px 12px 0 var(--ink);
 }
 
 .project-card__preview img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
   display: block;
-  transition: transform 0.35s ease;
 }
 
-.project-card:hover .project-card__preview img {
-  transform: scale(1.04);
+.project-card--dim .project-card__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 2px dashed rgba(10, 10, 10, 0.45);
+  box-shadow: none;
+}
+.project-card--dim:hover .project-card__preview { transform: none; box-shadow: none; }
+
+.project-card__blank {
+  font-weight: 500;
+  color: var(--text-2);
 }
 
 .project-card__header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--s3);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s3);
 }
 
 .project-card__title {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text-1);
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
 }
 
 .project-card__status {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 2px 7px;
-  border-radius: 100px;
-  border: 1px solid;
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border: 2px solid currentColor;
+  border-radius: 99px;
   white-space: nowrap;
-  flex-shrink: 0;
-}
-.project-card__status--live {
-  color: #16a34a;
-  border-color: rgba(22,163,74,0.3);
-  background: rgba(22,163,74,0.07);
-}
-.project-card__status--wip {
-  color: var(--amber);
-  border-color: var(--amber-glow);
-  background: var(--amber-dim);
-}
-.project-card__status--soon {
-  color: var(--text-3);
-  border-color: var(--border);
-  background: transparent;
 }
 
 .project-card__desc {
-  font-size: 0.875rem;
+  font-size: 1.0625rem;
   color: var(--text-2);
-  line-height: 1.6;
-  flex: 1;
+  max-width: 60ch;
 }
 
 .project-card__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s1);
+  gap: 6px;
 }
 
 .project-card__tag {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--text-2);
-  background: var(--bg-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 2px 8px;
-  letter-spacing: 0.04em;
+  border: 1.5px solid rgba(10, 10, 10, 0.25);
+  border-radius: 99px;
+  padding: 1px 10px;
 }
 
 .project-card__links {
   display: flex;
-  gap: var(--s3);
-  margin-top: auto;
-  padding-top: var(--s3);
-  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s2);
 }
 
 .project-card__link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.78rem;
-  color: var(--text-2);
-  transition: color 0.15s ease;
+  gap: 6px;
+  min-height: 2.5rem;
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  transition: background-color 0.12s ease;
 }
 .project-card__link svg {
-  width: 13px; height: 13px;
+  width: 14px; height: 14px;
   flex-shrink: 0;
 }
 .project-card__link:hover {
-  color: var(--text-1);
+  background: rgba(10, 10, 10, 0.08);
 }
 
 .project-card__link--main {
   position: static;
+  background: var(--ink);
+  color: var(--paper);
+}
+.project-card__link--main:hover {
+  background: #2a2a2a;
 }
 
+/* The main link covers the whole card; the other links stay clickable above it */
 .project-card__link--main::after {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 1;
 }
 

@@ -3,13 +3,13 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-3);
 }
 
 .visitor-count__dot {
-  width: 5px; height: 5px;
+  width: 7px; height: 7px;
   border-radius: 50%;
   background: var(--text-3);
   flex-shrink: 0;

@@ -17,15 +17,13 @@ export default function App() {
       <footer className="site-footer">
         <div className="container site-footer__inner">
           <div className="site-footer__left">
-            <span className="site-footer__name">
-              <span className="site-footer__mono">ew</span> Eddy Wong
-            </span>
+            <span className="site-footer__name">wwm lab</span>
             <VisitorCount />
           </div>
           <div className="site-footer__right">
             <SocialLinks />
             <span className="site-footer__copy">
-              © {new Date().getFullYear()} — Built with curiosity
+              © {new Date().getFullYear()} Eddy Wong
             </span>
           </div>
         </div>

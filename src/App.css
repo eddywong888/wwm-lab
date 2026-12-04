@@ -1,8 +1,12 @@
-/* ─── Site Footer — Ink on Paper ─── */
+/* Footer: back to ink */
 .site-footer {
-  border-top: 1px solid var(--border);
-  padding: var(--s5) 0;
-  background: var(--bg);
+  padding: var(--s6) 0;
+  background: var(--ink);
+  color: var(--paper);
+  /* the shared footer pieces read their colours from these */
+  --text-1: var(--paper);
+  --text-2: #c9c9c4;
+  --text-3: #a3a39d;
 }
 
 .site-footer__inner {
@@ -13,39 +17,23 @@
   flex-wrap: wrap;
 }
 
-.site-footer__left {
-  display: flex;
-  align-items: center;
-  gap: var(--s5);
-}
-
-.site-footer__name {
-  font-size: 0.85rem;
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-}
-
-.site-footer__mono {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-1);
-  background: var(--bg-1);
-  border: 1.5px solid var(--border-2);
-  border-radius: var(--radius);
-  padding: 1px 7px;
-}
-
+.site-footer__left,
 .site-footer__right {
   display: flex;
   align-items: center;
   gap: var(--s5);
 }
 
+.site-footer__name {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
 .site-footer__copy {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.9rem;
   color: var(--text-3);
   white-space: nowrap;
 }
