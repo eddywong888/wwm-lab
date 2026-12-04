@@ -1,18 +1,22 @@
 import Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
-import type { Action, GameState, PlayerView } from '../game/types.ts'
+import type { Action, GameState, HouseRules, PlayerView } from '../game/types.ts'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
 import {
   addPlayer,
   applyAction,
   createLobby,
+  normalizeRules,
   removePlayer,
   setConnected,
+  setRules,
   startRound,
 } from '../game/rules.ts'
 import { chooseBotAction } from '../game/bot.ts'
 import { toView } from '../game/view.ts'
 import type { HostMessage, RejectReason } from './protocol.ts'
+import { isReaction, ReactionFeed } from './reactions.ts'
+import type { Reaction } from './reactions.ts'
 import {
   generateCode,
   hostPeerId,
@@ -32,6 +36,8 @@ const BOT_CATCH_MS = 2500
 const CATCH_WINDOW_MS = 3000
 /** Chance that a bot forgets to say "Last card". */
 const BOT_FORGET = 0.15
+/** A player's reactions closer together than this are dropped. */
+const REACT_GAP_MS = 700
 const ID_RETRY_MS = 2000
 const ID_RETRY_MAX = 6
 const BOT_NAMES = ['Mei', 'Arjun', 'Sofia', 'Kenji', 'Zara', 'Omar', 'Lena', 'Ravi']
@@ -44,6 +50,7 @@ export interface HostSnapshot {
   error: string | null
   state: GameState
   view: PlayerView
+  reactions: Reaction[]
 }
 
 export interface SavedHost {
@@ -70,6 +77,8 @@ export class HostRoom {
   private readonly conns = new Map<string, DataConnection>()
   private readonly connPlayer = new Map<DataConnection, string>()
   private readonly listeners = new Set<() => void>()
+  private readonly feed = new ReactionFeed(() => this.commit())
+  private readonly lastReact = new Map<string, number>()
   private snapshot: HostSnapshot
 
   constructor(hostName: string, resume?: SavedHost) {
@@ -78,6 +87,7 @@ export class HostRoom {
       this.hostPlayerId = resume.hostPlayerId
       this.resumed = true
       let s = structuredClone(resume.state)
+      s.rules = normalizeRules(s.rules) // saves from before house rules existed
       // Guests must re-attach with hello; until then they are offline.
       for (const p of s.players) {
         if (!p.isBot && p.id !== this.hostPlayerId) s = setConnected(s, p.id, false)
@@ -147,6 +157,14 @@ export class HostRoom {
     this.setState(next)
   }
 
+  setRules(rules: HouseRules): void {
+    this.setState(setRules(this.state, rules))
+  }
+
+  react(emoji: string): void {
+    this.reactFor(this.hostPlayerId, emoji)
+  }
+
   start(): void {
     if (this.state.phase !== 'lobby' || this.state.players.length < MIN_PLAYERS) return
     this.setState(startRound(this.state, Math.random))
@@ -166,6 +184,7 @@ export class HostRoom {
     this.destroyed = true
     this.clearTimer()
     if (this.retryTimer) clearTimeout(this.retryTimer)
+    this.feed.clear()
     for (const c of this.conns.values()) {
       try {
         c.close()
@@ -194,10 +213,23 @@ export class HostRoom {
       error: this.error,
       state: this.state,
       view: toView(this.state, this.hostPlayerId, { roomCode: this.code, hostPlayerId: this.hostPlayerId }),
+      reactions: this.feed.list,
     }
   }
 
+  /** Shows a reaction on every device. Unknown emoji and bursts from one player are dropped. */
+  private reactFor(playerId: string, emoji: string): void {
+    if (this.destroyed || !isReaction(emoji)) return
+    if (!this.state.players.some((p) => p.id === playerId)) return
+    const now = Date.now()
+    if (now - (this.lastReact.get(playerId) ?? 0) < REACT_GAP_MS) return
+    this.lastReact.set(playerId, now)
+    for (const conn of this.conns.values()) this.send(conn, { t: 'react', playerId, emoji })
+    this.feed.add(playerId, emoji)
+  }
+
   private commit(): void {
+    if (this.destroyed) return
     this.snapshot = this.buildSnapshot()
     for (const l of [...this.listeners]) l()
   }
@@ -387,6 +419,8 @@ export class HostRoom {
     if (!pid || this.conns.get(pid) !== conn) return
     if (msg.t === 'action') {
       this.applyFor(pid, msg.action)
+    } else if (msg.t === 'react') {
+      this.reactFor(pid, msg.emoji)
     } else if (msg.t === 'leave') {
       this.detach(conn)
       if (this.state.phase === 'playing') this.setState(setConnected(this.state, pid, false))

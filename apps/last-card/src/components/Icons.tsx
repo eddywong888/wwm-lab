@@ -97,3 +97,9 @@ export function IconFlow({ reverse }: { reverse: boolean }) {
     </svg>
   )
 }
+export const IconSmile = (p: P) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.500" />
+    <path d="M8.500 13.500a4 4 0 0 0 7 0M9 9.500v.500M15 9.500v.500" />
+  </Icon>
+)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { PlayerView } from '../game/types.ts'
-import { MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
+import type { HouseRules, PlayerView } from '../game/types.ts'
+import { HAND_SIZES, MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
 import HowTo from './HowTo.tsx'
 import QrCode from './QrCode.tsx'
 import { IconBot, IconCheck, IconCopy, IconHelp, IconPlus, IconShare } from './Icons.tsx'
@@ -10,6 +10,7 @@ export interface HostControls {
   addBot: () => void
   removePlayer: (id: string) => void
   start: () => void
+  setRules: (rules: HouseRules) => void
 }
 
 interface Props {
@@ -102,6 +103,59 @@ export default function Lobby({ view, host, onLeave }: Props) {
         )}
       </ul>
 
+      <h2 className="lobby__h" id="rules-h">
+        House rules {!host && <span>Set by the host</span>}
+      </h2>
+      {host ? (
+        <div className="rules" role="group" aria-labelledby="rules-h">
+          <label className="rules__row">
+            <span>
+              Stack +2 cards
+              <small>Answer a +2 with your own and pass the total on.</small>
+            </span>
+            <input
+              type="checkbox"
+              className="switch"
+              checked={view.rules.stacking}
+              onChange={(e) => host.setRules({ ...view.rules, stacking: e.target.checked })}
+            />
+          </label>
+          <label className="rules__row">
+            <span>
+              Draw until a card fits
+              <small>When nothing fits, keep drawing instead of taking just one.</small>
+            </span>
+            <input
+              type="checkbox"
+              className="switch"
+              checked={view.rules.drawToMatch}
+              onChange={(e) => host.setRules({ ...view.rules, drawToMatch: e.target.checked })}
+            />
+          </label>
+          <div className="rules__row">
+            <span id="rules-hand">Cards to start with</span>
+            <div className="seg" role="group" aria-labelledby="rules-hand">
+              {HAND_SIZES.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={view.rules.handSize === n}
+                  onClick={() => host.setRules({ ...view.rules, handSize: n })}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <ul className="rules rules--read">
+          <li>{view.rules.stacking ? 'A +2 can be answered with another +2.' : 'A +2 cannot be answered. You draw 2.'}</li>
+          <li>{view.rules.drawToMatch ? 'When nothing fits, you draw until a card fits.' : 'When nothing fits, you draw one card.'}</li>
+          <li>Everyone starts with {view.rules.handSize} cards.</li>
+        </ul>
+      )}
+
       {host ? (
         <div className="lobby__actions">
           <button type="button" className="btn btn--primary" onClick={host.start} disabled={view.players.length < MIN_PLAYERS}>
@@ -121,7 +175,7 @@ export default function Lobby({ view, host, onLeave }: Props) {
           Leave room
         </button>
       </div>
-      <HowTo open={help} onClose={() => setHelp(false)} />
+      <HowTo open={help} onClose={() => setHelp(false)} rules={view.rules} />
     </div>
   )
 }

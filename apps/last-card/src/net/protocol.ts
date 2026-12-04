@@ -1,5 +1,7 @@
 import type { Action, PlayerView, Suit } from '../game/types.ts'
 import { isSuit } from '../game/deck.ts'
+import { normalizeRules } from '../game/rules.ts'
+import { isReaction } from './reactions.ts'
 
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 export const PEER_PREFIX = 'wwmlab-lastcard-'
@@ -10,10 +12,12 @@ export type GuestMessage =
   | { t: 'hello'; playerId: string; name: string }
   | { t: 'action'; action: Action }
   | { t: 'leave' }
+  | { t: 'react'; emoji: string }
 
 export type HostMessage =
   | { t: 'state'; view: PlayerView }
   | { t: 'reject'; reason: RejectReason }
+  | { t: 'react'; playerId: string; emoji: string }
 
 export function generateCode(rand: () => number = Math.random): string {
   let s = ''
@@ -79,6 +83,7 @@ export function parseAction(x: unknown): Action | null {
 export function parseGuestMessage(x: unknown): GuestMessage | null {
   if (!isRecord(x) || typeof x.t !== 'string') return null
   if (x.t === 'leave') return { t: 'leave' }
+  if (x.t === 'react') return isReaction(x.emoji) ? { t: 'react', emoji: x.emoji } : null
   if (x.t === 'hello') {
     if (typeof x.playerId !== 'string' || !PLAYER_ID_RE.test(x.playerId)) return null
     const name = sanitizeName(x.name)
@@ -94,9 +99,16 @@ export function parseGuestMessage(x: unknown): GuestMessage | null {
 
 export function parseHostMessage(x: unknown): HostMessage | null {
   if (!isRecord(x)) return null
-  if (x.t === 'state' && isRecord(x.view)) return { t: 'state', view: x.view as unknown as PlayerView }
+  if (x.t === 'state' && isRecord(x.view)) {
+    // A host still running an older version of the page sends no house rules; fill in the defaults.
+    const view = { ...x.view, rules: normalizeRules(x.view.rules) } as unknown as PlayerView
+    return { t: 'state', view }
+  }
   if (x.t === 'reject' && (x.reason === 'full' || x.reason === 'in-progress' || x.reason === 'bad-request')) {
     return { t: 'reject', reason: x.reason }
+  }
+  if (x.t === 'react' && typeof x.playerId === 'string' && x.playerId.length <= 40 && isReaction(x.emoji)) {
+    return { t: 'react', playerId: x.playerId, emoji: x.emoji }
   }
   return null
 }

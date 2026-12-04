@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run test:rules -- 400 && tsc && vite build",
     "preview": "vite preview",
-    "test:rules": "node scripts/simulate.ts"
+    "test:rules": "tsc -p tsconfig.rules.json && node .rules-test/scripts/simulate.js"
   },
   "dependencies": {
     "peerjs": "^1.5.5",

@@ -28,7 +28,10 @@ function HostSession({ room, onLeave }: { room: HostRoom; onLeave: () => void })
           removePlayer: (id) => room.removePlayer(id),
           start: () => room.start(),
           nextRound: () => room.nextRound(),
+          setRules: (r) => room.setRules(r),
         }}
+        reactions={snap.reactions}
+        onReact={(e) => room.react(e)}
         onAction={(a) => room.act(a)}
         onLeave={onLeave}
       />
@@ -94,7 +97,14 @@ function GuestSession({ room, onLeave }: { room: GuestRoom; onLeave: () => void 
           Reconnecting…
         </div>
       )}
-      <Room view={snap.view} host={null} onAction={(a) => room.act(a)} onLeave={onLeave} />
+      <Room
+        view={snap.view}
+        host={null}
+        reactions={snap.reactions}
+        onReact={(e) => room.react(e)}
+        onAction={(a) => room.act(a)}
+        onLeave={onLeave}
+      />
     </>
   )
 }

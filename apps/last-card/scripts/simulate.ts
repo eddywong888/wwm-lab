@@ -1,7 +1,9 @@
-// Rules simulation + assertions. Run: node scripts/simulate.ts (from apps/last-card)
-import type { Action, Card, GameState } from '../src/game/types.ts'
+// Rules simulation + assertions. Run: npm run test:rules (from apps/last-card).
+// Optional argument: number of games (default 3600). The build runs a shorter gate: npm run test:rules -- 400
+import type { Action, Card, GameState, HouseRules } from '../src/game/types.ts'
+import { DEFAULT_RULES, HAND_SIZES } from '../src/game/types.ts'
 import { buildDeck } from '../src/game/deck.ts'
-import { addPlayer, applyAction, createLobby, startRound } from '../src/game/rules.ts'
+import { addPlayer, applyAction, createLobby, normalizeRules, setRules, startRound } from '../src/game/rules.ts'
 import { chooseBotAction } from '../src/game/bot.ts'
 import { toView } from '../src/game/view.ts'
 
@@ -25,10 +27,10 @@ function check(cond: boolean, msg: string): void {
   }
 }
 
-function newGame(n: number, rng: () => number): GameState {
+function newGame(n: number, rng: () => number, rules: HouseRules = DEFAULT_RULES): GameState {
   let s = createLobby()
   for (let i = 0; i < n; i++) s = addPlayer(s, `p${i}`, `P${i}`, true)
-  return startRound(s, rng)
+  return startRound(setRules(s, rules), rng)
 }
 
 function totalIds(s: GameState): string[] {
@@ -81,11 +83,15 @@ let games = 0
 let totalActions = 0
 let maxActions = 0
 let catches = 0
-for (let g = 0; g < 3600; g++) {
+const GAMES = Math.max(60, Math.floor(Number(process.argv[2])) || 3600)
+for (let g = 0; g < GAMES; g++) {
   const n = 2 + (g % 5)
   const rng = mulberry32(1000 + g)
-  let s = newGame(n, rng)
+  // Every combination of house rules gets played.
+  const rules: HouseRules = { stacking: g % 2 === 0, drawToMatch: g % 3 === 0, handSize: HAND_SIZES[g % 7 % 3] }
+  let s = newGame(n, rng, rules)
   invariants(s, `g${g} start`)
+  check(s.players.every((p) => p.hand.length === rules.handSize), `g${g}: dealt ${rules.handSize}`)
   let actions = 0
   while (s.phase === 'playing' && actions < 5000) {
     // Sometimes another player catches someone who forgot to say "Last card".
@@ -108,6 +114,12 @@ for (let g = 0; g < 3600; g++) {
     const r = applyAction(s, pid, act, rng)
     check(!r.error, `g${g} bot action rejected: ${r.error} ${JSON.stringify(act)}`)
     if (r.error) break
+    if (!rules.stacking && act.type === 'play') check(s.pendingDraw === 0, `g${g}: played onto a +2 with stacking off`)
+    if (rules.drawToMatch && act.type === 'draw' && s.pendingDraw === 0) {
+      const d = r.state
+      const last = d.players[d.turn].hand.find((x) => x.id === d.drawnCardId)
+      check(!last || d.deck.length + d.discard.length === 1 || toView(d, pid, { roomCode: 'ABCD', hostPlayerId: 'p0' }).hand.some((h) => h.playable), `g${g}: draw-to-match stopped on an unplayable card with cards left`)
+    }
     s = r.state
     if (act.type === 'call') check(s.turn === before && s.players[s.turn].id === beforeId, `g${g}: call moved the turn`)
     actions += 1
@@ -119,7 +131,7 @@ for (let g = 0; g < 3600; g++) {
   maxActions = Math.max(maxActions, actions)
 }
 console.log(`simulated ${games} games, ${totalActions} actions, longest ${maxActions}, ${catches} catches`)
-check(catches > 100, 'simulation exercised catches')
+check(catches > GAMES / 40, 'simulation exercised catches')
 
 // ---------- unit assertions ----------
 const rng = mulberry32(42)
@@ -278,6 +290,40 @@ const rng = mulberry32(42)
   check(forbidden.every((x) => !json.includes(`"${x.id}"`) || mine.has(x.id)), 'view leaks no foreign card ids')
   check(!('deck' in v) && v.deckCount === s.deck.length, 'view exposes only deck count')
   check(v.hand.length === 7 && !v.youAreHost, 'view hand ok')
+}
+
+{
+  // house rules
+  check(normalizeRules(undefined).handSize === 7 && normalizeRules({ handSize: 9, stacking: 'x' }).stacking === true, 'bad rules fall back to defaults')
+  const lobby = addPlayer(addPlayer(createLobby(), 'p0', 'P0', false), 'p1', 'P1', false)
+  const ten = startRound(setRules(lobby, { stacking: false, drawToMatch: true, handSize: 10 }), mulberry32(3))
+  check(ten.players.every((p) => p.hand.length === 10), 'hand size 10 dealt')
+  check(setRules(ten, DEFAULT_RULES) === ten, 'rules locked during a round')
+
+  // stacking off: a +2 cannot be answered
+  let s = fixture([[c('sun', 'plus2'), c('sun', 7), c('sun', 6)], [c('moon', 'plus2'), c('moon', 1)], filler(3)], c('sun', 3), filler(20))
+  s.rules = { ...DEFAULT_RULES, stacking: false }
+  s = must(s, 'p0', { type: 'play', cardId: s.players[0].hand[0].id }, rng)
+  check(!!applyAction(s, 'p1', { type: 'play', cardId: s.players[1].hand[0].id }, rng).error, 'stacking off: +2 on +2 rejected')
+  s = must(s, 'p1', { type: 'draw' }, rng)
+  check(s.players[1].hand.length === 4 && s.turn === 2 && s.pendingDraw === 0, 'stacking off: draw 2 and lose the turn')
+
+  // draw until a card fits: skips two misfits, stops on the first card that fits
+  const fit = c('sun', 8)
+  let d = fixture([[c('moon', 4)], filler(3)], c('sun', 3), [c('star', 1), fit, c('wave', 5), c('star', 6)])
+  d.rules = { ...DEFAULT_RULES, drawToMatch: true }
+  d = must(d, 'p0', { type: 'draw' }, rng)
+  check(d.players[0].hand.length === 4 && d.drawnCardId === fit.id && d.deck.length === 1, 'draw-to-match stops on the first card that fits')
+  check(!!applyAction(d, 'p0', { type: 'draw' }, rng).error, 'draw-to-match: one draw action per turn')
+  d = must(d, 'p0', { type: 'play', cardId: fit.id }, rng)
+  check(d.turn === 1, 'draw-to-match: drawn card played')
+  // nothing in the deck fits: takes everything, then may pass
+  let e = fixture([[c('moon', 4)], filler(3)], c('sun', 3), [c('star', 1), c('wave', 5)])
+  e.rules = { ...DEFAULT_RULES, drawToMatch: true }
+  e = must(e, 'p0', { type: 'draw' }, rng)
+  check(e.players[0].hand.length === 3 && e.deck.length === 0, 'draw-to-match empties the deck when nothing fits')
+  e = must(e, 'p0', { type: 'pass' }, rng)
+  check(e.turn === 1, 'draw-to-match: pass after an empty deck')
 }
 
 if (failures > 0) {

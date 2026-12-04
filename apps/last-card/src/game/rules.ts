@@ -1,5 +1,5 @@
-import type { Action, Card, GameState, PlayerState, Suit } from './types.ts'
-import { HAND_SIZE, MAX_PLAYERS, MIN_PLAYERS } from './types.ts'
+import type { Action, Card, GameState, HouseRules, PlayerState, Suit } from './types.ts'
+import { DEFAULT_RULES, HAND_SIZES, MAX_PLAYERS, MIN_PLAYERS } from './types.ts'
 import { buildDeck, isNumberRank, isSuit, shuffle } from './deck.ts'
 
 const LOG_CAP = 60
@@ -7,6 +7,7 @@ const LOG_CAP = 60
 export function createLobby(): GameState {
   return {
     phase: 'lobby',
+    rules: { ...DEFAULT_RULES },
     players: [],
     deck: [],
     discard: [],
@@ -66,6 +67,29 @@ export function setConnected(state: GameState, id: string, connected: boolean): 
   return bump(next)
 }
 
+/** Turns anything (an old save, a bad message) into a valid set of house rules. */
+export function normalizeRules(x: unknown): HouseRules {
+  const r = (typeof x === 'object' && x !== null ? x : {}) as Partial<Record<keyof HouseRules, unknown>>
+  return {
+    stacking: typeof r.stacking === 'boolean' ? r.stacking : DEFAULT_RULES.stacking,
+    drawToMatch: typeof r.drawToMatch === 'boolean' ? r.drawToMatch : DEFAULT_RULES.drawToMatch,
+    handSize: HAND_SIZES.find((n) => n === r.handSize) ?? DEFAULT_RULES.handSize,
+  }
+}
+
+/** House rules can change in the lobby or between rounds, never mid-round. */
+export function setRules(state: GameState, rules: HouseRules): GameState {
+  if (state.phase === 'playing') return state
+  const clean = normalizeRules(rules)
+  const cur = state.rules
+  if (cur.stacking === clean.stacking && cur.drawToMatch === clean.drawToMatch && cur.handSize === clean.handSize) {
+    return state
+  }
+  const next = structuredClone(state)
+  next.rules = clean
+  return bump(next)
+}
+
 export function startRound(state: GameState, rng: () => number): GameState {
   if (state.phase === 'playing') return state
   const n = state.players.length
@@ -74,7 +98,7 @@ export function startRound(state: GameState, rng: () => number): GameState {
   next.round += 1
   let deck = shuffle(buildDeck(), rng)
   for (const p of next.players) p.hand = []
-  for (let i = 0; i < HAND_SIZE; i++) {
+  for (let i = 0; i < next.rules.handSize; i++) {
     for (const p of next.players) p.hand.push(deck.pop() as Card)
   }
   let flipped = deck.pop() as Card
@@ -107,7 +131,7 @@ export function topDiscard(state: GameState): Card | null {
 export function isPlayable(state: GameState, card: Card): boolean {
   if (state.phase !== 'playing') return false
   if (state.hasDrawn && card.id !== state.drawnCardId) return false
-  if (state.pendingDraw > 0) return card.rank === 'plus2'
+  if (state.pendingDraw > 0) return state.rules.stacking && card.rank === 'plus2'
   if (card.suit === null) return true
   if (card.suit === state.activeSuit) return true
   const top = topDiscard(state)
@@ -258,10 +282,17 @@ export function applyAction(
       s.pendingDraw = 0
       endTurn(s, 1)
     } else {
-      const got = drawInto(s, me, 1, rng)
+      // Draw one card, or with the "draw until a card fits" rule keep going until one can be played.
+      const got: Card[] = []
+      for (;;) {
+        const [card] = drawInto(s, me, 1, rng)
+        if (!card) break
+        got.push(card)
+        if (!s.rules.drawToMatch || isPlayable(s, card)) break
+      }
       s.hasDrawn = true
-      s.drawnCardId = got.length ? got[0].id : null
-      s.log.push(`${me.name} draws a card`)
+      s.drawnCardId = got.length ? got[got.length - 1].id : null
+      s.log.push(got.length > 1 ? `${me.name} draws ${got.length} cards` : `${me.name} draws a card`)
     }
     return { state: bump(s) }
   }

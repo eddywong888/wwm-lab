@@ -11,6 +11,7 @@ An original multiplayer shedding card game for 2 to 6 players. Everyone plays on
 - Cannot or will not play: draw 1, then play only that card (if legal) or pass.
 - First to empty their hand wins the round (+1 win). Wins persist across rounds; the starting seat rotates each round. 
 - Last card: say it (the `call` action) on your turn before playing down to one card. If you forget, any other player may `catch` you until the next player acts, and you draw 2. You can still call late if nobody has caught you. Bots catch people after 2.5 seconds and forget to call 15% of the time.
+- House rules, set by the host in the lobby: `+2` stacking on or off (off: you just draw 2), draw one card or draw until a card fits, and a starting hand of 5, 7 or 10. The defaults are the rules above.
 
 ## How multiplayer works
 
@@ -27,7 +28,7 @@ Guests keep a per-room player id in `localStorage`, so a refresh or dropped conn
 ## Layout
 
 - `src/game/`: pure rules engine (no React, DOM or PeerJS). Runs directly under Node.
-- `src/net/`: PeerJS host and guest rooms, message protocol and validators.
+- `src/net/`: PeerJS host and guest rooms, message protocol and validators, quick reactions.
 - `src/components/`: React UI.
 - `scripts/simulate.ts`: bot-only simulation and rule assertions.
 
@@ -36,7 +37,11 @@ Guests keep a per-room player id in `localStorage`, so a refresh or dropped conn
 ```bash
 npm run dev          # from the repo root: http://localhost:5173/apps/last-card/
 npm run build        # from apps/last-card via the root: npm run build --prefix apps/last-card
-npm run test:rules   # from apps/last-card: node scripts/simulate.ts
+npm run test:rules   # from apps/last-card: compiles the rules engine and runs scripts/simulate.ts
 ```
+
+`npm run build` runs the rules test first, so a broken rule fails the build (and the deploy) instead of going live. The build runs a short version (400 games, a few seconds); `npm run test:rules` runs all 3,600. The test is compiled with `tsc` into `.rules-test/` (see `tsconfig.rules.json`), so it does not depend on Node being able to run TypeScript directly.
+
+Quick reactions (six emoji) are relayed by the host and shown over a player's seat for a moment. They are not part of the game state; the host drops unknown emoji and bursts from one player.
 
 Dependencies are installed at the repo root only.

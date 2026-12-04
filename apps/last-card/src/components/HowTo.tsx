@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import type { Rank, Suit } from '../game/types.ts'
+import type { HouseRules, Rank, Suit } from '../game/types.ts'
+import { DEFAULT_RULES } from '../game/types.ts'
 import Card from './Card.tsx'
 import { IconClose } from './Icons.tsx'
 import './HowTo.css'
@@ -20,9 +21,13 @@ const SPECIALS: Array<{ suit: Suit | null; rank: Rank; name: string; text: strin
 interface Props {
   open: boolean
   onClose: () => void
+  /** The room's house rules, so the guide describes the game being played. Defaults outside a room. */
+  rules?: HouseRules
 }
 
-export default function HowTo({ open, onClose }: Props) {
+const PLUS2_NO_STACK = 'The next player draws 2 and misses their turn. In this room a Plus 2 cannot be answered with another.'
+
+export default function HowTo({ open, onClose, rules = DEFAULT_RULES }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -71,7 +76,11 @@ export default function HowTo({ open, onClose }: Props) {
           </p>
         </div>
         <ul className="howto__list">
-          <li>Nothing fits? Tap the draw pile to take 1 card. You may play that card straight away if it fits, or pass.</li>
+          <li>
+            {rules.drawToMatch
+              ? 'Nothing fits? Tap the draw pile. In this room you keep drawing until a card fits. You may play that card straight away, or pass.'
+              : 'Nothing fits? Tap the draw pile to take 1 card. You may play that card straight away if it fits, or pass.'}
+          </li>
           <li>After a Wild or Storm, the suit shown beside the pile is the one to match.</li>
         </ul>
 
@@ -90,16 +99,23 @@ export default function HowTo({ open, onClose }: Props) {
               <Card card={{ suit: s.suit, rank: s.rank }} size="mini" />
               <p>
                 <strong>{s.name}</strong>
-                {s.text}
+                {s.rank === 'plus2' && !rules.stacking ? PLUS2_NO_STACK : s.text}
               </p>
             </li>
           ))}
         </ul>
 
+        <h3>House rules</h3>
+        <p>
+          Before the first round the host can change three things in the room: whether a Plus 2 can be answered with
+          another Plus 2, whether you draw one card or keep drawing until a card fits, and whether everyone starts
+          with 5, 7 or 10 cards. Everyone sees the choices in the room before the game starts.
+        </p>
+
         <h3>Winning</h3>
         <p>
           The first player with no cards wins the round. Wins are counted across rounds, and the host starts the next
-          one.
+          one. Tap the smiley at the top of the table to send everyone a quick reaction.
         </p>
 
         <button type="button" className="btn btn--primary howto__done" onClick={onClose}>

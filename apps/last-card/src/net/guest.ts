@@ -2,6 +2,8 @@ import Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
 import type { Action, PlayerView } from '../game/types.ts'
 import type { RejectReason } from './protocol.ts'
+import { ReactionFeed } from './reactions.ts'
+import type { Reaction } from './reactions.ts'
 import {
   hostPeerId,
   parseHostMessage,
@@ -18,6 +20,7 @@ export interface GuestSnapshot {
   status: GuestStatus
   rejectReason: RejectReason | null
   view: PlayerView | null
+  reactions: Reaction[]
 }
 
 const RETRY_MS = 2000
@@ -37,6 +40,7 @@ export class GuestRoom {
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private destroyed = false
   private readonly listeners = new Set<() => void>()
+  private readonly feed = new ReactionFeed(() => this.commit())
   private snapshot: GuestSnapshot
 
   constructor(code: string, name: string) {
@@ -67,6 +71,10 @@ export class GuestRoom {
     this.sendRaw({ t: 'action', action })
   }
 
+  react(emoji: string): void {
+    this.sendRaw({ t: 'react', emoji })
+  }
+
   leave(): void {
     this.sendRaw({ t: 'leave' })
     safeStorageRemove('wwmlab-lastcard-pid-' + this.code)
@@ -78,6 +86,7 @@ export class GuestRoom {
     if (this.destroyed) return
     this.destroyed = true
     if (this.retryTimer) clearTimeout(this.retryTimer)
+    this.feed.clear()
     try {
       this.conn?.close()
     } catch {
@@ -94,10 +103,17 @@ export class GuestRoom {
   }
 
   private buildSnapshot(): GuestSnapshot {
-    return { code: this.code, status: this.status, rejectReason: this.rejectReason, view: this.view }
+    return {
+      code: this.code,
+      status: this.status,
+      rejectReason: this.rejectReason,
+      view: this.view,
+      reactions: this.feed.list,
+    }
   }
 
   private commit(): void {
+    if (this.destroyed) return
     this.snapshot = this.buildSnapshot()
     for (const l of [...this.listeners]) l()
   }
@@ -174,6 +190,8 @@ export class GuestRoom {
         this.view = msg.view
         this.status = 'connected'
         this.commit()
+      } else if (msg.t === 'react') {
+        this.feed.add(msg.playerId, msg.emoji)
       } else {
         this.stopRetry()
         this.rejectReason = msg.reason

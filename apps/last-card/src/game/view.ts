@@ -17,6 +17,7 @@ export function toView(state: GameState, playerId: string, meta: ViewMeta): Play
     youId: playerId,
     youAreHost: playerId === meta.hostPlayerId,
     phase: state.phase,
+    rules: state.rules,
     players: state.players.map((p) => ({
       id: p.id,
       name: p.name,

@@ -18,10 +18,21 @@ export interface PlayerState {
   wins: number
 }
 
+/** Rules the host can change in the lobby. */
+export interface HouseRules {
+  /** A +2 can be answered with another +2, passing the growing total on. */
+  stacking: boolean
+  /** When nothing fits, keep drawing until a card does (instead of drawing one). */
+  drawToMatch: boolean
+  handSize: HandSize
+}
+export type HandSize = 5 | 7 | 10
+
 export type Phase = 'lobby' | 'playing' | 'roundOver'
 
 export interface GameState {
   phase: Phase
+  rules: HouseRules
   players: PlayerState[]
   /** Draw pile; the top of the pile is the END of the array. */
   deck: Card[]
@@ -72,6 +83,7 @@ export interface PlayerView {
   youId: string
   youAreHost: boolean
   phase: Phase
+  rules: HouseRules
   /** All seats in seat order (includes you); hands are reduced to counts. */
   players: PublicPlayer[]
   hand: ViewCard[]
@@ -97,4 +109,5 @@ export interface PlayerView {
 export const SUITS: readonly Suit[] = ['sun', 'moon', 'star', 'wave']
 export const MAX_PLAYERS = 6
 export const MIN_PLAYERS = 2
-export const HAND_SIZE = 7
+export const HAND_SIZES: readonly HandSize[] = [5, 7, 10]
+export const DEFAULT_RULES: HouseRules = { stacking: true, drawToMatch: false, handSize: 7 }

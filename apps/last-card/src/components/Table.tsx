@@ -6,12 +6,16 @@ import { isMuted, setMuted, sfx, unlockAudio } from '../sound.ts'
 import Card, { CardBack } from './Card.tsx'
 import SuitIcon from './SuitIcon.tsx'
 import HowTo from './HowTo.tsx'
-import { IconBot, IconFlow, IconHelp, IconLeave, IconSound } from './Icons.tsx'
+import { IconBot, IconFlow, IconHelp, IconLeave, IconSmile, IconSound } from './Icons.tsx'
 import { useWakeLock } from '../useWakeLock.ts'
+import { REACTIONS } from '../net/reactions.ts'
+import type { Reaction } from '../net/reactions.ts'
 import './Table.css'
 
 interface Props {
   view: PlayerView
+  reactions: Reaction[]
+  onReact: (emoji: string) => void
   onAction: (a: Action) => void
   onLeave: () => void
 }
@@ -29,8 +33,9 @@ function tilt(id: string): number {
   return (Math.abs(h) % 17) - 8
 }
 
-export default function Table({ view, onAction, onLeave }: Props) {
+export default function Table({ view, reactions, onReact, onAction, onLeave }: Props) {
   const [pickFor, setPickFor] = useState<string | null>(null)
+  const [reacting, setReacting] = useState(false)
   const [help, setHelp] = useState(false)
   const [muted, setMutedState] = useState(isMuted)
   useWakeLock(view.phase === 'playing')
@@ -82,9 +87,11 @@ export default function Table({ view, onAction, onLeave }: Props) {
   let status: string
   if (view.phase === 'roundOver') status = 'Round over'
   else if (callLate) status = 'Say Last card before someone catches you'
-  else if (myTurn && view.pendingDraw > 0) status = `Answer with a +2, or draw ${view.pendingDraw}`
+  else if (myTurn && view.pendingDraw > 0) {
+    status = view.rules.stacking ? `Answer with a +2, or draw ${view.pendingDraw}` : `Draw ${view.pendingDraw}`
+  }
   else if (myTurn && view.canPass) status = 'Play the card you drew, or pass'
-  else if (myTurn && !view.hand.some((c) => c.playable)) status = 'Nothing fits. Draw a card'
+  else if (myTurn && !view.hand.some((c) => c.playable)) status = view.rules.drawToMatch ? 'Nothing fits. Draw until a card fits' : 'Nothing fits. Draw a card'
   else if (myTurn) status = 'Your turn'
   else status = `${turnPlayer?.name ?? 'Someone'} is playing`
 
@@ -117,6 +124,16 @@ export default function Table({ view, onAction, onLeave }: Props) {
           Room <strong>{view.roomCode}</strong>
           <span>Round {view.round}</span>
         </p>
+        <button
+          type="button"
+          className="iconbtn"
+          onClick={() => setReacting(!reacting)}
+          aria-label="Send a reaction"
+          aria-expanded={reacting}
+          aria-controls="react-row"
+        >
+          <IconSmile />
+        </button>
         <button type="button" className="iconbtn" onClick={() => setHelp(true)} aria-label="How to play">
           <IconHelp />
         </button>
@@ -127,6 +144,22 @@ export default function Table({ view, onAction, onLeave }: Props) {
           <IconLeave />
         </button>
       </header>
+      {reacting && (
+        <div className="reacts" id="react-row" role="group" aria-label="Reactions">
+          {REACTIONS.map((e) => (
+            <button
+              key={e}
+              type="button"
+              onClick={() => {
+                onReact(e)
+                setReacting(false)
+              }}
+            >
+              {e}
+            </button>
+          ))}
+        </div>
+      )}
 
       <ul className="seats" aria-label="Other players">
         {others.map((p) => (
@@ -146,6 +179,13 @@ export default function Table({ view, onAction, onLeave }: Props) {
             <span className="seat__meta">
               {!p.connected ? 'Offline' : p.cardCount === 1 ? 'Last card' : `${p.wins} won`}
             </span>
+            {reactions
+              .filter((r) => r.playerId === p.id)
+              .map((r) => (
+                <span key={r.id} className="bubble" role="img" aria-label={`${p.name} reacts ${r.emoji}`}>
+                  {r.emoji}
+                </span>
+              ))}
           </li>
         ))}
       </ul>
@@ -209,6 +249,13 @@ export default function Table({ view, onAction, onLeave }: Props) {
       </main>
 
       <section className={`table__bottom${myTurn ? ' is-mine' : ''}`}>
+        {reactions
+          .filter((r) => r.playerId === view.youId)
+          .map((r) => (
+            <span key={r.id} className="bubble bubble--me" role="img" aria-label={`You react ${r.emoji}`}>
+              {r.emoji}
+            </span>
+          ))}
         <p className={`status${myTurn ? ' status--me' : ''}`} aria-live="polite">
           {status}
         </p>
@@ -218,7 +265,7 @@ export default function Table({ view, onAction, onLeave }: Props) {
         <div className="acts">
           {view.canDraw && (
             <button type="button" className={mustDraw || view.pendingDraw > 0 ? 'btn btn--primary' : 'btn'} onClick={() => onAction({ type: 'draw' })}>
-              {view.pendingDraw > 0 ? `Draw ${view.pendingDraw}` : 'Draw a card'}
+              {view.pendingDraw > 0 ? `Draw ${view.pendingDraw}` : view.rules.drawToMatch ? 'Draw until a card fits' : 'Draw a card'}
             </button>
           )}
           {view.canPass && (
@@ -273,7 +320,7 @@ export default function Table({ view, onAction, onLeave }: Props) {
           </div>
         </div>
       )}
-      <HowTo open={help} onClose={() => setHelp(false)} />
+      <HowTo open={help} onClose={() => setHelp(false)} rules={view.rules} />
     </div>
   )
 }

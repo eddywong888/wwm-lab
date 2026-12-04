@@ -36,6 +36,7 @@ const PROJECTS: Project[] = [
     tags: ['game', 'multiplayer', 'react', 'webrtc'],
     liveUrl: '/apps/last-card/',
     sourceUrl: 'https://github.com/eddywong888/wwm-lab/tree/main/apps/last-card',
+    previewImage: '/previews/last-card.jpg',
     status: 'live',
   },
   {
