@@ -15,14 +15,6 @@
 .table__room { flex: 1; margin: 0; font-size: 0.9rem; color: var(--muted); display: flex; align-items: baseline; gap: 10px; }
 .table__room strong { font-family: var(--display); font-weight: 800; font-size: 1.100rem; letter-spacing: 0.08em; color: var(--paper); }
 .table__round { padding-left: 10px; border-left: 1px solid var(--line); white-space: nowrap; }
-/* Five buttons on a narrow phone: tighten them so the room code and round still fit */
-@media (max-width: 420px) {
-  .table__bar .iconbtn { width: 38px; }
-  .table__room { gap: 7px; }
-  .table__round { padding-left: 7px; }
-  /* the word is dropped on screen but still read out */
-  .table__roomword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
 
 .seats { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
 .seat {
@@ -134,6 +126,24 @@
   from { opacity: 0; translate: 0 4px; }
 }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 48px; }
+/* Your own lift switch: a small pill, quieter than the play buttons beside it */
+.btn.liftbtn { min-height: 44px; padding: 0 14px; border-radius: 999px; color: var(--muted); font-size: 0.9rem; }
+.btn.liftbtn:hover { color: var(--text); }
+/* Narrow phones: keep the longest draw button and the lift pill on one line */
+@media (max-width: 400px) {
+  .acts { gap: 8px; }
+  .acts .btn--primary { padding: 0 16px; font-size: 1.050rem; }
+  .btn.liftbtn { padding: 0 10px; }
+}
+@media (max-width: 340px) {
+  .acts { gap: 6px; }
+  .acts .btn { padding: 0 10px; font-size: 0.92rem; }
+  .acts .btn--primary { padding: 0 12px; font-size: 0.95rem; }
+  .btn.liftbtn { padding: 0 8px; font-size: 0.85rem; }
+  /* no room for the word in the top bar; it is still read out */
+  .table__roomword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .table__bar .iconbtn { width: 40px; }
+}
 .calls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 48px; margin-top: 10px; }
 .btn.btn--call { background: var(--gold); border-color: var(--gold); color: var(--ink); font-family: var(--display); font-weight: 800; }
 .btn.btn--call:hover:not(:disabled) { border-color: #fff; }

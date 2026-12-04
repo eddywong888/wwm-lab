@@ -149,18 +149,6 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
         >
           <IconSmile />
         </button>
-        {view.rules.hints && (
-          <button
-            type="button"
-            className="iconbtn"
-            onClick={toggleLift}
-            aria-label="Lift the cards I can play"
-            aria-pressed={!hideLift}
-            title={hideLift ? 'Lift is off for you. Tap to lift the cards you can play' : 'Lift is on. Tap to play without it'}
-          >
-            <IconLift off={hideLift} />
-          </button>
-        )}
         <button type="button" className="iconbtn" onClick={() => setHelp(true)} aria-label="How to play">
           <IconHelp />
         </button>
@@ -298,6 +286,18 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
           {view.canPass && (
             <button type="button" className="btn" onClick={() => onAction({ type: 'pass' })}>
               Pass
+            </button>
+          )}
+          {view.rules.hints && (
+            <button
+              type="button"
+              className="btn btn--ghost liftbtn"
+              onClick={toggleLift}
+              aria-label={`Lift the cards I can play: ${hideLift ? 'off' : 'on'}`}
+              title={hideLift ? 'Tap to lift the cards you can play' : 'Tap to play without the lift'}
+            >
+              <IconLift off={hideLift} size={18} />
+              Lift: {hideLift ? 'off' : 'on'}
             </button>
           )}
         </div>
