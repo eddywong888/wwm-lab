@@ -496,6 +496,31 @@
   }
 }
 
+/* Phones held upright: turn the board on its side so cards stay card-shaped */
+@media (max-width: 600px) and (orientation: portrait) {
+  .game-board-container {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .card-grid-wrapper {
+    justify-content: flex-start;
+  }
+  .card-grid {
+    --gap: 8px;
+    /* one card's width: the screen minus side padding, shadow room and gaps */
+    --card-w: calc((100vw - 2 * var(--s4) - 6px - (var(--cols-p) - 1) * var(--gap)) / var(--cols-p));
+    grid-template-columns: repeat(var(--cols-p), 1fr);
+    /* fill the height left under the header, but never taller than 4:5 or shorter than 4:3 */
+    grid-auto-rows: clamp(
+      calc(var(--card-w) * 0.75),
+      calc((100dvh - 300px) / var(--rows-p)),
+      calc(var(--card-w) * 1.25)
+    );
+    gap: var(--gap);
+  }
+}
+
 /* Streak Shoutout Badge Overlay */
 .streak-badge {
   position: fixed;

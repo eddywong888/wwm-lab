@@ -79,14 +79,18 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const shoutoutTimeoutRef = useRef<number | null>(null);
   const sequenceTimeoutRef = useRef<number | null>(null);
 
-  // Determine grid column counts based on total cards
+  // Wide screens lay the board out landscape; phones held upright get the
+  // same board turned on its side (see the portrait rule in GameBoard.css).
   let columns = 4;
   if (cards.length === 24) columns = 6;
-  else if (cards.length === 32) columns = 8;
-  else if (cards.length === 40) columns = 8;
-  else if (cards.length === 48) columns = 8;
-
+  else if (cards.length >= 32) columns = 8;
   const rows = cards.length / columns;
+
+  let portraitColumns = 4;
+  if (cards.length === 12) portraitColumns = 3;
+  else if (cards.length === 40) portraitColumns = 5;
+  else if (cards.length === 48) portraitColumns = 6;
+  const portraitRows = cards.length / portraitColumns;
 
   // Launch the initial draw + peek sequence
   const startSequence = (playerList: Player[]) => {
@@ -350,7 +354,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         )}
         <div
           className="card-grid"
-          style={{ '--cols': columns, '--rows': rows } as React.CSSProperties}
+          style={{
+            '--cols': columns,
+            '--rows': rows,
+            '--cols-p': portraitColumns,
+            '--rows-p': portraitRows,
+          } as React.CSSProperties}
         >
           {cards.map((card, index) => {
             const isFlipped = flippedIndices.includes(index);
