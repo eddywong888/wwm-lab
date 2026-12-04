@@ -1,0 +1,76 @@
+import type { BotLevel } from './bot.ts'
+
+export const MAX_PLAYERS = 6
+export const MIN_PLAYERS = 2
+export const GATE_CHOICES = [20, 30, 50] as const
+export const BIRD_COUNT = 8
+/** Milliseconds from the host pressing start to the birds taking off. */
+export const COUNTDOWN_MS = 3600
+/** Once the first bird is home, the rest have this long to finish. */
+export const GRACE_MS = 15000
+
+export type Phase = 'lobby' | 'race' | 'results'
+
+export interface PlayerInfo {
+  id: string
+  name: string
+  isBot: boolean
+  connected: boolean
+  /** Which of the eight birds this player flies. */
+  bird: number
+  wins: number
+  skill: BotLevel
+}
+
+export interface RaceSetup {
+  id: number
+  seed: number
+  gates: number
+  /** Player ids flying in this race, in a fixed order. Positions on the wire refer to this order. */
+  roster: string[]
+}
+
+export interface Standing {
+  id: string
+  place: number
+  gates: number
+  crashes: number
+  /** Milliseconds to the finish, or null if the bird did not get there. */
+  timeMs: number | null
+}
+
+export interface RoomView {
+  roomCode: string
+  youId: string
+  hostId: string
+  phase: Phase
+  players: PlayerInfo[]
+  /** Race length chosen in the lobby. */
+  gates: number
+  race: RaceSetup | null
+  results: Standing[] | null
+}
+
+/** What each device reports about its own bird, a dozen times a second. */
+export interface PosReport {
+  x: number
+  y: number
+  vy: number
+  gates: number
+  /** 0 waiting, 1 flying, 2 crashed, 3 finished, 4 away. */
+  state: number
+  crashes: number
+  /** Milliseconds this bird took to finish, or 0. */
+  finishMs: number
+}
+
+/** One bird in the host's relay: [roster index, x, y, vy, gates, state, shielded]. */
+export type BirdRow = number[]
+
+export type BirdListener = (raceId: number, rows: BirdRow[]) => void
+
+/** What the flying screen needs from a room, whether this device hosts it or joined it. */
+export interface RoomLink {
+  sendPos: (raceId: number, p: PosReport) => void
+  setBirdListener: (fn: BirdListener | null) => void
+}

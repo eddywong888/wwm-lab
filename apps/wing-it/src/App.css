@@ -1,0 +1,544 @@
+/* The forest: one canvas behind everything. */
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: block;
+}
+
+.app {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+/* A sheet of morning mist that the controls sit on. It rises from the bottom of the screen. */
+.sheet {
+  width: 100%;
+  max-width: 500px;
+  margin-top: auto;
+  padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  background: var(--paper);
+  box-shadow: 0 -10px 40px rgba(15, 59, 48, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sheet--tall {
+  margin-top: 13dvh;
+  flex: 1;
+}
+.sheet--short {
+  margin-top: auto;
+}
+@media (min-width: 720px) {
+  .sheet,
+  .sheet--tall {
+    margin-bottom: 28px;
+    border-radius: 28px;
+    flex: 0 1 auto;
+  }
+  .sheet--tall {
+    margin-top: 9dvh;
+  }
+}
+
+.notice {
+  width: calc(100% - 24px);
+  max-width: 476px;
+  margin: 10px 12px 0;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--sun);
+  border: 2px solid var(--canopy);
+  font-weight: 600;
+  position: relative;
+  z-index: 3;
+}
+.sheet .notice {
+  width: 100%;
+  margin: 0;
+}
+.notice--bad {
+  background: #ffe1e4;
+  border-color: var(--bad);
+  color: #6d1220;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.row--tight {
+  gap: 8px;
+}
+.h {
+  font-size: 1rem;
+  font-weight: 800;
+  margin-top: 6px;
+}
+.h--big {
+  font-size: 1.45rem;
+  line-height: 1.2;
+  margin-top: 0;
+}
+.h__note {
+  font-weight: 500;
+  color: var(--ink-soft);
+  margin-left: 6px;
+}
+.label {
+  font-weight: 700;
+  margin-top: 4px;
+}
+.hint {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.hint--bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+.wait {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(28, 138, 132, 0.14);
+  font-weight: 600;
+}
+.foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.input {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+.input:focus-visible {
+  border-color: var(--river);
+  outline-offset: 0;
+}
+.input--code {
+  flex: 1 1 110px;
+  width: auto;
+  min-width: 0;
+  font-family: var(--display);
+  font-size: 1.4rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ---------- Home ---------- */
+.home {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.home__sky {
+  width: 100%;
+  max-width: 500px;
+  padding: 20px 22px 0;
+  min-height: 38dvh;
+}
+.title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(4.2rem, 23vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  color: #f6faf1;
+  -webkit-text-stroke: 12px var(--canopy);
+  paint-order: stroke fill;
+  transform: rotate(-4deg);
+  transform-origin: left bottom;
+  margin: 18px 0 14px;
+}
+.home__tag {
+  max-width: 19em;
+  font-weight: 700;
+  color: #f6faf1;
+  text-shadow:
+    0 1px 0 var(--canopy),
+    0 0 12px rgba(15, 59, 48, 0.75);
+}
+.resume {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid var(--canopy);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.join {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 2px solid var(--line);
+}
+.solo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
+}
+
+/* ---------- Bird picker ---------- */
+.birds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.birds__one {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 2px 8px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.birds__one span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.birds__one[aria-pressed='true'] {
+  border-color: var(--canopy);
+  background: var(--sun);
+  box-shadow: 0 3px 0 var(--sun-edge);
+}
+.birds__one:disabled {
+  cursor: not-allowed;
+  background: transparent;
+  color: var(--ink-soft);
+}
+.birds__one:disabled .bird-icon {
+  opacity: 0.35;
+}
+.bird-icon {
+  display: block;
+  flex: none;
+}
+
+/* ---------- Lobby ---------- */
+.lobby__invite {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.lobby__invite > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.qr {
+  flex: none;
+  border-radius: 10px;
+  border: 2px solid var(--canopy);
+}
+@media (max-width: 380px) {
+  .qr {
+    width: 104px;
+    height: 104px;
+  }
+}
+.code {
+  font-family: var(--display);
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+}
+.players {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.players__one {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2px solid var(--line);
+}
+.players__one.is-off {
+  opacity: 0.6;
+}
+.players__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.players__name small {
+  display: block;
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.players__add {
+  width: 100%;
+  min-height: 50px;
+  border: 2px dashed var(--canopy);
+  border-radius: 16px;
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+.players__add:hover {
+  background: rgba(15, 59, 48, 0.08);
+}
+.chip {
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 2px solid var(--canopy);
+  border-radius: 999px;
+  background: var(--mist);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip--still {
+  display: inline-flex;
+  align-items: center;
+  border-color: var(--line);
+  cursor: default;
+}
+.seg {
+  display: flex;
+  border: 2px solid var(--canopy);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.seg button {
+  flex: 1;
+  min-height: 46px;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+.seg button + button {
+  border-left: 2px solid var(--canopy);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--canopy);
+  color: var(--mist);
+}
+.seg button:focus-visible {
+  outline-offset: -5px;
+}
+
+/* ---------- Race ---------- */
+.race {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.fmenu {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: calc(env(safe-area-inset-left) + 10px);
+  z-index: 2;
+}
+.fmenu__btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--canopy);
+  border-radius: 50%;
+  background: var(--paper);
+  cursor: pointer;
+}
+.fmenu__list {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 2px solid var(--canopy);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 210px;
+}
+.race__note {
+  width: calc(100% - 24px);
+  max-width: 440px;
+  margin-bottom: 96px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  border: 2px solid var(--canopy);
+  background: var(--paper);
+  font-weight: 700;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.react {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.react button {
+  flex: 1;
+  min-height: 46px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.react button:active {
+  transform: scale(0.92);
+}
+.feed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 0;
+}
+.feed li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--canopy);
+  color: var(--mist);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.race > .feed {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 70px);
+  left: calc(env(safe-area-inset-left) + 12px);
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* ---------- Results ---------- */
+.places {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.places__one {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2px solid var(--line);
+}
+.places__one.is-you {
+  border-color: var(--canopy);
+}
+.places__one:first-child {
+  background: var(--sun);
+  border-color: var(--canopy);
+}
+.places__n {
+  width: 1.1em;
+  font-family: var(--display);
+  font-size: 1.7rem;
+  line-height: 1;
+  text-align: center;
+}
+.places__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.places__name small {
+  display: block;
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.places__one:first-child small {
+  color: var(--ink);
+}
+.places__time {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Solo ---------- */
+.solo-end {
+  text-align: center;
+  align-items: center;
+}
+.solo-end__n {
+  font-family: var(--display);
+  font-size: 5.5rem;
+  line-height: 0.95;
+}
+
+/* ---------- How to play ---------- */
+.howto {
+  width: min(92vw, 440px);
+  padding: 24px 22px;
+  border: 2px solid var(--canopy);
+  border-radius: 24px;
+  background: #f1f6ec;
+  color: var(--ink);
+}
+.howto::backdrop {
+  background: rgba(15, 59, 48, 0.6);
+}
+.howto h2 {
+  font-size: 1.45rem;
+  margin-bottom: 12px;
+}
+.howto ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-left: 1.1em;
+  list-style: disc;
+}

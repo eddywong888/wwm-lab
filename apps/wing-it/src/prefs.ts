@@ -1,0 +1,32 @@
+import { isBird, safeStorageGet, safeStorageSet } from './net/protocol.ts'
+
+const NAME_KEY = 'wwmlab-wingit-name'
+const BIRD_KEY = 'wwmlab-wingit-bird'
+const BEST_KEY = 'wwmlab-wingit-best'
+
+export function loadName(): string {
+  return safeStorageGet(NAME_KEY) ?? ''
+}
+
+export function saveName(name: string): void {
+  safeStorageSet(NAME_KEY, name)
+}
+
+export function loadBird(): number {
+  const n = Number(safeStorageGet(BIRD_KEY) ?? '1')
+  return isBird(n) ? n : 1
+}
+
+export function saveBird(bird: number): void {
+  safeStorageSet(BIRD_KEY, String(bird))
+}
+
+/** Most gates cleared in one solo run on this device. */
+export function loadBest(): number {
+  const n = Number(safeStorageGet(BEST_KEY) ?? '0')
+  return Number.isInteger(n) && n > 0 ? n : 0
+}
+
+export function saveBest(gates: number): void {
+  safeStorageSet(BEST_KEY, String(gates))
+}

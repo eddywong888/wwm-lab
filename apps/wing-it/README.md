@@ -1,0 +1,44 @@
+# Wing It
+
+A tap-to-flap bird race through a Malaysian rainforest at dawn, for 2 to 6 players. Everyone flies on their own phone or computer: one person creates a room, the others join by scanning a QR code or typing a 4-letter code. Any seat can be a bot, and there is a solo mode.
+
+An original game. The artwork (eight birds, the forest, the gates) is drawn in code on a canvas; there are no image or sound files.
+
+## Rules
+
+- Tap, click, or press Space (also Up or W) to flap. Stop flapping and the bird sinks.
+- Fly through the gap in each gate. Touching a gate or the riverbank is a crash. The leaves along the top of the screen are safe.
+- Race: everyone flies the same course at the same time, 20, 30 or 50 gates (the host chooses). A crash costs 2 seconds; the bird comes back just before the gate it missed and cannot be knocked down for 1.5 seconds. The first bird through the garland wins. Once one bird is home the rest have 15 seconds to finish; anyone still flying is ranked by gates passed.
+- Gaps narrow and gates draw closer together as a course goes on.
+- Solo: an endless course where one crash ends the run. The device remembers the most gates cleared.
+- Each player picks one of eight birds (hornbill, kingfisher, bee-eater, oriole, sunbird, broadbill, fish owl, fairy-bluebird). A bird can only be flown by one player in a room.
+- Bots fly at one of three levels (Easy, Normal, Sharp); the host taps a bot's level in the lobby to change it.
+
+## How multiplayer works
+
+The room plumbing is adapted from [Last Card](../last-card): host-authoritative WebRTC via [PeerJS](https://peerjs.com) and its free public broker, which is used only to introduce peers. This site runs no game server. The host peer id is `wwmlab-wingit-<CODE>`.
+
+A card game can wait for the network; a flapping bird cannot. So:
+
+- **The course is a seed.** The host picks a random seed at the start of each race, and every device builds the identical course from it (`src/game/course.ts`).
+- **Each device flies its own bird.** The simulation runs locally in fixed 1/60 s steps, so a tap is felt at once and phones with different refresh rates fly the same.
+- **Positions are relayed.** Each device reports its bird about 12 times a second; the host sends everyone one small list of all birds at the same rate. Other birds are drawn about 130 ms in the past, between the last two reports, so they move smoothly.
+- **Positions use a second channel** that does not hold newer messages back while an older one is re-sent. If it fails to open, positions travel on the main channel.
+- **The host is the referee.** It starts the countdown, runs the bots, records finish times and ends the race. It ignores reports that are not believable (further along than flying flat out allows, a gate count ahead of the bird's position, a finish faster than the course can be flown). There is no deeper cheat protection: this is a game for friends.
+- **Take-off is synchronised** without comparing clocks: the host says how long ago (or how soon) take-off is, and each guest allows for half its measured round trip.
+
+Dropping and coming back works as in Last Card: guests keep a per-room player id in `localStorage` and reconnect on their own; the host's room is saved in `sessionStorage`. A guest who reloads mid-race picks its bird up near where it was. A host who reloads mid-race gets the room back in the lobby (that race is abandoned). Someone who joins while a race is on watches it and flies in the next one.
+
+## Layout
+
+- `src/game/`: the rules with no browser code (course, physics, bots, ranking). `npm run test:sim` flies them headlessly.
+- `src/render/`: the canvas (`scene.ts` the forest, `gates.ts`, `birds.ts`, `stage.ts` the animation loop and the on-screen race strip).
+- `src/play/`: `flight.ts` ties one device's bird, the other birds and the canvas together; `attract.ts` is the scene behind the menus.
+- `src/net/`: the room (host, guest, message checks).
+- `src/components/`: the screens.
+
+## Commands
+
+- Dev: `npm run dev` at the repo root, then open `/apps/wing-it/`.
+- Check the game core: `npm run test:sim` (from this folder). It checks that a seed always builds the same course, that every course can be flown without a crash, and that a race between bots always ends with a full ranking. The build runs it first.
+- For automated browser tests the page exposes `window.__wingit` (`host`, `guest`, `flight`, `stage`).

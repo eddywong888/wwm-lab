@@ -15,6 +15,8 @@ Sources for four of the project card pictures in `public/previews/` (1800×1125,
 If the card artwork changes, run the site (`npm run dev`), open `/apps/last-card/`, and replace each
 `<svg>` in the file with the matching one from `.home__fan` (copy its outer HTML from the browser's inspector).
 The Memory Card Match source is in `apps/memory-card/thumbnail/`.
+The Wing It picture (`public/previews/wing-it.jpg`) has no source page: it is a 1800×1125 screenshot of the game itself, a six-bird race
+just after take-off, with the home screen's title laid over it.
 
 Fonts load from Google Fonts, so rendering needs network. To re-render one, from this folder:
 

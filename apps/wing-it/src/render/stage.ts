@@ -1,0 +1,353 @@
+/**
+ * The one canvas behind every screen. It owns the animation loop and the painted artwork, and each
+ * frame asks its current driver (the idle scene, or a flight) what to show.
+ */
+import { GATE_W, GROUND_Y, WORLD_H } from '../game/course.ts'
+import type { Course } from '../game/course.ts'
+import { BIRDS, bakeBirds, drawBird, wingFrame } from './birds.ts'
+import type { BirdSprites } from './birds.ts'
+import { bakeGates, drawFinish, drawGate } from './gates.ts'
+import type { GateSprites } from './gates.ts'
+import { Particles } from './particles.ts'
+import { Scene } from './scene.ts'
+
+type C = CanvasRenderingContext2D
+const TAU = Math.PI * 2
+const DISPLAY = "'Bagel Fat One', 'Figtree', system-ui, sans-serif"
+const TEXT = "'Figtree', system-ui, sans-serif"
+
+export interface BirdDraw {
+  kind: number
+  x: number
+  y: number
+  vy: number
+  /** 0 waiting, 1 flying, 2 crashed, 3 finished, 4 away. */
+  state: number
+  shield: boolean
+  /** Shown above the bird. Left out for this device's own bird. */
+  name?: string
+  me?: boolean
+}
+
+export interface StripMark {
+  kind: number
+  /** 0 at the start, 1 at the finish. */
+  p: number
+  me: boolean
+}
+
+export interface Hud {
+  gates: number
+  total: number | null
+  best: number | null
+  strip: StripMark[] | null
+  /** Big text in the middle of the screen: the countdown. */
+  call: string | null
+  /** 0 to 1: how much of the crash wait is left. Null when not waiting. */
+  wait: number | null
+  waitAt: { x: number; y: number } | null
+}
+
+export interface Frame {
+  camX: number
+  /** 0 first light, 1 full morning. */
+  day: number
+  course: Course | null
+  birds: BirdDraw[]
+  hud: Hud | null
+}
+
+export interface View {
+  /** Width of the world on screen, in world units. */
+  w: number
+  /** Size in CSS pixels. */
+  cssW: number
+  cssH: number
+}
+
+export interface Driver {
+  frame: (dt: number, view: View) => Frame
+}
+
+export class Stage {
+  readonly fx = new Particles()
+  private readonly canvas: HTMLCanvasElement
+  private readonly ctx: C
+  private scene!: Scene
+  private birds!: BirdSprites
+  private gates!: GateSprites
+  private baked = 0
+  private readonly calm: boolean
+  private driver: Driver
+  private readonly idle: Driver
+  private raf = 0
+  private last = 0
+  private stopped = false
+  private scale = 1
+  private dpr = 1
+  private view: View = { w: 400, cssW: 400, cssH: 720 }
+  private safeTop = 0
+  private readonly observer: ResizeObserver
+
+  constructor(canvas: HTMLCanvasElement, idle: Driver) {
+    this.canvas = canvas
+    this.ctx = canvas.getContext('2d', { alpha: false }) as C
+    this.idle = idle
+    this.driver = idle
+    this.calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    this.resize()
+    this.observer = new ResizeObserver(() => this.resize())
+    this.observer.observe(canvas)
+    this.raf = requestAnimationFrame(this.tick)
+  }
+
+  /** Hands the canvas to a flight, or back to the idle scene with null. */
+  setDriver(d: Driver | null): void {
+    this.driver = d ?? this.idle
+    this.fx.clear()
+  }
+
+  destroy(): void {
+    this.stopped = true
+    cancelAnimationFrame(this.raf)
+    this.observer.disconnect()
+  }
+
+  /** A picture of the canvas as it is now, for the site's preview image. */
+  snapshot(): string {
+    return this.canvas.toDataURL('image/jpeg', 0.92)
+  }
+
+  private resize(): void {
+    const cssW = Math.max(1, this.canvas.clientWidth)
+    const cssH = Math.max(1, this.canvas.clientHeight)
+    this.scale = cssH / WORLD_H
+    // Draw no more than about two pixels per world unit: sharper than that costs speed for nothing.
+    this.dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, 2, 2.2 / this.scale))
+    const pw = Math.round(cssW * this.dpr)
+    const ph = Math.round(cssH * this.dpr)
+    if (this.canvas.width !== pw || this.canvas.height !== ph) {
+      this.canvas.width = pw
+      this.canvas.height = ph
+    }
+    this.view = { w: cssW / this.scale, cssW, cssH }
+    const px = Math.ceil(this.scale * this.dpr * 4) / 4
+    if (px !== this.baked) {
+      this.baked = px
+      this.scene = new Scene(px, this.calm)
+      this.birds = bakeBirds(px)
+      this.gates = bakeGates(px)
+    }
+    // The page sets scroll-padding-top to the notch's height, which is the only way to read it here.
+    this.safeTop = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+  }
+
+  private tick = (now: number): void => {
+    if (this.stopped) return
+    this.raf = requestAnimationFrame(this.tick)
+    const dt = this.last ? Math.min(0.25, (now - this.last) / 1000) : 0
+    this.last = now
+    const time = now / 1000
+    let frame: Frame
+    try {
+      frame = this.driver.frame(dt, this.view)
+    } catch (err) {
+      // A broken flight must not freeze the page: fall back to the idle scene.
+      console.error(err)
+      this.driver = this.idle
+      return
+    }
+    this.draw(frame, dt, time)
+  }
+
+  private draw(f: Frame, dt: number, time: number): void {
+    const c = this.ctx
+    const k = this.scale * this.dpr
+    const vw = this.view.w
+    c.setTransform(k, 0, 0, k, 0, 0)
+    this.scene.drawBack(c, f.camX, vw, f.day, time)
+
+    c.save()
+    c.translate(-f.camX, 0)
+    if (f.course) {
+      const total = f.course.total
+      // Find the first gate that could be on screen, then draw until they run off the right.
+      let i = 0
+      const first = f.course.gate(0)
+      if (first) i = Math.max(0, Math.floor((f.camX - first.x) / 400) - 1)
+      for (; ; i++) {
+        const g = f.course.gate(i)
+        if (!g || g.x - 20 > f.camX + vw) break
+        if (g.x + GATE_W + 20 < f.camX) continue
+        drawGate(c, this.gates, g)
+      }
+      const finish = f.course.finishX
+      if (finish !== null && total !== null && finish - 100 < f.camX + vw && finish + 100 > f.camX) drawFinish(c, finish, time)
+    }
+    for (const b of f.birds) if (!b.me) this.drawOne(c, b, time)
+    for (const b of f.birds) if (b.me) this.drawOne(c, b, time)
+    this.fx.draw(c, dt)
+    c.restore()
+
+    this.scene.drawFront(c, f.camX, vw, time)
+    if (f.hud) {
+      c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+      this.drawHud(c, f, time)
+    }
+  }
+
+  private drawOne(c: C, b: BirdDraw, time: number): void {
+    const seed = b.kind * 0.37
+    let y = b.y
+    let angle = Math.max(-0.5, Math.min(1.1, b.vy / 620))
+    let frame = wingFrame(time, b.vy, seed)
+    let alpha = b.me ? 1 : 0.86
+    if (b.state === 0) {
+      y += Math.sin(time * 4 + seed * 9) * 5
+      angle = 0
+      frame = wingFrame(time, 0, seed)
+    } else if (b.state === 2) {
+      angle = time * 11 + seed
+      frame = 0
+    } else if (b.state === 4) {
+      alpha = 0.4
+      angle = 0
+      frame = 1
+    }
+    if (b.shield && Math.floor(time * 9) % 2 === 0) alpha *= 0.4
+    c.globalAlpha = alpha
+    drawBird(c, this.birds, b.kind, frame, b.x, y, angle)
+    c.globalAlpha = 1
+    if (b.shield) {
+      c.strokeStyle = 'rgba(255,255,255,0.7)'
+      c.lineWidth = 2
+      c.beginPath()
+      c.arc(b.x, y, 30, 0, TAU)
+      c.stroke()
+    }
+    if (b.name) {
+      c.font = `700 13px ${TEXT}`
+      c.textAlign = 'center'
+      c.textBaseline = 'alphabetic'
+      c.lineWidth = 3.5
+      c.lineJoin = 'round'
+      c.strokeStyle = 'rgba(15,59,48,0.85)'
+      c.strokeText(b.name, b.x, y - 34)
+      c.fillStyle = '#f3f8ee'
+      c.fillText(b.name, b.x, y - 34)
+    }
+  }
+
+  private outlined(c: C, text: string, x: number, y: number): void {
+    c.lineJoin = 'round'
+    c.strokeStyle = '#0f3b30'
+    c.strokeText(text, x, y)
+    c.fillStyle = '#f3f8ee'
+    c.fillText(text, x, y)
+  }
+
+  private drawHud(c: C, f: Frame, time: number): void {
+    const hud = f.hud as Hud
+    const { cssW, cssH } = this.view
+    const top = this.safeTop + 14
+    c.textBaseline = 'alphabetic'
+
+    // Gates passed, top right.
+    c.textAlign = 'right'
+    c.font = `40px ${DISPLAY}`
+    c.lineWidth = 7
+    const count = String(hud.gates)
+    const tail = hud.total !== null ? ` / ${hud.total}` : ''
+    let right = cssW - 16
+    if (tail) {
+      c.font = `700 17px ${TEXT}`
+      c.lineWidth = 4
+      this.outlined(c, tail, right, top + 34)
+      right -= c.measureText(tail).width
+      c.font = `40px ${DISPLAY}`
+      c.lineWidth = 7
+    }
+    this.outlined(c, count, right, top + 36)
+    if (hud.best !== null) {
+      c.font = `700 15px ${TEXT}`
+      c.lineWidth = 4
+      this.outlined(c, `Best ${hud.best}`, cssW - 16, top + 60)
+    }
+
+    // The race strip: who is where between start and finish.
+    if (hud.strip) {
+      const x0 = 80
+      const x1 = cssW - 118
+      const y = top + 22
+      c.lineCap = 'round'
+      c.strokeStyle = 'rgba(15,59,48,0.75)'
+      c.lineWidth = 9
+      c.beginPath()
+      c.moveTo(x0, y)
+      c.lineTo(x1, y)
+      c.stroke()
+      c.strokeStyle = '#e8f0e2'
+      c.lineWidth = 4
+      c.stroke()
+      // The finish: a small garland flower.
+      c.fillStyle = '#0f3b30'
+      c.beginPath()
+      c.arc(x1, y, 8, 0, TAU)
+      c.fill()
+      c.fillStyle = '#e03a4e'
+      c.beginPath()
+      c.arc(x1, y, 5.5, 0, TAU)
+      c.fill()
+      c.fillStyle = '#ffd45e'
+      c.beginPath()
+      c.arc(x1, y, 2, 0, TAU)
+      c.fill()
+      const marks = [...hud.strip].sort((a, b) => Number(a.me) - Number(b.me))
+      for (const m of marks) {
+        const mx = x0 + (x1 - x0) * Math.max(0, Math.min(1, m.p))
+        if (m.me) {
+          c.fillStyle = '#ffd45e'
+          c.strokeStyle = '#0f3b30'
+          c.lineWidth = 2
+          c.beginPath()
+          c.arc(mx - 1, y, 14, 0, TAU)
+          c.fill()
+          c.stroke()
+        }
+        c.globalAlpha = m.me ? 1 : 0.92
+        drawBird(c, this.birds, m.kind, 1, mx, y, 0, m.me ? 0.44 : 0.36)
+        c.globalAlpha = 1
+      }
+    }
+
+    if (hud.call) {
+      const pulse = 1 + 0.06 * Math.sin(time * 9)
+      const size = Math.min(170, cssW * 0.34) * pulse
+      c.textAlign = 'center'
+      c.font = `${size}px ${DISPLAY}`
+      c.lineWidth = size * 0.14
+      this.outlined(c, hud.call, cssW / 2, cssH * 0.42)
+    }
+
+    if (hud.wait !== null && hud.waitAt) {
+      const x = (hud.waitAt.x - f.camX) * this.scale
+      const y = Math.min(hud.waitAt.y, GROUND_Y - 70) * this.scale - 58
+      c.lineCap = 'butt'
+      c.strokeStyle = 'rgba(15,59,48,0.8)'
+      c.lineWidth = 9
+      c.beginPath()
+      c.arc(x, y, 22, 0, TAU)
+      c.stroke()
+      c.strokeStyle = '#ffd45e'
+      c.lineWidth = 5
+      c.beginPath()
+      c.arc(x, y, 22, -Math.PI / 2, -Math.PI / 2 + TAU * hud.wait)
+      c.stroke()
+    }
+  }
+}
+
+/** The colour pair for a bird, for use outside the canvas. */
+export function birdColors(kind: number): [string, string] {
+  return BIRDS[kind % BIRDS.length].feathers
+}

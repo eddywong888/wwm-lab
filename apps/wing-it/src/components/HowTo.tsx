@@ -1,0 +1,31 @@
+import { useEffect, useRef } from 'react'
+
+interface Props {
+  open: boolean
+  onClose: () => void
+}
+
+export default function HowTo({ open, onClose }: Props) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    else if (!open && d.open) d.close()
+  }, [open])
+  return (
+    <dialog ref={ref} className="howto" onClose={onClose} aria-labelledby="howto-h">
+      <h2 id="howto-h">How to play</h2>
+      <ul>
+        <li>Tap the screen, click, or press Space to flap. Stop flapping and your bird sinks.</li>
+        <li>Fly through the gap in each gate. Touch a gate or the riverbank and you crash.</li>
+        <li>In a race a crash costs you 2 seconds. You come back just before the gate you missed.</li>
+        <li>Everyone flies the same course at the same time. The first bird through the garland wins.</li>
+        <li>Flying solo, one crash ends the run. Count the gates and beat your best.</li>
+      </ul>
+      <button type="button" className="btn btn--primary" onClick={onClose}>
+        Got it
+      </button>
+    </dialog>
+  )
+}

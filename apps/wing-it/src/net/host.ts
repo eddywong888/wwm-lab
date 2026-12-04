@@ -1,0 +1,745 @@
+import Peer from 'peerjs'
+import type { DataConnection } from 'peerjs'
+import { Course, START_X } from '../game/course.ts'
+import { newBird, minFinishMs, startY, step, SPEED, STEP } from '../game/physics.ts'
+import type { Bird, FlightEvent } from '../game/physics.ts'
+import { botFlaps, newBrain } from '../game/bot.ts'
+import type { BotBrain, BotLevel } from '../game/bot.ts'
+import { rank } from '../game/race.ts'
+import { randomSeed, seeded } from '../game/rng.ts'
+import { BIRD_COUNT, COUNTDOWN_MS, GATE_CHOICES, GRACE_MS, MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
+import type { BirdListener, BirdRow, Phase, PlayerInfo, PosReport, RaceSetup, RoomLink, RoomView, Standing } from '../game/types.ts'
+import type { HostMessage, RejectReason } from './protocol.ts'
+import { isReaction, ReactionFeed } from './reactions.ts'
+import type { Reaction } from './reactions.ts'
+import { generateCode, hostPeerId, isBird, parseGuestMessage, randomId, safeStorageGet, safeStorageRemove, safeStorageSet } from './protocol.ts'
+
+const SAVE_KEY = 'wwmlab-wingit-host'
+/** A player's reactions closer together than this are dropped. */
+const REACT_GAP_MS = 700
+/** A guest that sends heartbeats and then goes quiet for this long is treated as dropped. */
+const STALE_MS = 8000
+const SWEEP_MS = 2000
+const ID_RETRY_MS = 2000
+const ID_RETRY_MAX = 6
+/** How often every bird's position goes out to every device. */
+const RELAY_MS = 80
+const BOT_NAMES = ['Mei', 'Arjun', 'Sofia', 'Kenji', 'Zara', 'Omar', 'Lena', 'Ravi']
+
+export type HostStatus = 'connecting' | 'open' | 'error'
+
+export interface HostSnapshot {
+  code: string
+  status: HostStatus
+  error: string | null
+  view: RoomView
+  reactions: Reaction[]
+  /** When the birds take off, on this device's clock, or null outside a race. */
+  startAt: number | null
+}
+
+interface HostState {
+  phase: Phase
+  players: PlayerInfo[]
+  gates: number
+  race: RaceSetup | null
+  startAt: number
+  results: Standing[] | null
+}
+
+export interface SavedHost {
+  code: string
+  state: HostState
+  hostPlayerId: string
+}
+
+/** What the host knows about one bird in the current race. */
+interface Track {
+  x: number
+  y: number
+  vy: number
+  gates: number
+  state: number
+  crashes: number
+  shield: boolean
+  finishMs: number | null
+  /** The newest report number seen, so late arrivals are ignored. */
+  n: number
+}
+
+interface BotPilot {
+  bird: Bird
+  brain: BotBrain
+  steps: number
+}
+
+export class HostRoom implements RoomLink {
+  private code: string
+  private state: HostState
+  private readonly hostPlayerId: string
+  private readonly resumed: boolean
+  private peer: Peer | null = null
+  private status: HostStatus = 'connecting'
+  private error: string | null = null
+  private idRetries = 0
+  private destroyed = false
+  private retryTimer: ReturnType<typeof setTimeout> | null = null
+  /** Heartbeats: when each connection was last heard from. Only connections that send them are listed. */
+  private readonly lastSeen = new Map<DataConnection, number>()
+  private readonly sweep: ReturnType<typeof setInterval>
+  private readonly relay: ReturnType<typeof setInterval>
+  private readonly conns = new Map<string, DataConnection>()
+  private readonly connPlayer = new Map<DataConnection, string>()
+  /** A second, faster channel per guest that carries only positions. */
+  private readonly posConns = new Map<string, DataConnection>()
+  private readonly listeners = new Set<() => void>()
+  private readonly feed = new ReactionFeed(() => this.commit())
+  private readonly lastReact = new Map<string, number>()
+  private snapshot: HostSnapshot
+
+  // The race in progress.
+  private course: Course | null = null
+  private readonly tracks = new Map<string, Track>()
+  private readonly bots = new Map<string, BotPilot>()
+  /** Players who walked out mid-race; they are taken off the list when it ends. */
+  private readonly gone = new Set<string>()
+  private firstDoneAt = 0
+  private relayCount = 0
+  private birdListener: BirdListener | null = null
+
+  constructor(hostName: string, bird: number, resume?: SavedHost) {
+    if (resume) {
+      this.code = resume.code
+      this.hostPlayerId = resume.hostPlayerId
+      this.resumed = true
+      const s = resume.state
+      // Guests must re-attach with hello; until then they are offline. A race cut short by the
+      // reload is abandoned, because the birds' positions went with the old page.
+      this.state = {
+        ...s,
+        phase: s.phase === 'race' ? 'lobby' : s.phase,
+        players: s.players.map((p) => (p.isBot || p.id === this.hostPlayerId ? p : { ...p, connected: false })),
+      }
+    } else {
+      this.code = generateCode()
+      this.hostPlayerId = randomId()
+      this.resumed = false
+      this.state = {
+        phase: 'lobby',
+        players: [{ id: this.hostPlayerId, name: hostName, isBot: false, connected: true, bird, wins: 0, skill: 1 }],
+        gates: GATE_CHOICES[1],
+        race: null,
+        startAt: 0,
+        results: null,
+      }
+    }
+    this.snapshot = this.buildSnapshot()
+    this.persist()
+    this.createPeer()
+    this.sweep = setInterval(() => this.dropQuiet(), SWEEP_MS)
+    this.relay = setInterval(() => this.tick(), RELAY_MS)
+  }
+
+  static loadSaved(): SavedHost | null {
+    const raw = safeStorageGet(SAVE_KEY, 'session')
+    if (!raw) return null
+    try {
+      const v = JSON.parse(raw) as SavedHost
+      if (typeof v.code === 'string' && typeof v.hostPlayerId === 'string' && v.state && Array.isArray(v.state.players)) {
+        return v
+      }
+    } catch {
+      /* corrupt */
+    }
+    return null
+  }
+
+  static clearSaved(): void {
+    safeStorageRemove(SAVE_KEY, 'session')
+  }
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+
+  getSnapshot = (): HostSnapshot => this.snapshot
+
+  // ---------- public host controls ----------
+
+  addBot(): void {
+    if (this.state.phase === 'race' || this.state.players.length >= MAX_PLAYERS) return
+    const used = new Set(this.state.players.map((p) => p.name))
+    const name = BOT_NAMES.find((n) => !used.has(n)) ?? `Bot ${this.state.players.length}`
+    const bots = this.state.players.filter((p) => p.isBot).length
+    const skill = ([1, 0, 2] as BotLevel[])[bots % 3]
+    const bot: PlayerInfo = { id: 'bot' + randomId(10), name, isBot: true, connected: true, bird: this.freeBird(0), wins: 0, skill }
+    this.setState({ ...this.state, players: [...this.state.players, bot] })
+  }
+
+  /** Steps a bot through easy, normal and sharp. */
+  cycleBotSkill(id: string): void {
+    if (this.state.phase === 'race') return
+    this.setState({
+      ...this.state,
+      players: this.state.players.map((p) => (p.id === id && p.isBot ? { ...p, skill: ((p.skill + 1) % 3) as BotLevel } : p)),
+    })
+  }
+
+  removePlayer(id: string): void {
+    if (id === this.hostPlayerId || this.state.phase === 'race') return
+    if (!this.state.players.some((p) => p.id === id)) return
+    const conn = this.conns.get(id)
+    if (conn) {
+      this.send(conn, { t: 'reject', reason: 'bad-request' })
+      this.detach(conn)
+    }
+    this.setState({ ...this.state, players: this.state.players.filter((p) => p.id !== id) })
+  }
+
+  setGates(gates: number): void {
+    if (this.state.phase === 'race' || !(GATE_CHOICES as readonly number[]).includes(gates)) return
+    this.setState({ ...this.state, gates })
+  }
+
+  setBird(bird: number): void {
+    this.birdFor(this.hostPlayerId, bird)
+  }
+
+  react(emoji: string): void {
+    this.reactFor(this.hostPlayerId, emoji)
+  }
+
+  start(): void {
+    if (this.state.phase === 'race' || this.state.players.length < MIN_PLAYERS) return
+    const players = this.state.players
+    const race: RaceSetup = {
+      id: (this.state.race?.id ?? 0) + 1,
+      seed: randomSeed(),
+      gates: this.state.gates,
+      roster: players.map((p) => p.id),
+    }
+    this.course = new Course(race.seed, race.gates)
+    this.tracks.clear()
+    this.bots.clear()
+    this.gone.clear()
+    this.firstDoneAt = 0
+    players.forEach((p, place) => {
+      this.tracks.set(p.id, { x: START_X, y: startY(place), vy: 0, gates: 0, state: 0, crashes: 0, shield: false, finishMs: null, n: -1 })
+      if (p.isBot) this.bots.set(p.id, { bird: newBird(place), brain: newBrain(p.skill, seeded(randomSeed())), steps: 0 })
+    })
+    this.setState({ ...this.state, phase: 'race', race, startAt: Date.now() + COUNTDOWN_MS, results: null })
+  }
+
+  backToLobby(): void {
+    if (this.state.phase !== 'results') return
+    this.setState({ ...this.state, phase: 'lobby', results: null })
+  }
+
+  /** The host's own bird reports through here, the same way a guest's does over the network. */
+  sendPos(raceId: number, p: PosReport): void {
+    this.report(this.hostPlayerId, raceId, Number.MAX_SAFE_INTEGER, p)
+  }
+
+  setBirdListener(fn: BirdListener | null): void {
+    this.birdListener = fn
+  }
+
+  destroy(): void {
+    if (this.destroyed) return
+    this.destroyed = true
+    clearInterval(this.sweep)
+    clearInterval(this.relay)
+    this.lastSeen.clear()
+    if (this.retryTimer) clearTimeout(this.retryTimer)
+    this.feed.clear()
+    for (const c of [...this.conns.values(), ...this.posConns.values()]) {
+      try {
+        c.close()
+      } catch {
+        /* ignore */
+      }
+    }
+    this.conns.clear()
+    this.posConns.clear()
+    this.connPlayer.clear()
+    try {
+      this.peer?.destroy()
+    } catch {
+      /* ignore */
+    }
+    this.peer = null
+    HostRoom.clearSaved()
+    this.listeners.clear()
+    this.birdListener = null
+  }
+
+  // ---------- state plumbing ----------
+
+  private viewFor(youId: string): RoomView {
+    const s = this.state
+    return {
+      roomCode: this.code,
+      youId,
+      hostId: this.hostPlayerId,
+      phase: s.phase,
+      players: s.players,
+      gates: s.gates,
+      race: s.race,
+      results: s.results,
+    }
+  }
+
+  private buildSnapshot(): HostSnapshot {
+    return {
+      code: this.code,
+      status: this.status,
+      error: this.error,
+      view: this.viewFor(this.hostPlayerId),
+      reactions: this.feed.list,
+      startAt: this.state.phase === 'race' ? this.state.startAt : null,
+    }
+  }
+
+  /** The lowest-numbered bird nobody in the room is flying, starting the search at `wanted`. */
+  private freeBird(wanted: number, except?: string): number {
+    const used = new Set(this.state.players.filter((p) => p.id !== except).map((p) => p.bird))
+    for (let i = 0; i < BIRD_COUNT; i++) {
+      const b = (wanted + i) % BIRD_COUNT
+      if (!used.has(b)) return b
+    }
+    return wanted
+  }
+
+  private birdFor(playerId: string, bird: number): void {
+    if (this.state.phase === 'race' || !isBird(bird)) return
+    if (this.state.players.some((p) => p.id !== playerId && p.bird === bird)) return
+    this.setState({ ...this.state, players: this.state.players.map((p) => (p.id === playerId ? { ...p, bird } : p)) })
+  }
+
+  /** Shows a reaction on every device. Unknown emoji and bursts from one player are dropped. */
+  private reactFor(playerId: string, emoji: string): void {
+    if (this.destroyed || !isReaction(emoji)) return
+    if (!this.state.players.some((p) => p.id === playerId)) return
+    const now = Date.now()
+    if (now - (this.lastReact.get(playerId) ?? 0) < REACT_GAP_MS) return
+    this.lastReact.set(playerId, now)
+    for (const conn of this.conns.values()) this.send(conn, { t: 'react', playerId, emoji })
+    this.feed.add(playerId, emoji)
+  }
+
+  private commit(): void {
+    if (this.destroyed) return
+    this.snapshot = this.buildSnapshot()
+    for (const l of [...this.listeners]) l()
+  }
+
+  private setState(next: HostState): void {
+    if (this.destroyed || next === this.state) return
+    this.state = next
+    this.persist()
+    this.broadcast()
+    this.commit()
+  }
+
+  private setConnected(id: string, connected: boolean): void {
+    const p = this.state.players.find((x) => x.id === id)
+    if (!p || p.connected === connected) return
+    this.setState({ ...this.state, players: this.state.players.map((x) => (x.id === id ? { ...x, connected } : x)) })
+  }
+
+  private persist(): void {
+    const saved: SavedHost = { code: this.code, state: this.state, hostPlayerId: this.hostPlayerId }
+    safeStorageSet(SAVE_KEY, JSON.stringify(saved), 'session')
+  }
+
+  private send(conn: DataConnection, msg: HostMessage): void {
+    try {
+      if (conn.open) conn.send(msg)
+    } catch {
+      /* connection gone */
+    }
+  }
+
+  private stateMessage(pid: string): HostMessage {
+    return { t: 'state', view: this.viewFor(pid), elapsed: this.state.phase === 'race' ? Date.now() - this.state.startAt : null }
+  }
+
+  private broadcast(): void {
+    for (const [pid, conn] of this.conns) this.send(conn, this.stateMessage(pid))
+  }
+
+  // ---------- the race ----------
+
+  /** Takes one device's report about its own bird, keeping only what is believable. */
+  private report(pid: string, raceId: number, n: number, p: PosReport): void {
+    const race = this.state.race
+    const course = this.course
+    if (this.state.phase !== 'race' || !race || !course || raceId !== race.id) return
+    const t = this.tracks.get(pid)
+    if (!t || n <= t.n || t.finishMs !== null) return
+    if (n !== Number.MAX_SAFE_INTEGER) t.n = n
+    const elapsed = Date.now() - this.state.startAt
+    const finishX = course.finishX as number
+    // Nobody can be further along than flying flat out since take-off allows.
+    const maxX = START_X + SPEED * (Math.max(0, elapsed) / 1000 + 1.5)
+    const x = Math.max(START_X, Math.min(p.x, maxX, finishX + 3000))
+    let gates = Math.max(0, Math.min(Math.floor(p.gates), race.gates))
+    while (gates > 0 && (course.gate(gates - 1)?.x ?? 0) > x) gates -= 1
+    t.x = x
+    t.y = Math.max(-50, Math.min(p.y, 800))
+    t.vy = Math.max(-2000, Math.min(p.vy, 2000))
+    t.gates = Math.max(t.gates, gates)
+    t.crashes = Math.max(t.crashes, Math.min(Math.floor(p.crashes), 9999))
+    t.state = p.state === 0 || p.state === 2 ? p.state : 1
+    t.shield = false
+    if (p.state === 3 && t.gates >= race.gates && x >= finishX - 2) {
+      t.state = 3
+      t.finishMs = Math.max(minFinishMs(course), Math.min(p.finishMs, elapsed + 500))
+      if (!this.firstDoneAt) this.firstDoneAt = Date.now()
+    }
+  }
+
+  private flyBots(elapsed: number): void {
+    const course = this.course as Course
+    const events: FlightEvent[] = []
+    const due = Math.floor(elapsed / 1000 / STEP)
+    for (const [id, bot] of this.bots) {
+      const t = this.tracks.get(id)
+      if (!t) continue
+      const b = bot.bird
+      if (b.state === 'ready') {
+        b.state = 'fly'
+        b.vy = -300
+      }
+      // If this tab was held up, catch the bots up, but not by more than ten seconds at once.
+      let budget = 600
+      while (bot.steps < due && budget-- > 0) {
+        if (b.state !== 'done') {
+          step(b, course, b.state === 'fly' && botFlaps(b, course, bot.brain), false, events)
+          if ((b.state as string) === 'done') {
+            t.finishMs = (bot.steps + 1) * STEP * 1000
+            if (!this.firstDoneAt) this.firstDoneAt = Date.now()
+          }
+        } else step(b, course, false, false, events)
+        bot.steps += 1
+      }
+      t.x = b.x
+      t.y = b.y
+      t.vy = b.vy
+      t.gates = b.gates
+      t.crashes = b.crashes
+      t.shield = b.shield > 0
+      t.state = b.state === 'crash' ? 2 : b.state === 'done' ? 3 : 1
+    }
+  }
+
+  /** Runs a dozen times a second: flies the bots, tells everyone where every bird is, and ends the race. */
+  private tick(): void {
+    const race = this.state.race
+    if (this.destroyed || this.state.phase !== 'race' || !race || !this.course) return
+    const now = Date.now()
+    const elapsed = now - this.state.startAt
+    if (elapsed >= 0) this.flyBots(elapsed)
+
+    const players = this.state.players
+    const rows: BirdRow[] = race.roster.map((id, i) => {
+      const t = this.tracks.get(id) as Track
+      const p = players.find((x) => x.id === id)
+      const away = !p || (!p.isBot && !p.connected && t.state !== 3)
+      return [i, Math.round(t.x * 10) / 10, Math.round(t.y), Math.round(t.vy), t.gates, away ? 4 : t.state, t.shield ? 1 : 0]
+    })
+    this.relayCount += 1
+    const msg: HostMessage = { t: 'birds', r: race.id, n: this.relayCount, b: rows }
+    for (const [pid, conn] of this.conns) {
+      const fast = this.posConns.get(pid)
+      this.send(fast && fast.open && fast.peer === conn.peer ? fast : conn, msg)
+    }
+    this.birdListener?.(race.id, rows)
+
+    const flying = race.roster.filter((id) => {
+      const p = players.find((x) => x.id === id)
+      return p && (p.isBot || p.connected)
+    })
+    const allHome = flying.every((id) => this.tracks.get(id)?.finishMs != null)
+    const graceOver = this.firstDoneAt > 0 && now - this.firstDoneAt > GRACE_MS
+    const tooLong = elapsed > race.gates * 5000 + 90000
+    if (allHome || graceOver || tooLong) this.endRace()
+  }
+
+  private endRace(): void {
+    const race = this.state.race as RaceSetup
+    const results = rank(
+      race.roster.map((id) => {
+        const t = this.tracks.get(id) as Track
+        return { id, gates: t.gates, x: t.x, crashes: t.crashes, timeMs: t.finishMs }
+      }),
+    )
+    const winner = results[0]?.timeMs != null ? results[0].id : null
+    const players = this.state.players
+      .filter((p) => !this.gone.has(p.id))
+      .map((p) => (p.id === winner ? { ...p, wins: p.wins + 1 } : p))
+    this.gone.clear()
+    this.bots.clear()
+    this.setState({ ...this.state, phase: 'results', players, results })
+  }
+
+  // ---------- networking ----------
+
+  private createPeer(): void {
+    if (this.destroyed) return
+    const peer = new Peer(hostPeerId(this.code))
+    this.peer = peer
+    peer.on('open', () => {
+      if (this.peer !== peer) return
+      this.status = 'open'
+      this.error = null
+      this.idRetries = 0
+      this.commit()
+    })
+    peer.on('connection', (conn) => {
+      if (this.peer !== peer) return
+      this.onConnection(conn)
+    })
+    peer.on('disconnected', () => {
+      if (this.destroyed || this.peer !== peer) return
+      this.status = 'connecting'
+      this.commit()
+      try {
+        peer.reconnect()
+      } catch {
+        /* will retry on next event */
+      }
+    })
+    peer.on('error', (err) => {
+      if (this.destroyed || this.peer !== peer) return
+      const type = (err as { type?: string }).type
+      if (type === 'unavailable-id') {
+        this.handleIdTaken(peer)
+      } else if (type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed') {
+        this.status = 'connecting'
+        this.error = 'Trouble reaching the connection broker. Retrying…'
+        this.commit()
+      } else if (type !== 'peer-unavailable') {
+        this.status = 'error'
+        this.error = 'Connection error: ' + String(type ?? err)
+        this.commit()
+      }
+    })
+  }
+
+  private handleIdTaken(peer: Peer): void {
+    try {
+      peer.destroy()
+    } catch {
+      /* ignore */
+    }
+    this.peer = null
+    this.idRetries += 1
+    if (this.idRetries > ID_RETRY_MAX) {
+      this.status = 'error'
+      this.error = 'That room code is already in use. Leave and create a new room.'
+      this.commit()
+      return
+    }
+    this.status = 'connecting'
+    this.commit()
+    if (!this.resumed && this.state.phase === 'lobby' && this.conns.size === 0) {
+      // Fresh room, nobody joined yet: simply pick another code.
+      this.code = generateCode()
+      this.persist()
+      this.commit()
+      this.createPeer()
+      return
+    }
+    // Reload case: the broker may still hold our previous registration. Retry the same id.
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null
+      this.createPeer()
+    }, ID_RETRY_MS)
+  }
+
+  private onConnection(conn: DataConnection): void {
+    const meta = conn.metadata as { pos?: unknown } | null | undefined
+    if (meta && typeof meta.pos === 'string') {
+      this.onPosConnection(conn, meta.pos)
+      return
+    }
+    conn.on('data', (raw) => this.onData(conn, raw))
+    conn.on('close', () => this.onClose(conn))
+    conn.on('error', () => this.onClose(conn))
+  }
+
+  /** The positions-only channel. It is trusted only while it comes from the same peer as the player's main one. */
+  private onPosConnection(conn: DataConnection, pid: string): void {
+    const mine = () => this.conns.get(pid)?.peer === conn.peer
+    this.posConns.get(pid)?.close()
+    this.posConns.set(pid, conn)
+    conn.on('data', (raw) => {
+      if (this.destroyed || !mine()) return
+      const msg = parseGuestMessage(raw)
+      if (msg?.t === 'pos') this.onPos(pid, msg.r, msg.n, msg.p)
+    })
+    const drop = () => {
+      if (this.posConns.get(pid) === conn) this.posConns.delete(pid)
+    }
+    conn.on('close', drop)
+    conn.on('error', drop)
+  }
+
+  private onPos(pid: string, raceId: number, n: number, p: number[]): void {
+    this.report(pid, raceId, n, { x: p[0], y: p[1], vy: p[2], gates: p[3], state: p[4], crashes: p[5], finishMs: p[6] })
+  }
+
+  private onData(conn: DataConnection, raw: unknown): void {
+    if (this.destroyed) return
+    const msg = parseGuestMessage(raw)
+    if (!msg) return
+    if (msg.t === 'hello') {
+      this.onHello(conn, msg.playerId, msg.name, msg.bird)
+      return
+    }
+    const pid = this.connPlayer.get(conn)
+    if (!pid || this.conns.get(pid) !== conn) return
+    if (msg.t === 'ping') {
+      this.lastSeen.set(conn, Date.now())
+      this.send(conn, { t: 'pong', c: msg.c })
+      return
+    }
+    if (this.lastSeen.has(conn)) this.lastSeen.set(conn, Date.now())
+    if (msg.t === 'pos') this.onPos(pid, msg.r, msg.n, msg.p)
+    else if (msg.t === 'bird') this.birdFor(pid, msg.bird)
+    else if (msg.t === 'react') this.reactFor(pid, msg.emoji)
+    else if (msg.t === 'leave') {
+      this.detach(conn)
+      this.dropPlayer(pid, true)
+    }
+  }
+
+  /**
+   * During a race a player who goes keeps their bird in it, marked away. Between races they are taken
+   * off the list, unless they only dropped out by accident and have wins to come back to.
+   */
+  private dropPlayer(pid: string, forGood: boolean): void {
+    const racing = this.state.phase === 'race' && this.state.race?.roster.includes(pid)
+    const wins = this.state.players.find((p) => p.id === pid)?.wins ?? 0
+    if (!racing && (forGood || wins === 0)) {
+      this.setState({ ...this.state, players: this.state.players.filter((p) => p.id !== pid) })
+      return
+    }
+    if (forGood) this.gone.add(pid)
+    this.setConnected(pid, false)
+  }
+
+  private reject(conn: DataConnection, reason: RejectReason): void {
+    this.send(conn, { t: 'reject', reason })
+    setTimeout(() => {
+      try {
+        conn.close()
+      } catch {
+        /* ignore */
+      }
+    }, 500)
+  }
+
+  private onHello(conn: DataConnection, playerId: string, name: string, bird: number): void {
+    const existing = this.state.players.find((p) => p.id === playerId)
+    if (existing) {
+      if (existing.isBot || playerId === this.hostPlayerId) {
+        this.reject(conn, 'bad-request')
+        return
+      }
+      const old = this.conns.get(playerId)
+      if (old && old !== conn) this.detach(old)
+      this.conns.set(playerId, conn)
+      this.connPlayer.set(conn, playerId)
+      this.gone.delete(playerId)
+      this.setConnected(playerId, true)
+      this.send(conn, this.stateMessage(playerId)) // setConnected is a no-op if already connected
+      return
+    }
+    // Someone who lost their saved seat (another device, cleared storage) can take it back by name,
+    // as long as nobody is sitting in it.
+    const wanted = name.trim().toLowerCase()
+    const seat = this.state.players.find(
+      (p) => !p.isBot && !p.connected && p.id !== this.hostPlayerId && p.name.trim().toLowerCase() === wanted,
+    )
+    if (seat) {
+      this.conns.set(playerId, conn)
+      this.connPlayer.set(conn, playerId)
+      this.gone.delete(seat.id)
+      const track = this.tracks.get(seat.id)
+      if (track) {
+        this.tracks.delete(seat.id)
+        this.tracks.set(playerId, { ...track, n: -1 })
+      }
+      const race = this.state.race
+      this.setState({
+        ...this.state,
+        players: this.state.players.map((p) => (p.id === seat.id ? { ...p, id: playerId, connected: true } : p)),
+        race: race ? { ...race, roster: race.roster.map((id) => (id === seat.id ? playerId : id)) } : null,
+        results: this.state.results?.map((s) => (s.id === seat.id ? { ...s, id: playerId } : s)) ?? null,
+      })
+      return
+    }
+    if (this.state.players.length >= MAX_PLAYERS) {
+      this.reject(conn, 'full')
+      return
+    }
+    this.conns.set(playerId, conn)
+    this.connPlayer.set(conn, playerId)
+    // Arriving mid-race is fine: they watch this one and fly in the next.
+    const joined: PlayerInfo = { id: playerId, name, isBot: false, connected: true, bird: this.freeBird(bird), wins: 0, skill: 1 }
+    this.setState({ ...this.state, players: [...this.state.players, joined] })
+  }
+
+  /**
+   * A closed page or a dead phone can leave its connection looking open for a long time. Guests send a
+   * heartbeat, so one that has gone quiet is dropped here.
+   */
+  private dropQuiet(): void {
+    if (this.destroyed) return
+    const now = Date.now()
+    for (const [conn, at] of [...this.lastSeen]) {
+      if (now - at <= STALE_MS) continue
+      this.onClose(conn)
+      try {
+        conn.close()
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  /** Forget a connection (without treating it as a drop) and close it. */
+  private detach(conn: DataConnection): void {
+    this.lastSeen.delete(conn)
+    const pid = this.connPlayer.get(conn)
+    this.connPlayer.delete(conn)
+    if (pid && this.conns.get(pid) === conn) {
+      this.conns.delete(pid)
+      this.posConns.get(pid)?.close()
+      this.posConns.delete(pid)
+    }
+    try {
+      conn.close()
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private onClose(conn: DataConnection): void {
+    if (this.destroyed) return
+    this.lastSeen.delete(conn)
+    const pid = this.connPlayer.get(conn)
+    if (!pid) return
+    this.connPlayer.delete(conn)
+    if (this.conns.get(pid) !== conn) return // superseded by a newer connection
+    this.conns.delete(pid)
+    this.posConns.get(pid)?.close()
+    this.posConns.delete(pid)
+    this.dropPlayer(pid, false)
+  }
+}

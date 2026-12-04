@@ -31,6 +31,15 @@ const PROJECTS: Project[] = [
     status: 'live',
   },
   {
+    title: 'Wing It',
+    description: 'A tap-to-flap bird race through a rainforest at dawn, for 2-6 players on their own phones. Pick one of eight birds, share the room code, and fly the same course at the same time. A crash costs two seconds; the first bird through the garland wins. Solo mode and bots included. Peer-to-peer over WebRTC, no game server.',
+    tags: ['game', 'multiplayer', 'canvas', 'webrtc'],
+    liveUrl: '/apps/wing-it/',
+    sourceUrl: 'https://github.com/eddywong888/wwm-lab/tree/main/apps/wing-it',
+    previewImage: '/previews/wing-it.jpg?v=1',
+    status: 'live',
+  },
+  {
     title: 'Thane War: Shadow of the Horde',
     description:
       'A retro real-time strategy game in the spirit of the 1994 classics. Gather gold and lumber, lay roads, raise farms and barracks, and crush the Gharok Horde. Canvas engine with A* pathfinding, fog of war, minimap, and procedural chiptune sound. Play in the browser, or download the single-file version to play offline.',

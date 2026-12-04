@@ -1,0 +1,245 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { HostRoom } from './net/host.ts'
+import type { SavedHost } from './net/host.ts'
+import { GuestRoom } from './net/guest.ts'
+import type { LastRoom } from './net/guest.ts'
+import { normalizeCode } from './net/protocol.ts'
+import { Attract } from './play/attract.ts'
+import { clearSavedRun } from './play/flight.ts'
+import { Stage } from './render/stage.ts'
+import { loadBird, loadName, saveBird, saveName } from './prefs.ts'
+import { setDebug } from './debug.ts'
+import { trackPlay } from './track.ts'
+import Home from './components/Home.tsx'
+import Room from './components/Room.tsx'
+import SoloRun from './components/SoloRun.tsx'
+import './App.css'
+
+type Session = { kind: 'host'; room: HostRoom } | { kind: 'guest'; room: GuestRoom } | { kind: 'solo' } | null
+
+function HostSession({ room, stage, onLeave }: { room: HostRoom; stage: Stage; onLeave: () => void }) {
+  const snap = useSyncExternalStore(room.subscribe, room.getSnapshot)
+  return (
+    <>
+      {snap.status !== 'open' && (
+        <div className={`notice${snap.status === 'error' ? ' notice--bad' : ''}`} role="status">
+          {snap.status === 'error' ? snap.error : snap.error ?? 'Opening the room…'}
+        </div>
+      )}
+      <Room
+        view={snap.view}
+        startAt={snap.startAt}
+        link={room}
+        stage={stage}
+        host={{
+          addBot: () => room.addBot(),
+          cycleBotSkill: (id) => room.cycleBotSkill(id),
+          removePlayer: (id) => room.removePlayer(id),
+          setGates: (n) => room.setGates(n),
+          start: () => room.start(),
+          backToLobby: () => room.backToLobby(),
+        }}
+        reactions={snap.reactions}
+        onReact={(e) => room.react(e)}
+        onBird={(b) => room.setBird(b)}
+        onLeave={onLeave}
+      />
+    </>
+  )
+}
+
+/** `onLeave` gives the seat up for good; `onClose` only goes back to the home screen, so the seat can be taken again. */
+function GuestSession({ room, stage, onLeave, onClose }: { room: GuestRoom; stage: Stage; onLeave: () => void; onClose: () => void }) {
+  const snap = useSyncExternalStore(room.subscribe, room.getSnapshot)
+  const back = (
+    <button type="button" className="btn" onClick={onClose}>
+      Back
+    </button>
+  )
+  if (snap.status === 'not-found') {
+    return (
+      <div className="sheet sheet--short">
+        <p className="notice notice--bad" role="alert">
+          No room has the code {snap.code}. Check it with the host, then try again.
+        </p>
+        {back}
+      </div>
+    )
+  }
+  if (snap.status === 'rejected') {
+    return (
+      <div className="sheet sheet--short">
+        <p className="notice notice--bad" role="alert">
+          {snap.rejectReason === 'full' ? 'That room already has 6 players.' : 'The host removed you from the room.'}
+        </p>
+        {back}
+      </div>
+    )
+  }
+  if (snap.status === 'closed') {
+    return (
+      <div className="sheet sheet--short">
+        <p className="notice notice--bad" role="alert">
+          The connection to the room was lost. Your place is kept while the host's room is still open.
+        </p>
+        <div className="row">
+          <button type="button" className="btn btn--primary" onClick={() => room.retry()}>
+            Try again
+          </button>
+          {back}
+        </div>
+      </div>
+    )
+  }
+  if (!snap.view) {
+    return (
+      <div className="sheet sheet--short">
+        <p role="status">Connecting to room {snap.code}…</p>
+        {back}
+      </div>
+    )
+  }
+  return (
+    <>
+      {snap.status === 'reconnecting' && (
+        <div className="notice" role="status">
+          Reconnecting…
+        </div>
+      )}
+      <Room
+        view={snap.view}
+        startAt={snap.startAt}
+        link={room}
+        stage={stage}
+        host={null}
+        reactions={snap.reactions}
+        onReact={(e) => room.react(e)}
+        onBird={(b) => room.setBird(b)}
+        onLeave={onLeave}
+      />
+    </>
+  )
+}
+
+function readInitialCode(): string {
+  try {
+    return normalizeCode(new URLSearchParams(location.search).get('room') ?? '')
+  } catch {
+    return ''
+  }
+}
+
+export default function App() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [attract] = useState(() => new Attract())
+  const [stage, setStage] = useState<Stage | null>(null)
+  const [session, setSession] = useState<Session>(null)
+  const [saved, setSaved] = useState<SavedHost | null>(() => HostRoom.loadSaved())
+  const [lastRoom, setLastRoom] = useState<LastRoom | null>(() => GuestRoom.loadLast())
+  const [initialCode] = useState(readInitialCode)
+  const [initialName] = useState(loadName)
+  const [bird, setBird] = useState(loadBird)
+
+  useEffect(() => {
+    const st = new Stage(canvasRef.current as HTMLCanvasElement, attract)
+    setStage(st)
+    setDebug({ stage: st })
+    return () => {
+      st.destroy()
+      setStage(null)
+    }
+  }, [attract])
+
+  useEffect(() => {
+    attract.setKind(bird)
+  }, [attract, bird])
+
+  const pickBird = (b: number) => {
+    setBird(b)
+    saveBird(b)
+  }
+
+  const create = (name: string) => {
+    saveName(name)
+    trackPlay()
+    const room = new HostRoom(name, bird)
+    setDebug({ host: room, guest: null })
+    setSession({ kind: 'host', room })
+  }
+  const resume = (s: SavedHost, name: string) => {
+    saveName(name)
+    const room = new HostRoom(name, bird, s)
+    setDebug({ host: room, guest: null })
+    setSaved(null)
+    setSession({ kind: 'host', room })
+  }
+  const join = (code: string, name: string) => {
+    saveName(name)
+    trackPlay()
+    const room = new GuestRoom(code, name, bird)
+    setDebug({ host: null, guest: room })
+    setSession({ kind: 'guest', room })
+  }
+  const solo = () => {
+    trackPlay()
+    setSession({ kind: 'solo' })
+  }
+  const leave = () => {
+    if (session?.kind === 'guest') session.room.leave()
+    else if (session?.kind === 'host') session.room.destroy()
+    clearSavedRun()
+    setDebug({ host: null, guest: null })
+    setSession(null)
+    setSaved(null)
+    setLastRoom(GuestRoom.loadLast())
+    try {
+      history.replaceState(null, '', location.pathname)
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** Back to the home screen without giving the seat up. */
+  const close = () => {
+    if (session?.kind === 'guest') session.room.destroy()
+    setDebug({ host: null, guest: null })
+    setSession(null)
+    setLastRoom(GuestRoom.loadLast())
+  }
+
+  return (
+    <>
+      <canvas ref={canvasRef} className="stage" aria-hidden="true" />
+      <div className="app">
+        {!stage ? null : session === null ? (
+          <Home
+            initialName={initialName}
+            initialCode={initialCode}
+            bird={bird}
+            onBird={pickBird}
+            saved={saved}
+            lastRoom={saved ? null : lastRoom}
+            onForgetLast={() => {
+              GuestRoom.clearLast()
+              setLastRoom(null)
+            }}
+            onCreate={create}
+            onJoin={join}
+            onSolo={solo}
+            onResume={resume}
+            onDiscardSaved={() => {
+              HostRoom.clearSaved()
+              setSaved(null)
+            }}
+          />
+        ) : session.kind === 'solo' ? (
+          <SoloRun stage={stage} bird={bird} onExit={() => setSession(null)} />
+        ) : session.kind === 'host' ? (
+          <HostSession room={session.room} stage={stage} onLeave={leave} />
+        ) : (
+          <GuestSession room={session.room} stage={stage} onLeave={leave} onClose={close} />
+        )}
+      </div>
+    </>
+  )
+}

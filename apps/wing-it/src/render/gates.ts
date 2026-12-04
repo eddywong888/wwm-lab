@@ -1,0 +1,261 @@
+/**
+ * The gates. From above hangs the trunk of a strangler fig, wrapped in its own roots; from below
+ * rises a carved timber post bound with rattan. Both are painted once and reused for every gate.
+ */
+import { GATE_W, GROUND_Y } from '../game/course.ts'
+import type { Gate } from '../game/course.ts'
+import { seeded } from '../game/rng.ts'
+
+type C = CanvasRenderingContext2D
+const TAU = Math.PI * 2
+const OUT = '#14262a'
+/** Extra room on each side of the trunk for leaves and the post's cap. */
+const PAD = 14
+const SPR_W = GATE_W + PAD * 2
+const SPR_H = 640
+
+export interface GateSprites {
+  top: HTMLCanvasElement
+  bottom: HTMLCanvasElement
+}
+
+function canvas(px: number): [HTMLCanvasElement, C] {
+  const cv = document.createElement('canvas')
+  cv.width = Math.ceil(SPR_W * px)
+  cv.height = Math.ceil(SPR_H * px)
+  const c = cv.getContext('2d') as C
+  c.scale(px, px)
+  return [cv, c]
+}
+
+function paintFig(c: C): void {
+  const rand = seeded(4407)
+  const x0 = PAD
+  const x1 = PAD + GATE_W
+  const end = SPR_H
+  const g = c.createLinearGradient(x0, 0, x1, 0)
+  g.addColorStop(0, '#463628')
+  g.addColorStop(0.45, '#7b644b')
+  g.addColorStop(0.85, '#a98f6b')
+  g.addColorStop(1, '#8a7253')
+  c.fillStyle = g
+  c.fillRect(x0, 0, GATE_W, end - 10)
+  // Roots winding down the trunk.
+  c.save()
+  c.beginPath()
+  c.rect(x0, 0, GATE_W, end - 6)
+  c.clip()
+  c.lineCap = 'round'
+  for (let i = 0; i < 9; i++) {
+    const bx = x0 + 4 + (i / 8) * (GATE_W - 8)
+    const amp = 4 + rand() * 7
+    const freq = 0.012 + rand() * 0.014
+    const ph = rand() * TAU
+    c.strokeStyle = i % 2 ? 'rgba(196,172,134,0.75)' : 'rgba(52,39,29,0.7)'
+    c.lineWidth = 2.5 + rand() * 4
+    c.beginPath()
+    for (let y = -10; y <= end; y += 12) {
+      const x = bx + Math.sin(y * freq + ph) * amp
+      if (y === -10) c.moveTo(x, y)
+      else c.lineTo(x, y)
+    }
+    c.stroke()
+  }
+  for (let i = 0; i < 26; i++) {
+    c.fillStyle = `rgba(74,150,92,${0.25 + rand() * 0.35})`
+    c.beginPath()
+    c.ellipse(x0 + rand() * GATE_W, rand() * end, 4 + rand() * 9, 3 + rand() * 6, rand() * TAU, 0, TAU)
+    c.fill()
+  }
+  c.restore()
+  c.strokeStyle = OUT
+  c.lineWidth = 2.6
+  c.beginPath()
+  c.moveTo(x0, 0)
+  c.lineTo(x0, end - 14)
+  c.moveTo(x1, 0)
+  c.lineTo(x1, end - 14)
+  c.stroke()
+
+  // Ferns growing out of the trunk just above its end.
+  c.lineCap = 'round'
+  for (const side of [-1, 1]) {
+    const bx = side < 0 ? x0 + 4 : x1 - 4
+    for (let k = 0; k < 4; k++) {
+      const a = -0.25 - k * 0.3
+      const len = 22 - k * 2
+      c.strokeStyle = k % 2 ? '#2f8b47' : '#49ad5c'
+      c.lineWidth = 5.5
+      c.beginPath()
+      c.moveTo(bx, end - 30)
+      c.quadraticCurveTo(bx + side * len * 0.6, end - 34 + Math.sin(a) * len, bx + side * Math.cos(a) * len * 0.75, end - 28 + Math.sin(a) * len * 1.3)
+      c.stroke()
+    }
+  }
+  // The knot of roots the trunk ends in. Its flat underside is the top edge of the gap.
+  const kx = x0 - 6
+  const kw = GATE_W + 12
+  c.beginPath()
+  c.roundRect(kx, end - 30, kw, 30 - 1.3, [12, 12, 8, 8])
+  const kg = c.createLinearGradient(kx, 0, kx + kw, 0)
+  kg.addColorStop(0, '#3d2f24')
+  kg.addColorStop(0.6, '#6f5943')
+  kg.addColorStop(1, '#93795a')
+  c.fillStyle = kg
+  c.fill()
+  c.strokeStyle = OUT
+  c.lineWidth = 2.6
+  c.stroke()
+  c.strokeStyle = 'rgba(196,172,134,0.6)'
+  c.lineWidth = 2.4
+  for (let i = 0; i < 6; i++) {
+    const x = kx + 9 + i * ((kw - 18) / 5)
+    c.beginPath()
+    c.moveTo(x, end - 26)
+    c.quadraticCurveTo(x + (i % 2 ? 5 : -5), end - 15, x + (i % 2 ? -2 : 2), end - 5)
+    c.stroke()
+  }
+}
+
+function paintPost(c: C): void {
+  const x0 = PAD
+  const x1 = PAD + GATE_W
+  const g = c.createLinearGradient(x0, 0, x1, 0)
+  g.addColorStop(0, '#553120')
+  g.addColorStop(0.5, '#8c5631')
+  g.addColorStop(0.9, '#bd7c42')
+  g.addColorStop(1, '#9a6234')
+  c.fillStyle = g
+  c.fillRect(x0, 20, GATE_W, SPR_H)
+  c.strokeStyle = 'rgba(50,26,14,0.28)'
+  c.lineWidth = 1.2
+  for (let i = 1; i < 7; i++) {
+    const x = x0 + (i * GATE_W) / 7
+    c.beginPath()
+    c.moveTo(x, 34)
+    c.lineTo(x + (i % 2 ? 1.5 : -1.5), SPR_H)
+    c.stroke()
+  }
+  // Carved bands: a row of diamonds between two grooves.
+  for (let y = 56; y < SPR_H; y += 104) {
+    c.fillStyle = '#44261a'
+    c.fillRect(x0, y, GATE_W, 30)
+    c.fillStyle = '#e3c58a'
+    c.fillRect(x0, y + 2.5, GATE_W, 2)
+    c.fillRect(x0, y + 25.5, GATE_W, 2)
+    for (let i = 0; i < 4; i++) {
+      const cx = x0 + 9.25 + i * 18.5
+      c.fillStyle = i % 2 ? '#e03a4e' : '#ffd45e'
+      c.beginPath()
+      c.moveTo(cx, y + 7)
+      c.lineTo(cx + 7, y + 15)
+      c.lineTo(cx, y + 23)
+      c.lineTo(cx - 7, y + 15)
+      c.closePath()
+      c.fill()
+    }
+  }
+  c.strokeStyle = OUT
+  c.lineWidth = 2.6
+  c.beginPath()
+  c.moveTo(x0, 22)
+  c.lineTo(x0, SPR_H)
+  c.moveTo(x1, 22)
+  c.lineTo(x1, SPR_H)
+  c.stroke()
+  // The cap. Its flat top is the bottom edge of the gap.
+  const kx = x0 - 6
+  const kw = GATE_W + 12
+  c.beginPath()
+  c.roundRect(kx, 1.3, kw, 24, [7, 7, 4, 4])
+  const kg = c.createLinearGradient(kx, 0, kx + kw, 0)
+  kg.addColorStop(0, '#6a3d24')
+  kg.addColorStop(0.6, '#b5733d')
+  kg.addColorStop(1, '#dc9a55')
+  c.fillStyle = kg
+  c.fill()
+  c.strokeStyle = OUT
+  c.stroke()
+  // Rattan binding under the cap.
+  c.fillStyle = '#e3c58a'
+  c.fillRect(x0, 26, GATE_W, 12)
+  c.strokeStyle = '#a5823f'
+  c.lineWidth = 1.4
+  for (let x = x0 - 6; x < x1; x += 7) {
+    c.beginPath()
+    c.moveTo(Math.max(x0, x), x < x0 ? 26 + (x0 - x) * 1.7 : 26)
+    c.lineTo(Math.min(x1, x + 7), 38)
+    c.stroke()
+  }
+  c.strokeStyle = OUT
+  c.lineWidth = 2
+  c.strokeRect(x0, 26, GATE_W, 12)
+}
+
+export function bakeGates(px: number): GateSprites {
+  const [top, tc] = canvas(px)
+  paintFig(tc)
+  const [bottom, bc] = canvas(px)
+  paintPost(bc)
+  return { top, bottom }
+}
+
+export function drawGate(c: C, sprites: GateSprites, g: Gate): void {
+  const top = g.gapY - g.gapH / 2
+  const bottom = g.gapY + g.gapH / 2
+  c.drawImage(sprites.top, g.x - PAD, top - SPR_H, SPR_W, SPR_H)
+  const shown = Math.min(SPR_H, GROUND_Y + 6 - bottom)
+  if (shown > 0) {
+    const k = sprites.bottom.height / SPR_H
+    c.drawImage(sprites.bottom, 0, 0, sprites.bottom.width, shown * k, g.x - PAD, bottom, SPR_W, shown)
+  }
+}
+
+/** The finish: two bamboo poles with a garland of flowers strung between them. */
+export function drawFinish(c: C, x: number, time: number): void {
+  const left = x - 70
+  const right = x + 70
+  const topY = 150
+  c.lineCap = 'round'
+  for (const px of [left, right]) {
+    c.strokeStyle = OUT
+    c.lineWidth = 11
+    c.beginPath()
+    c.moveTo(px, GROUND_Y + 4)
+    c.lineTo(px, topY)
+    c.stroke()
+    c.strokeStyle = '#c9b458'
+    c.lineWidth = 7
+    c.stroke()
+    c.strokeStyle = 'rgba(90,74,30,0.6)'
+    c.lineWidth = 1.6
+    for (let y = topY + 36; y < GROUND_Y; y += 62) {
+      c.beginPath()
+      c.moveTo(px - 3.5, y)
+      c.lineTo(px + 3.5, y)
+      c.stroke()
+    }
+  }
+  const colors = ['#e03a4e', '#ffd45e', '#ffffff', '#ff8fb0']
+  for (const [sag, n, size] of [[46, 13, 6.5], [92, 15, 5.2]] as const) {
+    c.strokeStyle = '#2f6b3f'
+    c.lineWidth = 2
+    c.beginPath()
+    c.moveTo(left, topY + 6)
+    c.quadraticCurveTo(x, topY + 6 + sag * 2, right, topY + 6)
+    c.stroke()
+    for (let i = 0; i <= n; i++) {
+      const t = i / n
+      const fx = left + (right - left) * t
+      const fy = topY + 6 + sag * 2 * 2 * t * (1 - t) + Math.sin(time * 2 + i) * 1.5
+      c.fillStyle = colors[i % colors.length]
+      c.beginPath()
+      c.arc(fx, fy, size, 0, TAU)
+      c.fill()
+      c.fillStyle = 'rgba(20,38,42,0.35)'
+      c.beginPath()
+      c.arc(fx, fy, size * 0.3, 0, TAU)
+      c.fill()
+    }
+  }
+}

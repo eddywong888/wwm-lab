@@ -1,0 +1,2 @@
+# compiled simulation test (npm run test:sim)
+.sim-test/

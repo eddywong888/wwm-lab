@@ -1,0 +1,294 @@
+/**
+ * One flight: this device's own bird, simulated here so a tap is felt at once, plus the other
+ * birds in the room as the host last reported them. It tells the stage what to draw each frame.
+ */
+import { Course, GROUND_Y, START_X } from '../game/course.ts'
+import { FLAP_V, newBird, PENALTY, SPEED, startY, step, STEP } from '../game/physics.ts'
+import type { Bird, FlightEvent } from '../game/physics.ts'
+import type { BirdRow, RoomLink } from '../game/types.ts'
+import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../net/protocol.ts'
+import { BIRDS } from '../render/birds.ts'
+import type { Particles } from '../render/particles.ts'
+import type { BirdDraw, Driver, Frame, View } from '../render/stage.ts'
+import { sfx } from '../sound.ts'
+
+const RUN_KEY = 'wwmlab-wingit-run'
+const SEND_MS = 80
+const SAVE_MS = 1000
+/** Other birds are shown this far in the past, so there are always two reports to draw between. */
+const LAG_MS = 130
+
+export interface RosterEntry {
+  id: string
+  name: string
+  kind: number
+}
+
+export interface FlightOpts {
+  mode: 'solo' | 'race'
+  seed: number
+  /** Gates in the race, or null for an endless solo run. */
+  gates: number | null
+  /** Take-off on this device's clock. Ignored in a solo run, which starts on the first tap. */
+  startAt: number
+  raceId: number
+  /** Identifies this race across a page reload, or null to keep nothing. */
+  saveKey: string | null
+  roster: RosterEntry[]
+  /** This device's place in the roster, or -1 when only watching. */
+  meIndex: number
+  link: RoomLink | null
+  fx: Particles
+  best: number | null
+  onSoloEnd?: (gates: number) => void
+  onFinish?: (ms: number) => void
+}
+
+interface Sample {
+  t: number
+  x: number
+  y: number
+  vy: number
+  gates: number
+  state: number
+  shield: boolean
+}
+
+interface SavedRun {
+  key: string
+  x: number
+  gates: number
+  crashes: number
+  finishMs: number
+}
+
+const stateCode = (b: Bird): number => (b.state === 'ready' ? 0 : b.state === 'crash' || b.state === 'dead' ? 2 : b.state === 'done' ? 3 : 1)
+
+export class Flight implements Driver {
+  private readonly o: FlightOpts
+  private readonly course: Course
+  private readonly bird: Bird | null
+  private readonly remote: Sample[][]
+  private readonly events: FlightEvent[] = []
+  private flapQueued = false
+  private acc = 0
+  private camX: number | null = null
+  private lastSend = 0
+  private lastSave = 0
+  private finishMs = 0
+  private lastCount = 99
+  private endAt = 0
+  private ended = false
+  private destroyed = false
+
+  constructor(opts: FlightOpts) {
+    this.o = opts
+    this.course = new Course(opts.seed, opts.gates)
+    this.remote = opts.roster.map(() => [])
+    this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3) : null
+    if (this.bird && opts.saveKey) this.restore(this.bird, opts.saveKey)
+    opts.link?.setBirdListener((raceId, rows) => this.onBirds(raceId, rows))
+  }
+
+  /** A tap, a click or a key press. */
+  flap(): void {
+    const b = this.bird
+    if (!b) return
+    if (b.state === 'ready' && this.o.mode === 'solo') {
+      b.state = 'fly'
+      sfx('go')
+    }
+    if (b.state === 'fly') this.flapQueued = true
+  }
+
+  destroy(): void {
+    this.destroyed = true
+    this.o.link?.setBirdListener(null)
+  }
+
+  /** For automated tests: where this device's bird is. */
+  get debugBird(): Bird | null {
+    return this.bird
+  }
+
+  get debugCourse(): Course {
+    return this.course
+  }
+
+  /** After a reload mid-race, pick the bird up near where it was. */
+  private restore(b: Bird, key: string): void {
+    try {
+      const v = JSON.parse(safeStorageGet(RUN_KEY, 'session') ?? 'null') as SavedRun | null
+      if (!v || v.key !== key || typeof v.x !== 'number' || typeof v.gates !== 'number') return
+      b.x = v.x
+      b.gates = Math.max(0, Math.min(Math.floor(v.gates), this.o.gates ?? 0))
+      b.crashes = Math.max(0, Math.floor(v.crashes) || 0)
+      if (v.finishMs > 0) {
+        b.state = 'done'
+        this.finishMs = v.finishMs
+      } else if (Date.now() >= this.o.startAt) {
+        b.state = 'crash'
+        b.crashX = b.x
+        b.y = GROUND_Y - 40
+        b.timer = 0.6
+      }
+    } catch {
+      /* start from the beginning */
+    }
+  }
+
+  private save(b: Bird): void {
+    if (!this.o.saveKey) return
+    const v: SavedRun = { key: this.o.saveKey, x: b.x, gates: b.gates, crashes: b.crashes, finishMs: this.finishMs }
+    safeStorageSet(RUN_KEY, JSON.stringify(v), 'session')
+  }
+
+  private onBirds(raceId: number, rows: BirdRow[]): void {
+    if (this.destroyed || raceId !== this.o.raceId) return
+    const t = performance.now()
+    for (const row of rows) {
+      const list = this.remote[row[0]]
+      if (!list || row[0] === this.o.meIndex) continue
+      list.push({ t, x: row[1], y: row[2], vy: row[3], gates: row[4], state: row[5], shield: row[6] === 1 })
+      if (list.length > 4) list.shift()
+    }
+  }
+
+  /** Where another bird is now, drawn smoothly between the last reports about it. */
+  private remoteAt(list: Sample[], at: number): Sample | null {
+    if (list.length === 0) return null
+    const last = list[list.length - 1]
+    if (at >= last.t) {
+      // Past the newest report: carry a flying bird forward for a moment rather than freezing it.
+      const ahead = Math.min(0.35, (at - last.t) / 1000)
+      return last.state === 1 ? { ...last, x: last.x + SPEED * ahead } : last
+    }
+    for (let i = list.length - 1; i > 0; i--) {
+      const a = list[i - 1]
+      const b = list[i]
+      if (at < a.t) continue
+      // A respawn moves the bird back in one jump; do not slide it there.
+      if (Math.abs(b.x - a.x) > 120 || a.state !== b.state) return at - a.t < b.t - at ? a : b
+      const k = (at - a.t) / Math.max(1, b.t - a.t)
+      return { ...b, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, vy: a.vy + (b.vy - a.vy) * k }
+    }
+    return list[0]
+  }
+
+  private advance(b: Bird, dt: number, now: number): void {
+    const o = this.o
+    if (b.state === 'ready' && o.mode === 'race' && now >= o.startAt) {
+      b.state = 'fly'
+      b.vy = FLAP_V * 0.75
+      sfx('go')
+    }
+    this.acc += dt
+    while (this.acc >= STEP) {
+      this.acc -= STEP
+      this.events.length = 0
+      step(b, this.course, this.flapQueued && b.state === 'fly', o.mode === 'solo', this.events)
+      this.flapQueued = false
+      for (const e of this.events) {
+        if (e === 'flap') sfx('flap')
+        else if (e === 'gate') {
+          sfx('gate')
+          o.fx.sparkle(b.x - 20, b.y)
+        } else if (e === 'crash') {
+          sfx('crash')
+          o.fx.feathers(b.x, b.y, BIRDS[o.roster[o.meIndex].kind % BIRDS.length].feathers)
+          if (o.mode === 'solo') this.endAt = now + 1000
+        } else if (e === 'respawn') sfx('back')
+        else if (e === 'finish') {
+          this.finishMs = Math.max(1, now - o.startAt)
+          sfx('finish')
+          this.lastSend = 0
+          this.save(b)
+          o.onFinish?.(this.finishMs)
+        }
+      }
+    }
+    if (this.endAt && now >= this.endAt && !this.ended) {
+      this.ended = true
+      o.onSoloEnd?.(b.gates)
+    }
+    if (o.link && now - this.lastSend >= SEND_MS) {
+      this.lastSend = now
+      o.link.sendPos(o.raceId, { x: b.x, y: b.y, vy: b.vy, gates: b.gates, state: stateCode(b), crashes: b.crashes, finishMs: this.finishMs })
+    }
+    if (o.saveKey && now - this.lastSave >= SAVE_MS) {
+      this.lastSave = now
+      this.save(b)
+    }
+  }
+
+  frame(dt: number, view: View): Frame {
+    const o = this.o
+    const now = Date.now()
+    const b = this.bird
+    if (b && !this.destroyed) this.advance(b, dt, now)
+
+    const birds: BirdDraw[] = []
+    const at = performance.now() - LAG_MS
+    const finishX = this.course.finishX
+    const strip = o.mode === 'race' && finishX ? [] as { kind: number; p: number; me: boolean }[] : null
+    let leadX = 0
+    let leadGates = 0
+    o.roster.forEach((r, i) => {
+      if (i === o.meIndex) return
+      const s = this.remoteAt(this.remote[i], at)
+      if (!s) {
+        birds.push({ kind: r.kind, x: START_X, y: startY(i), vy: 0, state: 0, shield: false, name: r.name })
+        strip?.push({ kind: r.kind, p: 0, me: false })
+        return
+      }
+      leadX = Math.max(leadX, s.x)
+      leadGates = Math.max(leadGates, s.gates)
+      birds.push({ kind: r.kind, x: s.x, y: s.y, vy: s.vy, state: s.state, shield: s.shield, name: r.name })
+      strip?.push({ kind: r.kind, p: finishX ? s.x / finishX : 0, me: false })
+    })
+    if (b) {
+      birds.push({ kind: o.roster[o.meIndex].kind, x: b.x, y: b.y, vy: b.vy, state: stateCode(b), shield: b.shield > 0, me: true })
+      strip?.push({ kind: o.roster[o.meIndex].kind, p: finishX ? b.x / finishX : 0, me: true })
+    }
+
+    // The camera keeps this bird (or, when watching, the leader) a third of the way across.
+    const focus = b ? (b.state === 'crash' ? b.crashX : b.x) : leadX
+    const target = focus - Math.min(view.w * 0.3, 280)
+    this.camX = this.camX === null ? target : this.camX + (target - this.camX) * (1 - Math.exp(-dt * 12))
+
+    let call: string | null = null
+    if (o.mode === 'race') {
+      const left = o.startAt - now
+      if (left > 0) {
+        const n = Math.ceil(left / 1000)
+        if (n <= 3) {
+          call = String(n)
+          if (n < this.lastCount) sfx('tick')
+        }
+        this.lastCount = n
+      } else if (left > -700) call = 'Go!'
+    } else if (b && b.state === 'ready') call = 'Tap!'
+
+    const gates = b ? b.gates : leadGates
+    const day = finishX ? Math.max(0, Math.min(1, focus / finishX)) : Math.min(1, gates / 40)
+    return {
+      camX: this.camX,
+      day,
+      course: this.course,
+      birds,
+      hud: {
+        gates,
+        total: o.gates,
+        best: o.mode === 'solo' ? o.best : null,
+        strip,
+        call,
+        wait: b && b.state === 'crash' ? Math.max(0, b.timer / PENALTY) : null,
+        waitAt: b ? { x: b.crashX, y: b.y } : null,
+      },
+    }
+  }
+}
+
+export function clearSavedRun(): void {
+  safeStorageRemove(RUN_KEY, 'session')
+}
