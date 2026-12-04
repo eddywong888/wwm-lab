@@ -27,7 +27,7 @@ const PROJECTS: Project[] = [
     tags: ['game', 'react', 'indexeddb', 'webaudio'],
     liveUrl: '/apps/memory-card/',
     sourceUrl: 'https://github.com/eddywong888/wwm-lab/tree/main/apps/memory-card',
-    previewImage: '/previews/memory-card.jpg',
+    previewImage: '/previews/memory-card.jpg?v=2',
     status: 'live',
   },
   {
