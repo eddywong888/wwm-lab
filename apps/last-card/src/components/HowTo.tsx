@@ -95,18 +95,41 @@ export default function HowTo({ open, onClose, rules = DEFAULT_RULES }: Props) {
           ))}
         </ul>
 
-        <h3>House rules</h3>
+        <h3>Winning and points</h3>
         <p>
-          Before the first round the host can change four things in the room: whether a Plus 2 can be answered with
-          another Plus 2, whether you draw one card or keep drawing until a card fits, whether the cards you can play
-          lift out of your hand, and whether everyone starts with 5, 7 or 10 cards. Everyone sees the choices in the room before the game starts.
+          The first player with no cards wins the round and scores the cards left in everyone else's hands: number
+          cards are worth their number, Skip, Turn and Plus 2 are worth 10, and Wild and Storm are worth 20.{' '}
+          {rules.target > 0
+            ? `In this room the first player to reach ${rules.target} points wins the game.`
+            : 'In this room there is no points target, so you can play as many rounds as you like.'}{' '}
+          The host starts each new round.
         </p>
 
-        <h3>Winning</h3>
+        {rules.turnSeconds > 0 && (
+          <>
+            <h3>Turn timer</h3>
+            <p>
+              You have {rules.turnSeconds} seconds for each turn, shown as a bar that runs down. If it runs out you
+              draw a card and miss the turn. If a Plus 2 was waiting for you, you draw those cards instead.
+            </p>
+          </>
+        )}
+
+        <h3>If you lose your connection</h3>
         <p>
-          The first player with no cards wins the round. Wins are counted across rounds, and the host starts the next
-          one. Tap the smiley at the top of the table to send everyone a quick reaction.
+          Your seat is kept. The game reconnects on its own when your phone is back; if you closed the page, open it
+          again and tap Rejoin game. While you are away a bot plays your turns so the others are not kept waiting.
         </p>
+
+        <h3>House rules</h3>
+        <p>
+          Before the first round the host can change the house rules in the room: whether a Plus 2 can be answered
+          with another Plus 2, whether you draw one card or keep drawing until a card fits, whether the cards you can
+          play lift out of your hand, how many cards everyone starts with, how many points win the game, and whether
+          turns are timed. Everyone sees the choices in the room before the game starts.
+        </p>
+
+        <p>Tap the smiley at the top of the table to send everyone a quick reaction.</p>
 
         <button type="button" className="btn btn--primary howto__done" onClick={onClose}>
           Got it

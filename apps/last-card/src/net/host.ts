@@ -6,11 +6,13 @@ import {
   addPlayer,
   applyAction,
   createLobby,
-  normalizeRules,
+  normalizeState,
   removePlayer,
+  reseat,
   setConnected,
   setRules,
   startRound,
+  timeoutTurn,
 } from '../game/rules.ts'
 import { chooseBotAction } from '../game/bot.ts'
 import { toView } from '../game/view.ts'
@@ -38,6 +40,9 @@ const CATCH_WINDOW_MS = 3000
 const BOT_FORGET = 0.15
 /** A player's reactions closer together than this are dropped. */
 const REACT_GAP_MS = 700
+/** A guest that sends heartbeats and then goes quiet for this long is treated as dropped. */
+const STALE_MS = 8000
+const SWEEP_MS = 2000
 const ID_RETRY_MS = 2000
 const ID_RETRY_MAX = 6
 const BOT_NAMES = ['Mei', 'Arjun', 'Sofia', 'Kenji', 'Zara', 'Omar', 'Lena', 'Ravi']
@@ -51,6 +56,8 @@ export interface HostSnapshot {
   state: GameState
   view: PlayerView
   reactions: Reaction[]
+  /** When the current turn's timer runs out, on this device's clock, or null. */
+  turnEndsAt: number | null
 }
 
 export interface SavedHost {
@@ -74,6 +81,15 @@ export class HostRoom {
   /** Who the bots are waiting to catch, and when; kept so unrelated updates do not restart the countdown. */
   private catchFor: string | null = null
   private catchAt = 0
+  /** The turn timer: which turn it is running for, and when it ends. */
+  private turnTimer: ReturnType<typeof setTimeout> | null = null
+  private turnKey: string | null = null
+  private turnDeadline = 0
+  /** When each offline player dropped, so the bot only waits for them once. */
+  private readonly offlineSince = new Map<string, number>()
+  /** Heartbeats: when each connection was last heard from. Only connections that send them are listed. */
+  private readonly lastSeen = new Map<DataConnection, number>()
+  private readonly sweep: ReturnType<typeof setInterval>
   private readonly conns = new Map<string, DataConnection>()
   private readonly connPlayer = new Map<DataConnection, string>()
   private readonly listeners = new Set<() => void>()
@@ -86,11 +102,13 @@ export class HostRoom {
       this.code = resume.code
       this.hostPlayerId = resume.hostPlayerId
       this.resumed = true
-      let s = structuredClone(resume.state)
-      s.rules = normalizeRules(s.rules) // saves from before house rules existed
+      let s = normalizeState(resume.state) // saves from an older version of the page
       // Guests must re-attach with hello; until then they are offline.
       for (const p of s.players) {
-        if (!p.isBot && p.id !== this.hostPlayerId) s = setConnected(s, p.id, false)
+        if (!p.isBot && p.id !== this.hostPlayerId) {
+          s = setConnected(s, p.id, false)
+          this.offlineSince.set(p.id, Date.now())
+        }
       }
       this.state = setConnected(s, this.hostPlayerId, true)
     } else {
@@ -103,6 +121,7 @@ export class HostRoom {
     this.persist()
     this.createPeer()
     this.schedule()
+    this.sweep = setInterval(() => this.dropQuiet(), SWEEP_MS)
   }
 
   static loadSaved(): SavedHost | null {
@@ -183,6 +202,9 @@ export class HostRoom {
     if (this.destroyed) return
     this.destroyed = true
     this.clearTimer()
+    if (this.turnTimer) clearTimeout(this.turnTimer)
+    clearInterval(this.sweep)
+    this.lastSeen.clear()
     if (this.retryTimer) clearTimeout(this.retryTimer)
     this.feed.clear()
     for (const c of this.conns.values()) {
@@ -212,8 +234,18 @@ export class HostRoom {
       status: this.status,
       error: this.error,
       state: this.state,
-      view: toView(this.state, this.hostPlayerId, { roomCode: this.code, hostPlayerId: this.hostPlayerId }),
+      view: toView(this.state, this.hostPlayerId, this.meta()),
       reactions: this.feed.list,
+      turnEndsAt: this.turnKey ? this.turnDeadline : null,
+    }
+  }
+
+  private meta(): { roomCode: string; hostPlayerId: string; turnTimer: { total: number; left: number } | null } {
+    const total = this.state.rules.turnSeconds * 1000
+    return {
+      roomCode: this.code,
+      hostPlayerId: this.hostPlayerId,
+      turnTimer: this.turnKey ? { total, left: Math.max(0, this.turnDeadline - Date.now()) } : null,
     }
   }
 
@@ -263,6 +295,7 @@ export class HostRoom {
   /** Single timer: bots move after a short delay; offline humans are played by the bot after a grace period. */
   private schedule(): void {
     this.clearTimer()
+    this.scheduleTurnTimer()
     if (this.destroyed || this.state.phase !== 'playing') {
       this.catchFor = null
       return
@@ -271,7 +304,11 @@ export class HostRoom {
     const slow = this.state.players.find((x) => x.id === this.state.uncalled)
     let delay: number | null = null
     if (p.isBot) delay = slow ? CATCH_WINDOW_MS : BOT_DELAY_MS
-    else if (!p.connected && p.id !== this.hostPlayerId) delay = OFFLINE_GRACE_MS
+    else if (!p.connected && p.id !== this.hostPlayerId) {
+      // Give a dropped player one grace period to come back; after that the bot keeps the game moving.
+      const gone = Date.now() - (this.offlineSince.get(p.id) ?? 0)
+      delay = Math.min(OFFLINE_GRACE_MS, Math.max(BOT_DELAY_MS, OFFLINE_GRACE_MS - gone))
+    }
     // A bot catches a person who forgot to call. Bots do not catch each other.
     const catcher = slow && !slow.isBot ? this.state.players.find((x) => x.isBot) : undefined
     let catchIn = 0
@@ -300,6 +337,34 @@ export class HostRoom {
     }
   }
 
+  /**
+   * The turn timer runs for people who are at the table (bots and dropped players are moved by the
+   * bot timer above). It starts once per turn and is not restarted by a draw, a call or a catch.
+   */
+  private scheduleTurnTimer(): void {
+    if (this.turnTimer) {
+      clearTimeout(this.turnTimer)
+      this.turnTimer = null
+    }
+    const s = this.state
+    const p = s.phase === 'playing' ? s.players[s.turn] : undefined
+    const timed = !this.destroyed && !!p && s.rules.turnSeconds > 0 && !p.isBot && (p.connected || p.id === this.hostPlayerId)
+    if (!timed) {
+      this.turnKey = null
+      return
+    }
+    const key = `${s.round}:${s.turnCount}:${p.id}`
+    if (key !== this.turnKey) {
+      this.turnKey = key
+      this.turnDeadline = Date.now() + s.rules.turnSeconds * 1000
+    }
+    this.turnTimer = setTimeout(() => {
+      this.turnTimer = null
+      if (this.destroyed || this.turnKey !== key) return
+      this.setState(timeoutTurn(this.state, Math.random))
+    }, Math.max(0, this.turnDeadline - Date.now()))
+  }
+
   private arm(delay: number, run: () => void): void {
     const version = this.state.version
     this.timer = setTimeout(() => {
@@ -321,7 +386,7 @@ export class HostRoom {
     for (const [pid, conn] of this.conns) {
       this.send(conn, {
         t: 'state',
-        view: toView(this.state, pid, { roomCode: this.code, hostPlayerId: this.hostPlayerId }),
+        view: toView(this.state, pid, this.meta()),
       })
     }
   }
@@ -417,14 +482,22 @@ export class HostRoom {
     }
     const pid = this.connPlayer.get(conn)
     if (!pid || this.conns.get(pid) !== conn) return
+    if (msg.t === 'ping') {
+      this.lastSeen.set(conn, Date.now())
+      this.send(conn, { t: 'pong' })
+      return
+    }
+    if (this.lastSeen.has(conn)) this.lastSeen.set(conn, Date.now())
     if (msg.t === 'action') {
       this.applyFor(pid, msg.action)
     } else if (msg.t === 'react') {
       this.reactFor(pid, msg.emoji)
     } else if (msg.t === 'leave') {
       this.detach(conn)
-      if (this.state.phase === 'playing') this.setState(setConnected(this.state, pid, false))
-      else this.setState(removePlayer(this.state, pid))
+      if (this.state.phase === 'playing') {
+        this.offlineSince.set(pid, 0) // they chose to go: no grace period, the bot plays on at once
+        this.setState(setConnected(this.state, pid, false))
+      } else this.setState(removePlayer(this.state, pid))
     }
   }
 
@@ -450,12 +523,26 @@ export class HostRoom {
       if (old && old !== conn) this.detach(old)
       this.conns.set(playerId, conn)
       this.connPlayer.set(conn, playerId)
+      this.offlineSince.delete(playerId)
       this.setState(setConnected(this.state, playerId, true))
       this.broadcast() // setState is a no-op if already connected; make sure this guest gets a view
       return
     }
     if (this.state.phase !== 'lobby') {
-      this.reject(conn, 'in-progress')
+      // Someone who lost their saved seat (another device, cleared storage) can take it back by name,
+      // as long as nobody is sitting in it.
+      const wanted = name.trim().toLowerCase()
+      const seat = this.state.players.find(
+        (p) => !p.isBot && !p.connected && p.id !== this.hostPlayerId && p.name.trim().toLowerCase() === wanted,
+      )
+      if (!seat) {
+        this.reject(conn, 'in-progress')
+        return
+      }
+      this.offlineSince.delete(seat.id)
+      this.conns.set(playerId, conn)
+      this.connPlayer.set(conn, playerId)
+      this.setState(reseat(this.state, seat.id, playerId))
       return
     }
     if (this.state.players.length >= MAX_PLAYERS) {
@@ -467,8 +554,27 @@ export class HostRoom {
     this.setState(addPlayer(this.state, playerId, name, false))
   }
 
+  /**
+   * A closed page or a dead phone can leave its connection looking open for a long time. Guests send a
+   * heartbeat, so one that has gone quiet is dropped here and the bot can keep the game moving.
+   */
+  private dropQuiet(): void {
+    if (this.destroyed) return
+    const now = Date.now()
+    for (const [conn, at] of [...this.lastSeen]) {
+      if (now - at <= STALE_MS) continue
+      this.onClose(conn)
+      try {
+        conn.close()
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
   /** Forget a connection (without treating it as a drop) and close it. */
   private detach(conn: DataConnection): void {
+    this.lastSeen.delete(conn)
     const pid = this.connPlayer.get(conn)
     this.connPlayer.delete(conn)
     if (pid && this.conns.get(pid) === conn) this.conns.delete(pid)
@@ -481,12 +587,16 @@ export class HostRoom {
 
   private onClose(conn: DataConnection): void {
     if (this.destroyed) return
+    this.lastSeen.delete(conn)
     const pid = this.connPlayer.get(conn)
     if (!pid) return
     this.connPlayer.delete(conn)
     if (this.conns.get(pid) !== conn) return // superseded by a newer connection
     this.conns.delete(pid)
     if (this.state.phase === 'lobby') this.setState(removePlayer(this.state, pid))
-    else this.setState(setConnected(this.state, pid, false))
+    else {
+      this.offlineSince.set(pid, Date.now())
+      this.setState(setConnected(this.state, pid, false))
+    }
   }
 }

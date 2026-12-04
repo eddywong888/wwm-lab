@@ -21,10 +21,24 @@ export interface GuestSnapshot {
   rejectReason: RejectReason | null
   view: PlayerView | null
   reactions: Reaction[]
+  /** When the current turn's timer runs out, on this device's clock, or null. */
+  turnEndsAt: number | null
+}
+
+/** The room this device was last playing in as a guest, so the home screen can offer the way back. */
+export interface LastRoom {
+  code: string
+  name: string
 }
 
 const RETRY_MS = 2000
-const RETRY_MAX = 30 // ~60 s
+const RETRY_MAX = 45 // ~90 s
+const LAST_KEY = 'wwmlab-lastcard-last'
+const PING_MS = 2500
+/** A host that answers heartbeats and then goes quiet for this long is treated as lost. */
+const HOST_QUIET_MS = 9000
+/** A room nobody has touched for this long is not offered again. */
+const LAST_MAX_AGE_MS = 3 * 60 * 60 * 1000
 
 export class GuestRoom {
   private readonly code: string
@@ -35,6 +49,10 @@ export class GuestRoom {
   private status: GuestStatus = 'connecting'
   private rejectReason: RejectReason | null = null
   private view: PlayerView | null = null
+  private turnEndsAt: number | null = null
+  private pingTimer: ReturnType<typeof setInterval> | null = null
+  /** When the host last answered a heartbeat on the current connection; 0 until it has (older hosts never do). */
+  private lastPong = 0
   private everConnected = false
   private attempts = 0
   private retryTimer: ReturnType<typeof setTimeout> | null = null
@@ -56,6 +74,71 @@ export class GuestRoom {
     this.snapshot = this.buildSnapshot()
     this.makePeer()
     this.scheduleRetry()
+    this.pingTimer = setInterval(() => this.beat(), PING_MS)
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.wake)
+      window.addEventListener('online', this.wake)
+    }
+  }
+
+  static loadLast(): LastRoom | null {
+    try {
+      const v = JSON.parse(safeStorageGet(LAST_KEY) ?? 'null') as { code?: unknown; name?: unknown; at?: unknown } | null
+      if (v && typeof v.code === 'string' && typeof v.name === 'string' && typeof v.at === 'number' && Date.now() - v.at < LAST_MAX_AGE_MS) {
+        return { code: v.code, name: v.name }
+      }
+    } catch {
+      /* corrupt */
+    }
+    return null
+  }
+
+  static clearLast(): void {
+    safeStorageRemove(LAST_KEY)
+  }
+
+  /** Try again after the connection was given up on. The seat is still ours if the host is still there. */
+  retry(): void {
+    if (this.destroyed || this.status === 'connected') return
+    this.attempts = 0
+    this.rejectReason = null
+    this.status = this.everConnected ? 'reconnecting' : 'connecting'
+    this.commit()
+    this.reconnectNow()
+    this.scheduleRetry()
+  }
+
+  /** A phone coming back from the lock screen or regaining signal: do not wait for the next retry tick. */
+  private wake = (): void => {
+    if (this.destroyed || document.visibilityState !== 'visible') return
+    if (this.status !== 'reconnecting' && this.status !== 'connecting') return
+    this.attempts = 0
+    this.reconnectNow()
+  }
+
+  /** Tell the host we are still here, and notice if the host has stopped answering. */
+  private beat(): void {
+    if (this.destroyed || this.status !== 'connected') return
+    if (this.lastPong > 0 && Date.now() - this.lastPong > HOST_QUIET_MS) {
+      this.lastPong = 0
+      this.setStatus('reconnecting')
+      this.reconnectNow()
+      this.scheduleRetry()
+      return
+    }
+    this.sendRaw({ t: 'ping' })
+  }
+
+  private reconnectNow(): void {
+    const peer = this.peer
+    if (!peer || peer.destroyed) this.makePeer()
+    else if (peer.disconnected) {
+      try {
+        peer.reconnect()
+      } catch {
+        /* the retry loop will try again */
+      }
+    } else this.connectToHost()
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -78,6 +161,7 @@ export class GuestRoom {
   leave(): void {
     this.sendRaw({ t: 'leave' })
     safeStorageRemove('wwmlab-lastcard-pid-' + this.code)
+    GuestRoom.clearLast()
     this.setStatus('closed')
     this.destroy()
   }
@@ -86,6 +170,11 @@ export class GuestRoom {
     if (this.destroyed) return
     this.destroyed = true
     if (this.retryTimer) clearTimeout(this.retryTimer)
+    if (this.pingTimer) clearInterval(this.pingTimer)
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.wake)
+      window.removeEventListener('online', this.wake)
+    }
     this.feed.clear()
     try {
       this.conn?.close()
@@ -109,6 +198,7 @@ export class GuestRoom {
       rejectReason: this.rejectReason,
       view: this.view,
       reactions: this.feed.list,
+      turnEndsAt: this.turnEndsAt,
     }
   }
 
@@ -152,6 +242,7 @@ export class GuestRoom {
       const type = (err as { type?: string }).type
       if (type === 'peer-unavailable' && !this.everConnected && this.status === 'connecting') {
         this.stopRetry()
+        this.forgetIfLast()
         this.setStatus('not-found')
       }
       // Anything else is left to the retry loop.
@@ -171,10 +262,12 @@ export class GuestRoom {
     }
     const conn = peer.connect(hostPeerId(this.code), { reliable: true })
     this.conn = conn
+    this.lastPong = 0
     conn.on('open', () => {
       if (this.conn !== conn) return
       try {
         conn.send({ t: 'hello', playerId: this.playerId, name: this.name })
+        conn.send({ t: 'ping' }) // start the heartbeat at once, so a quick drop is still noticed
       } catch {
         /* retry loop */
       }
@@ -183,17 +276,25 @@ export class GuestRoom {
       if (this.conn !== conn) return
       const msg = parseHostMessage(raw)
       if (!msg) return
+      if (msg.t === 'pong') {
+        this.lastPong = Date.now()
+        return
+      }
+      if (this.lastPong > 0) this.lastPong = Date.now()
       if (msg.t === 'state') {
         this.everConnected = true
         this.attempts = 0
         this.stopRetry()
         this.view = msg.view
+        this.turnEndsAt = msg.view.turnTimer ? Date.now() + msg.view.turnTimer.left : null
         this.status = 'connected'
+        safeStorageSet(LAST_KEY, JSON.stringify({ code: this.code, name: this.name, at: Date.now() }))
         this.commit()
       } else if (msg.t === 'react') {
         this.feed.add(msg.playerId, msg.emoji)
       } else {
         this.stopRetry()
+        this.forgetIfLast()
         this.rejectReason = msg.reason
         this.status = 'rejected'
         this.commit()
@@ -207,6 +308,11 @@ export class GuestRoom {
     }
     conn.on('close', lost)
     conn.on('error', lost)
+  }
+
+  /** The room turned us away or is gone: stop offering it on the home screen. */
+  private forgetIfLast(): void {
+    if (GuestRoom.loadLast()?.code === this.code) GuestRoom.clearLast()
   }
 
   private stopRetry(): void {
@@ -227,15 +333,7 @@ export class GuestRoom {
         this.setStatus(this.everConnected ? 'closed' : 'not-found')
         return
       }
-      const peer = this.peer
-      if (!peer || peer.destroyed) this.makePeer()
-      else if (peer.disconnected) {
-        try {
-          peer.reconnect()
-        } catch {
-          /* next tick */
-        }
-      } else this.connectToHost()
+      this.reconnectNow()
       this.scheduleRetry()
     }, RETRY_MS)
   }

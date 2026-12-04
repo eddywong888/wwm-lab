@@ -13,11 +13,14 @@ export type GuestMessage =
   | { t: 'action'; action: Action }
   | { t: 'leave' }
   | { t: 'react'; emoji: string }
+  /** Heartbeat: lets each side notice quickly when the other has gone quiet. */
+  | { t: 'ping' }
 
 export type HostMessage =
   | { t: 'state'; view: PlayerView }
   | { t: 'reject'; reason: RejectReason }
   | { t: 'react'; playerId: string; emoji: string }
+  | { t: 'pong' }
 
 export function generateCode(rand: () => number = Math.random): string {
   let s = ''
@@ -83,6 +86,7 @@ export function parseAction(x: unknown): Action | null {
 export function parseGuestMessage(x: unknown): GuestMessage | null {
   if (!isRecord(x) || typeof x.t !== 'string') return null
   if (x.t === 'leave') return { t: 'leave' }
+  if (x.t === 'ping') return { t: 'ping' }
   if (x.t === 'react') return isReaction(x.emoji) ? { t: 'react', emoji: x.emoji } : null
   if (x.t === 'hello') {
     if (typeof x.playerId !== 'string' || !PLAYER_ID_RE.test(x.playerId)) return null
@@ -99,9 +103,27 @@ export function parseGuestMessage(x: unknown): GuestMessage | null {
 
 export function parseHostMessage(x: unknown): HostMessage | null {
   if (!isRecord(x)) return null
+  if (x.t === 'pong') return { t: 'pong' }
   if (x.t === 'state' && isRecord(x.view)) {
-    // A host still running an older version of the page sends no house rules; fill in the defaults.
-    const view = { ...x.view, rules: normalizeRules(x.view.rules) } as unknown as PlayerView
+    // A host still running an older version of the page leaves newer fields out; fill in the defaults.
+    const players = Array.isArray(x.view.players)
+      ? x.view.players.map((p: unknown) =>
+          isRecord(p) ? { ...p, score: typeof p.score === 'number' ? p.score : 0, left: typeof p.left === 'number' ? p.left : 0 } : p,
+        )
+      : []
+    const t = x.view.turnTimer
+    const turnTimer =
+      isRecord(t) && typeof t.total === 'number' && typeof t.left === 'number' && t.total > 0
+        ? { total: t.total, left: Math.max(0, Math.min(t.left, t.total)) }
+        : null
+    const view = {
+      ...x.view,
+      rules: normalizeRules(x.view.rules),
+      players,
+      turnTimer,
+      matchWinnerId: typeof x.view.matchWinnerId === 'string' ? x.view.matchWinnerId : null,
+      roundPoints: typeof x.view.roundPoints === 'number' ? x.view.roundPoints : 0,
+    } as unknown as PlayerView
     return { t: 'state', view }
   }
   if (x.t === 'reject' && (x.reason === 'full' || x.reason === 'in-progress' || x.reason === 'bad-request')) {

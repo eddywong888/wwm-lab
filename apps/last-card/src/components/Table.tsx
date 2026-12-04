@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Action, Card as CardData, PlayerView, Suit } from '../game/types.ts'
+import type { Action, Card as CardData, PlayerView, Rank, Suit } from '../game/types.ts'
 import { SUITS } from '../game/types.ts'
 import { SUIT_COLOR, SUIT_LABEL } from '../suits.ts'
 import { isMuted, setMuted, sfx, unlockAudio } from '../sound.ts'
+import type { Sfx } from '../sound.ts'
 import Card, { CardBack } from './Card.tsx'
 import SuitIcon from './SuitIcon.tsx'
 import HowTo from './HowTo.tsx'
@@ -16,9 +17,33 @@ import './Table.css'
 interface Props {
   view: PlayerView
   reactions: Reaction[]
+  /** When the turn timer runs out on this device's clock, or null when no timer is running. */
+  turnEndsAt: number | null
   onReact: (emoji: string) => void
   onAction: (a: Action) => void
   onLeave: () => void
+}
+
+/** A short stamp over the piles when an action card lands. */
+interface Fx {
+  kind: 'skip' | 'turn' | 'plus2' | 'storm' | 'wild'
+  key: string
+  text: string
+  /** The player who loses their turn to it, if any. */
+  skippedId: string | null
+}
+
+const CARD_SOUND: Partial<Record<Rank, Sfx>> = { skip: 'skip', turn: 'reverse', plus2: 'plus', storm: 'storm', wild: 'wild' }
+
+/** The current time, refreshed a few times a second while `active`. */
+function useNow(active: boolean): number {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    if (!active) return
+    const id = setInterval(() => setNow(Date.now()), 200)
+    return () => clearInterval(id)
+  }, [active])
+  return now
 }
 
 interface PileCard {
@@ -34,7 +59,7 @@ function tilt(id: string): number {
   return (Math.abs(h) % 17) - 8
 }
 
-export default function Table({ view, reactions, onReact, onAction, onLeave }: Props) {
+export default function Table({ view, reactions, turnEndsAt, onReact, onAction, onLeave }: Props) {
   const [pickFor, setPickFor] = useState<string | null>(null)
   const [reacting, setReacting] = useState(false)
   const [help, setHelp] = useState(false)
@@ -57,25 +82,83 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
   // Remember the last few discards so the pile shows what was played, and who played the top card.
   const [pile, setPile] = useState<PileCard[]>(top ? [{ card: top, mine: false }] : [])
   const [seen, setSeen] = useState({ topId, round: view.round, turnId: view.turnPlayerId })
+  const [fx, setFx] = useState<Fx | null>(null)
   if (seen.topId !== topId || seen.round !== view.round || seen.turnId !== view.turnPlayerId) {
     if (seen.round !== view.round) {
       setPile(top ? [{ card: top, mine: false }] : [])
     } else if (seen.topId !== topId && top) {
       const mine = seen.turnId === view.youId
       setPile((p) => [...p.filter((x) => x.card.id !== top.id), { card: top, mine }].slice(-3))
+      // An action card just landed: stamp it over the piles.
+      const turnIdx = view.players.findIndex((p) => p.id === view.turnPlayerId)
+      const before = turnIdx < 0 ? null : (view.players[(((turnIdx - view.direction) % n) + n) % n]?.id ?? null)
+      if (top.rank === 'skip') setFx({ kind: 'skip', key: top.id, text: 'Skip!', skippedId: before })
+      else if (top.rank === 'turn') setFx({ kind: 'turn', key: top.id, text: 'Reverse!', skippedId: n === 2 ? before : null })
+      else if (top.rank === 'plus2') setFx({ kind: 'plus2', key: top.id, text: `+${Math.max(2, view.pendingDraw)}`, skippedId: null })
+      else if (top.rank === 'storm') setFx({ kind: 'storm', key: top.id, text: 'Storm!', skippedId: null })
+      else if (top.rank === 'wild') setFx({ kind: 'wild', key: top.id, text: 'Wild!', skippedId: null })
+      else setFx(null)
     }
     setSeen({ topId, round: view.round, turnId: view.turnPlayerId })
     setMissed(false)
   }
 
+  // When someone's hand grows, show by how much over their seat.
+  const countKey = `${view.round}|` + view.players.map((p) => `${p.id}:${p.cardCount}`).join(',')
+  const [counts, setCounts] = useState({ key: countKey, round: view.round, by: {} as Record<string, number> })
+  const [gains, setGains] = useState({ key: 0, by: {} as Record<string, number> })
+  if (counts.key !== countKey) {
+    const by: Record<string, number> = {}
+    for (const p of view.players) by[p.id] = p.cardCount
+    if (counts.round === view.round && view.phase === 'playing') {
+      const up: Record<string, number> = {}
+      for (const p of view.players) {
+        const d = p.cardCount - (counts.by[p.id] ?? p.cardCount)
+        if (d > 0 && p.id !== view.youId) up[p.id] = d
+      }
+      if (Object.keys(up).length > 0) setGains({ key: gains.key + 1, by: up })
+    }
+    setCounts({ key: countKey, round: view.round, by })
+  }
+  useEffect(() => {
+    if (!fx) return
+    const id = setTimeout(() => setFx((f) => (f === fx ? null : f)), 1100)
+    return () => clearTimeout(id)
+  }, [fx])
+  useEffect(() => {
+    if (Object.keys(gains.by).length === 0) return
+    const id = setTimeout(() => setGains((g) => (g.key === gains.key ? { key: g.key, by: {} } : g)), 1400)
+    return () => clearTimeout(id)
+  }, [gains])
+
+  // The turn timer. The host decides when time is up; this only shows it running down.
+  const timed = view.phase === 'playing' && view.turnTimer !== null && turnEndsAt !== null
+  const now = useNow(timed)
+  const timerTotal = view.turnTimer?.total ?? 1
+  const timerLeft = timed ? Math.max(0, Math.min(timerTotal, (turnEndsAt ?? 0) - now)) : 0
+  const timerFrac = timerLeft / timerTotal
+  const timerSecs = Math.ceil(timerLeft / 1000)
+  const timerUrgent = timed && timerSecs <= 5
+  useEffect(() => {
+    if (timed && myTurn && timerSecs > 0 && timerSecs <= 5) sfx('tick')
+  }, [timed, myTurn, timerSecs])
+
+  const lastLog = view.log.length ? view.log[view.log.length - 1] : ''
+
   // Sounds and a short buzz when it becomes your turn.
   const catchable = view.catchId !== null || (view.canCall && view.hand.length === 1)
-  const last = useRef({ topId, myTurn, hand: view.hand.length, phase: view.phase, catchable })
+  const topRank = top?.rank ?? null
+  const last = useRef({ topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, lastLog })
   useEffect(() => {
     const p = last.current
-    if (view.phase === 'roundOver' && p.phase !== 'roundOver') sfx(view.winnerId === view.youId ? 'win' : 'lose')
+    const newLog = lastLog !== p.lastLog ? lastLog : ''
+    if (view.phase === 'roundOver' && p.phase !== 'roundOver') {
+      if (view.matchWinnerId) sfx(view.matchWinnerId === view.youId ? 'fanfare' : 'lose')
+      else sfx(view.winnerId === view.youId ? 'win' : 'lose')
+    } else if (newLog.includes(' caught ')) sfx('caught')
+    else if (newLog.endsWith('ran out of time')) sfx('timeout')
     else if (catchable && !p.catchable) sfx('alert')
-    else if (topId !== p.topId && topId) sfx('place')
+    else if (topId !== p.topId && topId) sfx((topRank && CARD_SOUND[topRank]) || 'place')
     else if (view.hand.length > p.hand) sfx('draw')
     if (myTurn && !p.myTurn) {
       sfx('turn')
@@ -85,8 +168,8 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
         /* not supported */
       }
     }
-    last.current = { topId, myTurn, hand: view.hand.length, phase: view.phase, catchable }
-  }, [topId, myTurn, catchable, view.hand.length, view.phase, view.winnerId, view.youId])
+    last.current = { topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, lastLog }
+  }, [topId, topRank, myTurn, catchable, lastLog, view.hand.length, view.phase, view.winnerId, view.matchWinnerId, view.youId])
 
   const slow = view.players.find((p) => p.id === view.catchId)
   const callLate = view.canCall && view.hand.length === 1
@@ -103,7 +186,6 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
   else if (myTurn) status = 'Your turn'
   else status = `${turnPlayer?.name ?? 'Someone'} is playing`
 
-  const lastLog = view.log.length ? view.log[view.log.length - 1] : ''
   // Nudging the draw pile is a hint too, so it follows the same house rule.
   const mustDraw = hints && myTurn && view.canDraw && !view.hand.some((c) => c.playable)
 
@@ -127,6 +209,7 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
     setMutedState(!muted)
   }
 
+  const myScore = view.players[meIdx]?.score ?? 0
   const count = view.hand.length
   const spread = Math.min(3, 18 / Math.max(count, 1))
   const half = (count - 1) / 2
@@ -138,6 +221,9 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
         <p className="table__room">
           <span className="table__roomword">Room</span> <strong>{view.roomCode}</strong>
           <span className="table__round">Round {view.round}</span>
+          <span className="table__score" aria-label={`You have ${myScore} points`}>
+            {myScore} pts
+          </span>
         </p>
         <button
           type="button"
@@ -180,7 +266,7 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
         {others.map((p) => (
           <li
             key={p.id}
-            className={`seat${p.id === view.turnPlayerId ? ' is-turn' : ''}${p.connected ? '' : ' is-off'}`}
+            className={`seat${p.id === view.turnPlayerId ? ' is-turn' : ''}${p.connected ? '' : ' is-off'}${fx?.skippedId === p.id ? ' is-skipped' : ''}`}
             aria-current={p.id === view.turnPlayerId ? 'true' : undefined}
           >
             <span className="avatar seat__avatar" aria-hidden="true">
@@ -192,8 +278,18 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
               <span aria-label={`${p.cardCount} card${p.cardCount === 1 ? '' : 's'}`}>{p.cardCount}</span>
             </span>
             <span className="seat__meta">
-              {!p.connected ? 'Offline' : p.cardCount === 1 ? 'Last card' : `${p.wins} won`}
+              {!p.connected ? 'Offline' : p.cardCount === 1 ? 'Last card' : `${p.score} pts`}
             </span>
+            {gains.by[p.id] !== undefined && (
+              <span key={gains.key} className="gain" aria-hidden="true">
+                +{gains.by[p.id]}
+              </span>
+            )}
+            {timed && p.id === view.turnPlayerId && (
+              <span className={`seat__timer${timerUrgent ? ' is-urgent' : ''}`} aria-hidden="true">
+                <i style={{ transform: `scaleX(${timerFrac})` }} />
+              </span>
+            )}
             {reactions
               .filter((r) => r.playerId === p.id)
               .map((r) => (
@@ -205,13 +301,18 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
         ))}
       </ul>
       {n > 2 && (
-        <p className="flow">
+        <p className={`flow${fx?.kind === 'turn' ? ' is-flip' : ''}`}>
           <IconFlow reverse={view.direction !== 1} />
           <span>{view.direction === 1 ? 'Play moves right' : 'Play moves left'}</span>
         </p>
       )}
 
       <main className="table__mid">
+        {fx && (
+          <div key={fx.key} className={`fx fx--${fx.kind}`} aria-hidden="true">
+            <span>{fx.text}</span>
+          </div>
+        )}
         <div className="piles">
           <button
             type="button"
@@ -273,6 +374,14 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
           ))}
         <p className={`status${myTurn ? ' status--me' : ''}`} aria-live="polite">
           {status}
+          {timed && myTurn && (
+            <span className={`timer${timerUrgent ? ' is-urgent' : ''}`} aria-hidden="true">
+              <span className="timer__bar">
+                <i style={{ transform: `scaleX(${timerFrac})` }} />
+              </span>
+              <span className="timer__num">{timerSecs}s</span>
+            </span>
+          )}
         </p>
         <p className="events" aria-live="polite">
           <span key={lastLog}>{lastLog}</span>

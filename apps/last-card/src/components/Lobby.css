@@ -69,6 +69,10 @@
 .rules { display: grid; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
 .rules__row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 8px 12px 8px 14px; border: 1.500px solid var(--line); border-radius: 16px; background: var(--panel); font-weight: 600; cursor: default; }
 label.rules__row { cursor: pointer; }
+/* A row whose control is too wide to sit beside its label on a phone */
+.rules__row--stack { flex-wrap: wrap; row-gap: 10px; }
+.rules__row--stack > span { flex: 1 1 12rem; }
+.rules__row--stack .seg button { min-width: 48px; padding: 0 6px; }
 .rules__row small { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
 .rules--read { gap: 4px; padding-left: 1.2em; list-style: disc; color: var(--muted); font-size: 0.95rem; }
 .switch { appearance: none; flex: 0 0 auto; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 999px; border: 1.500px solid var(--line); background: transparent; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }

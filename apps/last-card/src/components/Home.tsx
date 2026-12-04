@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { SavedHost } from '../net/host.ts'
+import type { LastRoom } from '../net/guest.ts'
 import { isValidCode, normalizeCode } from '../net/protocol.ts'
 import Card from './Card.tsx'
 import CardGuide from './CardGuide.tsx'
@@ -11,13 +12,16 @@ interface Props {
   initialName: string
   initialCode: string
   saved: SavedHost | null
+  /** A room this device was a guest in a moment ago. */
+  lastRoom: LastRoom | null
+  onForgetLast: () => void
   onCreate: (name: string) => void
   onJoin: (code: string, name: string) => void
   onResume: (saved: SavedHost, name: string) => void
   onDiscardSaved: () => void
 }
 
-export default function Home({ initialName, initialCode, saved, onCreate, onJoin, onResume, onDiscardSaved }: Props) {
+export default function Home({ initialName, initialCode, saved, lastRoom, onForgetLast, onCreate, onJoin, onResume, onDiscardSaved }: Props) {
   const [name, setName] = useState(initialName)
   const [code, setCode] = useState(initialCode)
   const [help, setHelp] = useState(false)
@@ -57,6 +61,23 @@ export default function Home({ initialName, initialCode, saved, onCreate, onJoin
             </button>
             <button type="button" className="btn btn--ghost" onClick={onDiscardSaved}>
               Discard
+            </button>
+          </div>
+        </div>
+      )}
+
+      {lastRoom && (
+        <div className="home__resume">
+          <p>
+            You were playing in room <strong>{lastRoom.code}</strong> as {lastRoom.name}. Your seat is kept while the
+            game is still open.
+          </p>
+          <div className="home__row">
+            <button type="button" className="btn btn--primary" onClick={() => onJoin(lastRoom.code, lastRoom.name)}>
+              Rejoin game
+            </button>
+            <button type="button" className="btn btn--ghost" onClick={onForgetLast}>
+              Forget
             </button>
           </div>
         </div>

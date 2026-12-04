@@ -20,3 +20,4 @@
 }
 .screen .notice { margin: 0 0 14px; }
 .notice--bad { background: #3b1024; border-color: var(--danger); color: #ffd6dc; }
+.screen__row { display: flex; gap: 10px; flex-wrap: wrap; }

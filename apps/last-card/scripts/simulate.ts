@@ -3,7 +3,7 @@
 import type { Action, Card, GameState, HouseRules } from '../src/game/types.ts'
 import { DEFAULT_RULES, HAND_SIZES } from '../src/game/types.ts'
 import { buildDeck } from '../src/game/deck.ts'
-import { addPlayer, applyAction, createLobby, normalizeRules, setRules, startRound } from '../src/game/rules.ts'
+import { addPlayer, applyAction, cardPoints, createLobby, normalizeRules, normalizeState, reseat, setRules, startRound, timeoutTurn } from '../src/game/rules.ts'
 import { chooseBotAction } from '../src/game/bot.ts'
 import { toView } from '../src/game/view.ts'
 
@@ -88,7 +88,7 @@ for (let g = 0; g < GAMES; g++) {
   const n = 2 + (g % 5)
   const rng = mulberry32(1000 + g)
   // Every combination of house rules gets played.
-  const rules: HouseRules = { stacking: g % 2 === 0, drawToMatch: g % 3 === 0, handSize: HAND_SIZES[g % 7 % 3], hints: g % 2 === 1 }
+  const rules: HouseRules = { stacking: g % 2 === 0, drawToMatch: g % 3 === 0, handSize: HAND_SIZES[g % 7 % 3], hints: g % 2 === 1, target: 0, turnSeconds: 0 }
   let s = newGame(n, rng, rules)
   invariants(s, `g${g} start`)
   check(s.players.every((p) => p.hand.length === rules.handSize), `g${g}: dealt ${rules.handSize}`)
@@ -296,7 +296,7 @@ const rng = mulberry32(42)
   // house rules
   check(normalizeRules(undefined).handSize === 7 && normalizeRules({ handSize: 9, stacking: 'x' }).stacking === true, 'bad rules fall back to defaults')
   const lobby = addPlayer(addPlayer(createLobby(), 'p0', 'P0', false), 'p1', 'P1', false)
-  const ten = startRound(setRules(lobby, { stacking: false, drawToMatch: true, handSize: 10, hints: true }), mulberry32(3))
+  const ten = startRound(setRules(lobby, { ...DEFAULT_RULES, stacking: false, drawToMatch: true, handSize: 10 }), mulberry32(3))
   check(ten.players.every((p) => p.hand.length === 10), 'hand size 10 dealt')
   check(setRules(ten, DEFAULT_RULES) === ten, 'rules locked during a round')
   check(normalizeRules({}).hints === true && normalizeRules({ hints: false }).hints === false, 'hints default on, and can be turned off')
@@ -326,6 +326,81 @@ const rng = mulberry32(42)
   check(e.players[0].hand.length === 3 && e.deck.length === 0, 'draw-to-match empties the deck when nothing fits')
   e = must(e, 'p0', { type: 'pass' }, rng)
   check(e.turn === 1, 'draw-to-match: pass after an empty deck')
+}
+
+{
+  // points: the winner takes what is left in the other hands
+  const last = c('sun', 4)
+  let s = fixture([[last], [c('moon', 7), c('star', 'skip'), c(null, 'wild')], [c('wave', 1)]], c('sun', 3), filler(10))
+  s = must(s, 'p0', { type: 'play', cardId: last.id }, rng)
+  check(s.phase === 'roundOver' && s.roundPoints === 38 && s.players[0].score === 38, `round points 7+10+20+1, got ${s.roundPoints}`)
+  check(s.handPoints.p1 === 37 && s.handPoints.p2 === 1 && s.handPoints.p0 === 0, 'points left in each hand recorded')
+  check(cardPoints(c('sun', 8)) === 8 && cardPoints(c('sun', 'plus2')) === 10 && cardPoints(c(null, 'storm')) === 20, 'card values')
+  const v = toView(s, 'p1', { roomCode: 'ABCD', hostPlayerId: 'p0' })
+  check(v.players[1].left === 37 && v.players[0].score === 38 && v.roundPoints === 38 && v.matchWinnerId === null, 'view carries the scores')
+  check(s.matchWinnerId === null, 'no target: the game never ends')
+
+  // a target ends the game, and the next start is a fresh game
+  const l2 = c('sun', 4)
+  let t = fixture([[l2], [c(null, 'wild'), c(null, 'storm'), c(null, 'wild')], filler(2)], c('sun', 3), filler(10))
+  t.rules = { ...DEFAULT_RULES, target: 100 }
+  t.players[0].score = 50
+  t = must(t, 'p0', { type: 'play', cardId: l2.id }, rng)
+  check(t.players[0].score === 112 && t.matchWinnerId === 'p0', 'reaching the target wins the game')
+  const fresh = startRound(t, mulberry32(5))
+  check(fresh.round === 1 && fresh.matchWinnerId === null && fresh.players.every((p) => p.score === 0 && p.wins === 0), 'a new game resets scores and rounds')
+  const under = fixture([[c('sun', 4)], [c('wave', 2)]], c('sun', 3), filler(10))
+  under.rules = { ...DEFAULT_RULES, target: 100 }
+  const u2 = must(under, 'p0', { type: 'play', cardId: under.players[0].hand[0].id }, rng)
+  check(u2.matchWinnerId === null && startRound(u2, mulberry32(5)).players[0].score === 2, 'below the target the scores carry into the next round')
+
+  // turn timer
+  let a = fixture([[c('sun', 4), c('moon', 2)], filler(3), filler(3)], c('sun', 3), filler(10))
+  const before = a.turnCount
+  a = timeoutTurn(a, rng)
+  check(a.turn === 1 && a.players[0].hand.length === 3 && a.turnCount === before + 1, 'timeout: draw one and lose the turn')
+  let b = fixture([[c('sun', 'plus2'), c('sun', 1), c('sun', 2)], [c('moon', 'plus2'), c('moon', 1)], filler(3)], c('sun', 3), filler(10))
+  b = must(b, 'p0', { type: 'play', cardId: b.players[0].hand[0].id }, rng)
+  b = timeoutTurn(b, rng)
+  check(b.turn === 2 && b.players[1].hand.length === 4 && b.pendingDraw === 0, 'timeout on a +2: takes the pile')
+  let d = fixture([[c('moon', 4), c('moon', 5)], filler(3)], c('sun', 3), filler(10))
+  d = must(d, 'p0', { type: 'draw' }, rng)
+  d = timeoutTurn(d, rng)
+  check(d.turn === 1 && d.players[0].hand.length === 3, 'timeout after drawing: passes')
+  let e = fixture([[c('sun', 4), c('sun', 5)], filler(3)], c('sun', 3), filler(10))
+  e = must(e, 'p0', { type: 'play', cardId: e.players[0].hand[0].id }, rng) // forgot to call
+  e = must(e, 'p1', { type: 'draw' }, rng)
+  e = must(e, 'p1', { type: 'pass' }, rng)
+  check(e.turn === 0, 'back to the player on one card')
+  const over = timeoutTurn(e, rng)
+  check(over.phase === 'playing' && over.turn === 1 && over.players[0].hand.length === 2, 'timeout on a last card: draws and passes')
+  check(timeoutTurn(u2, rng) === u2, 'no timeout outside a round')
+  for (let g = 0; g < 200; g++) {
+    // timeouts never break the deck
+    const r = mulberry32(9000 + g)
+    let x = newGame(2 + (g % 5), r, { ...DEFAULT_RULES, drawToMatch: g % 2 === 0, stacking: g % 3 === 0 })
+    for (let i = 0; i < 400 && x.phase === 'playing'; i++) {
+      x = r() < 0.3 ? timeoutTurn(x, r) : applyAction(x, x.players[x.turn].id, chooseBotAction(x, x.players[x.turn].id, 0.2, r), r).state
+      invariants(x, `timeout sim g${g} step${i}`)
+    }
+  }
+
+  // a seat can be handed to a new id
+  let h = fixture([[c('sun', 4), c('sun', 5)], filler(3)], c('sun', 3), filler(10))
+  h = must(h, 'p0', { type: 'play', cardId: h.players[0].hand[0].id }, rng)
+  check(h.uncalled === 'p0', 'p0 can be caught')
+  const moved = reseat(h, 'p0', 'newid00000')
+  check(moved.players[0].id === 'newid00000' && moved.uncalled === 'newid00000' && moved.players[0].hand.length === 1, 'reseat keeps the hand and the open call')
+  check(reseat(h, 'p0', 'p1') === h && reseat(h, 'nobody', 'x') === h, 'reseat refuses a taken id or an unknown seat')
+
+  // old saves
+  const old = structuredClone(h) as unknown as Record<string, unknown>
+  delete old.turnCount
+  delete old.handPoints
+  delete old.matchWinnerId
+  for (const p of old.players as Array<Record<string, unknown>>) delete p.score
+  const fixed = normalizeState(old as unknown as GameState)
+  check(fixed.turnCount === 0 && fixed.matchWinnerId === null && fixed.players.every((p) => p.score === 0) && fixed.rules.target === 0 && fixed.rules.turnSeconds === 0, 'old saves are filled in')
 }
 
 if (failures > 0) {

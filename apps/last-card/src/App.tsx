@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { HostRoom } from './net/host.ts'
 import type { SavedHost } from './net/host.ts'
 import { GuestRoom } from './net/guest.ts'
+import type { LastRoom } from './net/guest.ts'
 import { normalizeCode, safeStorageGet, safeStorageSet } from './net/protocol.ts'
 import { setDebug } from './debug.ts'
 import Home from './components/Home.tsx'
@@ -31,6 +32,7 @@ function HostSession({ room, onLeave }: { room: HostRoom; onLeave: () => void })
           setRules: (r) => room.setRules(r),
         }}
         reactions={snap.reactions}
+        turnEndsAt={snap.turnEndsAt}
         onReact={(e) => room.react(e)}
         onAction={(a) => room.act(a)}
         onLeave={onLeave}
@@ -39,10 +41,11 @@ function HostSession({ room, onLeave }: { room: HostRoom; onLeave: () => void })
   )
 }
 
-function GuestSession({ room, onLeave }: { room: GuestRoom; onLeave: () => void }) {
+/** `onLeave` gives the seat up for good; `onClose` only goes back to the home screen, so the seat can be taken again. */
+function GuestSession({ room, onLeave, onClose }: { room: GuestRoom; onLeave: () => void; onClose: () => void }) {
   const snap = useSyncExternalStore(room.subscribe, room.getSnapshot)
   const back = (
-    <button type="button" className="btn" onClick={onLeave}>
+    <button type="button" className="btn" onClick={onClose}>
       Back
     </button>
   )
@@ -76,9 +79,14 @@ function GuestSession({ room, onLeave }: { room: GuestRoom; onLeave: () => void 
     return (
       <div className="screen">
         <div className="notice notice--bad" role="alert">
-          The connection to the room was lost.
+          The connection to the room was lost. Your seat is kept while the host's game is still open.
         </div>
-        {back}
+        <div className="screen__row">
+          <button type="button" className="btn btn--primary" onClick={() => room.retry()}>
+            Try again
+          </button>
+          {back}
+        </div>
       </div>
     )
   }
@@ -101,6 +109,7 @@ function GuestSession({ room, onLeave }: { room: GuestRoom; onLeave: () => void 
         view={snap.view}
         host={null}
         reactions={snap.reactions}
+        turnEndsAt={snap.turnEndsAt}
         onReact={(e) => room.react(e)}
         onAction={(a) => room.act(a)}
         onLeave={onLeave}
@@ -120,6 +129,7 @@ function readInitialCode(): string {
 export default function App() {
   const [session, setSession] = useState<Session>(null)
   const [saved, setSaved] = useState<SavedHost | null>(() => HostRoom.loadSaved())
+  const [lastRoom, setLastRoom] = useState<LastRoom | null>(() => GuestRoom.loadLast())
   const [initialCode] = useState(readInitialCode)
   const [initialName] = useState(() => safeStorageGet(NAME_KEY) ?? '')
 
@@ -150,11 +160,20 @@ export default function App() {
     setDebug(null, null)
     setSession(null)
     setSaved(null)
+    setLastRoom(GuestRoom.loadLast())
     try {
       history.replaceState(null, '', location.pathname)
     } catch {
       /* ignore */
     }
+  }
+
+  /** Back to the home screen without giving the seat up. */
+  const close = () => {
+    session?.room.destroy()
+    setDebug(null, null)
+    setSession(null)
+    setLastRoom(GuestRoom.loadLast())
   }
 
   return (
@@ -164,6 +183,11 @@ export default function App() {
           initialName={initialName}
           initialCode={initialCode}
           saved={saved}
+          lastRoom={saved ? null : lastRoom}
+          onForgetLast={() => {
+            GuestRoom.clearLast()
+            setLastRoom(null)
+          }}
           onCreate={create}
           onJoin={join}
           onResume={resume}
@@ -175,7 +199,7 @@ export default function App() {
       ) : session.kind === 'host' ? (
         <HostSession room={session.room} onLeave={leave} />
       ) : (
-        <GuestSession room={session.room} onLeave={leave} />
+        <GuestSession room={session.room} onLeave={leave} onClose={close} />
       )}
       {session === null && (
         <footer className="app__footer">

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { HouseRules, PlayerView } from '../game/types.ts'
-import { HAND_SIZES, MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
+import { HAND_SIZES, MAX_PLAYERS, MIN_PLAYERS, TARGETS, TURN_SECONDS } from '../game/types.ts'
 import HowTo from './HowTo.tsx'
 import QrCode from './QrCode.tsx'
 import { IconBot, IconCheck, IconCopy, IconHelp, IconPlus, IconShare } from './Icons.tsx'
@@ -163,6 +163,43 @@ export default function Lobby({ view, host, onLeave }: Props) {
               ))}
             </div>
           </div>
+          <div className="rules__row rules__row--stack">
+            <span id="rules-target">
+              Points to win the game
+              <small>The round winner scores the cards left in the other hands. Off: play as many rounds as you like.</small>
+            </span>
+            <div className="seg" role="group" aria-labelledby="rules-target">
+              {TARGETS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={view.rules.target === n}
+                  onClick={() => host.setRules({ ...view.rules, target: n })}
+                >
+                  {n === 0 ? 'Off' : n}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="rules__row rules__row--stack">
+            <span id="rules-timer">
+              Turn timer
+              <small>Seconds for each turn. Run out and you draw a card and miss the turn.</small>
+            </span>
+            <div className="seg" role="group" aria-labelledby="rules-timer">
+              {TURN_SECONDS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={view.rules.turnSeconds === n}
+                  aria-label={n === 0 ? 'No turn timer' : `${n} seconds`}
+                  onClick={() => host.setRules({ ...view.rules, turnSeconds: n })}
+                >
+                  {n === 0 ? 'Off' : n}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       ) : (
         <ul className="rules rules--read">
@@ -170,6 +207,8 @@ export default function Lobby({ view, host, onLeave }: Props) {
           <li>{view.rules.drawToMatch ? 'When nothing fits, you draw until a card fits.' : 'When nothing fits, you draw one card.'}</li>
           <li>Everyone starts with {view.rules.handSize} cards.</li>
           <li>{view.rules.hints ? 'Cards you can play lift out of your hand.' : 'Cards you can play are not marked.'}</li>
+          <li>{view.rules.target > 0 ? `First to ${view.rules.target} points wins the game.` : 'No points target. Play as many rounds as you like.'}</li>
+          <li>{view.rules.turnSeconds > 0 ? `You have ${view.rules.turnSeconds} seconds for each turn.` : 'No turn timer.'}</li>
         </ul>
       )}
 

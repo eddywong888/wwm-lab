@@ -4,6 +4,8 @@ import { isPlayable, topDiscard } from './rules.ts'
 export interface ViewMeta {
   roomCode: string
   hostPlayerId: string
+  /** Only the host knows the clock; it passes the turn timer in. */
+  turnTimer?: { total: number; left: number } | null
 }
 
 export function toView(state: GameState, playerId: string, meta: ViewMeta): PlayerView {
@@ -25,6 +27,8 @@ export function toView(state: GameState, playerId: string, meta: ViewMeta): Play
       connected: p.connected,
       cardCount: p.hand.length,
       wins: p.wins,
+      score: p.score,
+      left: state.phase === 'roundOver' ? (state.handPoints[p.id] ?? 0) : 0,
     })),
     hand: me
       ? me.hand.map((c) => ({
@@ -49,6 +53,9 @@ export function toView(state: GameState, playerId: string, meta: ViewMeta): Play
     catchId: state.phase === 'playing' && state.uncalled && state.uncalled !== playerId ? state.uncalled : null,
     drawnCardId: myTurn ? state.drawnCardId : null,
     winnerId: state.winnerId,
+    matchWinnerId: state.matchWinnerId,
+    roundPoints: state.roundPoints,
+    turnTimer: state.phase === 'playing' ? (meta.turnTimer ?? null) : null,
     round: state.round,
     log: state.log.slice(-12),
   }

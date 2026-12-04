@@ -14,7 +14,13 @@
 .table__bar { display: flex; align-items: center; gap: 2px; min-height: 44px; }
 .table__room { flex: 1; margin: 0; font-size: 0.9rem; color: var(--muted); display: flex; align-items: baseline; gap: 10px; }
 .table__room strong { font-family: var(--display); font-weight: 800; font-size: 1.100rem; letter-spacing: 0.08em; color: var(--paper); }
-.table__round { padding-left: 10px; border-left: 1px solid var(--line); white-space: nowrap; }
+.table__round, .table__score { padding-left: 10px; border-left: 1px solid var(--line); white-space: nowrap; }
+.table__score { color: var(--text); font-weight: 600; }
+/* Phones: the bar has room for the code and your points, not the round as well */
+@media (max-width: 480px) {
+  .table__round { display: none; }
+  .table__roomword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 .seats { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
 .seat {
@@ -205,10 +211,22 @@
   from { transform: translateY(0) scale(1); opacity: 1; }
   to { transform: translateY(calc(var(--d) * -1)) scale(0.2); opacity: 0; }
 }
-.tally { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; text-align: left; }
-.tally li { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--panel); }
-.tally li.is-winner { background: var(--paper); color: var(--ink); font-weight: 700; }
-.tally__name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.over__gain { margin: -6px 0 0; color: var(--muted); }
+.over__target { margin: -4px 0 0; color: var(--muted); font-size: 0.95rem; }
+.over--game h2 { color: var(--gold); }
+.tally { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 6px; text-align: left; }
+.tally thead th:nth-child(2) { width: 7.5em; }
+.tally thead th:nth-child(3) { width: 5em; }
+.tally thead th { padding: 0 14px; font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.tally thead th + th, .tally td { text-align: right; }
+.tally tbody th, .tally td { height: 44px; padding: 0 14px; background: var(--panel); font-weight: 400; }
+.tally tbody th { border-radius: 12px 0 0 12px; overflow: hidden; }
+.tally td:last-child { border-radius: 0 12px 12px 0; }
+.tally tr.is-winner th, .tally tr.is-winner td { background: var(--paper); color: var(--ink); font-weight: 700; }
+.tally__name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tally__name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tally__left { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tally tr.is-winner .tally__left { color: var(--ink); }
 .tally__wins { font-family: var(--display); font-weight: 800; font-size: 1.200rem; }
 .over__btns { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
 .over__wait { margin: 0; flex-basis: 100%; color: var(--muted); }
@@ -298,4 +316,67 @@
   .hand button.card.is-raised:hover, .hand button.card.is-raised:focus-visible { --lift: 18px; }
   .hand button.card.is-raised:active { --lift: 22px; }
   .bubble--me { top: auto; bottom: 112px; left: 12px; }
+}
+
+/* Turn timer: a bar that runs down under your status line, and along the bottom of the seat whose turn it is */
+.timer { display: flex; align-items: center; gap: 10px; width: min(260px, 70%); margin: 8px auto 0; }
+.timer__bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(251, 243, 224, 0.16); overflow: hidden; }
+.timer__bar i, .seat__timer i { display: block; height: 100%; background: var(--gold); transform-origin: left center; transition: transform 0.2s linear; }
+.timer__num { min-width: 2.4em; font-family: var(--sans); font-size: 0.95rem; font-weight: 700; letter-spacing: 0; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+.timer.is-urgent .timer__bar i { background: var(--danger); }
+.timer.is-urgent .timer__num { color: var(--danger); }
+.seat__timer { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 4px; border-radius: 99px; background: rgba(21, 20, 58, 0.25); overflow: hidden; }
+.seat__timer i { background: var(--ink); }
+.seat__timer.is-urgent i { background: #a5132b; }
+
+/* "+2" over a seat when that player's hand grows */
+.gain { position: absolute; z-index: 3; top: -10px; left: -4px; min-width: 34px; height: 28px; padding: 0 8px; display: grid; place-items: center; border-radius: 99px; background: var(--paper); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 0.95rem; line-height: 1; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); pointer-events: none; animation: lc-gain 1.4s ease both; }
+@keyframes lc-gain {
+  0% { scale: 0.4; opacity: 0; translate: 0 8px; }
+  12% { scale: 1.15; opacity: 1; translate: 0 0; }
+  22% { scale: 1; }
+  75% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 -8px; }
+}
+
+/* A stamp over the piles when an action card lands */
+.fx { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; }
+.fx span { padding: 10px 26px 12px; border-radius: 999px; background: var(--paper); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: clamp(1.800rem, 8vw, 3rem); line-height: 1; letter-spacing: -0.02em; box-shadow: 0 8px 0 rgba(10, 10, 42, 0.55); rotate: -6deg; animation: lc-stamp 1.1s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.fx--plus2 span { background: var(--star); }
+.fx--storm span { background: var(--dusk); color: var(--paper); box-shadow: 0 8px 0 rgba(0, 0, 0, 0.5), inset 0 0 0 3px var(--gold); }
+.fx--turn span { background: var(--wave); }
+.fx--skip span { background: var(--moon); }
+.fx--wild span { background: var(--gold); }
+@keyframes lc-stamp {
+  0% { scale: 2.2; opacity: 0; }
+  18% { scale: 0.94; opacity: 1; }
+  28% { scale: 1; }
+  72% { scale: 1; opacity: 1; }
+  100% { scale: 0.9; opacity: 0; }
+}
+/* Storm: one flash of lightning across the table */
+.fx--storm::before { content: ''; position: absolute; inset: -40% -30%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.9), transparent 70%); opacity: 0; animation: lc-flash 0.7s ease-out both; }
+@keyframes lc-flash {
+  0%, 22% { opacity: 0; }
+  8% { opacity: 0.5; }
+  30% { opacity: 0.35; }
+  100% { opacity: 0; }
+}
+/* The seat that loses its turn flinches */
+.seat.is-skipped { animation: lc-flinch 0.6s ease both; }
+@keyframes lc-flinch {
+  0%, 100% { translate: 0 0; opacity: 1; }
+  20% { translate: -6px 0; }
+  40% { translate: 6px 0; opacity: 0.45; }
+  60% { translate: -4px 0; opacity: 0.45; }
+  80% { translate: 3px 0; }
+}
+/* Reverse: the direction arrow swings round */
+.flow.is-flip svg { animation: lc-swing 0.6s cubic-bezier(0.3, 0.8, 0.3, 1.2) both; }
+.flow.is-flip { color: var(--text); }
+@keyframes lc-swing {
+  from { rotate: 180deg; scale: 1.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer__bar i, .seat__timer i { transition: none; }
 }

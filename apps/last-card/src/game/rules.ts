@@ -1,5 +1,5 @@
 import type { Action, Card, GameState, HouseRules, PlayerState, Suit } from './types.ts'
-import { DEFAULT_RULES, HAND_SIZES, MAX_PLAYERS, MIN_PLAYERS } from './types.ts'
+import { DEFAULT_RULES, HAND_SIZES, MAX_PLAYERS, MIN_PLAYERS, TARGETS, TURN_SECONDS } from './types.ts'
 import { buildDeck, isNumberRank, isSuit, shuffle } from './deck.ts'
 
 const LOG_CAP = 60
@@ -20,7 +20,11 @@ export function createLobby(): GameState {
     declared: null,
     uncalled: null,
     winnerId: null,
+    matchWinnerId: null,
+    roundPoints: 0,
+    handPoints: {},
     round: 0,
+    turnCount: 0,
     log: [],
     version: 0,
   }
@@ -42,7 +46,7 @@ export function addPlayer(
   if (state.players.length >= MAX_PLAYERS) return state
   if (state.players.some((p) => p.id === id)) return state
   const next = structuredClone(state)
-  next.players.push({ id, name, isBot, connected: true, hand: [], wins: 0 })
+  next.players.push({ id, name, isBot, connected: true, hand: [], wins: 0, score: 0 })
   next.log.push(`${name} joined`)
   return bump(next)
 }
@@ -75,7 +79,27 @@ export function normalizeRules(x: unknown): HouseRules {
     drawToMatch: typeof r.drawToMatch === 'boolean' ? r.drawToMatch : DEFAULT_RULES.drawToMatch,
     handSize: HAND_SIZES.find((n) => n === r.handSize) ?? DEFAULT_RULES.handSize,
     hints: typeof r.hints === 'boolean' ? r.hints : DEFAULT_RULES.hints,
+    target: TARGETS.find((n) => n === r.target) ?? DEFAULT_RULES.target,
+    turnSeconds: TURN_SECONDS.find((n) => n === r.turnSeconds) ?? DEFAULT_RULES.turnSeconds,
   }
+}
+
+/** Fills in anything a saved game from an older version of the page is missing. */
+export function normalizeState(state: GameState): GameState {
+  const s = structuredClone(state)
+  s.rules = normalizeRules(s.rules)
+  for (const p of s.players) if (typeof p.score !== 'number') p.score = 0
+  if (typeof s.turnCount !== 'number') s.turnCount = 0
+  if (typeof s.roundPoints !== 'number') s.roundPoints = 0
+  if (typeof s.handPoints !== 'object' || s.handPoints === null) s.handPoints = {}
+  if (typeof s.matchWinnerId !== 'string') s.matchWinnerId = null
+  return s
+}
+
+/** What a card left in a hand is worth to the round's winner. */
+export function cardPoints(c: Card): number {
+  if (c.suit === null) return 20
+  return isNumberRank(c.rank) ? c.rank : 10
 }
 
 /** House rules can change in the lobby or between rounds, never mid-round. */
@@ -83,9 +107,7 @@ export function setRules(state: GameState, rules: HouseRules): GameState {
   if (state.phase === 'playing') return state
   const clean = normalizeRules(rules)
   const cur = state.rules
-  if (cur.stacking === clean.stacking && cur.drawToMatch === clean.drawToMatch && cur.handSize === clean.handSize && cur.hints === clean.hints) {
-    return state
-  }
+  if ((Object.keys(clean) as Array<keyof HouseRules>).every((k) => cur[k] === clean[k])) return state
   const next = structuredClone(state)
   next.rules = clean
   return bump(next)
@@ -96,6 +118,19 @@ export function startRound(state: GameState, rng: () => number): GameState {
   const n = state.players.length
   if (n < MIN_PLAYERS || n > MAX_PLAYERS) return state
   const next = structuredClone(state)
+  if (next.matchWinnerId) {
+    // The last game was won: this starts a fresh one.
+    for (const p of next.players) {
+      p.score = 0
+      p.wins = 0
+    }
+    next.round = 0
+    next.matchWinnerId = null
+    next.log.push('New game')
+  }
+  next.roundPoints = 0
+  next.handPoints = {}
+  next.turnCount += 1
   next.round += 1
   let deck = shuffle(buildDeck(), rng)
   for (const p of next.players) p.hand = []
@@ -149,6 +184,7 @@ function endTurn(s: GameState, steps: number): void {
   s.hasDrawn = false
   s.drawnCardId = null
   s.declared = null
+  s.turnCount += 1
 }
 
 /** Draws up to `count` cards into a player's hand, reshuffling the discard if needed. Returns the cards drawn. */
@@ -233,7 +269,20 @@ export function applyAction(
       s.drawnCardId = null
       s.declared = null
       s.uncalled = null
-      s.log.push(`${me.name} wins round ${s.round}!`)
+      // The winner collects what everyone else is still holding.
+      let total = 0
+      for (const p of s.players) {
+        const left = p.hand.reduce((sum, c) => sum + cardPoints(c), 0)
+        s.handPoints[p.id] = left
+        total += left
+      }
+      s.roundPoints = total
+      me.score += total
+      s.log.push(`${me.name} wins round ${s.round} and takes ${total} points`)
+      if (s.rules.target > 0 && me.score >= s.rules.target) {
+        s.matchWinnerId = me.id
+        s.log.push(`${me.name} wins the game with ${me.score} points!`)
+      }
       return { state: bump(s) }
     }
     if (me.hand.length === 1) {
@@ -307,6 +356,48 @@ export function applyAction(
   }
 
   return fail('Unknown action')
+}
+
+/**
+ * The turn timer ran out. The player draws (taking a pending +2 pile if there is one) and the turn
+ * moves on; a card they had already drawn is kept but not played.
+ */
+export function timeoutTurn(state: GameState, rng: () => number): GameState {
+  if (state.phase !== 'playing') return state
+  const id = state.players[state.turn].id
+  let s = structuredClone(state)
+  s.log.push(`${s.players[s.turn].name} ran out of time`)
+  s = bump(s)
+  const step = (a: Action): void => {
+    if (s.phase !== 'playing' || s.players[s.turn].id !== id) return
+    const r = applyAction(s, id, a, rng)
+    if (!r.error) s = r.state
+  }
+  if (s.uncalled === id) step({ type: 'call' })
+  if (!s.hasDrawn) step({ type: 'draw' })
+  if (s.hasDrawn) step({ type: 'pass' })
+  return s
+}
+
+/** Hands a seat to a new player id: the same person coming back on another device or after losing their saved id. */
+export function reseat(state: GameState, oldId: string, newId: string): GameState {
+  if (oldId === newId || state.players.some((p) => p.id === newId)) return state
+  const p = state.players.find((x) => x.id === oldId)
+  if (!p || p.isBot) return state
+  const next = structuredClone(state)
+  const q = next.players.find((x) => x.id === oldId) as PlayerState
+  q.id = newId
+  q.connected = true
+  if (next.declared === oldId) next.declared = newId
+  if (next.uncalled === oldId) next.uncalled = newId
+  if (next.winnerId === oldId) next.winnerId = newId
+  if (next.matchWinnerId === oldId) next.matchWinnerId = newId
+  if (oldId in next.handPoints) {
+    next.handPoints[newId] = next.handPoints[oldId]
+    delete next.handPoints[oldId]
+  }
+  next.log.push(`${q.name} is back`)
+  return bump(next)
 }
 
 export function describeCard(c: Card): string {

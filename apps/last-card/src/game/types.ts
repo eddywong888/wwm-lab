@@ -16,6 +16,8 @@ export interface PlayerState {
   connected: boolean
   hand: Card[]
   wins: number
+  /** Points won across the rounds of this game. */
+  score: number
 }
 
 /** Rules the host can change in the lobby. */
@@ -27,8 +29,14 @@ export interface HouseRules {
   handSize: HandSize
   /** Cards you can play lift out of your hand. Off: every card looks the same and you work it out yourself. */
   hints: boolean
+  /** Points that win the whole game. 0: no target, play as many rounds as you like. */
+  target: Target
+  /** Seconds a person has for a turn. 0: no timer. */
+  turnSeconds: TurnSeconds
 }
 export type HandSize = 5 | 7 | 10
+export type Target = 0 | 100 | 200 | 300
+export type TurnSeconds = 0 | 15 | 30 | 60
 
 export type Phase = 'lobby' | 'playing' | 'roundOver'
 
@@ -55,7 +63,15 @@ export interface GameState {
   /** Player who went down to one card without saying "Last card"; others may catch them. */
   uncalled: string | null
   winnerId: string | null
+  /** Set when a round win takes someone to the target: the game is over until the host starts a new one. */
+  matchWinnerId: string | null
+  /** Points the last round's winner collected. */
+  roundPoints: number
+  /** Points each player was left holding when the last round ended, by player id. */
+  handPoints: Record<string, number>
   round: number
+  /** Goes up every time the turn passes, so a new turn for the same player still counts as new. */
+  turnCount: number
   log: string[]
   version: number
 }
@@ -78,6 +94,9 @@ export interface PublicPlayer {
   connected: boolean
   cardCount: number
   wins: number
+  score: number
+  /** Points left in this player's hand when the round ended (0 while a round is being played). */
+  left: number
 }
 
 export interface PlayerView {
@@ -104,6 +123,10 @@ export interface PlayerView {
   /** Only set for the player whose turn it is. */
   drawnCardId: string | null
   winnerId: string | null
+  matchWinnerId: string | null
+  roundPoints: number
+  /** The turn timer for whoever's turn it is: its length and what was left when this view was made, in ms. */
+  turnTimer: { total: number; left: number } | null
   round: number
   log: string[]
 }
@@ -112,4 +135,6 @@ export const SUITS: readonly Suit[] = ['sun', 'moon', 'star', 'wave']
 export const MAX_PLAYERS = 6
 export const MIN_PLAYERS = 2
 export const HAND_SIZES: readonly HandSize[] = [5, 7, 10]
-export const DEFAULT_RULES: HouseRules = { stacking: true, drawToMatch: false, handSize: 7, hints: true }
+export const TARGETS: readonly Target[] = [0, 100, 200, 300]
+export const TURN_SECONDS: readonly TurnSeconds[] = [0, 15, 30, 60]
+export const DEFAULT_RULES: HouseRules = { stacking: true, drawToMatch: false, handSize: 7, hints: true, target: 0, turnSeconds: 0 }
