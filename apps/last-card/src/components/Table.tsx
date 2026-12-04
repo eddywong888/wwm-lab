@@ -6,7 +6,8 @@ import { isMuted, setMuted, sfx, unlockAudio } from '../sound.ts'
 import Card, { CardBack } from './Card.tsx'
 import SuitIcon from './SuitIcon.tsx'
 import HowTo from './HowTo.tsx'
-import { IconBot, IconFlow, IconHelp, IconLeave, IconSmile, IconSound } from './Icons.tsx'
+import { IconBot, IconFlow, IconHelp, IconLeave, IconLift, IconSmile, IconSound } from './Icons.tsx'
+import { getHideLift, setHideLift } from '../prefs.ts'
 import { useWakeLock } from '../useWakeLock.ts'
 import { REACTIONS } from '../net/reactions.ts'
 import type { Reaction } from '../net/reactions.ts'
@@ -40,7 +41,9 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
   const [muted, setMutedState] = useState(isMuted)
   // With the hint off you can tap a card that does not fit; this remembers that you just did.
   const [missed, setMissed] = useState(false)
-  const hints = view.rules.hints
+  // The room decides whether the lift is allowed; each player can still switch it off for themselves.
+  const [hideLift, setHideLiftState] = useState(getHideLift)
+  const hints = view.rules.hints && !hideLift
   useWakeLock(view.phase === 'playing')
 
   const meIdx = view.players.findIndex((p) => p.id === view.youId)
@@ -113,6 +116,11 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
     if (pickFor) onAction({ type: 'play', cardId: pickFor, suit })
     setPickFor(null)
   }
+  const toggleLift = () => {
+    setHideLift(!hideLift)
+    setHideLiftState(!hideLift)
+    setMissed(false)
+  }
   const toggleSound = () => {
     unlockAudio()
     setMuted(!muted)
@@ -128,8 +136,8 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
     <div className="table" style={{ '--glow': glow } as React.CSSProperties}>
       <header className="table__bar">
         <p className="table__room">
-          Room <strong>{view.roomCode}</strong>
-          <span>Round {view.round}</span>
+          <span className="table__roomword">Room</span> <strong>{view.roomCode}</strong>
+          <span className="table__round">Round {view.round}</span>
         </p>
         <button
           type="button"
@@ -141,6 +149,18 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
         >
           <IconSmile />
         </button>
+        {view.rules.hints && (
+          <button
+            type="button"
+            className="iconbtn"
+            onClick={toggleLift}
+            aria-label="Lift the cards I can play"
+            aria-pressed={!hideLift}
+            title={hideLift ? 'Lift is off for you. Tap to lift the cards you can play' : 'Lift is on. Tap to play without it'}
+          >
+            <IconLift off={hideLift} />
+          </button>
+        )}
         <button type="button" className="iconbtn" onClick={() => setHelp(true)} aria-label="How to play">
           <IconHelp />
         </button>

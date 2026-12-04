@@ -61,7 +61,7 @@ export default function HowTo({ open, onClose, rules = DEFAULT_RULES }: Props) {
           <p>
             Play one card that matches the top card by suit or by rank. On a Sun 5 you can play any Sun card or any 5.{' '}
             {rules.hints
-              ? 'Cards you can play lift out of your hand; tap one to play it.'
+              ? 'Cards you can play lift out of your hand; tap one to play it. If you would rather work it out yourself, tap the three-card button at the top of the table to switch the lift off on your own screen.'
               : 'In this room the cards you can play are not marked; tap the one you want to play.'}
           </p>
         </div>

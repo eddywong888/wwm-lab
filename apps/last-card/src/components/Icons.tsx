@@ -62,6 +62,14 @@ export const IconSound = ({ off, ...p }: P & { off?: boolean }) => (
     {off ? <path d="M16 9.500l5 5M21 9.500l-5 5" /> : <path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" />}
   </Icon>
 )
+/** A hand of three cards; the middle one is lifted while the hint is on. */
+export const IconLift = ({ off, ...p }: P & { off?: boolean }) => (
+  <Icon {...p}>
+    <rect x="2.500" y="9.500" width="5.500" height="9.500" rx="1.200" />
+    <rect x="9.250" y={off ? 9.5 : 4.5} width="5.500" height="9.500" rx="1.200" />
+    <rect x="16" y="9.500" width="5.500" height="9.500" rx="1.200" />
+  </Icon>
+)
 export const IconPlus = (p: P) => (
   <Icon {...p}>
     <path d="M12 5v14M5 12h14" />

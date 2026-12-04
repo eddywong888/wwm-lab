@@ -14,7 +14,15 @@
 .table__bar { display: flex; align-items: center; gap: 2px; min-height: 44px; }
 .table__room { flex: 1; margin: 0; font-size: 0.9rem; color: var(--muted); display: flex; align-items: baseline; gap: 10px; }
 .table__room strong { font-family: var(--display); font-weight: 800; font-size: 1.100rem; letter-spacing: 0.08em; color: var(--paper); }
-.table__room span { padding-left: 10px; border-left: 1px solid var(--line); white-space: nowrap; }
+.table__round { padding-left: 10px; border-left: 1px solid var(--line); white-space: nowrap; }
+/* Five buttons on a narrow phone: tighten them so the room code and round still fit */
+@media (max-width: 420px) {
+  .table__bar .iconbtn { width: 38px; }
+  .table__room { gap: 7px; }
+  .table__round { padding-left: 7px; }
+  /* the word is dropped on screen but still read out */
+  .table__roomword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 .seats { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
 .seat {
