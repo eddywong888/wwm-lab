@@ -13,7 +13,7 @@ A responsive, highly interactive browser memory match game.
   - ABC: capital letters, named with both cases (Aa).
   - Faces: 24 famous portrait paintings, shown as oval portrait miniatures with an italic name label.
   - Places: 24 photographs (city, jungle, desert, reef and more), shown as full-bleed postcards with the name on a corner tab.
-    Image sources and licences are listed in `CREDITS.md`; the files live in `public/sets/`.
+    Image sources and licences are listed in `CREDITS.md`; the files live in `src/assets/sets/`.
   - Custom uploads: Upload your own images and set custom names. Each game picks a random set from your library.
 - **Match Styles**: "Same picture" (two identical cards) or "Picture to name" (one card shows the picture, its pair shows only the name).
 - **Solo Games**: free play, Beat the clock (8 seconds per pair), Move limit (2 moves per pair), or vs Computer (easy, normal, hard; it remembers a share of the cards it sees).

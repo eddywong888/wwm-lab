@@ -1,4 +1,4 @@
-// Picture sets with real images, served from public/sets/<set>/<key>.jpg.
+// Picture sets with real images, bundled from src/assets/sets/<set>/<key>.jpg.
 // Sources and licences: see CREDITS.md in the app folder.
 
 export interface PictureItem {
@@ -37,10 +37,10 @@ export const PLACES: PictureItem[] = [
   { key: 'night-city', name: 'Night city' },
   { key: 'mountain', name: 'Mountain' },
   { key: 'waterfall', name: 'Waterfall' },
-  { key: 'lake', name: 'Lake' },
+  { key: 'lake', name: 'Mountain lake' },
   { key: 'canyon', name: 'Canyon' },
   { key: 'volcano', name: 'Volcano' },
-  { key: 'glacier', name: 'Glacier' },
+  { key: 'glacier', name: 'Iceberg' },
   { key: 'harbour', name: 'Harbour' },
   { key: 'rice', name: 'Rice fields' },
   { key: 'savanna', name: 'Savanna' },
@@ -60,6 +60,14 @@ export const PLACES: PictureItem[] = [
   { key: 'pyramid', name: 'Pyramids' },
 ];
 
+// Bundled rather than served from public/, so the paths also resolve when the
+// app runs under the root dev server.
+const urls = import.meta.glob<string>('../assets/sets/*/*.jpg', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+
 export function pictureUrl(set: 'faces' | 'places', key: string): string {
-  return `${import.meta.env.BASE_URL}sets/${set}/${key}.jpg`;
+  return urls[`../assets/sets/${set}/${key}.jpg`] ?? '';
 }

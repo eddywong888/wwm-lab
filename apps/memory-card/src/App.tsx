@@ -123,10 +123,11 @@ export default function App() {
         const n = img.name.trim().toLowerCase();
         nameCount.set(n, (nameCount.get(n) ?? 0) + 1);
       });
-      selectedPairs = selectedUploads.map((img) => ({
+      selectedPairs = selectedUploads.map((img, idx) => ({
         pairKey: img.id,
         pictureOnly: !img.name.trim() || (nameCount.get(img.name.trim().toLowerCase()) ?? 0) > 1,
-        name: img.name,
+        // An unnamed photo still needs something to be called on the board
+        name: img.name.trim() || `Photo ${idx + 1}`,
         image: img.dataUrl,
       }));
     }
@@ -201,6 +202,12 @@ export default function App() {
     setGameState('setup');
   };
 
+  // Records are filed by what was actually dealt: a picture-to-name board where
+  // some photos could not be split is an easier game than a fully split one.
+  const split = cards.some((c) => c.face === 'name');
+  const whole = cards.some((c) => c.face === 'both');
+  const recordBoard = split && whole ? `${theme}+mixed` : recordKey(theme, split ? 'name' : 'picture');
+
   return (
     <main className="app-main-layout">
       <div className="container">
@@ -229,7 +236,7 @@ export default function App() {
           <GameBoard
             cards={cards}
             players={players}
-            recordBoard={recordKey(theme, matchStyle)}
+            recordBoard={recordBoard}
             challenge={challenge}
             cpuLevel={cpuLevel}
             setPlayers={setPlayers}

@@ -38,10 +38,10 @@ The Faces and Places sets use images from Wikimedia Commons that are in the publ
 | Night city | [City Lights at Night (Unsplash -uzgaA9LfNw).jpg](https://commons.wikimedia.org/wiki/File:City_Lights_at_Night_(Unsplash_-uzgaA9LfNw).jpg) | CC0 |
 | Mountain | [Snowy mountains in Valloire (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Snowy_mountains_in_Valloire_(Unsplash).jpg) | CC0 |
 | Waterfall | [Waterfall in forest.jpg](https://commons.wikimedia.org/wiki/File:Waterfall_in_forest.jpg) | CC0 |
-| Lake | [Moraine Lake 17092005.jpg](https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg) | Public domain |
+| Mountain lake | [Moraine Lake 17092005.jpg](https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg) | Public domain |
 | Canyon | [Rain over Grand Canyon.jpg](https://commons.wikimedia.org/wiki/File:Rain_over_Grand_Canyon.jpg) | CC0 |
 | Volcano | [Pahoeoe fountain original.jpg](https://commons.wikimedia.org/wiki/File:Pahoeoe_fountain_original.jpg) | Public domain |
-| Glacier | [Iceberg with blue ice floating in Tasman Glacier Lake.jpg](https://commons.wikimedia.org/wiki/File:Iceberg_with_blue_ice_floating_in_Tasman_Glacier_Lake.jpg) | Public domain |
+| Iceberg | [Iceberg with blue ice floating in Tasman Glacier Lake.jpg](https://commons.wikimedia.org/wiki/File:Iceberg_with_blue_ice_floating_in_Tasman_Glacier_Lake.jpg) | Public domain |
 | Harbour | [Blue fishing boat harbour Eretria Euboea Greece.jpg](https://commons.wikimedia.org/wiki/File:Blue_fishing_boat_harbour_Eretria_Euboea_Greece.jpg) | CC0 |
 | Rice fields | [Banaue Rice Terrace Close Up (2).JPG](https://commons.wikimedia.org/wiki/File:Banaue_Rice_Terrace_Close_Up_(2).JPG) | Public domain |
 | Savanna | [WO124 Umbrella Thorn Acacia Tree - DPLA - fe73ffcc3b695806850aae36a566f331.jpg](https://commons.wikimedia.org/wiki/File:WO124_Umbrella_Thorn_Acacia_Tree_-_DPLA_-_fe73ffcc3b695806850aae36a566f331.jpg) | Public domain |

@@ -89,12 +89,21 @@ function isRecord(value: unknown): value is BestRecord {
 // Kept in memory as well, so records still work for this visit when storage is blocked
 let bestCache: Record<string, BestRecord> = {};
 
-// Storage is read every time (another tab may have written to it); what it
-// holds wins over the in-memory copy.
+// Storage is read every time (another tab may have written to it). For each
+// board the better of the two copies is kept, so a record set this visit
+// survives even when storage could not be written.
 function readAllBest(): Record<string, BestRecord> {
   const data = readJson(BEST_KEY);
   if (data && typeof data === 'object' && !Array.isArray(data)) {
-    bestCache = { ...bestCache, ...(data as Record<string, BestRecord>) };
+    const merged = { ...bestCache };
+    for (const [key, stored] of Object.entries(data as Record<string, unknown>)) {
+      if (!isRecord(stored)) continue;
+      const mine = merged[key];
+      merged[key] = isRecord(mine)
+        ? { time: Math.min(mine.time, stored.time), moves: Math.min(mine.moves, stored.moves) }
+        : stored;
+    }
+    bestCache = merged;
   }
   return bestCache;
 }

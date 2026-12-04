@@ -56,7 +56,7 @@ export const Card: React.FC<CardProps> = ({
 
         {/* Card Front */}
         <div className="memory-card-front">
-          <div className={`card-front-content card-look--${look}`}>
+          <div className={`card-front-content card-look--${look}${face === 'name' ? ' card-front-content--name' : ''}`}>
             {face === 'name' ? (
               <div className="card-name-only">{name}</div>
             ) : image.startsWith('http') || image.startsWith('data:') || image.startsWith('/') ? (

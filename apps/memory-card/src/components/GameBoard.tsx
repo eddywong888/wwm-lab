@@ -417,6 +417,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           });
           setBoardLocked(false);
 
+          // The clock held off for this pair; if time is up and pairs remain, it ends here
+          if (!isLastPair && challenge === 'timed' && elapsedRef.current >= timeLimit && !decidedRef.current) {
+            decidedRef.current = true;
+            setLostReason('time');
+            setShowVictory(true);
+            playMismatch();
+            return;
+          }
+
           if (isLastPair) {
             decidedRef.current = true;
             if (players.length === 1) {
@@ -557,7 +566,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   const winners = getWinnersInfo();
   // Move limit: how many more misses the player can afford
-  const spareMoves = moveLimit - moves - (pairCount - matchedKeys.length);
+  // A pair turned face up but not yet scored (it lands 500ms later) already counts as found
+  const pairLanding =
+    flippedIndices.length === 2 && cards[flippedIndices[0]]?.pairKey === cards[flippedIndices[1]]?.pairKey ? 1 : 0;
+  const spareMoves = Math.max(0, moveLimit - moves - (pairCount - matchedKeys.length - pairLanding));
   const computerWon =
     showVictory && cpuIdx >= 0 && players.every((p, idx) => idx === cpuIdx || p.score < players[cpuIdx].score);
   const totalPairs = cards.length / 2;
