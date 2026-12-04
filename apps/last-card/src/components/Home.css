@@ -1,18 +1,29 @@
-.home__hero { position: relative; padding-top: 148px; margin-bottom: 20px; }
-.home__fan { position: absolute; top: 4px; left: 10px; display: flex; }
-.home__fan .card { --cw: 84px; animation: lc-deal 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
-.home__fan .card:nth-child(1) { rotate: -14deg; translate: 0 10px; }
-.home__fan .card:nth-child(2) { rotate: -1deg; margin-left: -30px; animation-delay: 0.08s; }
-.home__fan .card:nth-child(3) { rotate: 13deg; margin-left: -30px; translate: 0 10px; animation-delay: 0.16s; }
+/* Home: the cover picture as a page. Big title and the form on the left, a fanned hand on the right. */
+.home { position: relative; flex: 1; width: 100%; overflow: clip; }
+.home__main { position: relative; width: 100%; max-width: 520px; margin: 0 auto; padding: 0 20px 24px; }
+
+/* The hand */
+.home__fan { display: flex; height: 216px; padding: 34px 0 0 44px; }
+.home__fan .card { --cw: 100px; transform-origin: 50% 120%; animation: lc-deal 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+.home__fan .card + .card { margin-left: calc(var(--cw) * -0.36); }
+.home__fan .card:nth-child(1) { rotate: -22deg; }
+.home__fan .card:nth-child(2) { rotate: -10deg; animation-delay: 0.07s; }
+.home__fan .card:nth-child(3) { rotate: 2deg; animation-delay: 0.14s; }
+.home__fan .card:nth-child(4) { rotate: 14deg; animation-delay: 0.21s; }
+.home__fan .card:nth-child(5) { rotate: 26deg; animation-delay: 0.28s; }
 @keyframes lc-deal {
   from { opacity: 0; transform: translateY(40px) rotate(-8deg); }
 }
-.home__title { font-size: clamp(3rem, 15vw, 4.500rem); font-weight: 800; letter-spacing: -0.025em; margin: 0 0 8px; color: var(--paper); }
-.home__tag { color: var(--muted); margin: 0; max-width: 34ch; font-size: 1.050rem; }
-.home__label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--muted); margin: 16px 0 6px; }
+
+.home__hero { margin-bottom: 24px; }
+.home__title { font-size: clamp(3.5rem, 17vw, 5rem); font-weight: 800; line-height: 0.86; letter-spacing: -0.03em; margin: 0 0 16px; color: var(--paper); }
+.home__title br { display: none; }
+.home__tag { color: var(--muted); margin: 0; max-width: 30ch; font-size: 1.150rem; line-height: 1.35; }
+
+.home__label { display: block; font-size: 0.95rem; font-weight: 600; color: var(--muted); margin: 16px 0 6px; }
 .home__input {
   width: 100%;
-  min-height: 52px;
+  min-height: 56px;
   padding: 0 16px;
   border-radius: 14px;
   border: 1.500px solid var(--line);
@@ -23,11 +34,50 @@
 .home__input::placeholder { color: #8f8cb6; }
 .home__code { font-family: var(--display); font-weight: 700; font-size: 1.400rem; letter-spacing: 0.3em; text-transform: uppercase; text-align: center; flex: 1; min-width: 0; }
 .home__row { display: flex; gap: 10px; align-items: stretch; }
+.home__row .btn { min-height: 56px; }
 .home__wide { width: 100%; margin-top: 16px; }
-.home__or { margin: 22px 0 0; color: var(--muted); font-size: 0.95rem; display: flex; align-items: center; gap: 12px; }
+
+/* Create room is the gold button from the cover */
+.home .btn--primary {
+  min-height: 60px;
+  border-radius: 999px;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.300rem;
+  box-shadow: 0 5px 0 #b9841f;
+}
+.home .btn--primary:hover:not(:disabled) { background: #ffc552; border-color: #ffc552; }
+.home .btn--primary:active:not(:disabled) { box-shadow: 0 1px 0 #b9841f; transform: translateY(4px); }
+
+.home__or { margin: 26px 0 0; color: var(--muted); font-size: 0.95rem; display: flex; align-items: center; gap: 12px; }
 .home__or::before, .home__or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .home__join .home__label { margin-top: 12px; }
 .home__hint { margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; }
 .home__resume { background: var(--panel); border: 1px solid var(--gold); border-radius: 14px; padding: 14px 16px; margin-bottom: 8px; }
 .home__resume p { margin: 0 0 10px; }
+.home__resume .btn--primary { min-height: 48px; font-size: 1.050rem; box-shadow: 0 3px 0 #b9841f; }
 .home__howbtn { margin-top: 28px; }
+
+/* Wide screens: two columns, the hand stays put while the left column scrolls */
+@media (min-width: 900px) {
+  .home { display: grid; grid-template-columns: minmax(0, 35rem) minmax(0, 1fr); }
+  .home__main { grid-column: 1; grid-row: 1; max-width: none; margin: 0; padding: clamp(2rem, 9vh, 6rem) 0 2rem clamp(2rem, 5vw, 5rem); }
+  .home__title { font-size: clamp(6rem, 11.5vw, 10.5rem); margin-bottom: 28px; }
+  .home__title br { display: inline; }
+  .home__tag { font-size: 1.350rem; }
+  .home__hero { margin-bottom: 36px; }
+  .home__fan {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: 12vh 0 0 9vw;
+    align-items: center;
+  }
+  .home__fan .card { --cw: clamp(150px, 16vw, 250px); }
+  .app:has(.home) .app__footer { max-width: none; margin: 0; padding-left: clamp(2rem, 5vw, 5rem); }
+}

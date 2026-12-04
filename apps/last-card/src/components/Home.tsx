@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { SavedHost } from '../net/host.ts'
 import { isValidCode, normalizeCode } from '../net/protocol.ts'
 import Card from './Card.tsx'
@@ -21,18 +21,28 @@ export default function Home({ initialName, initialCode, saved, onCreate, onJoin
   const [name, setName] = useState(initialName)
   const [code, setCode] = useState(initialCode)
   const [help, setHelp] = useState(false)
+  const [askName, setAskName] = useState(false)
+  const nameRef = useRef<HTMLInputElement>(null)
   const trimmed = name.trim()
   const codeOk = isValidCode(code)
 
   return (
-    <div className="screen home">
+    <div className="home">
+      {/* The same hand as the cover picture; it stays in view beside the page on wide screens */}
+      <div className="home__fan" aria-hidden="true">
+        <Card card={{ suit: 'moon', rank: 'skip' }} />
+        <Card card={{ suit: 'sun', rank: 5 }} />
+        <Card card={{ suit: null, rank: 'storm' }} />
+        <Card card={{ suit: 'star', rank: 'plus2' }} />
+        <Card card={{ suit: 'wave', rank: 'turn' }} />
+      </div>
+
+      <div className="home__main">
       <div className="home__hero">
-        <div className="home__fan" aria-hidden="true">
-          <Card card={{ suit: 'moon', rank: 'skip' }} />
-          <Card card={{ suit: 'sun', rank: 7 }} />
-          <Card card={{ suit: null, rank: 'wild' }} />
-        </div>
-        <h1 className="home__title">Last Card</h1>
+        <h1 className="home__title">
+          Last <br />
+          Card
+        </h1>
         <p className="home__tag">A card game for 2 to 6 players. Everyone plays on their own phone or computer.</p>
       </div>
 
@@ -57,7 +67,9 @@ export default function Home({ initialName, initialCode, saved, onCreate, onJoin
       </label>
       <input
         id="lc-name"
+        ref={nameRef}
         className="home__input"
+        aria-describedby={askName && !trimmed ? 'lc-name-hint' : undefined}
         value={name}
         maxLength={16}
         autoComplete="nickname"
@@ -65,7 +77,21 @@ export default function Home({ initialName, initialCode, saved, onCreate, onJoin
         placeholder="Mei"
       />
 
-      <button type="button" className="btn btn--primary home__wide" disabled={!trimmed} onClick={() => onCreate(trimmed)}>
+      {askName && !trimmed && (
+        <p id="lc-name-hint" className="home__hint" role="alert">
+          Enter your name to create a room.
+        </p>
+      )}
+
+      <button
+        type="button"
+        className="btn btn--primary home__wide"
+        onClick={() => {
+          if (trimmed) return onCreate(trimmed)
+          setAskName(true)
+          nameRef.current?.focus()
+        }}
+      >
         Create room
       </button>
 
@@ -108,6 +134,7 @@ export default function Home({ initialName, initialCode, saved, onCreate, onJoin
       </button>
       <CardGuide />
       <HowTo open={help} onClose={() => setHelp(false)} />
+      </div>
     </div>
   )
 }
