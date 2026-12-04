@@ -18,7 +18,7 @@ const PROJECTS: Project[] = [
     tags: ['meta', 'react', 'cloudflare'],
     liveUrl: '#',
     sourceUrl: 'https://github.com/eddywong888/wwm-lab',
-    previewImage: '/previews/wwm-lab.jpg',
+    previewImage: '/previews/wwm-lab.jpg?v=2',
     status: 'live',
   },
   {
@@ -46,7 +46,7 @@ const PROJECTS: Project[] = [
     tags: ['game', 'rts', 'canvas', 'webaudio'],
     liveUrl: '/apps/thane-war/',
     downloadUrl: '/downloads/thane-war',
-    previewImage: '/previews/thane-war.jpg',
+    previewImage: '/previews/thane-war.jpg?v=2',
     status: 'live',
   },
   {
@@ -56,7 +56,7 @@ const PROJECTS: Project[] = [
     tags: ['game', 'rts', 'canvas', 'hd remaster'],
     liveUrl: '/apps/thane-war-2/',
     downloadUrl: '/downloads/thane-war-2',
-    previewImage: '/previews/thane-war-2.jpg',
+    previewImage: '/previews/thane-war-2.jpg?v=2',
     status: 'live',
   },
   {
@@ -97,7 +97,7 @@ function ProjectCard({ project }: { project: Project }) {
     <article className={`project-card ${isSoon ? 'project-card--dim' : ''}`}>
       {project.previewImage && (
         <div className="project-card__preview">
-          <img src={project.previewImage} alt={`${project.title} screenshot`} loading="lazy" />
+          <img src={project.previewImage} alt={`${project.title} thumbnail`} loading="lazy" />
         </div>
       )}
       <header className="project-card__header">

@@ -1,0 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=DM+Sans:wght@500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1800px;height:1125px;overflow:hidden}
+body{position:relative;font-family:'DM Sans',sans-serif;background:var(--field);color:var(--type)}
+.copy{position:absolute;left:104px;bottom:104px}
+h1{font:900 182px/0.87 'Archivo',sans-serif;font-stretch:125%;letter-spacing:-.035em}
+p{margin-top:52px;font-size:46px;line-height:1.25;font-weight:500}
+.sprite{position:absolute;image-rendering:pixelated;filter:drop-shadow(16px 16px 0 var(--shade))}

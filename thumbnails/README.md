@@ -1,0 +1,25 @@
+# Landing page thumbnails
+
+Sources for three of the project card pictures in `public/previews/` (1800×1125, the card's 16:10 crop):
+
+| Source | Output |
+| --- | --- |
+| `wwm-lab.html` | `public/previews/wwm-lab.jpg` |
+| `thane-war.html` | `public/previews/thane-war.jpg` |
+| `thane-war-2.html` | `public/previews/thane-war-2.jpg` |
+
+`base.css` holds the shared layout and type. `sprites/` holds unit sprites exported from each game's
+`buildSprites()` (spearman and orc, facing each other). The wwm-lab page uses `public/avatar.jpg`.
+The Memory Card Match source is in `apps/memory-card/thumbnail/`.
+
+Fonts load from Google Fonts, so rendering needs network. To re-render one, from this folder:
+
+```sh
+chrome-headless-shell --no-sandbox --hide-scrollbars --allow-file-access-from-files \
+  --window-size=1800,1125 --virtual-time-budget=8000 --screenshot=out.png "file://$PWD/thane-war.html"
+python3 -c "from PIL import Image; Image.open('out.png').convert('RGB').save('../public/previews/thane-war.jpg', quality=90, optimize=True, progressive=True)"
+rm out.png
+```
+
+Any headless Chromium works (Playwright's is under `~/.cache/ms-playwright/`).
+Then bump the `?v=` on the image URL in `src/components/ProjectGrid.tsx`, because browsers cache the old picture.
