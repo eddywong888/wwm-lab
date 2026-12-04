@@ -16,6 +16,12 @@
   --amber-glow:  rgba(232,150,10,0.25);
   --amber-text:  #c47d00;
 
+  /* Poster palette: amber field, ink, paper */
+  --ink:         #0a0a0a;
+  --paper:       #fafaf8;
+  --amber-deep:  #b36f00;
+  --font-display: 'Archivo', 'Arial Black', sans-serif;
+
   /* Text */
   --text-1:      #0a0a0a;
   --text-2:      #4a4a52;
@@ -60,7 +66,7 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background: var(--amber);
   color: var(--text-1);
   font-family: var(--font-sans);
   font-size: 1rem;

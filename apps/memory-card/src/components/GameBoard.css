@@ -9,43 +9,24 @@
   overflow: hidden;
 }
 
-/* HUD Header styling */
+/* HUD */
 .game-hud {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 2px solid var(--text-1);
-  padding-bottom: var(--s3);
   flex-wrap: wrap;
   gap: var(--s3);
 }
 
 .hud-brand {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-}
-
-.hud-logo {
-  font-family: var(--font-mono);
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--bg);
-  background: var(--text-1);
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  letter-spacing: -1.5px;
-}
-
-.hud-title {
-  font-family: var(--font-mono);
-  font-size: 1.2rem;
-  font-weight: 700;
-  text-transform: lowercase;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+  text-align: left;
 }
 
 .hud-actions {
@@ -55,132 +36,131 @@
 }
 
 .hud-btn {
-  padding: var(--s2) var(--s3);
-  border: 1px solid var(--text-1);
-  border-radius: var(--radius);
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  background: var(--surface);
+  min-height: 2.5rem;
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  transition: background-color 0.12s ease;
 }
 
 .hud-btn:hover {
-  background: var(--bg-1);
+  background: rgba(10, 10, 10, 0.1);
 }
 
 .hud-btn.primary {
-  background: var(--text-1);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--amber);
 }
 
 .hud-btn.primary:hover {
-  background: var(--text-2);
+  background: #2a2a2a;
+}
+
+.game-board-container button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .mute-hud-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 35px;
-  height: 35px;
+  width: 2.5rem;
   padding: 0;
-  border-radius: 50%;
 }
 
 .mute-hud-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 
 /* Scoreboard */
 .game-scoreboard {
   display: flex;
-  gap: var(--s3);
+  gap: var(--s2);
   flex-wrap: wrap;
 }
 
 .score-card {
   flex: 1;
-  min-width: 140px;
-  background: var(--surface);
-  border: 1px solid var(--border-2);
-  border-radius: var(--radius);
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
   padding: var(--s2) var(--s3);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  position: relative;
-  transition: all 0.3s var(--ease);
+  color: var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* The player whose turn it is gets the ink fill */
 .score-card.active {
-  background: var(--surface);
-  border-color: var(--text-1);
-  box-shadow: 0 4px 10px var(--amber-glow);
-  transform: translateY(-2px);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .score-card-header {
   display: flex;
   align-items: center;
   gap: var(--s2);
-  margin-bottom: var(--s1);
+  min-width: 0;
+  flex: 1;
 }
 
 .player-indicator-dot {
-  width: 8px;
-  height: 8px;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
   border-radius: 50%;
+  border: 2px solid currentColor;
 }
 
 .player-name {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-2);
+  font-size: 1rem;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .player-score {
-  font-family: var(--font-mono);
+  order: 3;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
   font-size: 1.5rem;
-  font-weight: 700;
   line-height: 1;
-  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
 }
 
 .active-turn-indicator {
-  position: absolute;
-  right: var(--s3);
-  top: 50%;
-  transform: translateY(-50%);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
+  order: 2;
+  flex: none;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: var(--amber-text);
-  background: var(--amber-dim);
-  padding: 2px 6px;
-  border-radius: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: var(--ink);
+  background: var(--amber);
+  padding: 2px 8px;
+  border-radius: 99px;
 }
 
-/* Game Status bar */
+/* Status line */
 .game-status-bar {
-  text-align: center;
-  background: var(--bg-1);
-  border: 1px dashed var(--border-2);
-  border-radius: var(--radius);
-  padding: var(--s2) var(--s3);
   display: flex;
-  flex-direction: column;
-  gap: var(--s1);
-  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s1) var(--s4);
 }
 
 .game-status-text {
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 500;
-  color: var(--text-2);
 }
 
 .active-player-name {
@@ -189,47 +169,35 @@
 
 .game-stats-row {
   display: flex;
-  align-items: center;
-  gap: var(--s2);
+  gap: var(--s4);
 }
 
 .stat-item {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: var(--text-1);
-  background: var(--surface);
-  border: 1.5px solid var(--border-2);
-  border-radius: var(--radius);
-  padding: 2px var(--s3);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.stat-divider {
-  color: var(--border-2);
-  font-size: 0.75rem;
-}
-
-/* Peek banner overlay */
+/* Peek banner */
 .peek-banner {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--s3);
-  background: var(--text-1);
-  color: var(--bg);
-  border-radius: var(--radius);
-  padding: var(--s2) var(--s4);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 8px;
+  padding: var(--s2) var(--s5);
   margin-bottom: var(--s3);
-  font-family: var(--font-mono);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
   animation: peekBannerIn 0.3s var(--ease);
 }
 
 .peek-text {
-  font-size: 0.95rem;
-  text-transform: lowercase;
-  letter-spacing: -0.5px;
+  font-size: 1rem;
 }
 
 .peek-countdown {
@@ -237,7 +205,7 @@
   color: var(--amber);
   min-width: 1.5rem;
   text-align: center;
-  transition: all 0.3s var(--ease);
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes peekBannerIn {
@@ -260,9 +228,10 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   grid-auto-rows: clamp(55px, calc((100dvh - 260px) / var(--rows)), 160px);
-  gap: var(--s2);
+  gap: 12px;
   width: 100%;
   max-width: 900px;
+  padding: 0 6px 8px 0; /* room for the cards' offset shadows */
   justify-content: center;
 }
 
@@ -273,8 +242,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(10, 10, 10, 0.4);
-  backdrop-filter: blur(4px);
+  background: rgba(10, 10, 10, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -305,11 +273,13 @@
 }
 
 .victory-title {
-  font-family: var(--font-mono);
-  font-size: 1.5rem;
-  font-weight: 700;
-  text-transform: lowercase;
-  margin-bottom: var(--s1);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 1.625rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: var(--s2);
 }
 
 .victory-scores {
@@ -327,12 +297,10 @@
 }
 
 .victory-scoreboard h3 {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  text-transform: uppercase;
-  color: var(--text-3);
-  letter-spacing: 1px;
+  color: var(--text-2);
+  text-align: left;
   margin-bottom: var(--s2);
 }
 
@@ -350,9 +318,8 @@
 }
 
 .rank-num {
-  font-family: var(--font-mono);
   font-weight: 700;
-  color: var(--amber-text);
+  color: var(--text-2);
   width: 24px;
   text-align: left;
 }
@@ -364,8 +331,8 @@
 }
 
 .rank-score {
-  font-family: var(--font-mono);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .victory-actions {
@@ -375,23 +342,33 @@
 
 .victory-btn {
   flex: 1;
-  padding: var(--s2) var(--s4);
-  border: 1.5px solid var(--text-1);
-  border-radius: var(--radius);
+  min-height: 2.875rem;
+  padding: var(--s2) var(--s3);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
   font-weight: 700;
-  font-size: 0.9rem;
-  box-shadow: 2px 2px 0 var(--text-1);
-  transition: all 0.2s ease;
-  background: var(--surface);
+  font-size: 1rem;
+  color: var(--ink);
+  background: transparent;
+  transition: background-color 0.12s ease;
 }
 
 .victory-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 var(--text-1);
+  background: rgba(10, 10, 10, 0.08);
 }
 
-.victory-btn.primary {
-  background: var(--amber);
+.victory-btn:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* "Play again" is the main action; the markup marks the other one .primary */
+.victory-btn:not(.primary) {
+  background: var(--ink);
+  color: var(--amber);
+}
+.victory-btn:not(.primary):hover {
+  background: #2a2a2a;
 }
 
 /* Victory game stats row */
@@ -413,25 +390,20 @@
   gap: 2px;
 }
 
-.victory-stat-icon {
-  font-size: 1.2rem;
-  line-height: 1;
-}
-
 .victory-stat-value {
-  font-family: var(--font-mono);
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text-1);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 1.375rem;
+  color: var(--ink);
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .victory-stat-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-2);
 }
 
 /* Who Goes First overlay */
@@ -441,8 +413,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(10, 10, 10, 0.45);
-  backdrop-filter: blur(4px);
+  background: rgba(10, 10, 10, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -466,12 +437,12 @@
 }
 
 .first-player-text {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
   font-size: 1.4rem;
-  font-weight: 700;
-  text-transform: lowercase;
-  letter-spacing: -0.5px;
-  color: var(--text-1);
+  letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
 @keyframes firstPlayerPop {
@@ -519,7 +490,10 @@
   .hud-actions {
     justify-content: space-between;
   }
-  
+  /* The ink fill already marks whose turn it is; the chip would crowd out the name */
+  .active-turn-indicator {
+    display: none;
+  }
 }
 
 /* Streak Shoutout Badge Overlay */
@@ -528,9 +502,9 @@
   top: 40%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: var(--surface);
-  border: 2px solid var(--text-1);
-  box-shadow: 6px 6px 0 var(--text-1);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--amber-deep);
   padding: var(--s3) var(--s6);
   border-radius: var(--radius-lg);
   z-index: 999;
@@ -545,21 +519,20 @@
 }
 
 .streak-badge-title {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
   font-size: clamp(1.2rem, 4vw, 1.75rem);
-  font-weight: 700;
-  text-transform: lowercase;
-  color: var(--text-1);
-  letter-spacing: -1px;
+  color: var(--ink);
+  letter-spacing: -0.03em;
 }
 
 .streak-badge-sub {
-  font-family: var(--font-mono);
   font-size: clamp(0.8rem, 2.5vw, 1rem);
   font-weight: 700;
-  color: var(--amber-text);
-  background: var(--amber-dim);
-  border: 1px solid var(--amber);
+  color: var(--ink);
+  background: var(--amber);
+  border: 0;
   padding: 2px 10px;
   border-radius: 12px;
   display: inline-flex;
@@ -572,38 +545,17 @@
   animation: flamePulse 0.4s ease infinite alternate;
 }
 
-/* Color levels matching streaks */
+/* A miss is quieter; the longest streaks flip to ink */
 .streak-level-0 {
-  background: var(--bg-1);
-  border-color: var(--border-2);
-  box-shadow: 4px 4px 0 var(--border);
+  box-shadow: 4px 4px 0 var(--amber-deep);
 }
-.streak-level-0 .streak-badge-title {
-  color: var(--text-2);
-}
-.streak-level-1 {
-  border-color: var(--border-2);
-  box-shadow: 4px 4px 0 var(--border-2);
-}
-.streak-level-2 {
-  border-color: var(--text-1);
-  box-shadow: 6px 6px 0 var(--text-1);
-}
-.streak-level-3 {
-  border-color: var(--amber);
-  box-shadow: 6px 6px 0 var(--amber);
-}
+.streak-level-3,
 .streak-level-4 {
-  background: #0a0a0a;
-  border-color: var(--amber);
-  box-shadow: 6px 6px 0 var(--amber);
+  background: var(--ink);
 }
+.streak-level-3 .streak-badge-title,
 .streak-level-4 .streak-badge-title {
-  color: #fafaf8;
-}
-.streak-level-4 .streak-badge-sub {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--amber);
+  color: var(--paper);
 }
 
 @keyframes streakPop {
@@ -631,4 +583,10 @@
 @keyframes flamePulse {
   from { transform: scale(1); filter: drop-shadow(0 0 1px var(--amber)); }
   to { transform: scale(1.2) rotate(5deg); filter: drop-shadow(0 0 4px var(--amber)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-badge { animation-timing-function: linear; }
+  .streak-fire-icon, .first-player-dice, .victory-modal, .first-player-modal, .peek-banner { animation: none; }
+  .confetti-container { display: none; }
 }

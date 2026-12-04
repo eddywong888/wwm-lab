@@ -122,7 +122,7 @@ export default function App() {
   };
 
   return (
-    <main className={`app-main-layout ${gameState === 'setup' ? 'app-main-layout--setup' : ''}`}>
+    <main className="app-main-layout">
       <div className="container">
         {gameState === 'setup' ? (
           <SetupScreen

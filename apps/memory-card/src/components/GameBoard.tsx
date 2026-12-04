@@ -258,7 +258,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     }
     if (winners.length > 1) {
       const names = winners.map((w) => w.name).join(' & ');
-      return { text: `It's a Tie between ${names}!`, scores: `With ${maxScore} points each.` };
+      return { text: `It's a tie between ${names}!`, scores: `With ${maxScore} points each.` };
     }
     return { text: `${winners[0].name} wins the match!`, scores: `Scored ${maxScore} points.` };
   };
@@ -271,17 +271,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     <div className="game-board-container">
       {/* HUD Header */}
       <header className="game-hud">
-        <div className="hud-brand" onClick={onNewGame} style={{ cursor: 'pointer' }}>
-          <span className="hud-logo">WWM</span>
-          <span className="hud-title">Memory Card</span>
-        </div>
+        <button type="button" className="hud-brand" onClick={onNewGame} aria-label="Memory Card Match, back to settings">
+          Memory Card Match
+        </button>
 
         <div className="hud-actions">
           <button
             type="button"
             className="hud-btn mute-hud-btn"
             onClick={handleMuteToggle}
-            aria-label={isMuted ? 'Unmute' : 'Mute'}
+            aria-label={isMuted ? 'Turn sound on' : 'Turn sound off'}
           >
             {isMuted ? (
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -297,7 +296,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             Restart
           </button>
           <button type="button" className="hud-btn primary" onClick={onNewGame}>
-            New Game
+            New game
           </button>
         </div>
       </header>
@@ -310,14 +309,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             <div
               key={player.id}
               className={`score-card ${isActive ? 'active' : ''}`}
-              style={{ borderLeft: `4px solid var(--player-${idx + 1}, var(--amber))` }}
             >
               <div className="score-card-header">
                 <span className="player-indicator-dot" style={{ backgroundColor: `var(--player-${idx + 1}, var(--amber))` }} />
                 <span className="player-name">{player.name}</span>
               </div>
               <div className="player-score">{player.score}</div>
-              {isActive && <div className="active-turn-indicator">Your Turn</div>}
+              {isActive && <div className="active-turn-indicator">Your turn</div>}
             </div>
           );
         })}
@@ -327,18 +325,17 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       <div className="game-status-bar">
         {players.length > 1 && !showVictory ? (
           <p className="game-status-text">
-            It is <span className="active-player-name" style={{ color: `var(--player-${currentPlayerIdx + 1}, var(--amber))` }}>{players[currentPlayerIdx].name}</span>'s turn.
+            <span className="active-player-name">{players[currentPlayerIdx].name}</span>, your turn. {matchedKeys.length} of {totalPairs} pairs found.
           </p>
         ) : (
           <p className="game-status-text">
-            Match pairs to clear the board. {matchedKeys.length} / {totalPairs} pairs found.
+            {matchedKeys.length} of {totalPairs} pairs found.
           </p>
         )}
         {!showVictory && !peekActive && !showFirstPlayerDraw && (
           <div className="game-stats-row">
-            <span className="stat-item">⏱ {formatTime(elapsedSeconds)}</span>
-            <span className="stat-divider">·</span>
-            <span className="stat-item">🎯 {moves} moves</span>
+            <span className="stat-item">{formatTime(elapsedSeconds)}</span>
+            <span className="stat-item">{moves} {moves === 1 ? 'move' : 'moves'}</span>
           </div>
         )}
       </div>
@@ -426,18 +423,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
               <div className="victory-game-stats">
                 <div className="victory-stat">
-                  <span className="victory-stat-icon">⏱</span>
                   <span className="victory-stat-value">{formatTime(elapsedSeconds)}</span>
                   <span className="victory-stat-label">time</span>
                 </div>
                 <div className="victory-stat">
-                  <span className="victory-stat-icon">🎯</span>
                   <span className="victory-stat-value">{moves}</span>
                   <span className="victory-stat-label">moves</span>
                 </div>
                 {players.length === 1 && (
                   <div className="victory-stat">
-                    <span className="victory-stat-icon">⚡</span>
                     <span className="victory-stat-value">{efficiency}×</span>
                     <span className="victory-stat-label">efficiency</span>
                   </div>
@@ -445,7 +439,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               </div>
 
               <div className="victory-scoreboard">
-                <h3>Final Standings</h3>
+                <h3>Final standings</h3>
                 {players
                   .slice()
                   .sort((a, b) => b.score - a.score)
@@ -459,10 +453,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               </div>
               <div className="victory-actions">
                 <button type="button" className="victory-btn" onClick={handleRestartClick}>
-                  Play Again
+                  Play again
                 </button>
                 <button type="button" className="victory-btn primary" onClick={onNewGame}>
-                  Change Settings
+                  Change settings
                 </button>
               </div>
             </div>

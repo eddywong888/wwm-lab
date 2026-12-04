@@ -1,13 +1,8 @@
+/* Both screens sit on the same amber field */
 .app-main-layout {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: var(--s4) 0;
-  background: var(--bg);
-}
-
-/* The setup screen runs edge to edge on its own amber field */
-.app-main-layout--setup {
-  padding: 0;
   background: var(--amber);
+  color: var(--ink);
 }
