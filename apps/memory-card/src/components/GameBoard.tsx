@@ -60,9 +60,9 @@ function preloadImages(deck: CardItem[]): Promise<void> {
       (src) =>
         new Promise<void>((resolve) => {
           const img = new Image();
-          img.onload = () => resolve();
-          img.onerror = () => resolve();
           img.src = src;
+          // decode() waits for the picture to be ready to paint, not just downloaded
+          img.decode().then(resolve, () => resolve());
         }),
     ),
   );
@@ -394,7 +394,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       {/* Card Grid Container */}
       <div className="card-grid-wrapper">
         {dealing && !showFirstPlayerDraw && (
-          <div className="peek-banner">
+          <div className="peek-banner dealing-banner">
             <span className="peek-text">Dealing…</span>
           </div>
         )}

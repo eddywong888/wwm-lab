@@ -5,7 +5,7 @@ import './UploadManager.css';
 
 interface UploadManagerProps {
   customImages: CustomImage[];
-  onImagesChanged: (images: CustomImage[]) => void;
+  onImagesChanged: React.Dispatch<React.SetStateAction<CustomImage[]>>;
   requiredPairs: number;
 }
 
@@ -33,6 +33,7 @@ export const UploadManager: React.FC<UploadManagerProps> = ({
         new Promise<CustomImage | null>((resolve) => {
           const reader = new FileReader();
           reader.onerror = () => resolve(null);
+          reader.onabort = () => resolve(null);
           reader.onload = async (event) => {
             if (!event.target?.result) return resolve(null);
             // Default name is filename without extension
@@ -42,8 +43,14 @@ export const UploadManager: React.FC<UploadManagerProps> = ({
               name,
               dataUrl: event.target.result as string,
             };
-            await saveCustomImage(newImage);
-            resolve(newImage);
+            try {
+              await saveCustomImage(newImage);
+              resolve(newImage);
+            } catch {
+              // One photo that will not save must not hold up the rest
+              alert(`Could not save "${file.name}". Storage may be full.`);
+              resolve(null);
+            }
           };
           reader.readAsDataURL(file);
         }),
@@ -51,7 +58,8 @@ export const UploadManager: React.FC<UploadManagerProps> = ({
 
     Promise.all(reads).then((results) => {
       const added = results.filter((img): img is CustomImage => img !== null);
-      if (added.length > 0) onImagesChanged([...customImages, ...added]);
+      // Append to the library as it is now, not as it was when reading began
+      if (added.length > 0) onImagesChanged((current) => [...current, ...added]);
     });
   };
 
@@ -76,6 +84,8 @@ export const UploadManager: React.FC<UploadManagerProps> = ({
     if (e.target.files && e.target.files.length > 0) {
       processFiles(e.target.files);
     }
+    // Clear the picker so choosing the same file again still fires a change
+    e.target.value = '';
   };
 
   const handleNameChange = async (id: string, newName: string) => {
@@ -96,8 +106,7 @@ export const UploadManager: React.FC<UploadManagerProps> = ({
 
   const handleDelete = async (id: string) => {
     await deleteCustomImage(id);
-    const updated = customImages.filter((img) => img.id !== id);
-    onImagesChanged(updated);
+    onImagesChanged((current) => current.filter((img) => img.id !== id));
   };
 
   const triggerFileSelect = () => {

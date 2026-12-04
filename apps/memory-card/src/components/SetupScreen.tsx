@@ -17,7 +17,7 @@ interface SetupScreenProps {
   theme: GameTheme;
   setTheme: (theme: GameTheme) => void;
   customImages: CustomImage[];
-  setCustomImages: (images: CustomImage[]) => void;
+  setCustomImages: React.Dispatch<React.SetStateAction<CustomImage[]>>;
   onStartGame: () => void;
 }
 

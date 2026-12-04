@@ -196,6 +196,17 @@
   animation: peekBannerIn 0.3s var(--ease);
 }
 
+/* Stays invisible for the first moment, so a deal with nothing to load
+   never flashes it. Opacity only, so it also runs under reduced motion. */
+.peek-banner.dealing-banner {
+  opacity: 0;
+  animation: dealing-in 0.2s 0.3s forwards;
+}
+
+@keyframes dealing-in {
+  to { opacity: 1; }
+}
+
 .peek-text {
   font-size: 1rem;
 }
