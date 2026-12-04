@@ -10,3 +10,18 @@ export function getHideLift(): boolean {
 export function setHideLift(hide: boolean): void {
   safeStorageSet(HIDE_LIFT_KEY, hide ? '1' : '0')
 }
+
+const SORT_KEY = 'wwmlab-lastcard-sort'
+
+/** How this player's hand is laid out: as dealt, grouped by suit, or in number order. Kept on this device. */
+export type HandSort = 'off' | 'suit' | 'number'
+export const HAND_SORTS: readonly HandSort[] = ['off', 'suit', 'number']
+
+export function getHandSort(): HandSort {
+  const v = safeStorageGet(SORT_KEY)
+  return v === 'suit' || v === 'number' ? v : 'off'
+}
+
+export function setHandSort(sort: HandSort): void {
+  safeStorageSet(SORT_KEY, sort)
+}

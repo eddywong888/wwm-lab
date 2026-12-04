@@ -380,3 +380,20 @@
 @media (prefers-reduced-motion: reduce) {
   .timer__bar i, .seat__timer i { transition: none; }
 }
+
+/* Cards left, spelled out on every seat */
+.seat__count small { font-family: var(--sans); font-weight: 600; font-size: 0.72rem; letter-spacing: 0; }
+.seat__count small i { font-style: normal; }
+.seats:has(.seat:nth-child(4)) .seat__count small i { display: none; }
+.seats:has(.seat:nth-child(4)) .seat__back { display: none; }
+
+/* "Last card!" in bold over the piles when someone is down to one card */
+.lastfx { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; pointer-events: none; }
+.lastfx p { margin: 0; max-width: 92%; padding: 12px 28px 14px; display: grid; justify-items: center; gap: 2px; border-radius: 22px; background: var(--gold); color: var(--ink); text-align: center; box-shadow: 0 8px 0 rgba(10, 10, 42, 0.55), 0 0 0 4px var(--ink); rotate: -4deg; animation: lc-stamp 2.2s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.lastfx small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 1.050rem; line-height: 1.1; }
+.lastfx strong { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 10vw, 3.4rem); line-height: 0.95; letter-spacing: -0.02em; white-space: nowrap; }
+/* An action card's stamp and this one can land together: keep them apart. */
+.fx + .lastfx { align-items: end; padding-bottom: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .lastfx p { animation: lc-fade 0.2s ease both; }
+}

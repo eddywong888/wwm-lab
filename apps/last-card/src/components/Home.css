@@ -70,3 +70,13 @@
   .home__fan .card { --cw: clamp(150px, 16vw, 250px); }
   .app:has(.home) .app__footer { max-width: none; margin: 0; padding-left: clamp(2rem, 5vw, 5rem); }
 }
+
+/* Your stats: results kept on this device */
+.record { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
+.record h2 { margin: 0 0 14px; font-size: 1.900rem; font-weight: 800; letter-spacing: -0.015em; color: var(--paper); }
+.record__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+.record__grid div { padding: 12px 14px; border: 1.500px solid var(--line); border-radius: 14px; background: var(--panel); }
+.record__grid dt { color: var(--muted); font-size: 0.9rem; }
+.record__grid dd { margin: 2px 0 0; font-family: var(--display); font-weight: 800; font-size: 1.600rem; line-height: 1.1; color: var(--paper); }
+.record__note { margin: 0 0 14px; max-width: 46ch; color: var(--muted); font-size: 0.95rem; }
+.record .btn { min-height: 48px; }

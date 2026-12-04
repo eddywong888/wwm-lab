@@ -5,6 +5,7 @@ import { isValidCode, normalizeCode } from '../net/protocol.ts'
 import Card from './Card.tsx'
 import CardGuide from './CardGuide.tsx'
 import HowTo from './HowTo.tsx'
+import Record from './Record.tsx'
 import { IconHelp } from './Icons.tsx'
 import './Home.css'
 
@@ -153,6 +154,7 @@ export default function Home({ initialName, initialCode, saved, lastRoom, onForg
         <IconHelp />
         How to play
       </button>
+      <Record />
       <CardGuide />
       <HowTo open={help} onClose={() => setHelp(false)} />
       </div>

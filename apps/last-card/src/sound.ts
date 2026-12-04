@@ -17,6 +17,7 @@ export type Sfx =
   | 'tick'
   | 'timeout'
   | 'fanfare'
+  | 'lastcard'
 
 const KEY = 'wwmlab-lastcard-muted'
 let muted = safeStorageGet(KEY) === '1'
@@ -40,6 +41,13 @@ const NOTES: Record<Sfx, Note[]> = {
   turn: [
     [660, 0, 0.1],
     [880, 0.1, 0.16],
+  ],
+  // Someone is down to one card: three quick rising notes and a held one.
+  lastcard: [
+    [784, 0, 0.08],
+    [988, 0.09, 0.08],
+    [1175, 0.18, 0.08],
+    [1568, 0.28, 0.26],
   ],
   alert: [
     [988, 0, 0.07],

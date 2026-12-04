@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Action, Card as CardData, PlayerView, Rank, Suit } from '../game/types.ts'
+import type { Action, Card as CardData, PlayerView, Rank, Suit, ViewCard } from '../game/types.ts'
 import { SUITS } from '../game/types.ts'
 import { SUIT_COLOR, SUIT_LABEL } from '../suits.ts'
 import { isMuted, setMuted, sfx, unlockAudio } from '../sound.ts'
@@ -8,7 +8,9 @@ import Card, { CardBack } from './Card.tsx'
 import SuitIcon from './SuitIcon.tsx'
 import HowTo from './HowTo.tsx'
 import { IconBot, IconFlow, IconHelp, IconLeave, IconLift, IconSmile, IconSound } from './Icons.tsx'
-import { getHideLift, setHideLift } from '../prefs.ts'
+import { HAND_SORTS, getHandSort, getHideLift, setHandSort, setHideLift } from '../prefs.ts'
+import type { HandSort } from '../prefs.ts'
+import { recordRound } from '../stats.ts'
 import { useWakeLock } from '../useWakeLock.ts'
 import { REACTIONS } from '../net/reactions.ts'
 import type { Reaction } from '../net/reactions.ts'
@@ -46,6 +48,27 @@ function useNow(active: boolean): number {
   return now
 }
 
+const RANK_ORDER: Record<string, number> = { skip: 9, turn: 10, plus2: 11, wild: 12, storm: 13 }
+const rankOrder = (c: CardData): number => (typeof c.rank === 'number' ? c.rank : RANK_ORDER[c.rank])
+/** Suitless cards go last. */
+const suitOrder = (c: CardData): number => (c.suit === null ? SUITS.length : SUITS.indexOf(c.suit))
+
+/** The hand in the order this player likes to hold it. Never changes what the host sees. */
+function sortHand(hand: ViewCard[], sort: HandSort): ViewCard[] {
+  if (sort === 'off') return hand
+  const by = (c: ViewCard) => (sort === 'suit' ? suitOrder(c) * 100 + rankOrder(c) : rankOrder(c) * 100 + suitOrder(c))
+  return [...hand].sort((a, b) => by(a) - by(b))
+}
+
+const SORT_LABEL: Record<HandSort, string> = { off: 'off', suit: 'suit', number: 'number' }
+
+/** A bold notice over the piles when someone is down to one card. */
+interface LastFx {
+  key: number
+  name: string
+  text: string
+}
+
 interface PileCard {
   card: CardData
   /** Whether you played it (it flies up from your hand) or someone else did (it drops from the seats). */
@@ -69,6 +92,8 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
   // The room decides whether the lift is allowed; each player can still switch it off for themselves.
   const [hideLift, setHideLiftState] = useState(getHideLift)
   const hints = view.rules.hints && !hideLift
+  const [sort, setSortState] = useState(getHandSort)
+  const hand = sortHand(view.hand, sort)
   useWakeLock(view.phase === 'playing')
 
   const meIdx = view.players.findIndex((p) => p.id === view.youId)
@@ -107,6 +132,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
   const countKey = `${view.round}|` + view.players.map((p) => `${p.id}:${p.cardCount}`).join(',')
   const [counts, setCounts] = useState({ key: countKey, round: view.round, by: {} as Record<string, number> })
   const [gains, setGains] = useState({ key: 0, by: {} as Record<string, number> })
+  const [lastFx, setLastFx] = useState<LastFx | null>(null)
   if (counts.key !== countKey) {
     const by: Record<string, number> = {}
     for (const p of view.players) by[p.id] = p.cardCount
@@ -117,6 +143,17 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
         if (d > 0 && p.id !== view.youId) up[p.id] = d
       }
       if (Object.keys(up).length > 0) setGains({ key: gains.key + 1, by: up })
+      // Someone just went down to one card: say so over the piles.
+      const one = view.players.find((p) => p.cardCount === 1 && (counts.by[p.id] ?? 1) > 1)
+      if (one) {
+        const me = one.id === view.youId
+        const called = me ? !view.canCall : view.catchId !== one.id
+        // If you forgot to call, the status line already tells you; no need to announce it to yourself.
+        if (called) setLastFx({ key: (lastFx?.key ?? 0) + 1, name: me ? 'You' : one.name, text: 'Last card!' })
+        else if (!me) setLastFx({ key: (lastFx?.key ?? 0) + 1, name: one.name, text: '1 card left!' })
+      }
+    } else if (lastFx) {
+      setLastFx(null)
     }
     setCounts({ key: countKey, round: view.round, by })
   }
@@ -125,6 +162,11 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
     const id = setTimeout(() => setFx((f) => (f === fx ? null : f)), 1100)
     return () => clearTimeout(id)
   }, [fx])
+  useEffect(() => {
+    if (!lastFx) return
+    const id = setTimeout(() => setLastFx((f) => (f === lastFx ? null : f)), 2200)
+    return () => clearTimeout(id)
+  }, [lastFx])
   useEffect(() => {
     if (Object.keys(gains.by).length === 0) return
     const id = setTimeout(() => setGains((g) => (g.key === gains.key ? { key: g.key, by: {} } : g)), 1400)
@@ -148,7 +190,9 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
   // Sounds and a short buzz when it becomes your turn.
   const catchable = view.catchId !== null || (view.canCall && view.hand.length === 1)
   const topRank = top?.rank ?? null
-  const last = useRef({ topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, lastLog })
+  // Everyone holding exactly one card, so a new name on the list can be announced.
+  const ones = view.phase === 'playing' ? view.players.filter((p) => p.cardCount === 1).map((p) => p.id).join(',') : ''
+  const last = useRef({ topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, lastLog, ones })
   useEffect(() => {
     const p = last.current
     const newLog = lastLog !== p.lastLog ? lastLog : ''
@@ -158,6 +202,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
     } else if (newLog.includes(' caught ')) sfx('caught')
     else if (newLog.endsWith('ran out of time')) sfx('timeout')
     else if (catchable && !p.catchable) sfx('alert')
+    else if (p.phase === 'playing' && ones.split(',').some((id) => id && !p.ones.split(',').includes(id))) sfx('lastcard')
     else if (topId !== p.topId && topId) sfx((topRank && CARD_SOUND[topRank]) || 'place')
     else if (view.hand.length > p.hand) sfx('draw')
     if (myTurn && !p.myTurn) {
@@ -168,8 +213,25 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
         /* not supported */
       }
     }
-    last.current = { topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, lastLog }
-  }, [topId, topRank, myTurn, catchable, lastLog, view.hand.length, view.phase, view.winnerId, view.matchWinnerId, view.youId])
+    last.current = { topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, lastLog, ones }
+  }, [topId, topRank, myTurn, catchable, lastLog, ones, view.hand.length, view.phase, view.winnerId, view.matchWinnerId, view.youId])
+
+  // Keep this player's record on this device. The key stops a reload from counting a round twice.
+  const overKey = view.phase === 'roundOver' ? `${view.roomCode}|${view.round}|${view.winnerId ?? ''}|${view.roundPoints}` : ''
+  const sawPlay = useRef(view.phase === 'playing')
+  useEffect(() => {
+    if (view.phase === 'playing') sawPlay.current = true
+    if (!overKey || !sawPlay.current) return
+    sawPlay.current = false
+    const won = view.winnerId === view.youId
+    recordRound({
+      key: overKey,
+      won,
+      points: won ? view.roundPoints : 0,
+      gameOver: view.matchWinnerId !== null,
+      gameWon: view.matchWinnerId === view.youId,
+    })
+  }, [overKey, view.phase, view.winnerId, view.youId, view.roundPoints, view.matchWinnerId])
 
   const slow = view.players.find((p) => p.id === view.catchId)
   const callLate = view.canCall && view.hand.length === 1
@@ -202,6 +264,11 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
     setHideLift(!hideLift)
     setHideLiftState(!hideLift)
     setMissed(false)
+  }
+  const cycleSort = () => {
+    const next = HAND_SORTS[(HAND_SORTS.indexOf(sort) + 1) % HAND_SORTS.length]
+    setHandSort(next)
+    setSortState(next)
   }
   const toggleSound = () => {
     unlockAudio()
@@ -275,7 +342,14 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
             <span className="seat__name">{p.name}</span>
             <span className={`seat__count${p.cardCount === 1 ? ' is-last' : ''}`}>
               <span className="seat__back" aria-hidden="true" />
-              <span aria-label={`${p.cardCount} card${p.cardCount === 1 ? '' : 's'}`}>{p.cardCount}</span>
+              <span aria-label={`${p.cardCount} card${p.cardCount === 1 ? '' : 's'} left`}>
+                {p.cardCount}
+                <small aria-hidden="true">
+                  {' '}
+                  card{p.cardCount === 1 ? '' : 's'}
+                  <i> left</i>
+                </small>
+              </span>
             </span>
             <span className="seat__meta">
               {!p.connected ? 'Offline' : p.cardCount === 1 ? 'Last card' : `${p.score} pts`}
@@ -311,6 +385,14 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
         {fx && (
           <div key={fx.key} className={`fx fx--${fx.kind}`} aria-hidden="true">
             <span>{fx.text}</span>
+          </div>
+        )}
+        {lastFx && (
+          <div key={`last-${lastFx.key}`} className="lastfx" role="status">
+            <p>
+              <small>{lastFx.name}</small>
+              <strong>{lastFx.text}</strong>
+            </p>
           </div>
         )}
         <div className="piles">
@@ -409,6 +491,15 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
               Lift: {hideLift ? 'off' : 'on'}
             </button>
           )}
+          <button
+            type="button"
+            className="btn btn--ghost liftbtn"
+            onClick={cycleSort}
+            aria-label={`Sort my hand: ${SORT_LABEL[sort]}`}
+            title="Tap to change how your hand is sorted"
+          >
+            Sort: {SORT_LABEL[sort]}
+          </button>
         </div>
         <div
           className="hand"
@@ -416,7 +507,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
           aria-label="Your hand"
           style={{ '--gaps': Math.max(count - 1, 1), '--n': count } as React.CSSProperties}
         >
-          {view.hand.map((c, i) => (
+          {hand.map((c, i) => (
             <Card
               key={c.id}
               card={c}
