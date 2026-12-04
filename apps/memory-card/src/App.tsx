@@ -1,14 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { SetupScreen, LEVELS, THEMES } from './components/SetupScreen';
 import { GameBoard } from './components/GameBoard';
 import { COUNTRIES, getFlagUrl } from './data/countries';
 import { ANIMALS, FOOD, VEHICLES, LETTERS } from './data/emojis';
+import { FACES, PLACES, pictureUrl } from './data/pictures';
 import { getCustomImages } from './utils/db';
 import type { CustomImage } from './utils/db';
-import { loadSetup, saveSetup } from './utils/storage';
+import { loadSetup, saveSetup, recordKey } from './utils/storage';
 import './App.css';
 
-export type GameTheme = 'flags' | 'uploads' | 'emojis' | 'food' | 'vehicles' | 'letters';
+export type GameTheme = 'flags' | 'uploads' | 'emojis' | 'food' | 'vehicles' | 'letters' | 'faces' | 'places';
+/** How a card front is dressed: plain paper, an oval portrait mat, or a full-bleed postcard. */
+export type CardLook = 'plain' | 'cameo' | 'postcard';
 /** Solo only: free play, a time limit, a move limit, or a computer opponent. */
 export type SoloMode = 'free' | 'timed' | 'moves' | 'cpu';
 export type CpuLevel = 'easy' | 'normal' | 'hard';
@@ -23,11 +26,6 @@ const EMOJI_SETS: Partial<Record<GameTheme, { emoji: string; name: string }[]>> 
   letters: LETTERS,
 };
 
-/** Board key for solo records: picture-to-name is a different, harder game. */
-// eslint-disable-next-line react-refresh/only-export-components
-export function recordKey(theme: GameTheme, matchStyle: MatchStyle): string {
-  return matchStyle === 'name' ? `${theme}+name` : theme;
-}
 
 export interface Player {
   id: number;
@@ -45,6 +43,7 @@ export interface CardItem {
   image: string;
   /** What the face shows. Picture-to-name pairs split into a 'picture' and a 'name' card. */
   face: 'both' | 'picture' | 'name';
+  look: CardLook;
 }
 
 export default function App() {
@@ -60,15 +59,22 @@ export default function App() {
   const [matchStyle, setMatchStyle] = useState<MatchStyle>((saved?.matchStyle as MatchStyle | undefined) ?? 'same');
   const [customImages, setCustomImages] = useState<CustomImage[]>([]);
   const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
+  // Who was playing last time (names, and the computer's level): the tally of wins belongs to them
+  const groupKeyRef = useRef<string>('');
   const [players, setPlayers] = useState<Player[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
 
   // Load custom images from DB on mount
   useEffect(() => {
     async function loadImages() {
-      const images = await getCustomImages();
-      setCustomImages(images);
-      setImagesLoaded(true);
+      try {
+        setCustomImages(await getCustomImages());
+      } catch (e) {
+        console.error('Could not read saved photos:', e);
+      } finally {
+        // Loaded or not, the uploader must show so photos can be added
+        setImagesLoaded(true);
+      }
     }
     loadImages();
   }, []);
@@ -84,7 +90,7 @@ export default function App() {
   };
 
   const generateGameBoard = () => {
-    let selectedPairs: { pairKey: string; name: string; image: string }[] = [];
+    let selectedPairs: { pairKey: string; name: string; image: string; pictureOnly?: boolean }[] = [];
 
     if (theme === 'flags') {
       // Shuffle the list of countries first, then pick the requested number of pairs
@@ -94,6 +100,11 @@ export default function App() {
         name: c.name,
         image: getFlagUrl(c.code),
       }));
+    } else if (theme === 'faces' || theme === 'places') {
+      const set = theme;
+      selectedPairs = shuffle(set === 'faces' ? FACES : PLACES)
+        .slice(0, level)
+        .map((p) => ({ pairKey: `${set}-${p.key}`, name: p.name, image: pictureUrl(set, p.key) }));
     } else if (theme !== 'uploads') {
       const picked = shuffle(EMOJI_SETS[theme] ?? ANIMALS).slice(0, level);
       selectedPairs = picked.map((a) => ({
@@ -105,13 +116,22 @@ export default function App() {
       // custom uploads theme
       // Random pick, so a library bigger than the board rotates its pictures
       const selectedUploads = shuffle(customImages).slice(0, level);
-      selectedPairs = selectedUploads.map((img, idx) => ({
+      // A photo with no name, or a name shared with another photo, cannot be
+      // found from a name card: that pair stays picture to picture.
+      const nameCount = new Map<string, number>();
+      selectedUploads.forEach((img) => {
+        const n = img.name.trim().toLowerCase();
+        nameCount.set(n, (nameCount.get(n) ?? 0) + 1);
+      });
+      selectedPairs = selectedUploads.map((img) => ({
         pairKey: img.id,
-        // A name card needs something to show even if the photo was left unnamed
-        name: img.name.trim() || `Photo ${idx + 1}`,
+        pictureOnly: !img.name.trim() || (nameCount.get(img.name.trim().toLowerCase()) ?? 0) > 1,
+        name: img.name,
         image: img.dataUrl,
       }));
     }
+
+    const look: CardLook = theme === 'faces' ? 'cameo' : theme === 'places' ? 'postcard' : 'plain';
 
     // Create two cards for each pair
     const boardCards: CardItem[] = [];
@@ -121,14 +141,16 @@ export default function App() {
         pairKey: pair.pairKey,
         name: pair.name,
         image: pair.image,
-        face: matchStyle === 'name' ? 'picture' : 'both',
+        face: matchStyle === 'name' && !pair.pictureOnly ? 'picture' : 'both',
+        look,
       });
       boardCards.push({
         id: `${pair.pairKey}-card-2`,
         pairKey: pair.pairKey,
         name: pair.name,
         image: pair.image,
-        face: matchStyle === 'name' ? 'name' : 'both',
+        face: matchStyle === 'name' && !pair.pictureOnly ? 'name' : 'both',
+        look,
       });
     });
 
@@ -163,9 +185,9 @@ export default function App() {
     }
 
     // The same group coming back through settings keeps its tally of games won
-    const sameGroup =
-      players.length === initialPlayers.length &&
-      players.every((p, i) => p.name === initialPlayers[i].name && !!p.isComputer === !!initialPlayers[i].isComputer);
+    const groupKey = JSON.stringify([initialPlayers.map((p) => p.name), vsComputer ? cpuLevel : null]);
+    const sameGroup = groupKey === groupKeyRef.current && players.length === initialPlayers.length;
+    groupKeyRef.current = groupKey;
     setPlayers(sameGroup ? initialPlayers.map((p, i) => ({ ...p, wins: players[i].wins })) : initialPlayers);
     generateGameBoard();
     setGameState('playing');

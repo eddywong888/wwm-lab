@@ -1,12 +1,12 @@
 import React from 'react';
 import type { CpuLevel, GameTheme, MatchStyle, SoloMode } from '../App';
-import { recordKey } from '../App';
 import type { CustomImage } from '../utils/db';
 import { UploadManager } from './UploadManager';
 import { getFlagUrl } from '../data/countries';
 import { ANIMALS, FOOD, VEHICLES } from '../data/emojis';
+import { pictureUrl } from '../data/pictures';
 import { toggleMute, getMuteState, playFlip } from '../utils/audio';
-import { getBest } from '../utils/storage';
+import { getBest, recordKey } from '../utils/storage';
 import { formatTime } from '../utils/format';
 import { timeLimitFor, moveLimitFor } from '../utils/limits';
 import './SetupScreen.css';
@@ -44,6 +44,8 @@ export const THEMES: { value: GameTheme; label: string }[] = [
   { value: 'food', label: 'Food' },
   { value: 'vehicles', label: 'Vehicles' },
   { value: 'letters', label: 'ABC' },
+  { value: 'faces', label: 'Faces' },
+  { value: 'places', label: 'Places' },
   { value: 'uploads', label: 'Your photos' },
 ];
 
@@ -149,6 +151,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   const previewFace =
     theme === 'flags' ? (
       <img src={getFlagUrl('my')} alt="" className="preview-flag" />
+    ) : theme === 'faces' ? (
+      <img src={pictureUrl('faces', 'pearl-earring')} alt="" className="preview-photo preview-photo--cameo" />
+    ) : theme === 'places' ? (
+      <img src={pictureUrl('places', 'lighthouse')} alt="" className="preview-photo preview-photo--postcard" />
     ) : theme !== 'uploads' ? (
       <span className="preview-emoji">{PREVIEW_EMOJI[theme]}</span>
     ) : customImages[0] ? (
@@ -272,7 +278,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
           <fieldset className="setup-field">
             <legend className="setup-legend">Pictures</legend>
-            <div className="choice-row choice-row--3">
+            <div className="choice-row choice-row--themes">
               {THEMES.map((t) => (
                 <button
                   key={t.value}

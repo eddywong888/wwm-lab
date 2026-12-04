@@ -95,7 +95,7 @@ export const VEHICLES: { emoji: string; name: string }[] = [
   { emoji: '🛹', name: 'Skateboard' },
 ];
 
-// Capital letter on the card, small letter as its name
+// Capital letter on the card; the name shows both cases, so I and L stay apart
 export const LETTERS: { emoji: string; name: string }[] = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
   .split('')
-  .map((letter) => ({ emoji: letter, name: letter.toLowerCase() }));
+  .map((letter) => ({ emoji: letter, name: `${letter}${letter.toLowerCase()}` }));

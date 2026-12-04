@@ -66,6 +66,8 @@
 .choice-row--2 { grid-template-columns: repeat(2, 1fr); }
 .choice-row--3 { grid-template-columns: repeat(3, 1fr); }
 .choice-row--sub { margin-top: 0.5rem; }
+/* Eight picture sets: two rows of four, or four rows of two on a phone */
+.choice-row--themes { grid-template-columns: repeat(4, 1fr); }
 
 .setup-hint {
   margin-top: 0.5rem;
@@ -279,6 +281,17 @@
   object-fit: cover;
   border-radius: 5%;
 }
+.preview-photo--cameo {
+  width: 66%;
+  height: 84%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--ink), 0 0 0 3px #b98a2e, 0 0 0 4px var(--ink);
+}
+.preview-photo--postcard {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
 .preview-emoji {
   font-size: 56cqw;
   line-height: 1;
@@ -321,5 +334,6 @@
 
 @media (max-width: 420px) {
   .choice-row--4 { grid-template-columns: repeat(2, 1fr); }
+  .choice-row--themes { grid-template-columns: repeat(2, 1fr); }
   .setup-subtitle { font-size: 1.125rem; }
 }

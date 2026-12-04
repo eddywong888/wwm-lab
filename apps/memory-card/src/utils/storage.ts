@@ -87,13 +87,21 @@ function isRecord(value: unknown): value is BestRecord {
 }
 
 // Kept in memory as well, so records still work for this visit when storage is blocked
-let bestCache: Record<string, BestRecord> | null = null;
+let bestCache: Record<string, BestRecord> = {};
 
+// Storage is read every time (another tab may have written to it); what it
+// holds wins over the in-memory copy.
 function readAllBest(): Record<string, BestRecord> {
-  if (bestCache) return bestCache;
   const data = readJson(BEST_KEY);
-  bestCache = data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, BestRecord>) : {};
+  if (data && typeof data === 'object' && !Array.isArray(data)) {
+    bestCache = { ...bestCache, ...(data as Record<string, BestRecord>) };
+  }
   return bestCache;
+}
+
+/** Board key for solo records: picture-to-name is a different, harder game. */
+export function recordKey(theme: string, matchStyle: string): string {
+  return matchStyle === 'name' ? `${theme}+name` : theme;
 }
 
 /** Solo best for one board: a picture set at a card count. */
@@ -104,13 +112,14 @@ export function getBest(theme: string, cardCount: number): BestRecord | null {
 
 /** Best time and fewest moves are kept separately; either can come from any game. */
 export function recordResult(theme: string, cardCount: number, time: number, moves: number): RecordOutcome {
-  const all = readAllBest();
+  const all = { ...readAllBest() };
   const key = `${theme}-${cardCount}`;
   const previous = isRecord(all[key]) ? all[key] : null;
   const best: BestRecord = previous
     ? { time: Math.min(previous.time, time), moves: Math.min(previous.moves, moves) }
     : { time, moves };
   all[key] = best;
+  bestCache = all;
   writeJson(BEST_KEY, all);
   return {
     previous,

@@ -154,6 +154,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   // Mirrors elapsedSeconds so the finishing move reads the current value
   const elapsedRef = useRef<number>(0);
   const movesRef = useRef<number>(0);
+  // True while a matching pair is face up and about to be scored
+  const matchPendingRef = useRef<boolean>(false);
+  // True once the game has been decided, so a late timer tick cannot overturn it
+  const decidedRef = useRef<boolean>(false);
   // What the computer opponent remembers of the board
   const cpuMemoryRef = useRef<CpuMemory>(new Map());
   // Set by "Play again": who starts the next game (last place), else a random draw
@@ -192,6 +196,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     turnFlashTimeoutRef.current = null;
     skipArmTimeoutRef.current = null;
     mismatchPendingRef.current = false;
+    matchPendingRef.current = false;
   };
 
   // Opening sequence for a deck: pick who starts (multiplayer), load the
@@ -259,7 +264,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     const id = setInterval(() => {
       elapsedRef.current += 1;
       setElapsedSeconds(elapsedRef.current);
-      if (challenge === 'timed' && elapsedRef.current >= timeLimit) {
+      // A pair already turned and about to score is allowed to land first
+      if (challenge === 'timed' && elapsedRef.current >= timeLimit && !matchPendingRef.current && !decidedRef.current) {
+        decidedRef.current = true;
         clearTurnTimers();
         setLostReason('time');
         setShowVictory(true);
@@ -301,6 +308,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
     // Move limit: over as soon as the moves left cannot cover the pairs left
     if (challenge === 'moves' && moveLimit - movesRef.current < pairCount - matchedKeys.length) {
+      decidedRef.current = true;
       clearTurnTimers();
       setLostReason('moves');
       setShowVictory(true);
@@ -357,6 +365,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
     playFlip();
 
+    const byComputer = players[currentPlayerIdx].isComputer === true;
     const seen = seenRef.current;
     const seenBefore = seen.has(index);
     seen.add(index);
@@ -376,20 +385,24 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
       if (firstCard.pairKey === secondCard.pairKey) {
         // MATCH
+        matchPendingRef.current = true;
         turnTimeoutRef.current = window.setTimeout(() => {
           turnTimeoutRef.current = null;
+          matchPendingRef.current = false;
           const nextStreak = currentStreak + 1;
           const isLastPair = matchedKeys.length + 1 === cards.length / 2;
           setCurrentStreak(nextStreak);
-          playMatch(nextStreak);
-          buzz(40);
+          playMatch(byComputer ? 1 : nextStreak);
+          if (!byComputer) buzz(40);
           setMatchedKeys((prev) => [...prev, firstCard.pairKey]);
           setFlippedIndices([]);
 
           const levelKey = Math.min(nextStreak, 4) as 1 | 2 | 3 | 4;
           const options = SHOUTOUTS[levelKey];
           const randomText = options[Math.floor(Math.random() * options.length)];
-          showShoutout(randomText, levelKey, nextStreak, 1600);
+          // Praise is for the person playing, not for the computer's pairs
+          if (byComputer) clearShoutout();
+          else showShoutout(randomText, levelKey, nextStreak, 1600);
 
           setPlayers((prevPlayers) => {
             const scored = prevPlayers.map((player, idx) =>
@@ -405,6 +418,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           setBoardLocked(false);
 
           if (isLastPair) {
+            decidedRef.current = true;
             if (players.length === 1) {
               setSoloResult({
                 stars: starsFor(movesNow, cards.length / 2),
@@ -414,8 +428,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               });
             }
             setShowVictory(true);
-            playVictory();
-            buzz([60, 40, 60, 40, 120]);
+            // No fanfare when the computer takes the game
+            const finalScores = players.map((p, idx) => p.score + (idx === currentPlayerIdx ? 1 : 0));
+            const computerWon =
+              cpuIdx >= 0 && finalScores.every((score, idx) => idx === cpuIdx || score < finalScores[cpuIdx]);
+            if (computerWon) {
+              playSoftMiss();
+            } else {
+              playVictory();
+              buzz([60, 40, 60, 40, 120]);
+            }
           }
         }, 500);
       } else {
@@ -424,7 +446,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         const partnerSeen = cards.some(
           (c, k) => k !== firstIdx && c.pairKey === firstCard.pairKey && seen.has(k),
         );
-        if (seenBefore || partnerSeen) {
+        if ((seenBefore || partnerSeen) && !byComputer) {
           playMismatch();
           buzz([30, 50, 30]);
           const randomText = MISMATCH_SHOUTOUTS[Math.floor(Math.random() * MISMATCH_SHOUTOUTS.length)];
@@ -481,6 +503,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     setTurnFlash(null);
     setSoloResult(null);
     setLostReason(null);
+    decidedRef.current = false;
     elapsedRef.current = 0;
     movesRef.current = 0;
     setFlippedIndices([]);
@@ -500,7 +523,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const getWinnersInfo = () => {
     const found = `${matchedKeys.length} of ${pairCount} pairs found.`;
     if (lostReason === 'time') return { text: "Time's up!", scores: found };
-    if (lostReason === 'moves') return { text: 'Out of moves!', scores: `${found} Not enough moves left for the rest.` };
+    if (lostReason === 'moves') return { text: 'Too many misses!', scores: `${found} The moves left cannot cover the rest.` };
     if (players.length === 1) {
       const spare =
         challenge === 'timed'
@@ -533,6 +556,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   };
 
   const winners = getWinnersInfo();
+  // Move limit: how many more misses the player can afford
+  const spareMoves = moveLimit - moves - (pairCount - matchedKeys.length);
+  const computerWon =
+    showVictory && cpuIdx >= 0 && players.every((p, idx) => idx === cpuIdx || p.score < players[cpuIdx].score);
   const totalPairs = cards.length / 2;
   const gamesWon = players.reduce((sum, p) => sum + p.wins, 0);
   const winsLabel = (wins: number) => `${wins} ${wins === 1 ? 'win' : 'wins'}`;
@@ -614,8 +641,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               <span className="stat-item">{formatTime(elapsedSeconds)}</span>
             )}
             {challenge === 'moves' ? (
-              <span className={moveLimit - moves <= 3 ? 'stat-item stat-item--low' : 'stat-item'}>
-                {moveLimit - moves} {moveLimit - moves === 1 ? 'move' : 'moves'} left
+              <span className={spareMoves <= 1 ? 'stat-item stat-item--low' : 'stat-item'}>
+                {moves} of {moveLimit} moves, {spareMoves} {spareMoves === 1 ? 'miss' : 'misses'} to spare
               </span>
             ) : (
               <span className="stat-item">{moves} {moves === 1 ? 'move' : 'moves'}</span>
@@ -656,6 +683,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 name={card.name}
                 image={card.image}
                 face={card.face}
+                look={card.look}
                 isFlipped={isFlipped || peekActive}
                 isMatched={isMatched}
                 onClick={() => handleCardClick(index)}
@@ -712,7 +740,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       {/* Victory Overlay Modal */}
       {showVictory && (
         <>
-          <div className="confetti-container" aria-hidden="true" hidden={lostReason !== null}>
+          <div className="confetti-container" aria-hidden="true" hidden={lostReason !== null || computerWon}>
             {confettiPieces.map((piece) => (
               <span
                 key={piece.id}
@@ -731,7 +759,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           </div>
           <div className="victory-overlay">
             <div className="victory-modal">
-              <div className="victory-logo">{lostReason === 'time' ? '⌛' : lostReason === 'moves' ? '🃏' : '🏆'}</div>
+              <div className="victory-logo">{lostReason === 'time' ? '⌛' : lostReason === 'moves' ? '🃏' : computerWon ? '🤖' : '🏆'}</div>
               <h2 className="victory-title">{winners.text}</h2>
               <p className="victory-scores">{winners.scores}</p>
 

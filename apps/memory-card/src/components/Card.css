@@ -151,6 +151,108 @@
   user-select: none;
 }
 
+/* ── Faces: a portrait miniature. An oval window in an ivory mat, ringed in
+   ink and gilt, with the sitter's name in an italic serif like a gallery label ── */
+.card-look--cameo {
+  --mat: #efe6d0;
+  --gilt: #b98a2e;
+  --label-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  align-items: center;
+  background: var(--mat);
+  padding: 8px 6px 4px;
+}
+
+.card-look--cameo .card-image {
+  flex: 1 1 0;
+  width: auto;
+  max-width: calc(100% - 10px);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 4px var(--gilt), 0 0 0 5px var(--ink);
+}
+
+.card-look--cameo .card-label,
+.card-look--cameo .card-name-only {
+  font-family: var(--label-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-stretch: 100%;
+}
+
+.card-look--cameo .card-label {
+  margin-top: 8px;
+  max-width: 100%;
+  font-size: clamp(0.72rem, 1.9vw, 0.95rem);
+}
+
+.card-look--cameo .card-name-only {
+  font-size: clamp(0.8rem, 2.8vw, 1.5rem);
+}
+
+/* ── Places: a postcard. The photograph runs to every edge and the place name
+   sits on an ink tab in the corner, in the game's own display type ── */
+.card-look--postcard {
+  position: relative;
+  padding: 0;
+}
+
+.card-look--postcard .card-image {
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-look--postcard .card-label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 94%;
+  margin: 0;
+  padding: 3px 9px 3px 7px;
+  background: var(--ink);
+  color: var(--paper);
+  border-top-right-radius: 8px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(0.6rem, 1.6vw, 0.8rem);
+  text-align: left;
+}
+
+/* The name card of a place pair is the back of the postcard: ink, paper type */
+.card-look--postcard:has(.card-name-only) {
+  background: var(--ink);
+  padding: 6px;
+}
+
+.card-look--postcard .card-name-only {
+  color: var(--paper);
+  font-stretch: 125%;
+}
+
+/* Small cards (big boards on a phone): the labels tighten up to stay readable */
+.card-look--cameo,
+.card-look--postcard {
+  container-type: inline-size;
+}
+
+@container (max-width: 100px) {
+  .card-look--cameo .card-label {
+    margin-top: 5px;
+    font-size: 0.62rem;
+  }
+}
+
+@container (max-width: 76px) {
+  .card-look--postcard .card-label {
+    max-width: 100%;
+    padding: 1px 4px 1px 3px;
+    border-top-right-radius: 5px;
+    font-size: 0.5rem;
+    font-stretch: 100%;
+  }
+}
+
 /* Match pop */
 @keyframes matchPop {
   0% { transform: scale(1); }
