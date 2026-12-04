@@ -54,3 +54,6 @@ CLAUDE.md
 *.sln
 *.sw?
 *.tsbuildinfo
+
+# Machine-specific Claude Code settings
+.claude/settings.local.json
