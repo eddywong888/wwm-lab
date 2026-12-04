@@ -5,3 +5,9 @@
   padding: var(--s4) 0;
   background: var(--bg);
 }
+
+/* The setup screen runs edge to edge on its own amber field */
+.app-main-layout--setup {
+  padding: 0;
+  background: var(--amber);
+}
