@@ -13,8 +13,8 @@
 
 .table__bar { display: flex; align-items: center; gap: 2px; min-height: 44px; }
 .table__room { flex: 1; margin: 0; font-size: 0.9rem; color: var(--muted); display: flex; align-items: baseline; gap: 10px; }
-.table__room strong { font-family: var(--display); font-size: 1.100rem; letter-spacing: 0.08em; color: var(--text); }
-.table__room span { padding-left: 10px; border-left: 1px solid var(--line); }
+.table__room strong { font-family: var(--display); font-weight: 800; font-size: 1.100rem; letter-spacing: 0.08em; color: var(--paper); }
+.table__room span { padding-left: 10px; border-left: 1px solid var(--line); white-space: nowrap; }
 
 .seats { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
 .seat {
@@ -31,8 +31,9 @@
   background: var(--panel);
   transition: border-color 0.2s ease, background 0.2s ease;
 }
-.seat.is-turn { border-color: var(--gold); background: rgba(246, 183, 60, 0.14); }
-.seat.is-turn .seat__avatar { box-shadow: 0 0 0 3px var(--gold); animation: lc-pulse 1.4s ease-in-out infinite; }
+.seat.is-turn { border-color: var(--gold); background: var(--gold); color: var(--ink); }
+.seat.is-turn .seat__back { border-color: var(--ink); }
+.seat.is-turn .seat__avatar { box-shadow: 0 0 0 3px var(--ink); animation: lc-pulse 1.4s ease-in-out infinite; }
 .seat.is-off { opacity: 0.55; border-style: dashed; }
 .seat__avatar { grid-area: av; width: 34px; height: 34px; font-size: 1rem; }
 .seat__name { grid-area: name; font-size: 0.85rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -40,19 +41,21 @@
 .seat__count.is-last { color: var(--gold); }
 .seat__back { width: 11px; height: 15px; border-radius: 2.500px; background: var(--dusk); border: 1.500px solid var(--paper); }
 .seat__meta { grid-area: meta; margin-top: 3px; font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.seat.is-turn .seat__meta, .seat__count.is-last + .seat__meta { color: var(--text); }
+.seat__count.is-last + .seat__meta { color: var(--text); }
+.seat.is-turn .seat__meta, .seat.is-turn .seat__count.is-last, .seat.is-turn .seat__count.is-last + .seat__meta { color: var(--ink); }
 /* Five opponents on a phone: stack each seat so names still fit. */
 .seats:has(.seat:nth-child(4)) .seat { grid-template-columns: 1fr; grid-template-areas: 'av' 'name' 'count' 'meta'; justify-items: center; text-align: center; row-gap: 2px; padding: 6px 3px 4px; }
 .seats:has(.seat:nth-child(4)) .seat__name { max-width: 100%; }
 @keyframes lc-pulse {
-  50% { box-shadow: 0 0 0 6px rgba(246, 183, 60, 0.25); }
+  50% { box-shadow: 0 0 0 6px rgba(21, 20, 58, 0.25); }
 }
 .flow { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); }
 
 .table__mid { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 8px 0; }
 .piles { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 7vw, 40px); }
 .deck {
-  --cw: clamp(88px, 25vw, 118px);
+  /* sized by the shorter of width and height, so the piles never crowd the seats on a short screen */
+  --cw: clamp(76px, min(25vw, 12vh), 118px);
   position: relative;
   width: var(--cw);
   aspect-ratio: 100 / 144;
@@ -90,7 +93,7 @@
   font-weight: 800;
   font-size: 1rem;
 }
-.discard { position: relative; width: clamp(88px, 25vw, 118px); aspect-ratio: 100 / 144; }
+.discard { position: relative; width: clamp(76px, min(25vw, 12vh), 118px); aspect-ratio: 100 / 144; }
 .discard .card { position: absolute; inset: 0; rotate: var(--tilt, 0deg); }
 .discard .card:last-child { animation: lc-drop 0.32s cubic-bezier(0.2, 0.85, 0.3, 1.15) backwards; }
 @keyframes lc-drop {
@@ -115,7 +118,7 @@
 }
 
 .table__bottom { padding-bottom: 6px; }
-.status { margin: 0; text-align: center; font-family: var(--display); font-weight: 700; font-size: 1.250rem; line-height: 1.2; color: var(--text); }
+.status { margin: 0; text-align: center; font-family: var(--display); font-weight: 800; font-size: 1.650rem; line-height: 1.05; letter-spacing: -0.02em; color: var(--paper); }
 .status--me { color: var(--gold); }
 .events { margin: 2px 0 8px; text-align: center; color: var(--muted); font-size: 0.9rem; min-height: 1.4em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .events span { display: inline-block; animation: lc-fade 0.35s ease backwards; }
@@ -163,13 +166,13 @@
 
 .overlay { position: fixed; inset: 0; background: rgba(6, 6, 26, 0.78); display: flex; align-items: safe center; justify-content: center; padding: 16px; overflow-y: auto; z-index: 10; animation: lc-fade 0.2s ease backwards; }
 .sheet { position: relative; margin: auto; width: 100%; max-width: 400px; background: #171845; border: 1.500px solid var(--line); border-radius: 22px; padding: 22px 18px 18px; display: grid; gap: 16px; text-align: center; overflow: hidden; }
-.sheet h2 { margin: 0; font-size: 1.500rem; }
+.sheet h2 { margin: 0; font-size: 1.750rem; font-weight: 800; letter-spacing: -0.02em; color: var(--paper); }
 .suits { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .suitbtn { min-height: 104px; border-radius: 16px; border: 0; font-family: var(--display); font-weight: 800; font-size: 1.200rem; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3); transition: transform 0.1s ease; }
 .suitbtn small { font-family: var(--sans); font-weight: 600; font-size: 0.8rem; }
 .suitbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); }
 
-.over h2 { font-size: 1.900rem; }
+.over h2 { font-size: 2.400rem; line-height: 0.95; }
 .over__round { margin: 0; color: var(--gold); font-weight: 600; }
 .over__burst { position: absolute; left: 50%; top: 64px; }
 .over__burst i { position: absolute; width: 8px; height: 8px; border-radius: 2px; background: var(--gold); rotate: var(--a); animation: lc-spark 0.9s ease-out 0.1s both; }
@@ -193,11 +196,29 @@
 @media (min-width: 700px) {
   .hand .card { --cw: 96px; }
   .seat { padding: 10px 12px 8px; }
+  .table__room strong { font-size: 1.250rem; }
+}
+/* Big screens: bigger cards and type, as on the cover */
+@media (min-width: 900px) and (min-height: 860px) {
+  .table { max-width: 1040px; }
+  .table__bar { min-height: 56px; }
+  .seat__name { font-size: 1rem; }
+  .seat__meta { font-size: 0.8rem; }
+  .deck, .discard, .card--pile { --cw: clamp(118px, 14.500vh, 160px); width: var(--cw); }
+  .piles { gap: 48px; }
+  .deck__count { min-width: 42px; height: 42px; font-size: 1.200rem; }
+  .suitchip, .pending { min-height: 44px; font-size: 1.100rem; padding-right: 18px; }
+  .status { font-size: 2.400rem; }
+  .events { font-size: 1rem; margin-bottom: 12px; }
+  .hand { min-height: 190px; padding-top: 40px; }
+  .hand .card { --cw: clamp(96px, 12.500vh, 124px); }
+  .hand .card.is-raised { --lift: 22px; }
 }
 @media (max-height: 600px) {
   .table__mid { gap: 6px; padding: 2px 0; }
   .deck, .discard, .card--pile { --cw: 76px; width: 76px; }
   .hand { min-height: 120px; padding-top: 36px; }
+  .status { font-size: 1.250rem; }
   .flow { margin-top: 2px; }
 }
 

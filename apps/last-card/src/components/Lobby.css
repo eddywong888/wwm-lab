@@ -1,3 +1,4 @@
+.lobby__title { margin: 4px 0 18px; font-size: clamp(2.600rem, 12vw, 3.600rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.03em; color: var(--paper); }
 .lobby__ticket { text-align: center; padding: 18px 16px 16px; border-radius: 22px; background: var(--panel); border: 1.500px dashed var(--line); }
 .lobby__label { margin: 0 0 8px; font-size: 0.95rem; font-weight: 600; color: var(--muted); }
 .lobby__code { margin: 0; display: flex; justify-content: center; gap: 8px; }
@@ -59,7 +60,7 @@
   line-height: 1;
 }
 .lobby__actions { margin-top: 20px; }
-.lobby__actions .btn--primary { width: 100%; min-height: 56px; font-size: 1.100rem; }
+.lobby__actions .btn--primary { width: 100%; min-height: 60px; font-size: 1.300rem; }
 .lobby__hint { margin: 10px 0 0; color: var(--muted); font-size: 0.95rem; }
 .lobby__wait { margin: 22px 0 6px; text-align: center; color: var(--muted); }
 .lobby__foot { display: flex; gap: 10px; margin-top: 14px; }
@@ -79,4 +80,20 @@ label.rules__row { cursor: pointer; }
 .seg button[aria-pressed='true'] { background: var(--gold); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .switch, .switch::after { transition: none; }
+}
+
+/* Wide screens: the invitation on the left stays put, the room fills in on the right */
+@media (min-width: 900px) {
+  .screen.lobby { max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); column-gap: clamp(2.5rem, 7vw, 6rem); align-items: start; padding: clamp(2rem, 8vh, 5rem) clamp(2rem, 5vw, 4rem) 2rem; }
+  .lobby__side { position: sticky; top: clamp(2rem, 8vh, 5rem); }
+  .lobby__title { font-size: clamp(4.500rem, 8.500vw, 7.500rem); line-height: 0.98; margin: 0 0 36px; }
+  .lobby__ticket { text-align: left; padding: 0; border: 0; background: none; display: grid; grid-template-columns: auto 1fr; column-gap: 28px; align-items: center; }
+  .lobby__label, .lobby__code { grid-column: 1 / -1; }
+  .lobby__label { font-size: 1.100rem; }
+  .lobby__code { justify-content: flex-start; gap: 12px; margin-bottom: 30px; }
+  .lobby__code span { width: clamp(84px, 8vw, 112px); border-radius: 16px; font-size: clamp(3.600rem, 6vw, 5rem); box-shadow: 0 6px 0 #c9bf9f; }
+  .lobby .qr { grid-column: 1; grid-row: 3 / span 2; margin: 0; }
+  .lobby__tip { grid-column: 2; margin: 0 0 14px; max-width: 26ch; font-size: 1.050rem; align-self: end; }
+  .lobby__invite { grid-column: 2; justify-content: flex-start; align-self: start; }
+  .lobby__main .lobby__h:first-child { margin-top: 0; }
 }

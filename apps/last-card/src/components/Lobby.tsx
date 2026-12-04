@@ -45,6 +45,8 @@ export default function Lobby({ view, host, onLeave }: Props) {
 
   return (
     <div className="screen lobby">
+      <div className="lobby__side">
+      <h1 className="lobby__title">{host ? 'Invite your friends' : 'You are in'}</h1>
       <div className="lobby__ticket">
         <p className="lobby__label">Room code</p>
         <p className="lobby__code" role="img" aria-label={`Room code ${view.roomCode.split('').join(' ')}`}>
@@ -69,7 +71,9 @@ export default function Lobby({ view, host, onLeave }: Props) {
           )}
         </div>
       </div>
+      </div>
 
+      <div className="lobby__main">
       <h2 className="lobby__h">
         Players <span>{view.players.length} of {MAX_PLAYERS}</span>
       </h2>
@@ -174,6 +178,7 @@ export default function Lobby({ view, host, onLeave }: Props) {
         <button type="button" className="btn btn--ghost" onClick={onLeave}>
           Leave room
         </button>
+      </div>
       </div>
       <HowTo open={help} onClose={() => setHelp(false)} rules={view.rules} />
     </div>

@@ -12,7 +12,7 @@
   filter: drop-shadow(0 3px 5px rgba(4, 4, 24, 0.55));
   cursor: default;
 }
-.card--pile { --cw: clamp(88px, 25vw, 118px); }
+.card--pile { --cw: clamp(76px, min(25vw, 12vh), 118px); }
 .card--mini { --cw: 54px; }
 .card__art { display: block; width: 100%; height: 100%; }
 button.card { cursor: pointer; -webkit-tap-highlight-color: transparent; }

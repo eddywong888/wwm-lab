@@ -61,14 +61,21 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.1; }
 .btn:hover:not(:disabled) { border-color: rgba(251, 243, 224, 0.55); }
 .btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* The gold pill from the cover picture: the one main action on a screen */
 .btn--primary {
-  background: var(--paper);
-  border-color: var(--paper);
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--gold);
+  border-color: var(--gold);
   color: var(--ink);
-  box-shadow: 0 3px 0 #c9bf9f;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.150rem;
+  box-shadow: 0 4px 0 #b9841f;
 }
-.btn--primary:hover:not(:disabled) { background: #fff; border-color: #fff; }
-.btn--primary:active:not(:disabled) { box-shadow: 0 1px 0 #c9bf9f; transform: translateY(2px); }
+.btn--primary:hover:not(:disabled) { background: #ffc552; border-color: #ffc552; }
+.btn--primary:active:not(:disabled) { box-shadow: 0 1px 0 #b9841f; transform: translateY(3px); }
 .btn--ghost { background: transparent; }
 .btn--danger { color: var(--danger); }
 .iconbtn {
