@@ -59,8 +59,10 @@ export default function HowTo({ open, onClose, rules = DEFAULT_RULES }: Props) {
             <Card card={{ suit: 'wave', rank: 5 }} size="mini" />
           </div>
           <p>
-            Play one card that matches the top card by suit or by rank. On a Sun 5 you can play any Sun card or any 5.
-            Cards you can play lift out of your hand; tap one to play it.
+            Play one card that matches the top card by suit or by rank. On a Sun 5 you can play any Sun card or any 5.{' '}
+            {rules.hints
+              ? 'Cards you can play lift out of your hand; tap one to play it.'
+              : 'In this room the cards you can play are not marked; tap the one you want to play.'}
           </p>
         </div>
         <ul className="howto__list">
@@ -95,9 +97,9 @@ export default function HowTo({ open, onClose, rules = DEFAULT_RULES }: Props) {
 
         <h3>House rules</h3>
         <p>
-          Before the first round the host can change three things in the room: whether a Plus 2 can be answered with
-          another Plus 2, whether you draw one card or keep drawing until a card fits, and whether everyone starts
-          with 5, 7 or 10 cards. Everyone sees the choices in the room before the game starts.
+          Before the first round the host can change four things in the room: whether a Plus 2 can be answered with
+          another Plus 2, whether you draw one card or keep drawing until a card fits, whether the cards you can play
+          lift out of your hand, and whether everyone starts with 5, 7 or 10 cards. Everyone sees the choices in the room before the game starts.
         </p>
 
         <h3>Winning</h3>

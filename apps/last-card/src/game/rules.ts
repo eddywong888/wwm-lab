@@ -74,6 +74,7 @@ export function normalizeRules(x: unknown): HouseRules {
     stacking: typeof r.stacking === 'boolean' ? r.stacking : DEFAULT_RULES.stacking,
     drawToMatch: typeof r.drawToMatch === 'boolean' ? r.drawToMatch : DEFAULT_RULES.drawToMatch,
     handSize: HAND_SIZES.find((n) => n === r.handSize) ?? DEFAULT_RULES.handSize,
+    hints: typeof r.hints === 'boolean' ? r.hints : DEFAULT_RULES.hints,
   }
 }
 
@@ -82,7 +83,7 @@ export function setRules(state: GameState, rules: HouseRules): GameState {
   if (state.phase === 'playing') return state
   const clean = normalizeRules(rules)
   const cur = state.rules
-  if (cur.stacking === clean.stacking && cur.drawToMatch === clean.drawToMatch && cur.handSize === clean.handSize) {
+  if (cur.stacking === clean.stacking && cur.drawToMatch === clean.drawToMatch && cur.handSize === clean.handSize && cur.hints === clean.hints) {
     return state
   }
   const next = structuredClone(state)

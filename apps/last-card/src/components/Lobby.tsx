@@ -136,6 +136,18 @@ export default function Lobby({ view, host, onLeave }: Props) {
               onChange={(e) => host.setRules({ ...view.rules, drawToMatch: e.target.checked })}
             />
           </label>
+          <label className="rules__row">
+            <span>
+              Lift the cards you can play
+              <small>Off: every card looks the same, and you work out what fits.</small>
+            </span>
+            <input
+              type="checkbox"
+              className="switch"
+              checked={view.rules.hints}
+              onChange={(e) => host.setRules({ ...view.rules, hints: e.target.checked })}
+            />
+          </label>
           <div className="rules__row">
             <span id="rules-hand">Cards to start with</span>
             <div className="seg" role="group" aria-labelledby="rules-hand">
@@ -157,6 +169,7 @@ export default function Lobby({ view, host, onLeave }: Props) {
           <li>{view.rules.stacking ? 'A +2 can be answered with another +2.' : 'A +2 cannot be answered. You draw 2.'}</li>
           <li>{view.rules.drawToMatch ? 'When nothing fits, you draw until a card fits.' : 'When nothing fits, you draw one card.'}</li>
           <li>Everyone starts with {view.rules.handSize} cards.</li>
+          <li>{view.rules.hints ? 'Cards you can play lift out of your hand.' : 'Cards you can play are not marked.'}</li>
         </ul>
       )}
 

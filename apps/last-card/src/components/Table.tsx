@@ -38,6 +38,9 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
   const [reacting, setReacting] = useState(false)
   const [help, setHelp] = useState(false)
   const [muted, setMutedState] = useState(isMuted)
+  // With the hint off you can tap a card that does not fit; this remembers that you just did.
+  const [missed, setMissed] = useState(false)
+  const hints = view.rules.hints
   useWakeLock(view.phase === 'playing')
 
   const meIdx = view.players.findIndex((p) => p.id === view.youId)
@@ -59,6 +62,7 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
       setPile((p) => [...p.filter((x) => x.card.id !== top.id), { card: top, mine }].slice(-3))
     }
     setSeen({ topId, round: view.round, turnId: view.turnPlayerId })
+    setMissed(false)
   }
 
   // Sounds and a short buzz when it becomes your turn.
@@ -90,15 +94,18 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
   else if (myTurn && view.pendingDraw > 0) {
     status = view.rules.stacking ? `Answer with a +2, or draw ${view.pendingDraw}` : `Draw ${view.pendingDraw}`
   }
+  else if (myTurn && missed) status = 'That card does not fit. Try another, or draw'
   else if (myTurn && view.canPass) status = 'Play the card you drew, or pass'
-  else if (myTurn && !view.hand.some((c) => c.playable)) status = view.rules.drawToMatch ? 'Nothing fits. Draw until a card fits' : 'Nothing fits. Draw a card'
+  else if (myTurn && hints && !view.hand.some((c) => c.playable)) status = view.rules.drawToMatch ? 'Nothing fits. Draw until a card fits' : 'Nothing fits. Draw a card'
   else if (myTurn) status = 'Your turn'
   else status = `${turnPlayer?.name ?? 'Someone'} is playing`
 
   const lastLog = view.log.length ? view.log[view.log.length - 1] : ''
-  const mustDraw = myTurn && view.canDraw && !view.hand.some((c) => c.playable)
+  // Nudging the draw pile is a hint too, so it follows the same house rule.
+  const mustDraw = hints && myTurn && view.canDraw && !view.hand.some((c) => c.playable)
 
   const playCard = (id: string, suited: boolean) => {
+    setMissed(false)
     if (suited) onAction({ type: 'play', cardId: id })
     else setPickFor(id)
   }
@@ -284,10 +291,10 @@ export default function Table({ view, reactions, onReact, onAction, onLeave }: P
             <Card
               key={c.id}
               card={c}
-              raised={c.playable}
-              dim={myTurn && !c.playable}
-              disabled={!c.playable}
-              onClick={() => playCard(c.id, c.suit !== null)}
+              raised={hints && c.playable}
+              dim={hints && myTurn && !c.playable}
+              disabled={hints ? !c.playable : !myTurn}
+              onClick={() => (c.playable ? playCard(c.id, c.suit !== null) : setMissed(true))}
               style={
                 {
                   '--rot': `${(i - half) * spread}deg`,

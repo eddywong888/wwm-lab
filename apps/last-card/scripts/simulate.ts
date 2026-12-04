@@ -88,7 +88,7 @@ for (let g = 0; g < GAMES; g++) {
   const n = 2 + (g % 5)
   const rng = mulberry32(1000 + g)
   // Every combination of house rules gets played.
-  const rules: HouseRules = { stacking: g % 2 === 0, drawToMatch: g % 3 === 0, handSize: HAND_SIZES[g % 7 % 3] }
+  const rules: HouseRules = { stacking: g % 2 === 0, drawToMatch: g % 3 === 0, handSize: HAND_SIZES[g % 7 % 3], hints: g % 2 === 1 }
   let s = newGame(n, rng, rules)
   invariants(s, `g${g} start`)
   check(s.players.every((p) => p.hand.length === rules.handSize), `g${g}: dealt ${rules.handSize}`)
@@ -296,9 +296,11 @@ const rng = mulberry32(42)
   // house rules
   check(normalizeRules(undefined).handSize === 7 && normalizeRules({ handSize: 9, stacking: 'x' }).stacking === true, 'bad rules fall back to defaults')
   const lobby = addPlayer(addPlayer(createLobby(), 'p0', 'P0', false), 'p1', 'P1', false)
-  const ten = startRound(setRules(lobby, { stacking: false, drawToMatch: true, handSize: 10 }), mulberry32(3))
+  const ten = startRound(setRules(lobby, { stacking: false, drawToMatch: true, handSize: 10, hints: true }), mulberry32(3))
   check(ten.players.every((p) => p.hand.length === 10), 'hand size 10 dealt')
   check(setRules(ten, DEFAULT_RULES) === ten, 'rules locked during a round')
+  check(normalizeRules({}).hints === true && normalizeRules({ hints: false }).hints === false, 'hints default on, and can be turned off')
+  check(setRules(lobby, { ...DEFAULT_RULES, hints: false }).rules.hints === false, 'turning hints off is a real change')
 
   // stacking off: a +2 cannot be answered
   let s = fixture([[c('sun', 'plus2'), c('sun', 7), c('sun', 6)], [c('moon', 'plus2'), c('moon', 1)], filler(3)], c('sun', 3), filler(20))

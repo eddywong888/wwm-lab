@@ -159,6 +159,8 @@
 .hand .card.is-raised { --lift: 16px; }
 .hand button.card.is-raised:hover, .hand button.card.is-raised:focus-visible { --lift: 26px; }
 .hand button.card.is-raised:active { --lift: 34px; }
+/* Hint off: nothing is lifted for you, but a card still answers your finger */
+.hand button.card:not(.is-raised):not(:disabled):hover, .hand button.card:not(.is-raised):not(:disabled):focus-visible { --lift: 10px; }
 @keyframes lc-dealin {
   from { translate: 0 90px; opacity: 0; }
 }

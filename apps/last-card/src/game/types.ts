@@ -25,6 +25,8 @@ export interface HouseRules {
   /** When nothing fits, keep drawing until a card does (instead of drawing one). */
   drawToMatch: boolean
   handSize: HandSize
+  /** Cards you can play lift out of your hand. Off: every card looks the same and you work it out yourself. */
+  hints: boolean
 }
 export type HandSize = 5 | 7 | 10
 
@@ -110,4 +112,4 @@ export const SUITS: readonly Suit[] = ['sun', 'moon', 'star', 'wave']
 export const MAX_PLAYERS = 6
 export const MIN_PLAYERS = 2
 export const HAND_SIZES: readonly HandSize[] = [5, 7, 10]
-export const DEFAULT_RULES: HouseRules = { stacking: true, drawToMatch: false, handSize: 7 }
+export const DEFAULT_RULES: HouseRules = { stacking: true, drawToMatch: false, handSize: 7, hints: true }
