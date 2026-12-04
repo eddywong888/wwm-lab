@@ -20,29 +20,38 @@ export const UploadManager: React.FC<UploadManagerProps> = ({
   const processFiles = (files: FileList) => {
     const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
     
-    Array.from(files).forEach((file) => {
-      if (!validImageTypes.includes(file.type)) {
-        alert(`File "${file.name}" is not a supported image type.`);
-        return;
-      }
+    const accepted = Array.from(files).filter((file) => {
+      if (validImageTypes.includes(file.type)) return true;
+      alert(`File "${file.name}" is not a supported image type.`);
+      return false;
+    });
 
-      const reader = new FileReader();
-      reader.onload = async (event) => {
-        if (event.target?.result) {
-          // Default name is filename without extension
-          const name = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
-          const newImage: CustomImage = {
-            id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-            name,
-            dataUrl: event.target.result as string,
+    // Read every file first, then add them in one update. Adding one at a
+    // time from each reader callback kept only the last file of a batch.
+    const reads = accepted.map(
+      (file) =>
+        new Promise<CustomImage | null>((resolve) => {
+          const reader = new FileReader();
+          reader.onerror = () => resolve(null);
+          reader.onload = async (event) => {
+            if (!event.target?.result) return resolve(null);
+            // Default name is filename without extension
+            const name = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+            const newImage: CustomImage = {
+              id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+              name,
+              dataUrl: event.target.result as string,
+            };
+            await saveCustomImage(newImage);
+            resolve(newImage);
           };
+          reader.readAsDataURL(file);
+        }),
+    );
 
-          await saveCustomImage(newImage);
-          const updated = [...customImages, newImage];
-          onImagesChanged(updated);
-        }
-      };
-      reader.readAsDataURL(file);
+    Promise.all(reads).then((results) => {
+      const added = results.filter((img): img is CustomImage => img !== null);
+      if (added.length > 0) onImagesChanged([...customImages, ...added]);
     });
   };
 

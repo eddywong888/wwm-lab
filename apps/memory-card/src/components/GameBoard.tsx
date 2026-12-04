@@ -39,6 +39,36 @@ function formatTime(seconds: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
+// Bigger boards get a longer look: 3s up to 16 cards, then 1s more per 8 cards.
+function peekSecondsFor(cardCount: number): number {
+  return Math.max(3, Math.round(cardCount / 8) + 1);
+}
+
+const PRELOAD_LIMIT_MS = 4000;
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+// Fetch every card picture before the peek, so no card shows blank while the
+// countdown runs. Gives up after PRELOAD_LIMIT_MS; a failed picture never blocks.
+function preloadImages(deck: CardItem[]): Promise<void> {
+  const urls = [...new Set(deck.map((c) => c.image).filter((src) => /^(https?:|data:|\/)/.test(src)))];
+  if (urls.length === 0) return Promise.resolve();
+  const all = Promise.all(
+    urls.map(
+      (src) =>
+        new Promise<void>((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+          img.src = src;
+        }),
+    ),
+  );
+  return Promise.race([all, wait(PRELOAD_LIMIT_MS)]).then(() => undefined);
+}
+
 function generateConfetti() {
   return Array.from({ length: 24 }, (_, i) => ({
     id: i,
@@ -71,13 +101,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const [moves, setMoves] = useState<number>(0);
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
   const [peekActive, setPeekActive] = useState<boolean>(false);
-  const [peekCountdown, setPeekCountdown] = useState<number>(3);
+  const [peekCountdown, setPeekCountdown] = useState<number>(() => peekSecondsFor(cards.length));
+  const [dealing, setDealing] = useState<boolean>(true);
   const [showFirstPlayerDraw, setShowFirstPlayerDraw] = useState<boolean>(false);
   const [firstPlayerName, setFirstPlayerName] = useState<string>('');
   const [confettiPieces] = useState(generateConfetti);
 
   const shoutoutTimeoutRef = useRef<number | null>(null);
-  const sequenceTimeoutRef = useRef<number | null>(null);
+  const turnTimeoutRef = useRef<number | null>(null);
+  // Bumped on every deal; a sequence that finds a newer number has been replaced.
+  const sequenceRunRef = useRef<number>(0);
 
   // Wide screens lay the board out landscape; phones held upright get the
   // same board turned on its side (see the portrait rule in GameBoard.css).
@@ -92,39 +125,50 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   else if (cards.length === 48) portraitColumns = 6;
   const portraitRows = cards.length / portraitColumns;
 
-  // Launch the initial draw + peek sequence
-  const startSequence = (playerList: Player[]) => {
+  const clearTurnTimers = () => {
+    if (turnTimeoutRef.current !== null) window.clearTimeout(turnTimeoutRef.current);
+    if (shoutoutTimeoutRef.current !== null) window.clearTimeout(shoutoutTimeoutRef.current);
+    turnTimeoutRef.current = null;
+    shoutoutTimeoutRef.current = null;
+  };
+
+  // Opening sequence for a deck: pick who starts (multiplayer), load the
+  // pictures, then show every card for the peek.
+  const startSequence = (playerList: Player[], deck: CardItem[]) => {
+    const run = ++sequenceRunRef.current;
     setPeekActive(false);
-    setPeekCountdown(3);
+    setDealing(true);
+    setPeekCountdown(peekSecondsFor(deck.length));
 
-    if (sequenceTimeoutRef.current !== null) {
-      window.clearTimeout(sequenceTimeoutRef.current);
-    }
-
+    let drawMs = 0;
     if (playerList.length > 1) {
       const randomIdx = Math.floor(Math.random() * playerList.length);
       setCurrentPlayerIdx(randomIdx);
       setFirstPlayerName(playerList[randomIdx].name);
       setShowFirstPlayerDraw(true);
-      sequenceTimeoutRef.current = window.setTimeout(() => {
-        setShowFirstPlayerDraw(false);
-        setPeekActive(true);
-        sequenceTimeoutRef.current = null;
-      }, 1800);
+      drawMs = 1800;
     } else {
       setCurrentPlayerIdx(0);
-      setPeekActive(true);
     }
+
+    Promise.all([preloadImages(deck), wait(drawMs)]).then(() => {
+      if (sequenceRunRef.current !== run) return;
+      setShowFirstPlayerDraw(false);
+      setDealing(false);
+      setPeekActive(true);
+    });
   };
 
-  // On mount: kick off the opening sequence
+  // Every new deck (first deal and each restart) gets the opening sequence
   useEffect(() => {
-    startSequence(players);
+    startSequence(players, cards);
     return () => {
-      if (sequenceTimeoutRef.current !== null) window.clearTimeout(sequenceTimeoutRef.current);
-      if (shoutoutTimeoutRef.current !== null) window.clearTimeout(shoutoutTimeoutRef.current);
+      // A plain counter, not a DOM node: reading the latest value is the point
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      sequenceRunRef.current++;
+      clearTurnTimers();
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cards]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Peek countdown tick
   useEffect(() => {
@@ -139,10 +183,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   // Elapsed timer — runs only when game is active
   useEffect(() => {
-    if (peekActive || showVictory || showFirstPlayerDraw) return;
+    if (peekActive || showVictory || dealing) return;
     const id = setInterval(() => setElapsedSeconds((s) => s + 1), 1000);
     return () => clearInterval(id);
-  }, [peekActive, showVictory, showFirstPlayerDraw]);
+  }, [peekActive, showVictory, dealing]);
 
   // Victory check
   useEffect(() => {
@@ -153,7 +197,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   }, [matchedKeys, cards]);
 
   const handleCardClick = (index: number) => {
-    if (boardLocked || peekActive || showFirstPlayerDraw || flippedIndices.includes(index) || matchedKeys.includes(cards[index].pairKey)) {
+    if (boardLocked || peekActive || dealing || flippedIndices.includes(index) || matchedKeys.includes(cards[index].pairKey)) {
       return;
     }
 
@@ -171,7 +215,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
       if (firstCard.pairKey === secondCard.pairKey) {
         // MATCH
-        setTimeout(() => {
+        turnTimeoutRef.current = window.setTimeout(() => {
+          turnTimeoutRef.current = null;
           const nextStreak = currentStreak + 1;
           setCurrentStreak(nextStreak);
           playMatch(nextStreak);
@@ -213,7 +258,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           shoutoutTimeoutRef.current = null;
         }, 1100);
 
-        setTimeout(() => {
+        turnTimeoutRef.current = window.setTimeout(() => {
+          turnTimeoutRef.current = null;
           setFlippedIndices([]);
           setCurrentStreak(0);
           setCurrentPlayerIdx((prevIdx) => (prevIdx + 1) % players.length);
@@ -230,6 +276,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   };
 
   const handleRestartClick = () => {
+    // Drop any turn still resolving, so it cannot land on the new board
+    clearTurnTimers();
     setFlippedIndices([]);
     setMatchedKeys([]);
     setCurrentStreak(0);
@@ -240,7 +288,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     setElapsedSeconds(0);
     setPlayers((prev) => prev.map((p) => ({ ...p, score: 0 })));
     onRestartGame();
-    startSequence(players);
   };
 
   const getWinnersInfo = () => {
@@ -336,7 +383,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             {matchedKeys.length} of {totalPairs} pairs found.
           </p>
         )}
-        {!showVictory && !peekActive && !showFirstPlayerDraw && (
+        {!showVictory && !peekActive && !dealing && (
           <div className="game-stats-row">
             <span className="stat-item">{formatTime(elapsedSeconds)}</span>
             <span className="stat-item">{moves} {moves === 1 ? 'move' : 'moves'}</span>
@@ -346,6 +393,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
       {/* Card Grid Container */}
       <div className="card-grid-wrapper">
+        {dealing && !showFirstPlayerDraw && (
+          <div className="peek-banner">
+            <span className="peek-text">Dealing…</span>
+          </div>
+        )}
         {peekActive && (
           <div className="peek-banner">
             <span className="peek-text">Memorise!</span>
@@ -373,7 +425,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 isFlipped={isFlipped || peekActive}
                 isMatched={isMatched}
                 onClick={() => handleCardClick(index)}
-                disabled={boardLocked || isMatched || peekActive || showFirstPlayerDraw}
+                disabled={boardLocked || isMatched || peekActive || dealing}
               />
             );
           })}

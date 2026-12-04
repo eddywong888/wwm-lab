@@ -54,7 +54,7 @@ export const Card: React.FC<CardProps> = ({
         <div className="memory-card-front">
           <div className="card-front-content">
             {image.startsWith('http') || image.startsWith('data:') || image.startsWith('/') ? (
-              <img src={image} alt={name} className="card-image" loading="lazy" />
+              <img src={image} alt={name} className="card-image" />
             ) : (
               <div className="card-emoji" aria-label={name}>{image}</div>
             )}

@@ -71,7 +71,8 @@ export default function App() {
       }));
     } else {
       // custom uploads theme
-      const selectedUploads = customImages.slice(0, level);
+      // Random pick, so a library bigger than the board rotates its pictures
+      const selectedUploads = shuffle(customImages).slice(0, level);
       selectedPairs = selectedUploads.map((img) => ({
         pairKey: img.id,
         name: img.name,
