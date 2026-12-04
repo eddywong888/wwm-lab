@@ -1,37 +1,45 @@
 import type { Suit } from '../game/types.ts'
 
-/** Suit shape on a 24x24 grid, drawn in currentColor. Each suit has its own shape so colour is never the only signal. */
+/**
+ * Suit shape on a 24x24 grid, drawn in currentColor. Each suit has its own shape so colour is never
+ * the only signal. The shapes are solid and heavy so they still read at corner size on a phone.
+ */
 export function SuitGlyph({ suit }: { suit: Suit }) {
   switch (suit) {
     case 'sun':
+      // A solid disc ringed by eight stubby rays, with clear gaps so it never closes up into a cog.
       return (
         <>
-          <circle cx="12" cy="12" r="5" fill="currentColor" />
-          <path
-            d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            fill="none"
-          />
+          <circle cx="12" cy="12" r="4.700" fill="currentColor" />
+          <g stroke="currentColor" strokeWidth="3.200" strokeLinecap="round">
+            {Array.from({ length: 8 }, (_, i) => (
+              <path key={i} d="M12 2.600v1.500" transform={`rotate(${i * 45} 12 12)`} />
+            ))}
+          </g>
         </>
       )
     case 'moon':
-      return <path d="M20.5 14.8A8.8 8.8 0 0 1 9.2 3.5a8.8 8.8 0 1 0 11.3 11.3z" fill="currentColor" />
+      // A fat crescent: nearly a full disc with a shallow bite.
+      return <path d="M21.600 14.600A10.500 10.500 0 0 1 9.400 2.400A9.800 9.800 0 1 0 21.600 14.600z" fill="currentColor" />
     case 'star':
+      // A four-point star with a thick waist and rounded tips.
       return (
         <path
-          d="M12 1.5c.7 6 4.5 9.800 10.500 10.500-6 .7-9.800 4.500-10.500 10.500-.7-6-4.500-9.800-10.500-10.500 6-.7 9.800-4.500 10.500-10.500z"
+          d="M12 2Q14.800 9.200 22 12Q14.800 14.800 12 22Q9.200 14.800 2 12Q9.200 9.200 12 2z"
           fill="currentColor"
+          stroke="currentColor"
+          strokeWidth="1.800"
+          strokeLinejoin="round"
         />
       )
     case 'wave':
+      // Two heavy rollers.
       return (
         <path
-          d="M2.500 8q2.400-4 4.800 0t4.800 0t4.800 0t4.800 0M2.500 16q2.400-4 4.800 0t4.800 0t4.800 0t4.800 0"
+          d="M3 8q2.250-5 4.500 0t4.500 0t4.500 0t4.500 0M3 16.500q2.250-5 4.500 0t4.500 0t4.500 0t4.500 0"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.8"
+          strokeWidth="4.200"
           strokeLinecap="round"
         />
       )

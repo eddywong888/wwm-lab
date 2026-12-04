@@ -119,7 +119,7 @@ function Corner({ suit, rank }: { suit: Suit; rank: Rank }) {
           {rank === 'plus2' ? '+2' : rank}
         </text>
       )}
-      <g transform="translate(9.500 29) scale(0.540)">
+      <g transform="translate(7.600 28.500) scale(0.700)">
         <SuitGlyph suit={suit} />
       </g>
     </g>
