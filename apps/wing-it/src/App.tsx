@@ -80,7 +80,9 @@ function GuestSession({ room, stage, onLeave, onClose }: { room: GuestRoom; stag
     return (
       <div className="sheet sheet--short">
         <p className="notice notice--bad" role="alert">
-          The connection to the room was lost. Your place is kept while the host's room is still open.
+          {snap.blocked
+            ? `Room ${snap.code} is open, but this network will not let the two phones connect. Put both phones on the same Wi-Fi, then try again.`
+            : "The connection to the room was lost. Your place is kept while the host's room is still open."}
         </p>
         <div className="row">
           <button type="button" className="btn btn--primary" onClick={() => room.retry()}>
@@ -95,6 +97,11 @@ function GuestSession({ room, stage, onLeave, onClose }: { room: GuestRoom; stag
     return (
       <div className="sheet sheet--short">
         <p role="status">Connecting to room {snap.code}…</p>
+        {snap.blocked && (
+          <p className="hint" role="status">
+            This is taking longer than it should. Some mobile networks block the direct link between phones. Putting both phones on the same Wi-Fi usually fixes it.
+          </p>
+        )}
         {back}
       </div>
     )
@@ -121,6 +128,18 @@ function GuestSession({ room, stage, onLeave, onClose }: { room: GuestRoom; stag
   )
 }
 
+let reopened: HostRoom | null | undefined
+
+/** A host who reloads the page mid-race goes straight back into it, with no button to press. */
+function reopenRace(): HostRoom | null {
+  if (reopened === undefined) {
+    const s = HostRoom.loadSaved()
+    reopened = s && HostRoom.raceInProgress(s) ? new HostRoom('', 0, s) : null
+    if (reopened) setDebug({ host: reopened, guest: null })
+  }
+  return reopened
+}
+
 function readInitialCode(): string {
   try {
     return normalizeCode(new URLSearchParams(location.search).get('room') ?? '')
@@ -133,8 +152,11 @@ export default function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [attract] = useState(() => new Attract())
   const [stage, setStage] = useState<Stage | null>(null)
-  const [session, setSession] = useState<Session>(null)
-  const [saved, setSaved] = useState<SavedHost | null>(() => HostRoom.loadSaved())
+  const [session, setSession] = useState<Session>(() => {
+    const room = reopenRace()
+    return room ? { kind: 'host', room } : null
+  })
+  const [saved, setSaved] = useState<SavedHost | null>(() => (reopenRace() ? null : HostRoom.loadSaved()))
   const [lastRoom, setLastRoom] = useState<LastRoom | null>(() => GuestRoom.loadLast())
   const [initialCode] = useState(readInitialCode)
   const [initialName] = useState(loadName)

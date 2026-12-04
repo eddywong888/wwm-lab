@@ -13,6 +13,8 @@ export interface GuestSnapshot {
   status: GuestStatus
   rejectReason: RejectReason | null
   view: RoomView | null
+  /** The room exists, but a direct link to the host's device will not open from this network. */
+  blocked: boolean
   reactions: Reaction[]
   /** When the birds take off, on this device's clock, or null outside a race. */
   startAt: number | null
@@ -26,6 +28,8 @@ export interface LastRoom {
 
 const RETRY_MS = 2000
 const RETRY_MAX = 45 // ~90 s
+/** Retries without ever reaching a room that is there, before saying the network is in the way. */
+const BLOCKED_AFTER = 6
 const LAST_KEY = 'wwmlab-wingit-last'
 const PID_KEY = 'wwmlab-wingit-pid-'
 const PING_MS = 2500
@@ -57,6 +61,7 @@ export class GuestRoom implements RoomLink {
   /** When the host last answered a heartbeat on the current connection; 0 until it has. */
   private lastPong = 0
   private everConnected = false
+  private blocked = false
   private attempts = 0
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private destroyed = false
@@ -104,6 +109,7 @@ export class GuestRoom implements RoomLink {
   retry(): void {
     if (this.destroyed || this.status === 'connected') return
     this.attempts = 0
+    this.blocked = false
     this.rejectReason = null
     this.status = this.everConnected ? 'reconnecting' : 'connecting'
     this.commit()
@@ -219,6 +225,7 @@ export class GuestRoom implements RoomLink {
       status: this.status,
       rejectReason: this.rejectReason,
       view: this.view,
+      blocked: this.blocked,
       reactions: this.feed.list,
       startAt: this.view?.phase === 'race' ? this.startAt : null,
     }
@@ -291,6 +298,7 @@ export class GuestRoom implements RoomLink {
     if (this.lastPong > 0) this.lastPong = Date.now()
     if (msg.t === 'state') {
       this.everConnected = true
+      this.blocked = false
       this.attempts = 0
       this.stopRetry()
       const race = msg.view.race
@@ -398,8 +406,13 @@ export class GuestRoom implements RoomLink {
       if (this.status === 'connected' || this.status === 'rejected' || this.status === 'not-found') return
       this.attempts += 1
       if (this.attempts > RETRY_MAX) {
-        this.setStatus(this.everConnected ? 'closed' : 'not-found')
+        this.setStatus(this.everConnected || this.blocked ? 'closed' : 'not-found')
         return
+      }
+      // The broker answers and has not said the room is missing, yet the link to the host never opens.
+      if (!this.everConnected && !this.blocked && this.attempts >= BLOCKED_AFTER && this.peer?.open) {
+        this.blocked = true
+        this.commit()
       }
       this.reconnectNow()
       this.scheduleRetry()

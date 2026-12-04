@@ -27,7 +27,7 @@ A card game can wait for the network; a flapping bird cannot. So:
 - **The host is the referee.** It starts the countdown, runs the bots, records finish times and ends the race. It ignores reports that are not believable (further along than flying flat out allows, a gate count ahead of the bird's position, a finish faster than the course can be flown). There is no deeper cheat protection: this is a game for friends.
 - **Take-off is synchronised** without comparing clocks: the host says how long ago (or how soon) take-off is, and each guest allows for half its measured round trip.
 
-Dropping and coming back works as in Last Card: guests keep a per-room player id in `localStorage` and reconnect on their own; the host's room is saved in `sessionStorage`. A guest who reloads mid-race picks its bird up near where it was. A host who reloads mid-race gets the room back in the lobby (that race is abandoned). Someone who joins while a race is on watches it and flies in the next one.
+Dropping and coming back works as in Last Card: guests keep a per-room player id in `localStorage` and reconnect on their own; the host's room is saved in `sessionStorage`. A guest who reloads mid-race picks its bird up near where it was. A host who reloads mid-race goes straight back into it: the race is written to `sessionStorage` about once a second, guests keep flying and reconnect on their own, and the race is not ended while they are still finding the room again. A guest whose network will not open a direct link to the host (no TURN relay is used) is told to put both phones on the same Wi-Fi. Someone who joins while a race is on watches it and flies in the next one.
 
 ## Layout
 

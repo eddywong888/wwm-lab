@@ -186,6 +186,7 @@ export class Stage {
     }
     for (const b of f.birds) if (!b.me) this.drawOne(c, b, time)
     for (const b of f.birds) if (b.me) this.drawOne(c, b, time)
+    this.drawTags(c, f)
     this.fx.draw(c, dt)
     c.restore()
 
@@ -225,17 +226,47 @@ export class Stage {
       c.arc(b.x, y, 30, 0, TAU)
       c.stroke()
     }
-    if (b.name) {
-      c.font = `700 13px ${TEXT}`
+  }
+
+  /**
+   * Name tags go on after every bird, so no bird covers one. On the start line the birds sit one
+   * above the other, so each tag goes beside its bird; in flight it goes above, and tags that
+   * would land on each other are stacked.
+   */
+  private drawTags(c: C, f: Frame): void {
+    c.font = `700 13px ${TEXT}`
+    c.textBaseline = 'alphabetic'
+    c.lineWidth = 3.5
+    c.lineJoin = 'round'
+    const placed: { x: number; y: number; w: number }[] = []
+    for (const b of f.birds) {
+      if (!b.name) continue
+      let text = b.name
+      let w = c.measureText(text).width
+      if (b.state === 0) {
+        // Beside the bird, shortened if the edge of the screen is close.
+        const room = Math.max(30, b.x - 30 - f.camX - 6)
+        while (w > room && text.length > 2) {
+          text = text.slice(0, -2).trimEnd() + '…'
+          w = c.measureText(text).width
+        }
+        c.textAlign = 'right'
+        this.tag(c, text, b.x - 30, b.y + 5)
+        continue
+      }
+      let y = b.y - 34
+      for (let tries = 0; tries < 6 && placed.some((p) => Math.abs(p.x - b.x) < (p.w + w) / 2 + 6 && Math.abs(p.y - y) < 15); tries++) y -= 15
+      placed.push({ x: b.x, y, w })
       c.textAlign = 'center'
-      c.textBaseline = 'alphabetic'
-      c.lineWidth = 3.5
-      c.lineJoin = 'round'
-      c.strokeStyle = 'rgba(15,59,48,0.85)'
-      c.strokeText(b.name, b.x, y - 34)
-      c.fillStyle = '#f3f8ee'
-      c.fillText(b.name, b.x, y - 34)
+      this.tag(c, text, b.x, Math.max(14, y))
     }
+  }
+
+  private tag(c: C, text: string, x: number, y: number): void {
+    c.strokeStyle = 'rgba(15,59,48,0.85)'
+    c.strokeText(text, x, y)
+    c.fillStyle = '#f3f8ee'
+    c.fillText(text, x, y)
   }
 
   private outlined(c: C, text: string, x: number, y: number): void {

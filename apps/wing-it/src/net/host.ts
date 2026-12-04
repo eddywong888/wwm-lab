@@ -24,6 +24,11 @@ const ID_RETRY_MS = 2000
 const ID_RETRY_MAX = 6
 /** How often every bird's position goes out to every device. */
 const RELAY_MS = 80
+/** How often a race in progress is written down, so it survives the host reloading the page. */
+const SAVE_EVERY = 12
+/** After such a reload the race is not ended for this long while guests are still finding the room again. */
+const REJOIN_MS = 10000
+const REOPEN_MS = 30000
 const BOT_NAMES = ['Mei', 'Arjun', 'Sofia', 'Kenji', 'Zara', 'Omar', 'Lena', 'Ravi']
 
 export type HostStatus = 'connecting' | 'open' | 'error'
@@ -47,10 +52,37 @@ interface HostState {
   results: Standing[] | null
 }
 
+/** A race in progress, as it is written down for a reload. */
+interface SavedRace {
+  tracks: [string, Track][]
+  bots: [string, { bird: Bird; steps: number; offset: number; reaim: number; asleep: number }][]
+  firstDoneAt: number
+  relayCount: number
+}
+
 export interface SavedHost {
   code: string
   state: HostState
   hostPlayerId: string
+  live?: SavedRace
+}
+
+const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+
+function validRace(state: HostState, live: SavedRace | undefined): live is SavedRace {
+  const race = state.race
+  if (state.phase !== 'race' || !race || !live || !Array.isArray(race.roster) || !num(race.seed) || !num(race.gates) || !num(state.startAt)) return false
+  if (!Array.isArray(live.tracks) || !Array.isArray(live.bots) || !num(live.firstDoneAt) || !num(live.relayCount)) return false
+  const tracks = new Map(live.tracks)
+  const bots = new Map(live.bots)
+  return race.roster.every((id) => {
+    const t = tracks.get(id)
+    if (!t || !num(t.x) || !num(t.y) || !num(t.vy) || !num(t.gates) || !num(t.state) || !num(t.crashes)) return false
+    const p = state.players.find((x) => x.id === id)
+    if (!p?.isBot) return true
+    const b = bots.get(id)
+    return !!b && !!b.bird && num(b.bird.x) && num(b.bird.y) && num(b.bird.vy) && num(b.bird.gates) && num(b.steps)
+  })
 }
 
 /** What the host knows about one bird in the current race. */
@@ -105,6 +137,9 @@ export class HostRoom implements RoomLink {
   private readonly gone = new Set<string>()
   private firstDoneAt = 0
   private relayCount = 0
+  /** When this page took a race over from the one before it, or 0. */
+  private resumeAt = 0
+  private openAt = 0
   private birdListener: BirdListener | null = null
 
   constructor(hostName: string, bird: number, resume?: SavedHost) {
@@ -113,13 +148,15 @@ export class HostRoom implements RoomLink {
       this.hostPlayerId = resume.hostPlayerId
       this.resumed = true
       const s = resume.state
-      // Guests must re-attach with hello; until then they are offline. A race cut short by the
-      // reload is abandoned, because the birds' positions went with the old page.
+      // Guests must re-attach with hello; until then they are offline. A race the reload cut into
+      // carries on if it was written down; otherwise the room goes back to the lobby.
+      const racing = HostRoom.raceInProgress(resume)
       this.state = {
         ...s,
-        phase: s.phase === 'race' ? 'lobby' : s.phase,
+        phase: s.phase === 'race' && !racing ? 'lobby' : s.phase,
         players: s.players.map((p) => (p.isBot || p.id === this.hostPlayerId ? p : { ...p, connected: false })),
       }
+      if (racing) this.restoreRace(resume.live as SavedRace)
     } else {
       this.code = generateCode()
       this.hostPlayerId = randomId()
@@ -152,6 +189,33 @@ export class HostRoom implements RoomLink {
       /* corrupt */
     }
     return null
+  }
+
+  /** Whether a saved room was in the middle of a race that can still be picked up. */
+  static raceInProgress(saved: SavedHost): boolean {
+    const s = saved.state
+    if (!validRace(s, saved.live)) return false
+    const elapsed = Date.now() - s.startAt
+    return elapsed < (s.race as RaceSetup).gates * 5000 + 90000
+  }
+
+  private restoreRace(live: SavedRace): void {
+    const race = this.state.race as RaceSetup
+    this.course = new Course(race.seed, race.gates)
+    for (const [id, t] of live.tracks) this.tracks.set(id, { ...t, n: -1 })
+    for (const [id, b] of live.bots) {
+      const p = this.state.players.find((x) => x.id === id)
+      if (!p?.isBot) continue
+      const brain = newBrain(p.skill, seeded(randomSeed()))
+      brain.offset = num(b.offset) ? b.offset : 0
+      brain.reaim = num(b.reaim) ? b.reaim : 0
+      brain.asleep = num(b.asleep) ? b.asleep : 0
+      this.bots.set(id, { bird: { ...newBird(), ...b.bird }, brain, steps: b.steps })
+    }
+    this.firstDoneAt = live.firstDoneAt
+    // Guests ignore position sets numbered at or below the last one they saw.
+    this.relayCount = live.relayCount + 1000
+    this.resumeAt = Date.now()
   }
 
   static clearSaved(): void {
@@ -352,6 +416,14 @@ export class HostRoom implements RoomLink {
 
   private persist(): void {
     const saved: SavedHost = { code: this.code, state: this.state, hostPlayerId: this.hostPlayerId }
+    if (this.state.phase === 'race' && this.course) {
+      saved.live = {
+        tracks: [...this.tracks],
+        bots: [...this.bots].map(([id, b]) => [id, { bird: b.bird, steps: b.steps, offset: b.brain.offset, reaim: b.brain.reaim, asleep: b.brain.asleep }]),
+        firstDoneAt: this.firstDoneAt,
+        relayCount: this.relayCount,
+      }
+    }
     safeStorageSet(SAVE_KEY, JSON.stringify(saved), 'session')
   }
 
@@ -452,6 +524,7 @@ export class HostRoom implements RoomLink {
       return [i, Math.round(t.x * 10) / 10, Math.round(t.y), Math.round(t.vy), t.gates, away ? 4 : t.state, t.shield ? 1 : 0]
     })
     this.relayCount += 1
+    if (this.relayCount % SAVE_EVERY === 0) this.persist()
     const msg: HostMessage = { t: 'birds', r: race.id, n: this.relayCount, b: rows }
     for (const [pid, conn] of this.conns) {
       const fast = this.posConns.get(pid)
@@ -466,7 +539,18 @@ export class HostRoom implements RoomLink {
     const allHome = flying.every((id) => this.tracks.get(id)?.finishMs != null)
     const graceOver = this.firstDoneAt > 0 && now - this.firstDoneAt > GRACE_MS
     const tooLong = elapsed > race.gates * 5000 + 90000
-    if (allHome || graceOver || tooLong) this.endRace()
+    if (tooLong || ((allHome || graceOver) && !this.awaitingGuests(now, race))) this.endRace()
+  }
+
+  /** Just after the host reloads mid-race, guests need a moment to find the room again. */
+  private awaitingGuests(now: number, race: RaceSetup): boolean {
+    if (!this.resumeAt) return false
+    const until = this.openAt ? this.openAt + REJOIN_MS : this.resumeAt + REOPEN_MS
+    if (now > until) {
+      this.resumeAt = 0
+      return false
+    }
+    return this.state.players.some((p) => !p.isBot && !p.connected && !this.gone.has(p.id) && race.roster.includes(p.id))
   }
 
   private endRace(): void {
@@ -495,6 +579,7 @@ export class HostRoom implements RoomLink {
     peer.on('open', () => {
       if (this.peer !== peer) return
       this.status = 'open'
+      if (!this.openAt) this.openAt = Date.now()
       this.error = null
       this.idRetries = 0
       this.commit()
@@ -656,6 +741,9 @@ export class HostRoom implements RoomLink {
       this.conns.set(playerId, conn)
       this.connPlayer.set(conn, playerId)
       this.gone.delete(playerId)
+      // A reloaded guest numbers its reports from zero again.
+      const track = this.tracks.get(playerId)
+      if (track) track.n = -1
       this.setConnected(playerId, true)
       this.send(conn, this.stateMessage(playerId)) // setConnected is a no-op if already connected
       return
