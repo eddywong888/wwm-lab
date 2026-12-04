@@ -15,13 +15,13 @@
 .hero__face {
   position: absolute;
   top: 50%;
-  right: -6vw;
-  width: min(62vh, 40vw);
+  right: -5vw;
+  width: min(52vh, 34vw);
   height: auto;
   max-width: none;
   border-radius: 50%;
   translate: 0 -50%;
-  box-shadow: -1.6vw 1.6vw 0 var(--amber);
+  box-shadow: -1.4vw 1.4vw 0 var(--amber);
   animation: face-in 0.7s var(--ease) both;
 }
 
@@ -101,14 +101,14 @@
 @media (max-width: 760px) {
   .hero__face {
     top: 3vh;
-    right: -8vw;
-    width: 46vw;
+    right: -7vw;
+    width: 39vw;
     translate: none;
-    box-shadow: -2.5vw 2.5vw 0 var(--amber);
+    box-shadow: -2.1vw 2.1vw 0 var(--amber);
   }
   @keyframes face-in {
     from { box-shadow: 0 0 0 var(--amber); translate: 6vw 0; }
   }
-  .hero__copy { padding-top: calc(3vh + 54vw); }
+  .hero__copy { padding-top: calc(3vh + 46vw); }
   .hero__title { font-size: 23vw; }
 }
