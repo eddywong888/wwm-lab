@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { HostRoom } from './net/host.ts'
 import type { SavedHost } from './net/host.ts'
 import { GuestRoom } from './net/guest.ts'
@@ -11,10 +11,17 @@ import './App.css'
 
 const NAME_KEY = 'wwmlab-lastcard-name'
 
+/** Host rooms that have already been swapped for a guest seat. */
+const demoted = new WeakSet<HostRoom>()
+
 type Session = { kind: 'host'; room: HostRoom } | { kind: 'guest'; room: GuestRoom } | null
 
-function HostSession({ room, onLeave }: { room: HostRoom; onLeave: () => void }) {
+function HostSession({ room, onLeave, onDemoted }: { room: HostRoom; onLeave: () => void; onDemoted: (room: HostRoom) => void }) {
   const snap = useSyncExternalStore(room.subscribe, room.getSnapshot)
+  const taken = snap.status === 'taken'
+  useEffect(() => {
+    if (taken) onDemoted(room)
+  }, [taken, room, onDemoted])
   return (
     <>
       {snap.status !== 'open' && (
@@ -42,8 +49,22 @@ function HostSession({ room, onLeave }: { room: HostRoom; onLeave: () => void })
 }
 
 /** `onLeave` gives the seat up for good; `onClose` only goes back to the home screen, so the seat can be taken again. */
-function GuestSession({ room, onLeave, onClose }: { room: GuestRoom; onLeave: () => void; onClose: () => void }) {
+function GuestSession({
+  room,
+  onLeave,
+  onClose,
+  onTakeover,
+}: {
+  room: GuestRoom
+  onLeave: () => void
+  onClose: () => void
+  onTakeover: (room: GuestRoom) => void
+}) {
   const snap = useSyncExternalStore(room.subscribe, room.getSnapshot)
+  const takeover = snap.status === 'takeover'
+  useEffect(() => {
+    if (takeover) onTakeover(room)
+  }, [takeover, room, onTakeover])
   const back = (
     <button type="button" className="btn" onClick={onClose}>
       Back
@@ -100,9 +121,9 @@ function GuestSession({ room, onLeave, onClose }: { room: GuestRoom; onLeave: ()
   }
   return (
     <>
-      {snap.status === 'reconnecting' && (
+      {(snap.status === 'reconnecting' || snap.status === 'takeover') && (
         <div className="notice" role="status">
-          Reconnecting…
+          Reconnecting… If the host has gone, another player takes over in a few seconds.
         </div>
       )}
       <Room
@@ -168,6 +189,31 @@ export default function App() {
     }
   }
 
+  /** This guest won the room's id while the host was gone: carry on as the host, with the same code and seat. */
+  const takeover = (room: GuestRoom) => {
+    const c = room.takeClaim()
+    if (!c) return // already handled (React runs effects twice in development)
+    room.destroy() // not leave(): the seat must stay ours
+    GuestRoom.clearLast()
+    const host = new HostRoom(c.name, { code: c.code, state: c.state, hostPlayerId: c.playerId }, { peer: c.peer, formerHostId: c.formerHostId })
+    setDebug(host, null)
+    setSession({ kind: 'host', room: host })
+  }
+
+  /** The old host came back after someone else took over: rejoin as a normal player in the old seat. */
+  const demote = (room: HostRoom) => {
+    if (demoted.has(room)) return // already handled (React runs effects twice in development)
+    demoted.add(room)
+    const snap = room.getSnapshot()
+    const name = snap.state.players.find((p) => p.id === room.playerId)?.name ?? room.name
+    const code = snap.code
+    safeStorageSet('wwmlab-lastcard-pid-' + code, room.playerId)
+    room.destroy()
+    const guest = new GuestRoom(code, name)
+    setDebug(null, guest)
+    setSession({ kind: 'guest', room: guest })
+  }
+
   /** Back to the home screen without giving the seat up. */
   const close = () => {
     session?.room.destroy()
@@ -197,9 +243,9 @@ export default function App() {
           }}
         />
       ) : session.kind === 'host' ? (
-        <HostSession room={session.room} onLeave={leave} />
+        <HostSession room={session.room} onLeave={leave} onDemoted={demote} />
       ) : (
-        <GuestSession room={session.room} onLeave={leave} onClose={close} />
+        <GuestSession room={session.room} onLeave={leave} onClose={close} onTakeover={takeover} />
       )}
       {session === null && (
         <footer className="app__footer">

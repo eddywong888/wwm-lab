@@ -26,13 +26,19 @@ Dropping and coming back:
 
 - Guests send a heartbeat every 2.5 seconds. A guest that goes quiet for 8 seconds is marked offline even if its connection still looks open (a closed page or a dead phone), and the guest does the same check on the host.
 - An offline player gets one 8-second grace period; after that the bot plays their turns at normal bot speed. A player who taps Leave mid-round is played by the bot at once.
-- The guest reconnects on its own for about 90 seconds, and straight away when the page becomes visible again or the network returns. After that it shows Try again; the seat is not given up.
+- The guest reconnects on its own for about 150 seconds, and straight away when the page becomes visible again or the network returns. After that it shows Try again; the seat is not given up.
 - The home screen remembers the last room joined as a guest (for 3 hours) and offers Rejoin game.
 - A device with no saved id (another phone, cleared storage) can take an offline seat back by joining with the same name. A different name is turned away once the game has started.
 
+Host handover:
+
+- The deputy is the first connected guest in seat order (on the current version of the page). The host sends the deputy the full game state after every change. That means this one device's browser memory holds the other hands and the deck order.
+- If the host disappears, the deputy takes over after about 10 seconds under the same room code, so the other guests reconnect to it by themselves. If the host's device died without closing the page, the broker can take up to about a minute to release the room code, so it can take that long.
+- The old host's seat stays theirs: the bot plays their turns, and if they come back they rejoin as a normal player in that seat. In the lobby their seat is simply removed.
+
 ### Known limits
 
-- The host must keep the tab open (and the screen awake; the app requests a wake lock during rounds). If the host leaves, the game ends.
+- Handover needs at least one other person at the table on the current version of the page. With only bots, if the host leaves the game still ends. If the host and the deputy vanish together, the game ends too. The host should still keep the tab open and the screen awake (the app requests a wake lock during rounds).
 - Some strict mobile or corporate networks block WebRTC peer connections (no TURN relay is configured).
 - The public broker is a free shared service with no uptime guarantee.
 

@@ -1,6 +1,6 @@
 import Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
-import type { Action, PlayerView } from '../game/types.ts'
+import type { Action, GameState, PlayerView } from '../game/types.ts'
 import type { RejectReason } from './protocol.ts'
 import { ReactionFeed } from './reactions.ts'
 import type { Reaction } from './reactions.ts'
@@ -13,7 +13,7 @@ import {
   safeStorageSet,
 } from './protocol.ts'
 
-export type GuestStatus = 'connecting' | 'connected' | 'reconnecting' | 'rejected' | 'not-found' | 'closed'
+export type GuestStatus = 'connecting' | 'connected' | 'reconnecting' | 'rejected' | 'not-found' | 'closed' | 'takeover'
 
 export interface GuestSnapshot {
   code: string
@@ -32,13 +32,29 @@ export interface LastRoom {
 }
 
 const RETRY_MS = 2000
-const RETRY_MAX = 45 // ~90 s
+const RETRY_MAX = 75 // ~150 s, long enough to outlast a takeover (the broker can take ~60 s to free a dead host's id)
+/** How long the host must be gone before the deputy tries to take the room over. */
+const CLAIM_AFTER_MS = 10000
+/** Spacing between attempts to claim the host id. */
+const CLAIM_GAP_MS = 4000
+/** A backup older than this (since the host was lost) is not trusted any more. */
+const BACKUP_STALE_MS = 100000
 const LAST_KEY = 'wwmlab-lastcard-last'
 const PING_MS = 2500
 /** A host that answers heartbeats and then goes quiet for this long is treated as lost. */
 const HOST_QUIET_MS = 9000
 /** A room nobody has touched for this long is not offered again. */
 const LAST_MAX_AGE_MS = 3 * 60 * 60 * 1000
+
+/** What the app needs to start hosting after a successful claim. */
+export interface Claim {
+  peer: Peer
+  state: GameState
+  formerHostId: string
+  code: string
+  playerId: string
+  name: string
+}
 
 export class GuestRoom {
   private readonly code: string
@@ -54,6 +70,13 @@ export class GuestRoom {
   /** When the host last answered a heartbeat on the current connection; 0 until it has (older hosts never do). */
   private lastPong = 0
   private everConnected = false
+  /** The deputy's copy of the whole game; memory only. */
+  private backup: { state: GameState; hostPlayerId: string } | null = null
+  /** When the host was lost (0 while connected). */
+  private lostAt = 0
+  private probe: Peer | null = null
+  private lastProbeAt = 0
+  private claim: { peer: Peer; state: GameState; formerHostId: string } | null = null
   private attempts = 0
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private destroyed = false
@@ -110,7 +133,7 @@ export class GuestRoom {
 
   /** A phone coming back from the lock screen or regaining signal: do not wait for the next retry tick. */
   private wake = (): void => {
-    if (this.destroyed || document.visibilityState !== 'visible') return
+    if (this.destroyed || this.status === 'takeover' || document.visibilityState !== 'visible') return
     if (this.status !== 'reconnecting' && this.status !== 'connecting') return
     this.attempts = 0
     this.reconnectNow()
@@ -121,6 +144,7 @@ export class GuestRoom {
     if (this.destroyed || this.status !== 'connected') return
     if (this.lastPong > 0 && Date.now() - this.lastPong > HOST_QUIET_MS) {
       this.lastPong = 0
+      this.markLost()
       this.setStatus('reconnecting')
       this.reconnectNow()
       this.scheduleRetry()
@@ -166,9 +190,26 @@ export class GuestRoom {
     this.destroy()
   }
 
+  /** Hands the claimed peer over to a new HostRoom; this room will no longer destroy it. */
+  takeClaim(): Claim | null {
+    const c = this.claim
+    if (!c) return null
+    this.claim = null
+    return { ...c, code: this.code, playerId: this.playerId, name: this.name }
+  }
+
   destroy(): void {
     if (this.destroyed) return
     this.destroyed = true
+    this.dropProbe()
+    if (this.claim) {
+      try {
+        this.claim.peer.destroy()
+      } catch {
+        /* ignore */
+      }
+      this.claim = null
+    }
     if (this.retryTimer) clearTimeout(this.retryTimer)
     if (this.pingTimer) clearInterval(this.pingTimer)
     if (typeof document !== 'undefined') {
@@ -214,6 +255,55 @@ export class GuestRoom {
     this.commit()
   }
 
+  private markLost(): void {
+    if (this.lostAt === 0) this.lostAt = Date.now()
+  }
+
+  private dropProbe(): void {
+    const p = this.probe
+    this.probe = null
+    if (!p) return
+    try {
+      p.destroy()
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** If the host has been gone a while and we hold a backup, try to take over its peer id. */
+  private maybeClaim(): void {
+    const b = this.backup
+    if (!b || !this.everConnected || this.status !== 'reconnecting' || this.probe || this.claim) return
+    const now = Date.now()
+    if (this.lostAt === 0 || now - this.lostAt < CLAIM_AFTER_MS) return
+    if (now - this.lastProbeAt < CLAIM_GAP_MS) return
+    if (!b.state.players.some((p) => p.id === this.playerId && !p.isBot)) return
+    this.lastProbeAt = now
+    const p = new Peer(hostPeerId(this.code))
+    this.probe = p
+    p.on('open', () => {
+      if (this.destroyed || this.status !== 'reconnecting' || this.probe !== p || !this.backup) {
+        if (this.probe === p) this.probe = null
+        p.destroy()
+        return
+      }
+      // The id is ours: nobody else is hosting this room.
+      this.probe = null
+      this.stopRetry()
+      this.claim = { peer: p, state: this.backup.state, formerHostId: this.backup.hostPlayerId }
+      this.setStatus('takeover')
+    })
+    p.on('error', () => {
+      if (this.probe !== p) return
+      this.probe = null
+      try {
+        p.destroy()
+      } catch {
+        /* ignore */
+      }
+    })
+  }
+
   private sendRaw(msg: unknown): void {
     try {
       if (this.conn?.open) this.conn.send(msg)
@@ -252,7 +342,7 @@ export class GuestRoom {
   private connectToHost(): void {
     const peer = this.peer
     if (this.destroyed || !peer || peer.destroyed || !peer.open) return
-    if (this.status === 'rejected' || this.status === 'not-found') return
+    if (this.status === 'rejected' || this.status === 'not-found' || this.status === 'takeover') return
     const old = this.conn
     this.conn = null
     try {
@@ -266,7 +356,7 @@ export class GuestRoom {
     conn.on('open', () => {
       if (this.conn !== conn) return
       try {
-        conn.send({ t: 'hello', playerId: this.playerId, name: this.name })
+        conn.send({ t: 'hello', playerId: this.playerId, name: this.name, canHost: true })
         conn.send({ t: 'ping' }) // start the heartbeat at once, so a quick drop is still noticed
       } catch {
         /* retry loop */
@@ -281,7 +371,13 @@ export class GuestRoom {
         return
       }
       if (this.lastPong > 0) this.lastPong = Date.now()
+      if (msg.t === 'backup') {
+        this.backup = msg.state ? { state: msg.state, hostPlayerId: msg.hostPlayerId } : null
+        return
+      }
       if (msg.t === 'state') {
+        this.lostAt = 0
+        if (this.probe && !this.claim) this.dropProbe()
         this.everConnected = true
         this.attempts = 0
         this.stopRetry()
@@ -302,8 +398,11 @@ export class GuestRoom {
     })
     const lost = () => {
       if (this.conn !== conn || this.destroyed) return
-      if (this.status === 'rejected' || this.status === 'closed' || this.status === 'not-found') return
-      if (this.everConnected) this.setStatus('reconnecting')
+      if (this.status === 'rejected' || this.status === 'closed' || this.status === 'not-found' || this.status === 'takeover') return
+      if (this.everConnected) {
+        this.markLost()
+        this.setStatus('reconnecting')
+      }
       this.scheduleRetry()
     }
     conn.on('close', lost)
@@ -327,7 +426,9 @@ export class GuestRoom {
     this.retryTimer = setTimeout(() => {
       this.retryTimer = null
       if (this.destroyed) return
-      if (this.status === 'connected' || this.status === 'rejected' || this.status === 'not-found') return
+      if (this.status === 'connected' || this.status === 'rejected' || this.status === 'not-found' || this.status === 'takeover') return
+      if (this.backup && this.lostAt > 0 && Date.now() - this.lostAt > BACKUP_STALE_MS) this.backup = null
+      this.maybeClaim()
       this.attempts += 1
       if (this.attempts > RETRY_MAX) {
         this.setStatus(this.everConnected ? 'closed' : 'not-found')

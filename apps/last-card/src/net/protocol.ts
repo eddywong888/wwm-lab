@@ -1,6 +1,6 @@
-import type { Action, PlayerView, Suit } from '../game/types.ts'
+import type { Action, GameState, PlayerView, Suit } from '../game/types.ts'
 import { isSuit } from '../game/deck.ts'
-import { normalizeRules } from '../game/rules.ts'
+import { normalizeRules, normalizeState } from '../game/rules.ts'
 import { isReaction } from './reactions.ts'
 
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
@@ -9,7 +9,7 @@ export const PEER_PREFIX = 'wwmlab-lastcard-'
 export type RejectReason = 'full' | 'in-progress' | 'bad-request'
 
 export type GuestMessage =
-  | { t: 'hello'; playerId: string; name: string }
+  | { t: 'hello'; playerId: string; name: string; canHost: boolean }
   | { t: 'action'; action: Action }
   | { t: 'leave' }
   | { t: 'react'; emoji: string }
@@ -21,6 +21,8 @@ export type HostMessage =
   | { t: 'reject'; reason: RejectReason }
   | { t: 'react'; playerId: string; emoji: string }
   | { t: 'pong' }
+  /** The deputy gets the full game so it can take over as host; null tells a former deputy to drop it. */
+  | { t: 'backup'; state: GameState | null; hostPlayerId: string }
 
 export function generateCode(rand: () => number = Math.random): string {
   let s = ''
@@ -92,7 +94,7 @@ export function parseGuestMessage(x: unknown): GuestMessage | null {
     if (typeof x.playerId !== 'string' || !PLAYER_ID_RE.test(x.playerId)) return null
     const name = sanitizeName(x.name)
     if (!name) return null
-    return { t: 'hello', playerId: x.playerId, name }
+    return { t: 'hello', playerId: x.playerId, name, canHost: x.canHost === true }
   }
   if (x.t === 'action') {
     const action = parseAction(x.action)
@@ -125,6 +127,14 @@ export function parseHostMessage(x: unknown): HostMessage | null {
       roundPoints: typeof x.view.roundPoints === 'number' ? x.view.roundPoints : 0,
     } as unknown as PlayerView
     return { t: 'state', view }
+  }
+  if (x.t === 'backup' && typeof x.hostPlayerId === 'string') {
+    if (x.state === null) return { t: 'backup', state: null, hostPlayerId: x.hostPlayerId }
+    const s = x.state
+    if (isRecord(s) && Array.isArray(s.players) && Array.isArray(s.deck) && Array.isArray(s.discard)) {
+      return { t: 'backup', state: normalizeState(s as unknown as GameState), hostPlayerId: x.hostPlayerId }
+    }
+    return null
   }
   if (x.t === 'reject' && (x.reason === 'full' || x.reason === 'in-progress' || x.reason === 'bad-request')) {
     return { t: 'reject', reason: x.reason }

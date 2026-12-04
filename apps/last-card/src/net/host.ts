@@ -47,7 +47,7 @@ const ID_RETRY_MS = 2000
 const ID_RETRY_MAX = 6
 const BOT_NAMES = ['Mei', 'Arjun', 'Sofia', 'Kenji', 'Zara', 'Omar', 'Lena', 'Ravi']
 
-export type HostStatus = 'connecting' | 'open' | 'error'
+export type HostStatus = 'connecting' | 'open' | 'error' | 'taken'
 
 export interface HostSnapshot {
   code: string
@@ -66,11 +66,23 @@ export interface SavedHost {
   hostPlayerId: string
 }
 
+/** Extra things a takeover brings: the peer that already owns the room's id, and who hosted before. */
+export interface HostOptions {
+  peer?: Peer
+  formerHostId?: string
+}
+
 export class HostRoom {
   private code: string
   private state: GameState
   private readonly hostPlayerId: string
   private readonly resumed: boolean
+  private everGuest = false
+  /** Players who said they can take over as host. */
+  private readonly canHost = new Set<string>()
+  private deputyId: string | null = null
+  private readonly takeoverPeer: Peer | null
+  private takeoverUsed = false
   private peer: Peer | null = null
   private status: HostStatus = 'connecting'
   private error: string | null = null
@@ -97,7 +109,8 @@ export class HostRoom {
   private readonly lastReact = new Map<string, number>()
   private snapshot: HostSnapshot
 
-  constructor(hostName: string, resume?: SavedHost) {
+  constructor(hostName: string, resume?: SavedHost, opts?: HostOptions) {
+    this.takeoverPeer = opts?.peer ?? null
     if (resume) {
       this.code = resume.code
       this.hostPlayerId = resume.hostPlayerId
@@ -110,7 +123,13 @@ export class HostRoom {
           this.offlineSince.set(p.id, Date.now())
         }
       }
-      this.state = setConnected(s, this.hostPlayerId, true)
+      s = setConnected(s, this.hostPlayerId, true)
+      if (opts?.formerHostId) {
+        if (s.phase === 'lobby') s = removePlayer(s, opts.formerHostId)
+        const me = s.players.find((p) => p.id === this.hostPlayerId)
+        if (me) s = { ...s, log: [...s.log, `${me.name} is the host now`], version: s.version + 1 }
+      }
+      this.state = s
     } else {
       this.code = generateCode()
       this.hostPlayerId = randomId()
@@ -153,6 +172,11 @@ export class HostRoom {
 
   get playerId(): string {
     return this.hostPlayerId
+  }
+
+  /** The host's own display name. */
+  get name(): string {
+    return this.state.players.find((p) => p.id === this.hostPlayerId)?.name ?? ''
   }
 
   // ---------- public host controls ----------
@@ -382,6 +406,15 @@ export class HostRoom {
     }
   }
 
+  /** The first person in seat order who can take over: not a bot, not us, still connected, and new enough to say so. */
+  private pickDeputy(): string | null {
+    for (const p of this.state.players) {
+      if (p.isBot || p.id === this.hostPlayerId || !this.canHost.has(p.id)) continue
+      if (this.conns.get(p.id)?.open) return p.id
+    }
+    return null
+  }
+
   private broadcast(): void {
     for (const [pid, conn] of this.conns) {
       this.send(conn, {
@@ -389,13 +422,25 @@ export class HostRoom {
         view: toView(this.state, pid, this.meta()),
       })
     }
+    // The deputy also keeps a full copy of the game, so it can carry on if this tab goes away.
+    const deputy = this.pickDeputy()
+    if (deputy !== this.deputyId) {
+      const prev = this.deputyId ? this.conns.get(this.deputyId) : undefined
+      if (prev?.open) this.send(prev, { t: 'backup', state: null, hostPlayerId: this.hostPlayerId })
+      this.deputyId = deputy
+    }
+    const conn = deputy ? this.conns.get(deputy) : undefined
+    if (conn) this.send(conn, { t: 'backup', state: this.state, hostPlayerId: this.hostPlayerId })
   }
 
   // ---------- networking ----------
 
   private createPeer(): void {
     if (this.destroyed) return
-    const peer = new Peer(hostPeerId(this.code))
+    // A takeover hands us a peer that already owns the id; only the first attempt may use it.
+    const given = this.takeoverPeer && !this.takeoverUsed ? this.takeoverPeer : null
+    this.takeoverUsed = true
+    const peer = given ?? new Peer(hostPeerId(this.code))
     this.peer = peer
     peer.on('open', () => {
       if (this.peer !== peer) return
@@ -404,6 +449,11 @@ export class HostRoom {
       this.idRetries = 0
       this.commit()
     })
+    if (given && peer.open) {
+      this.status = 'open'
+      this.error = null
+      this.commit()
+    }
     peer.on('connection', (conn) => {
       if (this.peer !== peer) return
       this.onConnection(conn)
@@ -444,8 +494,14 @@ export class HostRoom {
     this.peer = null
     this.idRetries += 1
     if (this.idRetries > ID_RETRY_MAX) {
-      this.status = 'error'
-      this.error = 'That room code is already in use. Leave and create a new room.'
+      if (this.resumed || this.everGuest) {
+        // Someone else took over this room while we were away.
+        this.status = 'taken'
+        this.error = 'Another player is hosting this room now.'
+      } else {
+        this.status = 'error'
+        this.error = 'That room code is already in use. Leave and create a new room.'
+      }
       this.commit()
       return
     }
@@ -477,7 +533,7 @@ export class HostRoom {
     const msg = parseGuestMessage(raw)
     if (!msg) return
     if (msg.t === 'hello') {
-      this.onHello(conn, msg.playerId, msg.name)
+      this.onHello(conn, msg.playerId, msg.name, msg.canHost)
       return
     }
     const pid = this.connPlayer.get(conn)
@@ -512,7 +568,10 @@ export class HostRoom {
     }, 500)
   }
 
-  private onHello(conn: DataConnection, playerId: string, name: string): void {
+  private onHello(conn: DataConnection, playerId: string, name: string, canHost: boolean): void {
+    if (canHost) this.canHost.add(playerId)
+    else this.canHost.delete(playerId)
+    this.everGuest = true
     const existing = this.state.players.find((p) => p.id === playerId)
     if (existing) {
       if (existing.isBot || playerId === this.hostPlayerId) {
