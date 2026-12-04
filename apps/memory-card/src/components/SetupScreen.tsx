@@ -5,6 +5,8 @@ import { UploadManager } from './UploadManager';
 import { getFlagUrl } from '../data/countries';
 import { ANIMALS } from '../data/emojis';
 import { toggleMute, getMuteState, playFlip } from '../utils/audio';
+import { getBest } from '../utils/storage';
+import { formatTime } from '../utils/format';
 import './SetupScreen.css';
 
 interface SetupScreenProps {
@@ -22,9 +24,11 @@ interface SetupScreenProps {
 }
 
 // Pairs per game; the buttons show the card count (pairs x 2).
-const LEVELS = [6, 8, 12, 16, 20, 24];
+// eslint-disable-next-line react-refresh/only-export-components
+export const LEVELS = [6, 8, 12, 16, 20, 24];
 
-const THEMES: { value: GameTheme; label: string }[] = [
+// eslint-disable-next-line react-refresh/only-export-components
+export const THEMES: { value: GameTheme; label: string }[] = [
   { value: 'flags', label: 'Flags' },
   { value: 'emojis', label: 'Animals' },
   { value: 'uploads', label: 'Your photos' },
@@ -85,6 +89,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   const isUploadThemeValid = theme === 'flags' || theme === 'emojis' || customImages.length >= level;
 
   const cardCount = level * 2;
+  const soloBest = playerCount === 1 ? getBest(theme, cardCount) : null;
   const cols = cardCount <= 16 ? 4 : cardCount === 24 ? 6 : 8;
   const rows = cardCount / cols;
   // Two diagonal neighbours near the middle of the board are shown face up.
@@ -199,6 +204,12 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               </div>
             )}
           </fieldset>
+
+          {soloBest && (
+            <p className="setup-best">
+              Your best on this board: {formatTime(soloBest.time)} · {soloBest.moves} moves
+            </p>
+          )}
 
           <div className="setup-actions">
             <button

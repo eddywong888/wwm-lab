@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import type { CardItem, Player } from '../App';
+import type { CardItem, GameTheme, Player } from '../App';
 import { Card } from './Card';
-import { playFlip, playMatch, playMismatch, playVictory, getMuteState, toggleMute } from '../utils/audio';
+import { playFlip, playMatch, playMismatch, playSoftMiss, playVictory, getMuteState, toggleMute } from '../utils/audio';
+import { buzz } from '../utils/haptics';
+import { formatTime } from '../utils/format';
+import { recordResult } from '../utils/storage';
+import type { RecordOutcome } from '../utils/storage';
 import './GameBoard.css';
 
 const SHOUTOUTS = {
@@ -28,15 +32,23 @@ const CONFETTI_COLORS = ['#e8960a', '#2b7de9', '#1aa053', '#a01a91', '#e84a4a', 
 interface GameBoardProps {
   cards: CardItem[];
   players: Player[];
+  theme: GameTheme;
   setPlayers: React.Dispatch<React.SetStateAction<Player[]>>;
   onNewGame: () => void;
   onRestartGame: () => void;
 }
 
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m}:${s.toString().padStart(2, '0')}`;
+const MISMATCH_SHOW_MS = 1200;
+// A tap this soon after a miss is the tail of the flip itself, not a skip
+const SKIP_GUARD_MS = 300;
+const TURN_FLASH_MS = 1000;
+
+// Solo rating from moves per pair. A perfect game is one move per pair.
+function starsFor(moves: number, pairs: number): 1 | 2 | 3 {
+  const ratio = moves / pairs;
+  if (ratio <= 1.5) return 3;
+  if (ratio <= 2.25) return 2;
+  return 1;
 }
 
 // Bigger boards get a longer look: 3s up to 16 cards, then 1s more per 8 cards.
@@ -84,6 +96,7 @@ function generateConfetti() {
 export const GameBoard: React.FC<GameBoardProps> = ({
   cards,
   players,
+  theme,
   setPlayers,
   onNewGame,
   onRestartGame,
@@ -107,7 +120,25 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const [firstPlayerName, setFirstPlayerName] = useState<string>('');
   const [confettiPieces] = useState(generateConfetti);
 
+  // A miss stays face up until its timer ends or the player taps to move on
+  const [mismatchShowing, setMismatchShowing] = useState<boolean>(false);
+  const [turnFlash, setTurnFlash] = useState<{ idx: number; name: string; key: number } | null>(null);
+  const [firstPlayerReason, setFirstPlayerReason] = useState<'draw' | 'last'>('draw');
+  const [soloResult, setSoloResult] = useState<{ stars: 1 | 2 | 3; record: RecordOutcome } | null>(null);
+
   const shoutoutTimeoutRef = useRef<number | null>(null);
+  const turnFlashTimeoutRef = useRef<number | null>(null);
+  const mismatchPendingRef = useRef<boolean>(false);
+  // False for the first moment of a miss, so the tap that caused it cannot skip it
+  const skipArmedRef = useRef<boolean>(false);
+  const skipArmTimeoutRef = useRef<number | null>(null);
+  const turnFlashKeyRef = useRef<number>(0);
+  // Card positions turned over during play (the opening peek does not count)
+  const seenRef = useRef<Set<number>>(new Set());
+  // Mirrors elapsedSeconds so the finishing move reads the current value
+  const elapsedRef = useRef<number>(0);
+  // Set by "Play again": who starts the next game (last place), else a random draw
+  const nextStarterRef = useRef<number | null>(null);
   const turnTimeoutRef = useRef<number | null>(null);
   // Bumped on every deal; a sequence that finds a newer number has been replaced.
   const sequenceRunRef = useRef<number>(0);
@@ -128,8 +159,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const clearTurnTimers = () => {
     if (turnTimeoutRef.current !== null) window.clearTimeout(turnTimeoutRef.current);
     if (shoutoutTimeoutRef.current !== null) window.clearTimeout(shoutoutTimeoutRef.current);
+    if (turnFlashTimeoutRef.current !== null) window.clearTimeout(turnFlashTimeoutRef.current);
     turnTimeoutRef.current = null;
     shoutoutTimeoutRef.current = null;
+    if (skipArmTimeoutRef.current !== null) window.clearTimeout(skipArmTimeoutRef.current);
+    turnFlashTimeoutRef.current = null;
+    skipArmTimeoutRef.current = null;
+    mismatchPendingRef.current = false;
   };
 
   // Opening sequence for a deck: pick who starts (multiplayer), load the
@@ -139,10 +175,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     setPeekActive(false);
     setDealing(true);
     setPeekCountdown(peekSecondsFor(deck.length));
+    seenRef.current = new Set();
 
     let drawMs = 0;
     if (playerList.length > 1) {
-      const randomIdx = Math.floor(Math.random() * playerList.length);
+      const chosen = nextStarterRef.current;
+      nextStarterRef.current = null;
+      const randomIdx = chosen ?? Math.floor(Math.random() * playerList.length);
+      setFirstPlayerReason(chosen === null ? 'draw' : 'last');
       setCurrentPlayerIdx(randomIdx);
       setFirstPlayerName(playerList[randomIdx].name);
       setShowFirstPlayerDraw(true);
@@ -184,31 +224,90 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   // Elapsed timer — runs only when game is active
   useEffect(() => {
     if (peekActive || showVictory || dealing) return;
-    const id = setInterval(() => setElapsedSeconds((s) => s + 1), 1000);
+    const id = setInterval(() => {
+      elapsedRef.current += 1;
+      setElapsedSeconds(elapsedRef.current);
+    }, 1000);
     return () => clearInterval(id);
   }, [peekActive, showVictory, dealing]);
 
-  // Victory check
-  useEffect(() => {
-    if (matchedKeys.length > 0 && matchedKeys.length === cards.length / 2) {
-      setShowVictory(true);
-      playVictory();
+  const clearShoutout = () => {
+    if (shoutoutTimeoutRef.current !== null) window.clearTimeout(shoutoutTimeoutRef.current);
+    shoutoutTimeoutRef.current = null;
+    setShoutout(null);
+  };
+
+  const showShoutout = (text: string, level: number, streak: number, ms: number) => {
+    if (shoutoutTimeoutRef.current !== null) window.clearTimeout(shoutoutTimeoutRef.current);
+    setShoutout({ text, level, streak });
+    shoutoutTimeoutRef.current = window.setTimeout(() => {
+      setShoutout(null);
+      shoutoutTimeoutRef.current = null;
+    }, ms);
+  };
+
+  // Turn the two missed cards back and pass the turn. Runs once per miss:
+  // from the timer, or early when the player taps the board.
+  const finishMismatch = () => {
+    if (!mismatchPendingRef.current) return;
+    mismatchPendingRef.current = false;
+    if (turnTimeoutRef.current !== null) window.clearTimeout(turnTimeoutRef.current);
+    turnTimeoutRef.current = null;
+
+    clearShoutout();
+    setMismatchShowing(false);
+    setFlippedIndices([]);
+    setCurrentStreak(0);
+    setBoardLocked(false);
+
+    if (players.length > 1) {
+      const next = (currentPlayerIdx + 1) % players.length;
+      setCurrentPlayerIdx(next);
+      // Say whose turn it is, in their colour, for a phone being passed around
+      if (turnFlashTimeoutRef.current !== null) window.clearTimeout(turnFlashTimeoutRef.current);
+      setTurnFlash({ idx: next, name: players[next].name, key: ++turnFlashKeyRef.current });
+      turnFlashTimeoutRef.current = window.setTimeout(() => {
+        setTurnFlash(null);
+        turnFlashTimeoutRef.current = null;
+      }, TURN_FLASH_MS);
     }
-  }, [matchedKeys, cards]);
+  };
+
+  const canSkipMismatch = () => mismatchPendingRef.current && skipArmedRef.current;
+
+  // A tap anywhere on the board while a miss is showing moves the game on
+  const handleBoardTap = () => {
+    if (canSkipMismatch()) finishMismatch();
+  };
 
   const handleCardClick = (index: number) => {
-    if (boardLocked || peekActive || dealing || flippedIndices.includes(index) || matchedKeys.includes(cards[index].pairKey)) {
+    if (peekActive || dealing || showVictory) return;
+
+    let flipped = flippedIndices;
+    if (mismatchPendingRef.current) {
+      // Tapping the next card skips the wait and turns that card in one go
+      if (!canSkipMismatch()) return;
+      finishMismatch();
+      flipped = [];
+    } else if (boardLocked) {
       return;
     }
 
+    if (flipped.includes(index) || matchedKeys.includes(cards[index].pairKey)) return;
+
     playFlip();
 
-    const newFlipped = [...flippedIndices, index];
+    const seen = seenRef.current;
+    const seenBefore = seen.has(index);
+    seen.add(index);
+
+    const newFlipped = [...flipped, index];
     setFlippedIndices(newFlipped);
 
     if (newFlipped.length === 2) {
       setBoardLocked(true);
-      setMoves((m) => m + 1);
+      const movesNow = moves + 1;
+      setMoves(movesNow);
       const [firstIdx, secondIdx] = newFlipped;
       const firstCard = cards[firstIdx];
       const secondCard = cards[secondIdx];
@@ -218,53 +317,68 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         turnTimeoutRef.current = window.setTimeout(() => {
           turnTimeoutRef.current = null;
           const nextStreak = currentStreak + 1;
+          const isLastPair = matchedKeys.length + 1 === cards.length / 2;
           setCurrentStreak(nextStreak);
           playMatch(nextStreak);
+          buzz(40);
           setMatchedKeys((prev) => [...prev, firstCard.pairKey]);
           setFlippedIndices([]);
 
-          if (shoutoutTimeoutRef.current !== null) {
-            window.clearTimeout(shoutoutTimeoutRef.current);
-          }
           const levelKey = Math.min(nextStreak, 4) as 1 | 2 | 3 | 4;
           const options = SHOUTOUTS[levelKey];
           const randomText = options[Math.floor(Math.random() * options.length)];
-          setShoutout({ text: randomText, level: levelKey, streak: nextStreak });
+          showShoutout(randomText, levelKey, nextStreak, 1600);
 
-          shoutoutTimeoutRef.current = window.setTimeout(() => {
-            setShoutout(null);
-            shoutoutTimeoutRef.current = null;
-          }, 1600);
-
-          setPlayers((prevPlayers) =>
-            prevPlayers.map((player, idx) => {
-              if (idx === currentPlayerIdx) return { ...player, score: player.score + 1 };
-              return player;
-            })
-          );
+          setPlayers((prevPlayers) => {
+            const scored = prevPlayers.map((player, idx) =>
+              idx === currentPlayerIdx ? { ...player, score: player.score + 1 } : player,
+            );
+            if (!isLastPair || scored.length === 1) return scored;
+            // Game over: an outright winner gets a win on the tally; a tie gives none
+            const top = Math.max(...scored.map((p) => p.score));
+            const leaders = scored.filter((p) => p.score === top);
+            if (leaders.length !== 1) return scored;
+            return scored.map((p) => (p.id === leaders[0].id ? { ...p, wins: p.wins + 1 } : p));
+          });
           setBoardLocked(false);
+
+          if (isLastPair) {
+            if (players.length === 1) {
+              setSoloResult({
+                stars: starsFor(movesNow, cards.length / 2),
+                record: recordResult(theme, cards.length, elapsedRef.current, movesNow),
+              });
+            }
+            setShowVictory(true);
+            playVictory();
+            buzz([60, 40, 60, 40, 120]);
+          }
         }, 500);
       } else {
-        // MISMATCH
-        playMismatch();
-        const randomText = MISMATCH_SHOUTOUTS[Math.floor(Math.random() * MISMATCH_SHOUTOUTS.length)];
-
-        if (shoutoutTimeoutRef.current !== null) {
-          window.clearTimeout(shoutoutTimeoutRef.current);
+        // MISMATCH. It only counts as a slip if the player had something to go
+        // on: the second card was turned before, or the first card's partner was.
+        const partnerSeen = cards.some(
+          (c, k) => k !== firstIdx && c.pairKey === firstCard.pairKey && seen.has(k),
+        );
+        if (seenBefore || partnerSeen) {
+          playMismatch();
+          buzz([30, 50, 30]);
+          const randomText = MISMATCH_SHOUTOUTS[Math.floor(Math.random() * MISMATCH_SHOUTOUTS.length)];
+          showShoutout(randomText, 0, 0, 1100);
+        } else {
+          playSoftMiss();
+          clearShoutout();
         }
-        setShoutout({ text: randomText, level: 0, streak: 0 });
-        shoutoutTimeoutRef.current = window.setTimeout(() => {
-          setShoutout(null);
-          shoutoutTimeoutRef.current = null;
-        }, 1100);
 
-        turnTimeoutRef.current = window.setTimeout(() => {
-          turnTimeoutRef.current = null;
-          setFlippedIndices([]);
-          setCurrentStreak(0);
-          setCurrentPlayerIdx((prevIdx) => (prevIdx + 1) % players.length);
-          setBoardLocked(false);
-        }, 1200);
+        mismatchPendingRef.current = true;
+        skipArmedRef.current = false;
+        if (skipArmTimeoutRef.current !== null) window.clearTimeout(skipArmTimeoutRef.current);
+        skipArmTimeoutRef.current = window.setTimeout(() => {
+          skipArmedRef.current = true;
+          skipArmTimeoutRef.current = null;
+        }, SKIP_GUARD_MS);
+        setMismatchShowing(true);
+        turnTimeoutRef.current = window.setTimeout(finishMismatch, MISMATCH_SHOW_MS);
       }
     }
   };
@@ -278,6 +392,17 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const handleRestartClick = () => {
     // Drop any turn still resolving, so it cannot land on the new board
     clearTurnTimers();
+    // After a finished multiplayer game, last place starts the next one
+    // (a random pick among those tied for last). Mid-game restarts draw at random.
+    if (showVictory && players.length > 1) {
+      const low = Math.min(...players.map((p) => p.score));
+      const last = players.map((p, idx) => (p.score === low ? idx : -1)).filter((idx) => idx >= 0);
+      nextStarterRef.current = last[Math.floor(Math.random() * last.length)];
+    }
+    setMismatchShowing(false);
+    setTurnFlash(null);
+    setSoloResult(null);
+    elapsedRef.current = 0;
     setFlippedIndices([]);
     setMatchedKeys([]);
     setCurrentStreak(0);
@@ -316,7 +441,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   const winners = getWinnersInfo();
   const totalPairs = cards.length / 2;
-  const efficiency = moves > 0 ? (moves / totalPairs).toFixed(1) : '-';
+  const gamesWon = players.reduce((sum, p) => sum + p.wins, 0);
+  const winsLabel = (wins: number) => `${wins} ${wins === 1 ? 'win' : 'wins'}`;
 
   return (
     <div className="game-board-container">
@@ -364,6 +490,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               <div className="score-card-header">
                 <span className="player-indicator-dot" style={{ backgroundColor: `var(--player-${idx + 1}, var(--amber))` }} />
                 <span className="player-name">{player.name}</span>
+                {gamesWon > 0 && <span className="player-wins">{winsLabel(player.wins)}</span>}
               </div>
               <div className="player-score">{player.score}</div>
               {isActive && <div className="active-turn-indicator">Your turn</div>}
@@ -392,7 +519,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       </div>
 
       {/* Card Grid Container */}
-      <div className="card-grid-wrapper">
+      <div className="card-grid-wrapper" onClick={handleBoardTap}>
         {dealing && !showFirstPlayerDraw && (
           <div className="peek-banner dealing-banner">
             <span className="peek-text">Dealing…</span>
@@ -425,7 +552,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 isFlipped={isFlipped || peekActive}
                 isMatched={isMatched}
                 onClick={() => handleCardClick(index)}
-                disabled={boardLocked || isMatched || peekActive || dealing}
+                disabled={(boardLocked && !mismatchShowing) || isMatched || peekActive || dealing}
               />
             );
           })}
@@ -444,14 +571,30 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
       )}
 
+      {/* Whose turn it is now, shown briefly after the turn passes */}
+      {turnFlash && !showVictory && (
+        <div
+          className="turn-flash"
+          key={turnFlash.key}
+          style={{ '--turn-color': `var(--player-${turnFlash.idx + 1}, var(--amber))` } as React.CSSProperties}
+          role="status"
+        >
+          <span className="turn-flash-dot" aria-hidden="true" />
+          {turnFlash.name}, your turn
+        </div>
+      )}
+
       {/* Who Goes First overlay (multiplayer only) */}
       {showFirstPlayerDraw && (
         <div className="first-player-overlay">
           <div className="first-player-modal">
-            <div className="first-player-dice">🎲</div>
+            <div className="first-player-dice">{firstPlayerReason === 'last' ? '🔁' : '🎲'}</div>
             <p className="first-player-text">
               <strong>{firstPlayerName}</strong> goes first!
             </p>
+            {firstPlayerReason === 'last' && (
+              <p className="first-player-note">Last place starts the rematch.</p>
+            )}
           </div>
         </div>
       )}
@@ -482,6 +625,18 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               <h2 className="victory-title">{winners.text}</h2>
               <p className="victory-scores">{winners.scores}</p>
 
+              {soloResult && (
+                <div
+                  className="victory-stars"
+                  role="img"
+                  aria-label={`${soloResult.stars} of 3 stars`}
+                >
+                  {[1, 2, 3].map((n) => (
+                    <span key={n} className={n <= soloResult.stars ? 'star star--on' : 'star'}>★</span>
+                  ))}
+                </div>
+              )}
+
               <div className="victory-game-stats">
                 <div className="victory-stat">
                   <span className="victory-stat-value">{formatTime(elapsedSeconds)}</span>
@@ -491,13 +646,21 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   <span className="victory-stat-value">{moves}</span>
                   <span className="victory-stat-label">moves</span>
                 </div>
-                {players.length === 1 && (
-                  <div className="victory-stat">
-                    <span className="victory-stat-value">{efficiency}×</span>
-                    <span className="victory-stat-label">efficiency</span>
-                  </div>
-                )}
               </div>
+
+              {soloResult && (
+                <p className="victory-best">
+                  {soloResult.record.previous === null
+                    ? 'First game on this board. That is the score to beat.'
+                    : soloResult.record.newBestTime && soloResult.record.newBestMoves
+                      ? 'New best time and fewest moves!'
+                      : soloResult.record.newBestTime
+                        ? `New best time! Fewest moves is still ${soloResult.record.best.moves}.`
+                        : soloResult.record.newBestMoves
+                          ? `Fewest moves yet! Best time is still ${formatTime(soloResult.record.best.time)}.`
+                          : `Your best: ${formatTime(soloResult.record.best.time)} · ${soloResult.record.best.moves} moves`}
+                </p>
+              )}
 
               <div className="victory-scoreboard">
                 <h3>Final standings</h3>
@@ -508,7 +671,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     <div key={p.id} className="victory-rank-row">
                       <span className="rank-num">#{idx + 1}</span>
                       <span className="rank-name">{p.name}</span>
-                      <span className="rank-score">{p.score} pairs</span>
+                      <span className="rank-score">
+                        {p.score} pairs{players.length > 1 && gamesWon > 0 ? ` · ${winsLabel(p.wins)}` : ''}
+                      </span>
                     </div>
                   ))}
               </div>

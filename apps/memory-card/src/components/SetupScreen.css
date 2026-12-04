@@ -141,6 +141,12 @@
   border: 2px solid var(--ink);
 }
 
+.setup-best {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Actions */
 .setup-actions {
   display: flex;

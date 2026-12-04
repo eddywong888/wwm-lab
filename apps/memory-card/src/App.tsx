@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { SetupScreen } from './components/SetupScreen';
+import { SetupScreen, LEVELS, THEMES } from './components/SetupScreen';
 import { GameBoard } from './components/GameBoard';
 import { COUNTRIES, getFlagUrl } from './data/countries';
 import { ANIMALS } from './data/emojis';
 import { getCustomImages } from './utils/db';
 import type { CustomImage } from './utils/db';
+import { loadSetup, saveSetup } from './utils/storage';
 import './App.css';
 
 export type GameTheme = 'flags' | 'uploads' | 'emojis';
@@ -13,6 +14,8 @@ export interface Player {
   id: number;
   name: string;
   score: number;
+  /** Games won since this group started playing (multiplayer). */
+  wins: number;
 }
 
 export interface CardItem {
@@ -24,10 +27,12 @@ export interface CardItem {
 
 export default function App() {
   const [gameState, setGameState] = useState<'setup' | 'playing'>('setup');
-  const [playerCount, setPlayerCount] = useState<number>(1);
-  const [playerNames, setPlayerNames] = useState<string[]>(['Player 1']);
-  const [level, setLevel] = useState<number>(8); // pairs count
-  const [theme, setTheme] = useState<GameTheme>('flags');
+  // The last setup played is remembered between visits
+  const [saved] = useState(() => loadSetup(LEVELS, THEMES.map((t) => t.value)));
+  const [playerCount, setPlayerCount] = useState<number>(saved?.playerCount ?? 1);
+  const [playerNames, setPlayerNames] = useState<string[]>(saved?.playerNames ?? ['Player 1']);
+  const [level, setLevel] = useState<number>(saved?.level ?? 8); // pairs count
+  const [theme, setTheme] = useState<GameTheme>((saved?.theme as GameTheme | undefined) ?? 'flags');
   const [customImages, setCustomImages] = useState<CustomImage[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
@@ -107,7 +112,10 @@ export default function App() {
       id: idx + 1,
       name: playerNames[idx]?.trim() || `Player ${idx + 1}`,
       score: 0,
+      wins: 0,
     }));
+
+    saveSetup({ playerCount, playerNames: initialPlayers.map((p) => p.name), level, theme });
 
     setPlayers(initialPlayers);
     generateGameBoard();
@@ -143,6 +151,7 @@ export default function App() {
           <GameBoard
             cards={cards}
             players={players}
+            theme={theme}
             setPlayers={setPlayers}
             onNewGame={handleNewGame}
             onRestartGame={handleRestartGame}

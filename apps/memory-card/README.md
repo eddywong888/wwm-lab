@@ -11,6 +11,11 @@ A responsive, highly interactive browser memory match game.
   - Default: Country flags with country names (fetched via fast Flag CDN).
   - Animals: emoji animals with names.
   - Custom uploads: Upload your own images and set custom names. Each game picks a random set from your library.
+- **Solo Records**: 1 to 3 stars from moves per pair, plus best time and fewest moves kept per board size and picture set (in the browser's local storage).
+- **Rematches**: "Play again" keeps a tally of games won, and last place starts the next game.
+- **Remembers Your Setup**: players, names, board size and picture set come back on the next visit.
+- **Tap to Move On**: after a miss, tap the board (or the next card) instead of waiting.
+- **Turn Hand-over**: the next player's name flashes in their colour; phones that support it vibrate on a match or a slip.
 - **Web Audio FX**: Synthetic retro sound effects generated in-browser.
 - **Responsive Layout**: Ink-on-Paper theme, designed with pure CSS.
 

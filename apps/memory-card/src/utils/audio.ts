@@ -186,6 +186,27 @@ export function playMatch(streak: number = 1) {
   }
 }
 
+// A quiet, short thud for a miss the player could not have avoided
+export function playSoftMiss() {
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const time = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(240, time);
+  osc.frequency.exponentialRampToValueAtTime(150, time + 0.16);
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.exponentialRampToValueAtTime(0.06, time + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.2);
+  osc.start(time);
+  osc.stop(time + 0.22);
+}
+
 export function playMismatch() {
   if (isMuted) return;
   const ctx = getAudioContext();
