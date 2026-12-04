@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=DM+Sans:wght@500&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1800px;height:1125px;overflow:hidden}
+body{background:#e8960a;position:relative;font-family:'DM Sans',sans-serif;color:#0a0a0a}
+.grid{position:absolute;left:1010px;top:-250px;display:grid;grid-template-columns:repeat(4,250px);gap:30px;transform:rotate(-13deg);transform-origin:0 0}
+.card{width:250px;height:310px;border-radius:22px;background:#0a0a0a;padding:16px;box-shadow:10px 12px 0 #b36f00}
+.card i{display:flex;width:100%;height:100%;border:3px dashed rgba(232,150,10,.5);border-radius:12px;align-items:center;justify-content:center;font:700 44px 'JetBrains Mono',monospace;font-style:normal;color:#e8960a;letter-spacing:-.02em}
+.card.up{background:#fafaf8;padding:18px;display:flex;align-items:center;justify-content:center;box-shadow:18px 22px 0 #0a0a0a;transform:translate(-8px,-10px)}
+.card.up img{width:100%;border-radius:6px;box-shadow:0 0 0 2px rgba(0,0,0,.12)}
+.copy{position:absolute;left:104px;bottom:104px}
+h1{font:900 182px/0.87 'Archivo',sans-serif;font-stretch:125%;letter-spacing:-.035em}
+p{margin-top:52px;font-size:46px;line-height:1.25;font-weight:500;max-width:760px}
+</style></head><body>
+<div class="grid" id="g"></div>
+<div class="copy"><h1>Memory<br>Card<br>Match</h1><p>Flip two, find the pair.<br>Solo or up to 4 players.</p></div>
+<script>
+const up=new Set([9,12]);let h='';
+for(let i=0;i<24;i++)h+=up.has(i)?'<div class="card up"><img src="my.svg"></div>':'<div class="card"><i>WWM</i></div>';
+g.innerHTML=h;
+</script></body></html>
