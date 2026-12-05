@@ -1,14 +1,14 @@
 import Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
-import { Course, START_X } from '../game/course.ts'
-import { newBird, minFinishMs, startY, step, SPEED, STEADY, STEP } from '../game/physics.ts'
+import { Course, START_X, SURPRISE, THEMES } from '../game/course.ts'
+import { newBird, minFinishMs, startY, step, PLAIN, SPEED, STEP, TOP_SPEED } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
 import { botFlaps, newBrain } from '../game/bot.ts'
 import type { BotBrain, BotLevel } from '../game/bot.ts'
 import { rank } from '../game/race.ts'
 import { randomSeed, seeded } from '../game/rng.ts'
-import { BIRD_COUNT, COUNTDOWN_MS, GATE_CHOICES, GRACE_MS, MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
-import type { BirdListener, BirdRow, Phase, PlayerInfo, PosReport, RaceSetup, RoomLink, RoomView, Standing } from '../game/types.ts'
+import { BIRD_COUNT, COUNTDOWN_MS, GATE_CHOICES, GRACE_MS, MAX_PLAYERS, MIN_PLAYERS, SERIES_CHOICES } from '../game/types.ts'
+import type { BirdListener, BirdRow, Match, Phase, PlayerInfo, PosReport, RaceSetup, RoomLink, RoomView, Standing } from '../game/types.ts'
 import type { HostMessage, RejectReason } from './protocol.ts'
 import { isReaction, ReactionFeed } from './reactions.ts'
 import type { Reaction } from './reactions.ts'
@@ -48,6 +48,10 @@ interface HostState {
   players: PlayerInfo[]
   gates: number
   same?: boolean
+  series?: number
+  theme?: number
+  items?: boolean
+  match?: Match | null
   race: RaceSetup | null
   startAt: number
   results: Standing[] | null
@@ -212,7 +216,7 @@ export class HostRoom implements RoomLink {
 
   private restoreRace(live: SavedRace): void {
     const race = this.state.race as RaceSetup
-    this.course = new Course(race.seed, race.gates)
+    this.course = new Course(race.seed, race.gates, race.theme, race.items)
     for (const [id, t] of live.tracks) this.tracks.set(id, { ...t, n: -1 })
     for (const [id, b] of live.bots) {
       const p = this.state.players.find((x) => x.id === id)
@@ -221,7 +225,7 @@ export class HostRoom implements RoomLink {
       brain.offset = num(b.offset) ? b.offset : 0
       brain.reaim = num(b.reaim) ? b.reaim : 0
       brain.asleep = num(b.asleep) ? b.asleep : 0
-      this.bots.set(id, { bird: { ...newBird(3), ...b.bird, kind: race.same ? STEADY : p.bird }, brain, steps: b.steps })
+      this.bots.set(id, { bird: { ...newBird(3), ...b.bird, kind: race.same ? PLAIN : p.bird }, brain, steps: b.steps })
     }
     this.firstDoneAt = live.firstDoneAt
     if (Array.isArray(live.gone)) for (const id of live.gone) if (typeof id === 'string') this.gone.add(id)
@@ -286,6 +290,22 @@ export class HostRoom implements RoomLink {
     this.setState({ ...this.state, same })
   }
 
+  setSeries(series: number): void {
+    if (this.state.phase !== 'lobby' || !(SERIES_CHOICES as readonly number[]).includes(series)) return
+    this.setState({ ...this.state, series })
+  }
+
+  /** A course theme, or SURPRISE for a different one each race. */
+  setTheme(theme: number): void {
+    if (this.state.phase === 'race' || !Number.isInteger(theme) || theme < 0 || theme > SURPRISE) return
+    this.setState({ ...this.state, theme })
+  }
+
+  setItems(items: boolean): void {
+    if (this.state.phase === 'race') return
+    this.setState({ ...this.state, items })
+  }
+
   setBird(bird: number): void {
     this.birdFor(this.hostPlayerId, bird)
   }
@@ -297,28 +317,41 @@ export class HostRoom implements RoomLink {
   start(): void {
     if (this.state.phase === 'race' || this.state.players.length < MIN_PLAYERS) return
     const players = this.state.players
+    const s = this.state
+    // A series starts with the first race out of the lobby, or once the last one has been won.
+    const series = s.series ?? 1
+    const match: Match | null = s.match && !s.match.over && s.phase === 'results' ? s.match : series > 1 ? { of: series, wins: {}, over: false } : null
+    let theme = s.theme ?? 0
+    if (theme >= THEMES.length) {
+      // Surprise: any theme but the one just flown.
+      const last = s.race?.theme ?? -1
+      do theme = Math.floor(Math.random() * THEMES.length)
+      while (theme === last)
+    }
     const race: RaceSetup = {
       id: (this.state.race?.id ?? 0) + 1,
       seed: randomSeed(),
       gates: this.state.gates,
       same: this.state.same === true,
+      theme,
+      items: this.state.items !== false,
       roster: players.map((p) => p.id),
     }
-    this.course = new Course(race.seed, race.gates)
+    this.course = new Course(race.seed, race.gates, race.theme, race.items)
     this.tracks.clear()
     this.bots.clear()
     this.gone.clear()
     this.firstDoneAt = 0
     players.forEach((p, place) => {
       this.tracks.set(p.id, { x: START_X, y: startY(place), vy: 0, gates: 0, state: 0, crashes: 0, shield: false, finishMs: null, n: -1 })
-      if (p.isBot) this.bots.set(p.id, { bird: newBird(place, race.same ? STEADY : p.bird), brain: newBrain(p.skill, seeded(randomSeed())), steps: 0 })
+      if (p.isBot) this.bots.set(p.id, { bird: newBird(place, race.same ? PLAIN : p.bird), brain: newBrain(p.skill, seeded(randomSeed())), steps: 0 })
     })
-    this.setState({ ...this.state, phase: 'race', race, startAt: Date.now() + COUNTDOWN_MS, results: null })
+    this.setState({ ...this.state, phase: 'race', race, match, startAt: Date.now() + COUNTDOWN_MS, results: null })
   }
 
   backToLobby(): void {
     if (this.state.phase !== 'results') return
-    this.setState({ ...this.state, phase: 'lobby', results: null })
+    this.setState({ ...this.state, phase: 'lobby', results: null, match: null })
   }
 
   /** The host's own bird reports through here, the same way a guest's does over the network. */
@@ -371,6 +404,10 @@ export class HostRoom implements RoomLink {
       players: s.players,
       gates: s.gates,
       same: s.same === true,
+      series: s.series ?? 1,
+      theme: s.theme ?? 0,
+      items: s.items !== false,
+      match: s.match ?? null,
       race: s.race,
       results: s.results,
     }
@@ -478,7 +515,7 @@ export class HostRoom implements RoomLink {
     const elapsed = Date.now() - this.state.startAt
     const finishX = course.finishX as number
     // Nobody can be further along than flying flat out since take-off allows.
-    const maxX = START_X + SPEED * (Math.max(0, elapsed) / 1000 + 1.5)
+    const maxX = START_X + TOP_SPEED * (Math.max(0, elapsed) / 1000) + SPEED * 1.5
     const x = Math.max(START_X, Math.min(p.x, maxX, finishX + 3000))
     let gates = Math.max(0, Math.min(Math.floor(p.gates), race.gates))
     while (gates > 0 && (course.gate(gates - 1)?.x ?? 0) > x) gates -= 1
@@ -594,7 +631,12 @@ export class HostRoom implements RoomLink {
       .map((p) => (p.id === winner ? { ...p, wins: p.wins + 1 } : p))
     this.gone.clear()
     this.bots.clear()
-    this.setState({ ...this.state, phase: 'results', players, results })
+    let match = this.state.match ?? null
+    if (match && winner) {
+      const wins = { ...match.wins, [winner]: (match.wins[winner] ?? 0) + 1 }
+      match = { ...match, wins, over: wins[winner] > match.of / 2 }
+    }
+    this.setState({ ...this.state, phase: 'results', players, results, match })
   }
 
   // ---------- networking ----------
@@ -791,8 +833,15 @@ export class HostRoom implements RoomLink {
         this.tracks.set(playerId, { ...track, n: -1 })
       }
       const race = this.state.race
+      const old = this.state.match
+      let match = old ?? null
+      if (old && seat.id in old.wins) {
+        const { [seat.id]: won, ...rest } = old.wins
+        match = { ...old, wins: { ...rest, [playerId]: won } }
+      }
       this.setState({
         ...this.state,
+        match,
         players: this.state.players.map((p) => (p.id === seat.id ? { ...p, id: playerId, connected: true } : p)),
         race: race ? { ...race, roster: race.roster.map((id) => (id === seat.id ? playerId : id)) } : null,
         results: this.state.results?.map((s) => (s.id === seat.id ? { ...s, id: playerId } : s)) ?? null,

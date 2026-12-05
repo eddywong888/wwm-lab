@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { THEMES } from '../game/course.ts'
 import { formatTime } from '../game/race.ts'
 import { MIN_PLAYERS } from '../game/types.ts'
 import type { RoomView } from '../game/types.ts'
 import type { Reaction } from '../net/reactions.ts'
 import { sfx } from '../sound.ts'
 import BirdIcon from './BirdIcon.tsx'
+import BirdPicker from './BirdPicker.tsx'
 import type { HostControls } from './Lobby.tsx'
 import { ReactionBar, ReactionFeedList } from './ReactionBar.tsx'
 
@@ -13,21 +15,45 @@ interface Props {
   host: HostControls | null
   reactions: Reaction[]
   onReact: (emoji: string) => void
+  onBird: (bird: number) => void
   onLeave: () => void
 }
 
-export default function Results({ view, host, reactions, onReact, onLeave }: Props) {
+export default function Results({ view, host, reactions, onReact, onBird, onLeave }: Props) {
   const results = view.results ?? []
   const total = view.race?.gates ?? view.gates
   const winner = results[0]?.timeMs != null ? view.players.find((p) => p.id === results[0].id) : undefined
-  const [iWon] = useState(() => winner?.id === view.youId)
+  const match = view.match
+  const champion = match?.over ? view.players.find((p) => (match.wins[p.id] ?? 0) > match.of / 2) : undefined
+  const table = match ? [...view.players].sort((a, b) => (match.wins[b.id] ?? 0) - (match.wins[a.id] ?? 0)) : []
+  const me = view.players.find((p) => p.id === view.youId)
+  const taken = new Map(view.players.filter((p) => p.id !== view.youId).map((p) => [p.bird, p.name]))
+  const [iWon] = useState(() => (match?.over ? champion?.id === view.youId : winner?.id === view.youId))
   useEffect(() => {
     sfx(iWon ? 'win' : 'finish')
   }, [iWon])
 
   return (
     <main className="sheet sheet--tall results">
-      <h1 className="h h--big">{winner ? (winner.id === view.youId ? 'You won the race' : `${winner.name} won the race`) : 'Nobody reached the garland'}</h1>
+      <h1 className="h h--big">
+        {champion
+          ? champion.id === view.youId
+            ? `You won the best of ${match?.of}`
+            : `${champion.name} won the best of ${match?.of}`
+          : winner
+            ? winner.id === view.youId
+              ? 'You won the race'
+              : `${winner.name} won the race`
+            : 'Nobody reached the garland'}
+      </h1>
+      {match && (
+        <p className="series" role="status">
+          <strong>{match.over ? 'Final score' : `Best of ${match.of}`}:</strong>{' '}
+          {table.map((p) => `${p.name} ${match.wins[p.id] ?? 0}`).join(', ')}.
+          {!match.over && ` First to ${Math.floor(match.of / 2) + 1} wins.`}
+        </p>
+      )}
+      <p className="hint">Course: {THEMES[view.race?.theme ?? 0]?.name ?? THEMES[0].name}.</p>
       <ol className="places">
         {results.map((s) => {
           const p = view.players.find((x) => x.id === s.id)
@@ -51,10 +77,17 @@ export default function Results({ view, host, reactions, onReact, onLeave }: Pro
       <ReactionBar onReact={onReact} />
       <ReactionFeedList reactions={reactions} players={view.players} />
 
+      {me && (!match || !match.over) && (
+        <details className="swap">
+          <summary>Change your bird for the next race</summary>
+          <BirdPicker value={me.bird} taken={taken} onChange={onBird} same={view.same} />
+        </details>
+      )}
+
       {host ? (
         <div className="row">
           <button type="button" className="btn btn--primary" onClick={host.start} disabled={view.players.length < MIN_PLAYERS}>
-            Race again
+            {match ? (match.over ? 'New series' : 'Next race') : 'Race again'}
           </button>
           <button type="button" className="btn" onClick={host.backToLobby}>
             Change settings
@@ -62,7 +95,7 @@ export default function Results({ view, host, reactions, onReact, onLeave }: Pro
         </div>
       ) : (
         <p className="wait" role="status">
-          Waiting for the host to start the next race.
+          {match?.over ? 'Waiting for the host.' : 'Waiting for the host to start the next race.'}
         </p>
       )}
       <div className="foot">

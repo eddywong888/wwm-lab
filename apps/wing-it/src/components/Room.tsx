@@ -23,7 +23,7 @@ export default function Room({ view, startAt, link, stage, host, reactions, onRe
     return <RaceScreen key={view.race.id} view={view} startAt={startAt} link={link} stage={stage} reactions={reactions} onReact={onReact} onLeave={onLeave} />
   }
   if (view.phase === 'results') {
-    return <Results view={view} host={host} reactions={reactions} onReact={onReact} onLeave={onLeave} />
+    return <Results view={view} host={host} reactions={reactions} onReact={onReact} onBird={onBird} onLeave={onLeave} />
   }
   return <Lobby view={view} host={host} onBird={onBird} onLeave={onLeave} />
 }

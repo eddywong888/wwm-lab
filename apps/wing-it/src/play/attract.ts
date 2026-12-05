@@ -48,6 +48,7 @@ export class Attract implements Driver {
       camX: this.x,
       day: 0.14,
       course: null,
+      items: [],
       birds: this.flock.map((d, i) => ({ kind: d.kind, x: lead - d.back, y: d.y, vy: d.vy * 0.8, state: 1, shield: false, me: i === 0 })),
       hud: null,
     }

@@ -1,5 +1,5 @@
 import { BIRD_COUNT, GATE_CHOICES, MAX_PLAYERS } from '../game/types.ts'
-import type { BirdRow, Phase, PlayerInfo, RaceSetup, RoomView, Standing } from '../game/types.ts'
+import type { BirdRow, Phase, PlayerInfo, RaceSetup, RoomView, Standing, Match } from '../game/types.ts'
 import { isReaction } from './reactions.ts'
 
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
@@ -116,6 +116,13 @@ function parsePlayer(x: unknown): PlayerInfo | null {
   }
 }
 
+function parseMatch(x: unknown): Match | null {
+  if (!isRecord(x) || !int(x.of, 1, 9) || !isRecord(x.wins)) return null
+  const wins: Record<string, number> = {}
+  for (const [id, n] of Object.entries(x.wins).slice(0, 12)) if (id.length <= 40 && int(n, 0, 9)) wins[id] = n
+  return { of: x.of, wins, over: x.over === true }
+}
+
 function parseView(x: unknown): RoomView | null {
   if (!isRecord(x) || !Array.isArray(x.players)) return null
   if (typeof x.roomCode !== 'string' || typeof x.youId !== 'string' || typeof x.hostId !== 'string') return null
@@ -128,7 +135,7 @@ function parseView(x: unknown): RoomView | null {
     const r = x.race
     if (!int(r.id, 0, 1e9) || !int(r.seed, 0, 0xffffffff) || !int(r.gates, 1, 200) || !Array.isArray(r.roster)) return null
     if (r.roster.length > MAX_PLAYERS || !r.roster.every((id) => typeof id === 'string' && id.length <= 40)) return null
-    race = { id: r.id, seed: r.seed, gates: r.gates, same: r.same === true, roster: r.roster as string[] }
+    race = { id: r.id, seed: r.seed, gates: r.gates, same: r.same === true, theme: int(r.theme, 0, 20) ? r.theme : 0, items: r.items === true, roster: r.roster as string[] }
   }
   if (phase === 'race' && !race) return null
   let results: Standing[] | null = null
@@ -147,6 +154,10 @@ function parseView(x: unknown): RoomView | null {
     players: players as PlayerInfo[],
     gates: (GATE_CHOICES as readonly number[]).includes(x.gates as number) ? (x.gates as number) : GATE_CHOICES[1],
     same: x.same === true,
+    series: x.series === 3 || x.series === 5 ? x.series : 1,
+    theme: int(x.theme, 0, 20) ? x.theme : 0,
+    items: x.items === true,
+    match: parseMatch(x.match),
     race,
     results,
   }

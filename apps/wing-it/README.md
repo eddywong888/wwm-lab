@@ -46,3 +46,12 @@ Dropping and coming back works as in Last Card: guests keep a per-room player id
 ## Bird types
 
 Every bird flies forward at the same speed. They differ in weight (gravity), flap strength, body size and what a crash costs; the values are in `FLIGHT_TYPES` in `src/game/physics.ts`, in the same order as the birds in `src/render/birds.ts`. The build's simulation flies every type through every test course (all must be flyable) and fails if bots on any two types differ by more than 10% in pace. Bots tap a little late, like people, so the comparison means something; it is still no substitute for people playing. The host can switch a room to "Same for all", which flies every bird with the Broadbill's values for that race.
+
+## Series, course themes, pickups and specials
+
+- **Series**: the host can set single races or a best of 3 or 5. The host keeps the score (`match` in the room state); between races anyone can change bird from the results screen.
+- **Course themes** (`THEMES` in `src/game/course.ts`): Classic, Tight squeeze, Roller coaster and Long glide change gap size, gate spacing and how far gaps move up and down. "Surprise" picks a different one each race.
+- **Feathers and seeds** (`Course.item`): worked out from the seed and the gate number, so every device sees the same ones. Each bird has its own to take. A feather makes the next crash not count; a seed halves the wait after the next crash. They are in solo runs too.
+- **Specials** (`special` in `FLIGHT_TYPES`): one per bird, for example the Kingfisher dives while a finger is held down and the Oriole gets a short burst of speed after 5 clean gates. The burst is the only thing that changes forward speed, and the host's check of what is possible allows for it (`TOP_SPEED`). "Same for all" turns specials off.
+
+The build's simulation also flies every bird through every theme, and fails if any theme leaves more than 15% between the fastest and slowest bird.

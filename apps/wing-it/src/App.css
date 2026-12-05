@@ -288,6 +288,52 @@
 }
 
 /* ---------- Lobby ---------- */
+.opts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.opt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.opt__label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.opt__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip[aria-pressed='true'] {
+  background: var(--canopy);
+  color: var(--mist);
+}
+.opts-list {
+  padding-left: 1.1em;
+  list-style: disc;
+}
+.series {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(28, 138, 132, 0.14);
+}
+.swap summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.swap[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 .lobby__invite {
   display: flex;
   gap: 16px;

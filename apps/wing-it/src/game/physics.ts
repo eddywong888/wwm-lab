@@ -1,5 +1,5 @@
 import type { Course } from './course.ts'
-import { GATE_W, GROUND_Y, START_X } from './course.ts'
+import { GATE_W, GROUND_Y, ITEM_R, START_X } from './course.ts'
 
 /** The simulation always advances in steps of this size, whatever the screen's refresh rate. */
 export const STEP = 1 / 60
@@ -28,23 +28,43 @@ export interface FlightType {
   r: number
   /** Seconds a crash costs in a race. */
   penalty: number
+  /** The one thing only this bird can do. */
+  special: Special
+  specialText: string
 }
+
+export type Special = 'feather' | 'dive' | 'reach' | 'burst' | 'skim' | 'streak' | 'shield' | 'close' | 'none'
+
+/** Oriole: this many clean gates in a row set off a burst of speed. */
+export const BURST_GATES = 5
+const BURST_SECONDS = 2
+const BURST_SPEED = 1.12
+/** The most any bird can gain on flat-out flying, for the host's check of what is possible. */
+export const TOP_SPEED = SPEED * BURST_SPEED
+/** Broadbill: this many clean gates in a row earn a feather. */
+export const STREAK_GATES = 8
+const LONG_SHIELD = 2.4
+const CLOSE_BACK = 90
+const DIVE_PULL = 1.7
 
 /** In the same order as the birds are drawn (render/birds.ts). */
 export const FLIGHT_TYPES: FlightType[] = [
-  { style: 'Heavy', blurb: 'Drops fast and flaps hard. A big body, but it shakes off a crash quickly.', gravity: 1850, flap: 480, r: 15.5, penalty: 1.2 },
-  { style: 'Nimble', blurb: 'Ordinary handling in a small body. A crash costs a little more.', gravity: 1500, flap: 430, r: 12, penalty: 2.3 },
-  { style: 'Glider', blurb: 'Light on the air, with gentle flaps. The easiest to keep level.', gravity: 1250, flap: 385, r: 14, penalty: 2.1 },
-  { style: 'Punchy', blurb: 'A little heavy, with a strong flap. Quick to change height.', gravity: 1650, flap: 460, r: 13, penalty: 1.7 },
-  { style: 'Hummer', blurb: 'Quick to drop, with tiny flaps: tap fast. Hard to fly well, and a crash costs the most.', gravity: 2200, flap: 400, r: 12.5, penalty: 3 },
-  { style: 'Steady', blurb: 'Middle of the road in every way. A good first bird.', gravity: GRAVITY, flap: -FLAP_V, r: BIRD_R, penalty: PENALTY },
-  { style: 'Floaty', blurb: 'Sinks slowly on wide wings. The biggest body, so mind the edges of the gates.', gravity: 1150, flap: 360, r: 17, penalty: 1.9 },
-  { style: 'Twitchy', blurb: 'Light, small and jumpy: each flap goes a long way.', gravity: 1350, flap: 425, r: 11, penalty: 2.2 },
+  { style: 'Heavy', blurb: 'Drops fast and flaps hard. A big body, but it shakes off a crash quickly.', gravity: 1850, flap: 480, r: 15.5, penalty: 1.2, special: 'feather', specialText: 'Starts every race holding a feather.' },
+  { style: 'Nimble', blurb: 'Ordinary handling in a small body. A crash costs a little more.', gravity: 1500, flap: 430, r: 12, penalty: 2.3, special: 'dive', specialText: 'Hold your finger down to dive.' },
+  { style: 'Glider', blurb: 'Light on the air, with gentle flaps. The easiest to keep level.', gravity: 1250, flap: 385, r: 14, penalty: 2.1, special: 'reach', specialText: 'Snatches feathers and seeds from further away.' },
+  { style: 'Punchy', blurb: 'A little heavy, with a strong flap. Quick to change height.', gravity: 1650, flap: 460, r: 13, penalty: 1.7, special: 'burst', specialText: `${BURST_GATES} clean gates in a row give a burst of speed.` },
+  { style: 'Hummer', blurb: 'Quick to drop, with tiny flaps: tap fast. Hard to fly well, and a crash costs the most.', gravity: 2200, flap: 400, r: 12.5, penalty: 2.8, special: 'skim', specialText: 'Bounces off the riverbank instead of crashing.' },
+  { style: 'Steady', blurb: 'Middle of the road in every way. A good first bird.', gravity: GRAVITY, flap: -FLAP_V, r: BIRD_R, penalty: PENALTY, special: 'streak', specialText: `${STREAK_GATES} clean gates in a row earn a feather.` },
+  { style: 'Floaty', blurb: 'Sinks slowly on wide wings. The biggest body, so mind the edges of the gates.', gravity: 1150, flap: 360, r: 17, penalty: 1.9, special: 'shield', specialText: 'Stays safe for longer after a crash.' },
+  { style: 'Twitchy', blurb: 'Light, small and jumpy: each flap goes a long way.', gravity: 1350, flap: 425, r: 11, penalty: 2.2, special: 'close', specialText: 'Comes back closer to the gate after a crash.' },
 ]
 export const STEADY = 5
+/** How every bird flies when the host has set the room to Same for all. */
+export const PLAIN = FLIGHT_TYPES.length
+const PLAIN_TYPE: FlightType = { ...FLIGHT_TYPES[STEADY], special: 'none', specialText: '' }
 
 export function flightType(kind: number): FlightType {
-  return FLIGHT_TYPES[kind] ?? FLIGHT_TYPES[STEADY]
+  return FLIGHT_TYPES[kind] ?? PLAIN_TYPE
 }
 
 /** How high one flap lifts a bird, in world units. */
@@ -68,17 +88,28 @@ export interface Bird {
   shield: number
   crashes: number
   crashX: number
+  /** Holding a feather: the next crash does not count. */
+  feather: boolean
+  /** Holding a seed: the next crash costs half. */
+  seed: boolean
+  /** Gates cleared since the last crash. */
+  clean: number
+  /** Seconds left of a burst of speed. */
+  boost: number
+  /** The next stretch whose feather or seed this bird has not yet passed. */
+  nextItem: number
 }
 
-export type FlightEvent = 'flap' | 'gate' | 'crash' | 'respawn' | 'finish'
+export type FlightEvent = 'flap' | 'gate' | 'crash' | 'respawn' | 'finish' | 'feather' | 'seed' | 'saved' | 'burst'
 
 /** Birds line up one above the other at the start, by their place in the room, so they do not hide each other. */
 export function startY(place: number): number {
   return 220 + (Math.max(0, place) % 6) * 36
 }
 
-export function newBird(place = 3, kind = STEADY): Bird {
-  return { kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
+export function newBird(place = 3, kind = PLAIN): Bird {
+  const feather = flightType(kind).special === 'feather'
+  return { feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
 }
 
 function hitsGate(b: Bird, course: Course, BIRD_R: number): boolean {
@@ -98,18 +129,21 @@ function hitsGate(b: Bird, course: Course, BIRD_R: number): boolean {
 
 function respawn(b: Bird, course: Course): void {
   const g = course.gate(b.gates)
-  b.x = Math.max(START_X, g ? Math.min(b.crashX, g.x - RESPAWN_BACK) : b.crashX)
+  const type = flightType(b.kind)
+  const back = type.special === 'close' ? CLOSE_BACK : RESPAWN_BACK
+  b.x = Math.max(START_X, g ? Math.min(b.crashX, g.x - back) : b.crashX)
   b.y = g ? Math.max(120, Math.min(g.gapY, GROUND_Y - 120)) : 300
-  b.vy = -flightType(b.kind).flap * 0.7
-  b.shield = SHIELD
+  b.vy = -type.flap * 0.7
+  b.shield = type.special === 'shield' ? LONG_SHIELD : SHIELD
   b.state = 'fly'
 }
 
 /**
  * Advances one bird by one step. In a race a crash costs a short wait and the bird comes back just
- * before the gate it missed; in a solo run (`solo`) a crash ends the run.
+ * before the gate it missed; in a solo run (`solo`) a crash ends the run. `hold` is a finger kept
+ * down, which only the diving bird makes use of.
  */
-export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out: FlightEvent[]): void {
+export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out: FlightEvent[], hold = false): void {
   if (b.state === 'ready') return
   if (b.state === 'done') {
     // Glide on past the garland.
@@ -137,9 +171,10 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
     b.vy = -type.flap
     out.push('flap')
   }
-  b.vy += type.gravity * STEP
+  b.vy += type.gravity * STEP * (hold && !flap && type.special === 'dive' ? DIVE_PULL : 1)
   b.y += b.vy * STEP
-  b.x += SPEED * STEP
+  b.x += SPEED * STEP * (b.boost > 0 ? BURST_SPEED : 1)
+  if (b.boost > 0) b.boost = Math.max(0, b.boost - STEP)
   if (b.shield > 0) b.shield = Math.max(0, b.shield - STEP)
   if (b.y < BIRD_R) {
     b.y = BIRD_R
@@ -147,16 +182,27 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
   }
 
   const grounded = b.y + BIRD_R >= GROUND_Y
-  if (b.shield > 0) {
+  const hit = b.shield <= 0 && ((grounded && type.special !== 'skim') || hitsGate(b, course, BIRD_R))
+  if (hit && b.feather) {
+    // The feather takes the knock: the bird flies on, safe for a moment.
+    b.feather = false
+    b.clean = 0
+    b.shield = 1
+    out.push('saved')
+  }
+  if (b.shield > 0 || (grounded && type.special === 'skim' && !hit)) {
     if (grounded) {
       b.y = GROUND_Y - BIRD_R
       b.vy = -type.flap * 0.6
     }
-  } else if (grounded || hitsGate(b, course, BIRD_R)) {
+  } else if (hit) {
     b.crashes += 1
     b.crashX = b.x
     b.vy = -260
-    b.timer = type.penalty
+    b.clean = 0
+    b.boost = 0
+    b.timer = type.penalty * (b.seed ? 0.5 : 1)
+    b.seed = false
     b.state = solo ? 'dead' : 'crash'
     out.push('crash')
     return
@@ -165,8 +211,29 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
   let g = course.gate(b.gates)
   while (g && b.x - BIRD_R > g.x + GATE_W) {
     b.gates += 1
+    b.clean += 1
     out.push('gate')
+    if (type.special === 'burst' && b.clean % BURST_GATES === 0) {
+      b.boost = BURST_SECONDS
+      out.push('burst')
+    } else if (type.special === 'streak' && b.clean % STREAK_GATES === 0 && !b.feather) {
+      b.feather = true
+      out.push('feather')
+    }
     g = course.gate(b.gates)
+  }
+
+  // Feathers and seeds hanging between the gates. Each bird has its own to take, once.
+  const reach = BIRD_R + ITEM_R * (type.special === 'reach' ? 2.6 : 1)
+  for (let it = course.item(b.nextItem); it; it = course.item(b.nextItem)) {
+    const dx = b.x - it.x
+    const dy = b.y - it.y
+    if (it.kind !== 0 && dx * dx + dy * dy < reach * reach) {
+      if (it.kind === 1) b.feather = true
+      else b.seed = true
+      out.push(it.kind === 1 ? 'feather' : 'seed')
+    } else if (dx < reach) break
+    b.nextItem += 1
   }
   const finish = course.finishX
   if (finish !== null && course.total !== null && b.gates >= course.total && b.x >= finish) {
@@ -178,5 +245,5 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
 /** The fastest a course can possibly be flown, in milliseconds. */
 export function minFinishMs(course: Course): number {
   const finish = course.finishX
-  return finish === null ? 0 : ((finish - START_X) / SPEED) * 1000
+  return finish === null ? 0 : ((finish - START_X) / TOP_SPEED) * 1000
 }

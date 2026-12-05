@@ -2,6 +2,7 @@
  * The one canvas behind every screen. It owns the animation loop and the painted artwork, and each
  * frame asks its current driver (the idle scene, or a flight) what to show.
  */
+import type { Item } from '../game/course.ts'
 import { flightType } from '../game/physics.ts'
 import { GATE_W, GROUND_Y, WORLD_H } from '../game/course.ts'
 import type { Course } from '../game/course.ts'
@@ -46,6 +47,12 @@ export interface Hud {
   strip: StripMark[] | null
   /** Big text in the middle of the screen: the countdown. */
   call: string | null
+  /** Small text under it: the name of the course. */
+  note: string | null
+  /** What this device's bird is holding. */
+  feather: boolean
+  seed: boolean
+  boost: boolean
   /** 0 to 1: how much of the crash wait is left. Null when not waiting. */
   wait: number | null
   waitAt: { x: number; y: number } | null
@@ -56,6 +63,8 @@ export interface Frame {
   /** 0 first light, 1 full morning. */
   day: number
   course: Course | null
+  /** Feathers and seeds to draw. */
+  items: Item[]
   birds: BirdDraw[]
   hud: Hud | null
 }
@@ -187,6 +196,7 @@ export class Stage {
       const finish = f.course.finishX
       if (finish !== null && total !== null && finish - 100 < f.camX + vw && finish + 100 > f.camX) drawFinish(c, finish, time)
     }
+    for (const it of f.items) drawItem(c, it.kind, it.x, it.y + Math.sin(time * 3 + it.x) * 5, 1, time)
     for (const b of f.birds) if (!b.me) this.drawOne(c, b, time)
     for (const b of f.birds) if (b.me) this.drawOne(c, b, time)
     this.drawTags(c, f)
@@ -310,7 +320,21 @@ export class Stage {
       c.lineWidth = 7
     }
     this.outlined(c, count, right, top + 36)
+    // What the bird is holding, under the count.
+    let hx = cssW - 28
+    for (const kind of [hud.feather ? 1 : 0, hud.seed ? 2 : 0]) {
+      if (!kind) continue
+      drawItem(c, kind, hx, top + (hud.best !== null ? 84 : 62), 0.8, time)
+      hx -= 34
+    }
+    if (hud.boost) {
+      c.textAlign = 'right'
+      c.font = `700 15px ${TEXT}`
+      c.lineWidth = 4
+      this.outlined(c, 'Burst!', hx + 12, top + (hud.best !== null ? 90 : 68))
+    }
     if (hud.best !== null) {
+      c.textAlign = 'right'
       c.font = `700 15px ${TEXT}`
       c.lineWidth = 4
       this.outlined(c, `Best ${hud.best}`, cssW - 16, top + 60)
@@ -369,6 +393,11 @@ export class Stage {
       c.font = `${size}px ${DISPLAY}`
       c.lineWidth = size * 0.14
       this.outlined(c, hud.call, cssW / 2, cssH * 0.42)
+      if (hud.note) {
+        c.font = `700 20px ${TEXT}`
+        c.lineWidth = 5
+        this.outlined(c, hud.note, cssW / 2, cssH * 0.42 + 44)
+      }
     }
 
     if (hud.wait !== null && hud.waitAt) {
@@ -387,6 +416,53 @@ export class Stage {
       c.stroke()
     }
   }
+}
+
+/** A feather (1) or a seed (2), in a soft glow so it reads against the forest. */
+function drawItem(c: C, kind: number, x: number, y: number, scale: number, time: number): void {
+  c.save()
+  c.translate(x, y)
+  c.scale(scale, scale)
+  const pulse = 1 + 0.08 * Math.sin(time * 5 + x)
+  c.fillStyle = kind === 1 ? 'rgba(255,255,255,0.3)' : 'rgba(255,212,94,0.32)'
+  c.beginPath()
+  c.arc(0, 0, 19 * pulse, 0, TAU)
+  c.fill()
+  c.strokeStyle = '#0f3b30'
+  c.lineWidth = 2.5
+  c.lineJoin = 'round'
+  if (kind === 1) {
+    // A feather: a leaning leaf shape with a spine.
+    c.rotate(-0.6)
+    c.fillStyle = '#ffffff'
+    c.beginPath()
+    c.moveTo(0, -15)
+    c.quadraticCurveTo(10, -4, 3, 13)
+    c.lineTo(-3, 13)
+    c.quadraticCurveTo(-10, -4, 0, -15)
+    c.fill()
+    c.stroke()
+    c.strokeStyle = '#e03a4e'
+    c.lineWidth = 2
+    c.beginPath()
+    c.moveTo(0, -9)
+    c.lineTo(0, 17)
+    c.stroke()
+  } else {
+    // A seed: a fat drop with a shine.
+    c.fillStyle = '#ffd45e'
+    c.beginPath()
+    c.moveTo(0, -13)
+    c.bezierCurveTo(13, -2, 10, 12, 0, 12)
+    c.bezierCurveTo(-10, 12, -13, -2, 0, -13)
+    c.fill()
+    c.stroke()
+    c.fillStyle = 'rgba(255,255,255,0.8)'
+    c.beginPath()
+    c.arc(-3, 1, 2.6, 0, TAU)
+    c.fill()
+  }
+  c.restore()
 }
 
 /** Birds are drawn nearer to their true size, so a big body looks big. Kept within a range that stays easy to see. */

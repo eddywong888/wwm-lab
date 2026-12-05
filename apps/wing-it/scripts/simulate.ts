@@ -5,7 +5,7 @@
  *   - a race between bots always ends with a complete ranking
  * Usage: node .sim-test/scripts/simulate.js [number of seeds]
  */
-import { Course } from '../src/game/course.ts'
+import { Course, THEMES } from '../src/game/course.ts'
 import { FLIGHT_TYPES, newBird, step, STEP, minFinishMs } from '../src/game/physics.ts'
 import type { Bird, FlightEvent } from '../src/game/physics.ts'
 import { botFlaps, newBrain } from '../src/game/bot.ts'
@@ -38,6 +38,8 @@ const crashes = [0, 0, 0]
 const KINDS = FLIGHT_TYPES.length
 /** Mean seconds per gate for each kind of bird at each bot skill, to see that no bird is simply the best. */
 const pace = FLIGHT_TYPES.map(() => [0, 0, 0])
+/** The same at normal skill on each course theme, with feathers and seeds out. */
+const themePace = THEMES.map(() => FLIGHT_TYPES.map(() => 0))
 for (let i = 0; i < runs; i++) {
   const seed = (i * 2654435761 + 12345) >>> 0
   const total = GATE_CHOICES[i % GATE_CHOICES.length]
@@ -62,6 +64,17 @@ for (let i = 0; i < runs; i++) {
       const r = fly(a, skill, seed + skill * 31 + kind * 7 + 5, false, total * 6 + 60, kind)
       pace[kind][skill] += r.t / total
     }
+    THEMES.forEach((theme, t) => {
+      const themed = new Course(seed, total, t, true)
+      if (t > 0) {
+        const clean = fly(new Course(seed, total, t, false), -1, seed, true, 600, kind)
+        if (clean.b.state !== 'done') fail(`seed ${seed} (${theme.name}, ${total} gates): flawless ${name} stopped at gate ${clean.b.gates}`)
+      }
+      const r = fly(themed, 1, seed + kind * 7 + t * 101 + 9, false, total * 6 + 60, kind)
+      if (r.b.state !== 'done') fail(`seed ${seed} (${theme.name}): ${name} bot never finished`)
+      if (r.t * 1000 < minFinishMs(themed) - 50) fail(`seed ${seed} (${theme.name}): ${name} finished faster than possible`)
+      themePace[t][kind] += r.t / total
+    })
   }
   i_kind = i % KINDS
 
@@ -82,6 +95,15 @@ for (const skill of [0, 1, 2]) {
   const spread = Math.max(...all) / Math.min(...all) - 1
   if (spread > 0.1) fail(`birds are out of balance for bot skill ${skill}: ${(spread * 100).toFixed(1)}% between fastest and slowest`)
 }
+console.log('Seconds per gate by course theme, with pickups (normal bot):')
+console.log('  ' + ''.padEnd(16) + FLIGHT_TYPES.map((f) => f.style.slice(0, 6).padStart(7)).join(''))
+themePace.forEach((row, t) => {
+  const all = row.map((v) => v / runs)
+  const spread = Math.max(...all) / Math.min(...all) - 1
+  console.log('  ' + THEMES[t].name.padEnd(16) + all.map((v) => v.toFixed(2).padStart(7)).join('') + `   spread ${(spread * 100).toFixed(1)}%`)
+  // Themes are meant to suit some birds, but none should be hopeless on any of them.
+  if (spread > 0.15) fail(`${THEMES[t].name}: ${(spread * 100).toFixed(1)}% between the fastest and slowest bird`)
+})
 const per30 = crashes.map((c) => ((c / runs) * 30).toFixed(1))
 console.log(`${runs} courses. Bot crashes per 30 gates: easy ${per30[0]}, normal ${per30[1]}, sharp ${per30[2]}.`)
 if (failures > 0) {

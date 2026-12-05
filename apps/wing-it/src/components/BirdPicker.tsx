@@ -58,6 +58,9 @@ export default function BirdPicker({ value, taken, onChange, same }: Props) {
         </strong>{' '}
         {type.blurb}
       </p>
+      <p>
+        <strong>Special:</strong> {type.specialText}
+      </p>
       <dl>
         {TRAITS.map((t) => {
           const s = share(t.pick, value)

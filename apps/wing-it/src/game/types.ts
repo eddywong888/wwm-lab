@@ -3,6 +3,8 @@ import type { BotLevel } from './bot.ts'
 export const MAX_PLAYERS = 6
 export const MIN_PLAYERS = 2
 export const GATE_CHOICES = [20, 30, 50] as const
+/** A single race, or the best of three or five. */
+export const SERIES_CHOICES = [1, 3, 5] as const
 export const BIRD_COUNT = 8
 /** Milliseconds from the host pressing start to the birds taking off. */
 export const COUNTDOWN_MS = 3600
@@ -28,8 +30,20 @@ export interface RaceSetup {
   gates: number
   /** Every bird flies the same way in this race, whatever its kind. */
   same: boolean
+  /** Which course theme this race uses (an index into THEMES). */
+  theme: number
+  /** Whether feathers and seeds hang between the gates. */
+  items: boolean
   /** Player ids flying in this race, in a fixed order. Positions on the wire refer to this order. */
   roster: string[]
+}
+
+/** A best-of series: the first to win more than half the races takes it. */
+export interface Match {
+  of: number
+  /** Races won so far, by player id. */
+  wins: Record<string, number>
+  over: boolean
 }
 
 export interface Standing {
@@ -51,6 +65,13 @@ export interface RoomView {
   gates: number
   /** The host's choice for the next race: all birds fly alike instead of each its own way. */
   same: boolean
+  /** 1 for single races, or 3 or 5 for a best-of series. */
+  series: number
+  /** The host's course choice: an index into THEMES, or SURPRISE. */
+  theme: number
+  items: boolean
+  /** The series being played, or null between single races. */
+  match: Match | null
   race: RaceSetup | null
   results: Standing[] | null
 }

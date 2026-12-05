@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BOT_SKILL_NAMES } from '../game/bot.ts'
-import { GATE_CHOICES, MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
+import { GATE_CHOICES, MAX_PLAYERS, MIN_PLAYERS, SERIES_CHOICES } from '../game/types.ts'
+import { SURPRISE, THEMES } from '../game/course.ts'
 import type { RoomView } from '../game/types.ts'
 import { BIRDS } from '../render/birds.ts'
 import { sfx } from '../sound.ts'
@@ -15,6 +16,9 @@ export interface HostControls {
   removePlayer: (id: string) => void
   setGates: (gates: number) => void
   setSame: (same: boolean) => void
+  setSeries: (series: number) => void
+  setTheme: (theme: number) => void
+  setItems: (items: boolean) => void
   start: () => void
   backToLobby: () => void
 }
@@ -24,6 +28,23 @@ interface Props {
   host: HostControls | null
   onBird: (bird: number) => void
   onLeave: () => void
+}
+
+/** One setting: a label and a row of choices, one of them pressed. */
+function Choice({ label, value, options, onPick, note }: { label: string; value: number; options: [number, string][]; onPick: (v: number) => void; note?: string }) {
+  return (
+    <div className="opt" role="group" aria-label={label}>
+      <span className="opt__label">{label}</span>
+      <div className="opt__row">
+        {options.map(([v, text]) => (
+          <button key={v} type="button" className="chip" aria-pressed={value === v} onClick={() => onPick(v)}>
+            {text}
+          </button>
+        ))}
+      </div>
+      {note && <p className="hint">{note}</p>}
+    </div>
+  )
 }
 
 export default function Lobby({ view, host, onBird, onLeave }: Props) {
@@ -125,35 +146,38 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
       <h2 className="h">Your bird</h2>
       <BirdPicker value={me?.bird ?? 0} taken={taken} onChange={onBird} same={view.same} />
 
-      <h2 className="h" id="len-h">
-        Race length {!host && <span className="h__note">set by the host</span>}
+      <h2 className="h">
+        Race settings {!host && <span className="h__note">set by the host</span>}
       </h2>
       {host ? (
-        <div className="seg" role="group" aria-labelledby="len-h">
-          {GATE_CHOICES.map((n) => (
-            <button key={n} type="button" aria-pressed={view.gates === n} onClick={() => host.setGates(n)}>
-              {n} gates
-            </button>
-          ))}
+        <div className="opts">
+          <Choice label="Length" value={view.gates} options={GATE_CHOICES.map((n) => [n, `${n} gates`])} onPick={host.setGates} />
+          <Choice label="Series" value={view.series} options={SERIES_CHOICES.map((n) => [n, n === 1 ? 'Single race' : `Best of ${n}`])} onPick={host.setSeries} />
+          <Choice
+            label="Course"
+            value={view.theme}
+            options={[...THEMES.map((t, i): [number, string] => [i, t.name]), [SURPRISE, 'Surprise']]}
+            onPick={host.setTheme}
+            note={view.theme === SURPRISE ? 'A different course each race.' : THEMES[view.theme]?.blurb}
+          />
+          <Choice label="Birds fly" value={view.same ? 1 : 0} options={[[0, 'Each its own way'], [1, 'Same for all']]} onPick={(v) => host.setSame(v === 1)} />
+          <Choice
+            label="Feathers and seeds"
+            value={view.items ? 1 : 0}
+            options={[[1, 'On'], [0, 'Off']]}
+            onPick={(v) => host.setItems(v === 1)}
+            note={view.items ? 'A feather saves you from one crash. A seed halves the next one.' : undefined}
+          />
         </div>
       ) : (
-        <p className="hint">{view.gates} gates.</p>
-      )}
-
-      <h2 className="h" id="fly-h">
-        How the birds fly {!host && <span className="h__note">set by the host</span>}
-      </h2>
-      {host ? (
-        <div className="seg" role="group" aria-labelledby="fly-h">
-          <button type="button" aria-pressed={!view.same} onClick={() => host.setSame(false)}>
-            Each its own way
-          </button>
-          <button type="button" aria-pressed={view.same} onClick={() => host.setSame(true)}>
-            Same for all
-          </button>
-        </div>
-      ) : (
-        <p className="hint">{view.same ? 'Same for all: every bird flies the same way.' : 'Each bird flies its own way.'}</p>
+        <ul className="hint opts-list">
+          <li>
+            {view.gates} gates, {view.series === 1 ? 'single race' : `best of ${view.series}`}.
+          </li>
+          <li>Course: {view.theme === SURPRISE ? 'a surprise each race' : THEMES[view.theme]?.name ?? THEMES[0].name}.</li>
+          <li>{view.same ? 'Every bird flies the same way.' : 'Each bird flies its own way.'}</li>
+          <li>Feathers and seeds are {view.items ? 'on' : 'off'}.</li>
+        </ul>
       )}
 
       {host ? (

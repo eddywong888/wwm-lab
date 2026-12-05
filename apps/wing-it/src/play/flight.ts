@@ -3,7 +3,8 @@
  * birds in the room as the host last reported them. It tells the stage what to draw each frame.
  */
 import { Course, GROUND_Y, START_X } from '../game/course.ts'
-import { flightType, newBird, SPEED, STEADY, startY, step, STEP } from '../game/physics.ts'
+import type { Item } from '../game/course.ts'
+import { flightType, newBird, PLAIN, SPEED, startY, step, STEP } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
 import type { BirdRow, RoomLink } from '../game/types.ts'
 import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../net/protocol.ts'
@@ -34,6 +35,10 @@ export interface FlightOpts {
   raceId: number
   /** Every bird flies the same way, whatever its kind. */
   same: boolean
+  /** Course theme (an index into THEMES). */
+  theme: number
+  /** Whether feathers and seeds hang between the gates. */
+  items: boolean
   /** Identifies this race across a page reload, or null to keep nothing. */
   saveKey: string | null
   roster: RosterEntry[]
@@ -62,7 +67,12 @@ interface SavedRun {
   gates: number
   crashes: number
   finishMs: number
+  feather?: boolean
+  seed?: boolean
 }
+
+/** A finger held down this long is a hold, not a tap. */
+const HOLD_MS = 170
 
 const stateCode = (b: Bird): number => (b.state === 'ready' ? 0 : b.state === 'crash' || b.state === 'dead' ? 2 : b.state === 'done' ? 3 : 1)
 
@@ -73,6 +83,8 @@ export class Flight implements Driver {
   private readonly remote: Sample[][]
   private readonly events: FlightEvent[] = []
   private flapQueued = false
+  /** When the finger went down, or 0 when it is up. */
+  private heldSince = 0
   private acc = 0
   private camX: number | null = null
   private lastSend = 0
@@ -85,9 +97,9 @@ export class Flight implements Driver {
 
   constructor(opts: FlightOpts) {
     this.o = opts
-    this.course = new Course(opts.seed, opts.gates)
+    this.course = new Course(opts.seed, opts.gates, opts.theme, opts.items)
     this.remote = opts.roster.map(() => [])
-    this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3, opts.same ? STEADY : opts.roster[opts.meIndex].kind) : null
+    this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3, opts.same ? PLAIN : opts.roster[opts.meIndex].kind) : null
     if (this.bird && opts.saveKey) this.restore(this.bird, opts.saveKey)
     opts.link?.setBirdListener((raceId, rows) => this.onBirds(raceId, rows))
   }
@@ -101,6 +113,11 @@ export class Flight implements Driver {
       sfx('go')
     }
     if (b.state === 'fly') this.flapQueued = true
+  }
+
+  /** A finger or key going down (true) or coming up. */
+  hold(down: boolean): void {
+    this.heldSince = down ? performance.now() : 0
   }
 
   destroy(): void {
@@ -125,6 +142,10 @@ export class Flight implements Driver {
       b.x = v.x
       b.gates = Math.max(0, Math.min(Math.floor(v.gates), this.o.gates ?? 0))
       b.crashes = Math.max(0, Math.floor(v.crashes) || 0)
+      b.feather = v.feather === true
+      b.seed = v.seed === true
+      // What it had already flown past stays behind it.
+      for (let it = this.course.item(b.nextItem); it && it.x < b.x; it = this.course.item(b.nextItem)) b.nextItem += 1
       if (v.finishMs > 0) {
         b.state = 'done'
         this.finishMs = v.finishMs
@@ -141,7 +162,7 @@ export class Flight implements Driver {
 
   private save(b: Bird): void {
     if (!this.o.saveKey) return
-    const v: SavedRun = { key: this.o.saveKey, x: b.x, gates: b.gates, crashes: b.crashes, finishMs: this.finishMs }
+    const v: SavedRun = { key: this.o.saveKey, x: b.x, gates: b.gates, crashes: b.crashes, finishMs: this.finishMs, feather: b.feather, seed: b.seed }
     safeStorageSet(RUN_KEY, JSON.stringify(v), 'session')
   }
 
@@ -184,11 +205,12 @@ export class Flight implements Driver {
       b.vy = -flightType(b.kind).flap * 0.75
       sfx('go')
     }
+    const holding = this.heldSince > 0 && performance.now() - this.heldSince > HOLD_MS
     this.acc += dt
     while (this.acc >= STEP) {
       this.acc -= STEP
       this.events.length = 0
-      step(b, this.course, this.flapQueued && b.state === 'fly', o.mode === 'solo', this.events)
+      step(b, this.course, this.flapQueued && b.state === 'fly', o.mode === 'solo', this.events, holding)
       this.flapQueued = false
       for (const e of this.events) {
         if (e === 'flap') sfx('flap')
@@ -200,6 +222,14 @@ export class Flight implements Driver {
           o.fx.feathers(b.x, b.y, BIRDS[o.roster[o.meIndex].kind % BIRDS.length].feathers)
           if (o.mode === 'solo') this.endAt = now + 1000
         } else if (e === 'respawn') sfx('back')
+        else if (e === 'feather' || e === 'seed') {
+          sfx('gate')
+          o.fx.sparkle(b.x, b.y)
+          o.fx.sparkle(b.x + 10, b.y - 8)
+        } else if (e === 'saved') {
+          sfx('back')
+          o.fx.feathers(b.x, b.y, ['#ffffff', '#ffd45e'])
+        } else if (e === 'burst') sfx('go')
         else if (e === 'finish') {
           this.finishMs = Math.max(1, now - o.startAt)
           sfx('finish')
@@ -209,6 +239,7 @@ export class Flight implements Driver {
         }
       }
     }
+    if (b.boost > 0 && b.state === 'fly' && Math.random() < 0.5) o.fx.sparkle(b.x - 26, b.y)
     if (this.endAt && now >= this.endAt && !this.ended) {
       this.ended = true
       o.onSoloEnd?.(b.gates)
@@ -258,13 +289,25 @@ export class Flight implements Driver {
     const target = focus - Math.min(view.w * 0.3, 280)
     this.camX = this.camX === null ? target : this.camX + (target - this.camX) * (1 - Math.exp(-dt * 12))
 
+    // Feathers and seeds near the screen that this bird (or, when watching, nobody) has taken yet.
+    const items: Item[] = []
+    if (this.course.items) {
+      for (let i = b ? b.nextItem : Math.max(0, leadGates - 2), n = 0; n < 8; i++, n++) {
+        const it = this.course.item(i)
+        if (!it || it.x > this.camX + view.w + 40) break
+        if (it.kind !== 0 && it.x > this.camX - 40) items.push(it)
+      }
+    }
+
     let call: string | null = null
+    let note: string | null = null
     if (o.mode === 'race') {
       const left = o.startAt - now
       if (left > 0) {
         const n = Math.ceil(left / 1000)
         if (n <= 3) {
           call = String(n)
+          note = this.course.theme.name
           if (n < this.lastCount) sfx('tick')
         }
         this.lastCount = n
@@ -278,12 +321,17 @@ export class Flight implements Driver {
       day,
       course: this.course,
       birds,
+      items,
       hud: {
         gates,
         total: o.gates,
         best: o.mode === 'solo' ? o.best : null,
         strip,
         call,
+        note,
+        feather: b !== null && b.feather,
+        seed: b !== null && b.seed,
+        boost: b !== null && b.boost > 0,
         wait: b && b.state === 'crash' ? Math.max(0, b.timer / flightType(b.kind).penalty) : null,
         waitAt: b ? { x: b.crashX, y: b.y } : null,
       },

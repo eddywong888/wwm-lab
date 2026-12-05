@@ -37,6 +37,9 @@ function HostSession({ room, stage, onLeave }: { room: HostRoom; stage: Stage; o
           removePlayer: (id) => room.removePlayer(id),
           setGates: (n) => room.setGates(n),
           setSame: (v) => room.setSame(v),
+          setSeries: (n) => room.setSeries(n),
+          setTheme: (n) => room.setTheme(n),
+          setItems: (v) => room.setItems(v),
           start: () => room.start(),
           backToLobby: () => room.backToLobby(),
         }}

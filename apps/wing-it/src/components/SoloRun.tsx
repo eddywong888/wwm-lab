@@ -34,6 +34,8 @@ export default function SoloRun({ stage, bird, onExit }: Props) {
       meIndex: 0,
       link: null,
       same: false,
+      theme: 0,
+      items: true,
       fx: stage.fx,
       best: before > 0 ? before : null,
       onSoloEnd: (gates) => {

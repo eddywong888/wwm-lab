@@ -46,6 +46,8 @@ export default function RaceScreen({ view, startAt, link, stage, reactions, onRe
       startAt,
       raceId: setup.race.id,
       same: setup.race.same,
+      theme: setup.race.theme,
+      items: setup.race.items,
       saveKey: `${setup.code}:${setup.race.id}`,
       roster: setup.roster,
       meIndex: setup.meIndex,
