@@ -1,6 +1,6 @@
 import { gapAt } from './course.ts'
 import type { Course } from './course.ts'
-import { flightType, lift, SPEED } from './physics.ts'
+import { flightType, lift, SPEED, WIND_SPEED } from './physics.ts'
 import type { Bird } from './physics.ts'
 
 /** 0 easy, 1 normal, 2 sharp. -1 is a flawless flyer, used only to check that a course can be flown. */
@@ -49,7 +49,7 @@ export function botFlaps(b: Bird, course: Course, brain: BotBrain): boolean {
   const g = course.gate(b.gates)
   // The bird bobs between its aim and one flap's lift above it, so aim a little under the middle of the gap.
   // For a sliding gap, where it will be by the time the bird gets there.
-  const mid = g ? gapAt(g, b.clock + Math.max(0, g.x + g.w / 2 - b.x) / SPEED) : 0
+  const mid = g ? gapAt(g, b.clock + Math.max(0, g.x + g.w / 2 - b.x) / (SPEED * (b.wind ? WIND_SPEED : 1))) : 0
   const aim = (g ? mid + lift(flightType(b.kind)) * 0.42 : 320) + brain.offset
   const wants = b.y + b.vy * 0.04 > aim && b.vy > -120
   if (brain.skill < 0) return wants

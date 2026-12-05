@@ -34,6 +34,8 @@ export interface RaceSetup {
   theme: number
   /** Whether feathers and seeds hang between the gates. */
   items: boolean
+  /** Whether the bird in last place gets a tailwind. */
+  wind: boolean
   /** Player ids flying in this race, in a fixed order. Positions on the wire refer to this order. */
   roster: string[]
 }
@@ -58,6 +60,8 @@ export interface Standing {
   /** Who this was and what they flew, as it was in that race. */
   name?: string
   bird?: number
+  /** The worst place it held during the race. */
+  worst?: number
 }
 
 export interface RoomView {
@@ -75,6 +79,8 @@ export interface RoomView {
   /** The host's course choice: an index into THEMES, or SURPRISE. */
   theme: number
   items: boolean
+  /** Catch-up wind for the bird in last place. */
+  wind: boolean
   /** The series being played, or null between single races. */
   match: Match | null
   race: RaceSetup | null
@@ -94,7 +100,7 @@ export interface PosReport {
   finishMs: number
 }
 
-/** One bird in the host's relay: [roster index, x, y, vy, gates, state, shielded]. */
+/** One bird in the host's relay: [roster index, x, y, vy, gates, state, flags]. Flags: 1 shielded, 2 has the catch-up wind. */
 export type BirdRow = number[]
 
 export type BirdListener = (raceId: number, rows: BirdRow[]) => void

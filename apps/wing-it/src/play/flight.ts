@@ -19,6 +19,14 @@ const SEND_MS = 80
 const SAVE_MS = 1000
 /** Other birds are shown this far in the past, so there are always two reports to draw between. */
 const LAG_MS = 130
+/** The host's word that the wind is behind this bird lasts this long without being repeated. */
+const WIND_HOLD_MS = 600
+/** A change of place has to last this long before it is shown, so two birds side by side do not flicker. */
+const PLACE_SETTLE_MS = 350
+const PLACE_FLASH_MS = 1700
+/** Two birds closer than this are level. */
+const LEVEL = 14
+const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th']
 
 export interface RosterEntry {
   id: string
@@ -60,6 +68,7 @@ interface Sample {
   gates: number
   state: number
   shield: boolean
+  wind: boolean
 }
 
 interface SavedRun {
@@ -90,6 +99,14 @@ export class Flight implements Driver {
   /** Stretches whose feather or seed this bird has taken, so the rest stay on show until they scroll away. */
   private readonly taken = new Set<number>()
   private acc = 0
+  /** Until when the catch-up wind is behind this bird, on the page's clock. */
+  private windUntil = 0
+  /** This bird's place in the race as shown, and the one it seems to hold now. */
+  private place = 0
+  private seeming = 0
+  private seemingSince = 0
+  private flash: string | null = null
+  private flashUntil = 0
   private camX: number | null = null
   private lastSend = 0
   private lastSave = 0
@@ -179,9 +196,13 @@ export class Flight implements Driver {
     if (this.destroyed || raceId !== this.o.raceId) return
     const t = performance.now()
     for (const row of rows) {
+      if (row[0] === this.o.meIndex) {
+        this.windUntil = row[6] & 2 ? t + WIND_HOLD_MS : 0
+        continue
+      }
       const list = this.remote[row[0]]
-      if (!list || row[0] === this.o.meIndex) continue
-      list.push({ t, x: row[1], y: row[2], vy: row[3], gates: row[4], state: row[5], shield: row[6] === 1 })
+      if (!list) continue
+      list.push({ t, x: row[1], y: row[2], vy: row[3], gates: row[4], state: row[5], shield: (row[6] & 1) === 1, wind: (row[6] & 2) === 2 })
       if (list.length > 4) list.shift()
     }
   }
@@ -217,6 +238,7 @@ export class Flight implements Driver {
     // After a hitch or a moment in the background the room's clock has moved on, and a sliding gap
     // with it. A short shield stops it landing on a bird that could not have dodged.
     if (o.mode === 'race' && b.state === 'fly' && b.clock > 0 && (now - o.startAt) / 1000 - b.clock > 0.4) b.shield = Math.max(b.shield, 0.8)
+    b.wind = performance.now() < this.windUntil
     const holding = this.heldSince > 0 && performance.now() - this.heldSince > HOLD_MS
     this.acc += dt
     while (this.acc >= STEP) {
@@ -257,6 +279,7 @@ export class Flight implements Driver {
       }
     }
     if (b.boost > 0 && b.state === 'fly' && Math.random() < 0.5) o.fx.sparkle(b.x - 26, b.y)
+    if (o.mode === 'race') this.findPlace(b, now)
     if (this.endAt && now >= this.endAt && !this.ended) {
       this.ended = true
       o.onSoloEnd?.(b.gates)
@@ -269,6 +292,36 @@ export class Flight implements Driver {
       this.lastSave = now
       this.save(b)
     }
+  }
+
+  /** Counts the birds ahead of this one, and notes when it gains or loses a place. */
+  private findPlace(b: Bird, now: number): void {
+    // Before the birds have spread out there is no place to speak of. Once home, the host's results
+    // say who beat whom: a close finish cannot be judged from here.
+    if (b.state === 'done') {
+      this.place = 0
+      return
+    }
+    if (b.state === 'ready' || now - this.o.startAt < 1500) return
+    const at = performance.now()
+    let ahead = 0
+    this.remote.forEach((list, i) => {
+      if (i === this.o.meIndex) return
+      const s = this.remoteAt(list, at)
+      // Birds flying level are a few units apart from timing alone, so being ahead takes a clear margin.
+      if (s && (s.state === 3 || s.x > b.x + LEVEL)) ahead += 1
+    })
+    const seen = ahead + 1
+    if (seen !== this.seeming) {
+      this.seeming = seen
+      this.seemingSince = now
+    }
+    if (seen === this.place || (this.place && now - this.seemingSince < PLACE_SETTLE_MS)) return
+    if (this.place && b.state === 'fly') {
+      this.flash = `${seen < this.place ? 'Up' : 'Down'} to ${ORDINALS[seen - 1] ?? seen}`
+      this.flashUntil = now + PLACE_FLASH_MS
+    }
+    this.place = seen
   }
 
   frame(dt: number, view: View): Frame {
@@ -293,11 +346,11 @@ export class Flight implements Driver {
       }
       leadX = Math.max(leadX, s.x)
       leadGates = Math.max(leadGates, s.gates)
-      birds.push({ kind: r.kind, x: s.x, y: s.y, vy: s.vy, state: s.state, shield: s.shield, name: r.name, plain: o.same })
+      birds.push({ kind: r.kind, x: s.x, y: s.y, vy: s.vy, state: s.state, shield: s.shield, wind: s.wind && s.state === 1, name: r.name, plain: o.same })
       strip?.push({ kind: r.kind, p: finishX ? s.x / finishX : 0, me: false })
     })
     if (b) {
-      birds.push({ kind: o.roster[o.meIndex].kind, x: b.x, y: b.y, vy: b.vy, state: stateCode(b), shield: b.shield > 0, me: true, plain: o.same })
+      birds.push({ kind: o.roster[o.meIndex].kind, x: b.x, y: b.y, vy: b.vy, state: stateCode(b), shield: b.shield > 0, wind: b.wind && b.state === 'fly', me: true, plain: o.same })
       strip?.push({ kind: o.roster[o.meIndex].kind, p: finishX ? b.x / finishX : 0, me: true })
     }
 
@@ -351,6 +404,9 @@ export class Flight implements Driver {
         feather: b !== null && b.feather,
         seed: b !== null && b.seed,
         boost: b !== null && b.boost > 0,
+        wind: b !== null && b.wind && b.state === 'fly',
+        place: b && this.place ? `${ORDINALS[this.place - 1] ?? this.place} of ${o.roster.length}` : null,
+        flash: now < this.flashUntil ? this.flash : null,
         wait: b && b.state === 'crash' ? Math.max(0, b.timer / flightType(b.kind).penalty) : null,
         waitAt: b ? { x: b.crashX, y: b.y } : null,
       },

@@ -23,6 +23,7 @@ export default function HowTo({ open, onClose }: Props) {
         <li>Each bird handles differently and has one special of its own, shown when you pick it: one dives while you hold your finger down, one bounces off the riverbank, one earns short bursts of speed. Otherwise every bird flies forward at the same speed.</li>
         <li>Fly into a white feather and your next crash does not count. A golden seed halves the wait after your next crash.</li>
         <li>Everyone flies the same course at the same time. The first bird through the garland wins.</li>
+        <li>Fall well behind in last place and a light tailwind helps you catch up, unless the host has turned it off.</li>
         <li>Flying solo, one crash ends the run, unless you are holding a feather. Count the gates and beat your best.</li>
       </ul>
       <button type="button" className="btn btn--primary" onClick={onClose}>

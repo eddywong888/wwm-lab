@@ -40,6 +40,7 @@ function HostSession({ room, stage, onLeave }: { room: HostRoom; stage: Stage; o
           setSeries: (n) => room.setSeries(n),
           setTheme: (n) => room.setTheme(n),
           setItems: (v) => room.setItems(v),
+          setWind: (v) => room.setWind(v),
           start: () => room.start(),
           backToLobby: () => room.backToLobby(),
         }}

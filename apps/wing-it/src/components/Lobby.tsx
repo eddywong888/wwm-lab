@@ -19,6 +19,7 @@ export interface HostControls {
   setSeries: (series: number) => void
   setTheme: (theme: number) => void
   setItems: (items: boolean) => void
+  setWind: (wind: boolean) => void
   start: () => void
   backToLobby: () => void
 }
@@ -174,6 +175,13 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
             onPick={(v) => host.setItems(v === 1)}
             note={view.items ? 'A feather saves you from one crash. A seed halves the next one.' : undefined}
           />
+          <Choice
+            label="Catch-up wind"
+            value={view.wind ? 1 : 0}
+            options={[[1, 'On'], [0, 'Off']]}
+            onPick={(v) => host.setWind(v === 1)}
+            note={view.wind ? 'The bird in last place gets a light tailwind until it is back in touch.' : undefined}
+          />
         </div>
       ) : (
         <ul className="hint opts-list">
@@ -183,6 +191,7 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
           <li>Course: {view.theme === SURPRISE ? 'a surprise each race' : THEMES[view.theme]?.name ?? THEMES[0].name}.</li>
           <li>{view.same ? 'Every bird flies the same way.' : 'Each bird flies its own way.'}</li>
           <li>Feathers and seeds are {view.items ? 'on' : 'off'}.</li>
+          <li>Catch-up wind is {view.wind ? 'on' : 'off'}.</li>
         </ul>
       )}
 

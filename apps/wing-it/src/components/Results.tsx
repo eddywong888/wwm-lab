@@ -10,6 +10,8 @@ import BirdPicker from './BirdPicker.tsx'
 import type { HostControls } from './Lobby.tsx'
 import { ReactionBar, ReactionFeedList } from './ReactionBar.tsx'
 
+const ordinal = (n: number): string => ['1st', '2nd', '3rd', '4th', '5th', '6th'][n - 1] ?? String(n)
+
 interface Props {
   view: RoomView
   host: HostControls | null
@@ -33,6 +35,24 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
   const table = match ? scorers.map((id) => ({ id, name: nameOf(id, match.names[id]), won: match.wins[id] ?? 0 })).sort((a, b) => b.won - a.won) : []
   const me = view.players.find((p) => p.id === view.youId)
   const taken = new Map(view.players.filter((p) => p.id !== view.youId).map((p) => [p.bird, p.name]))
+  // A close finish, and a line each for what stood out in the race.
+  const second = results[1]
+  const gap = first && second?.timeMs != null && first.timeMs != null ? second.timeMs - first.timeMs : null
+  const who = (s: { id: string; name?: string }) => (s.id === view.youId ? 'You' : nameOf(s.id, s.name))
+  const awards: string[] = []
+  if (results.length >= 2) {
+    const home = results.filter((s) => s.timeMs !== null)
+    const least = Math.min(...home.map((s) => s.crashes))
+    const most = Math.max(...results.map((s) => s.crashes))
+    const cleanest = home.filter((s) => s.crashes === least)
+    const clumsiest = results.filter((s) => s.crashes === most)
+    if (cleanest.length === 1 && least < most) awards.push(`Cleanest flight: ${who(cleanest[0])}, ${least === 0 ? 'no crashes' : least === 1 ? '1 crash' : `${least} crashes`}.`)
+    if (clumsiest.length === 1 && most > 0) awards.push(`Most crashes: ${who(clumsiest[0])}, ${most}.`)
+    const climbs = results.map((s) => ({ s, up: s.timeMs !== null && s.worst ? s.worst - s.place : 0 })).sort((a, b) => b.up - a.up)
+    if (climbs[0].up >= 2 && climbs[0].up > (climbs[1]?.up ?? 0)) {
+      awards.push(`Biggest comeback: ${who(climbs[0].s)}, from ${ordinal(climbs[0].s.worst as number)} to ${ordinal(climbs[0].s.place)}.`)
+    }
+  }
   const [iWon] = useState(() => (match?.over ? champion?.id === view.youId : winner?.id === view.youId))
   useEffect(() => {
     sfx(iWon ? 'win' : 'finish')
@@ -59,6 +79,11 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
         </p>
       )}
       <p className="hint">Course: {THEMES[view.race?.theme ?? 0]?.name ?? THEMES[0].name}.</p>
+      {first && second && gap !== null && gap < 500 && (
+        <p className="series" role="status">
+          <strong>Photo finish:</strong> {who(first)} beat {who(second).replace(/^You$/, 'you')} by {(Math.max(10, gap) / 1000).toFixed(2)} s.
+        </p>
+      )}
       <ol className="places">
         {results.map((s) => {
           const p = view.players.find((x) => x.id === s.id)
@@ -78,6 +103,13 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
           )
         })}
       </ol>
+      {awards.length > 0 && (
+        <ul className="hint awards">
+          {awards.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+        </ul>
+      )}
 
       <ReactionBar onReact={onReact} />
       <ReactionFeedList reactions={reactions} players={view.players} />

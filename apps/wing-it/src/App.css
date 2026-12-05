@@ -312,7 +312,8 @@
   background: var(--canopy);
   color: var(--mist);
 }
-.opts-list {
+.opts-list,
+.awards {
   padding-left: 1.1em;
   list-style: disc;
 }

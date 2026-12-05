@@ -22,9 +22,9 @@ const fail = (msg: string) => {
   if (failures <= 10) console.error('FAIL ' + msg)
 }
 
-function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSeconds: number, kind = i_kind) {
+function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSeconds: number, kind = i_kind, wind = false) {
   // A flawless flyer proves the course can be flown, so it gets no feather to lean on.
-  const b: Bird = { ...newBird(3, kind), state: 'fly' }
+  const b: Bird = { ...newBird(3, kind), state: 'fly', wind }
   if (skill < 0) b.feather = false
   const brain = newBrain(skill, seeded(seed))
   const ev: FlightEvent[] = []
@@ -39,6 +39,9 @@ function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSe
 }
 
 const crashes = [0, 0, 0]
+/** Seconds per gate and crashes per gate for a normal bot, without and with the catch-up wind. */
+const windTime = [0, 0]
+const windCrashes = [0, 0]
 const KINDS = FLIGHT_TYPES.length
 /** Mean seconds per gate for each kind of bird at each bot skill, to see that no bird is simply the best. */
 const pace = FLIGHT_TYPES.map(() => [0, 0, 0])
@@ -81,6 +84,14 @@ for (let i = 0; i < runs; i++) {
       themePace[t][kind] += r.t / total
     })
   }
+  // The catch-up wind must help: a bird that has it all the way still gets round, and sooner.
+  const calm = fly(a, 1, seed + 77, false, total * 6 + 60, i_kind)
+  const blown = fly(a, 1, seed + 77, false, total * 6 + 60, i_kind, true)
+  if (blown.b.state !== 'done') fail(`seed ${seed}: a bot with the wind behind it never finished`)
+  windTime[0] += calm.t / total
+  windTime[1] += blown.t / total
+  windCrashes[0] += calm.b.crashes / total
+  windCrashes[1] += blown.b.crashes / total
   i_kind = i % KINDS
 
   const entries = ([0, 1, 2] as const).map((skill) => {
@@ -109,6 +120,8 @@ themePace.forEach((row, t) => {
   // Themes are meant to suit some birds, but none should be hopeless on any of them.
   if (spread > 0.15) fail(`${THEMES[t].name}: ${(spread * 100).toFixed(1)}% between the fastest and slowest bird`)
 })
+console.log(`Catch-up wind (normal bot): ${(windTime[0] / runs).toFixed(3)} s a gate without, ${(windTime[1] / runs).toFixed(3)} with; crashes per 30 gates ${((windCrashes[0] / runs) * 30).toFixed(1)} without, ${((windCrashes[1] / runs) * 30).toFixed(1)} with.`)
+if (windTime[1] >= windTime[0]) fail('the catch-up wind does not make a bot faster')
 const per30 = crashes.map((c) => ((c / runs) * 30).toFixed(1))
 console.log(`${runs} courses. Bot crashes per 30 gates: easy ${per30[0]}, normal ${per30[1]}, sharp ${per30[2]}.`)
 if (failures > 0) {

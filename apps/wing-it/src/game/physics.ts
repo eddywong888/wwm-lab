@@ -46,6 +46,8 @@ export const STREAK_GATES = 8
 const LONG_SHIELD = 2.4
 const CLOSE_BACK = 90
 const DIVE_PULL = 1.7
+/** How much faster a bird flies with the catch-up wind behind it. */
+export const WIND_SPEED = 1.1
 
 /** In the same order as the birds are drawn (render/birds.ts). */
 export const FLIGHT_TYPES: FlightType[] = [
@@ -102,6 +104,8 @@ export interface Bird {
   clock: number
   /** The stretch whose feather or seed it took last, or -1. */
   took: number
+  /** The catch-up wind is behind it. Set by whoever steps the bird, on the host's word. */
+  wind: boolean
 }
 
 export type FlightEvent = 'flap' | 'gate' | 'crash' | 'respawn' | 'finish' | 'feather' | 'seed' | 'saved' | 'burst'
@@ -113,7 +117,7 @@ export function startY(place: number): number {
 
 export function newBird(place = 3, kind = PLAIN): Bird {
   const feather = flightType(kind).special === 'feather'
-  return { clock: 0, took: -1, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
+  return { clock: 0, took: -1, wind: false, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
 }
 
 function hitsGate(b: Bird, course: Course, BIRD_R: number): boolean {
@@ -184,7 +188,7 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
   }
   b.vy += type.gravity * STEP * (hold && !flap && type.special === 'dive' ? DIVE_PULL : 1)
   b.y += b.vy * STEP
-  b.x += SPEED * STEP * (b.boost > 0 ? BURST_SPEED : 1)
+  b.x += SPEED * STEP * (b.boost > 0 ? BURST_SPEED : 1) * (b.wind ? WIND_SPEED : 1)
   if (b.boost > 0) b.boost = Math.max(0, b.boost - STEP)
   if (b.shield > 0) b.shield = Math.max(0, b.shield - STEP)
   if (b.y < BIRD_R) {

@@ -51,6 +51,8 @@ Every bird flies forward at the same speed. They differ in weight (gravity), fla
 
 - **Series**: the host can set single races or a best of 3 or 5. The host keeps the score (`match` in the room state); between races anyone can change bird from the results screen.
 - **Course themes** (`THEMES` in `src/game/course.ts`): Classic, Tight squeeze, Roller coaster and Long glide change gap size, gate spacing and how far gaps move up and down. "Surprise" picks a different one each race.
+- **Catch-up wind** (`HostRoom.placeBirds`): the host puts a tailwind (10% more speed) behind the last bird still in the race once it is 400 units behind the next one, and takes it away at 150. The flag travels with the positions, so each device still flies its own bird. The host can turn it off.
+- **Places and awards**: each device counts the birds ahead of its own for the "2nd of 4" line. The host notes the worst place each bird held, which the results screen uses for the comeback award.
 - **Feathers and seeds** (`Course.item`): worked out from the seed and the gate number, so every device sees the same ones. Each bird has its own to take. A feather makes the next crash not count; a seed halves the wait after the next crash. They are in solo runs too.
 - **Specials** (`special` in `FLIGHT_TYPES`): one per bird, for example the Kingfisher dives while a finger is held down and the Oriole gets a short burst of speed after 5 clean gates. The burst is the only thing that changes forward speed, and the host's check of what is possible allows for it (`TOP_SPEED`). "Same for all" turns specials off.
 

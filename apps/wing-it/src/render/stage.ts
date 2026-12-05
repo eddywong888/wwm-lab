@@ -27,6 +27,8 @@ export interface BirdDraw {
   /** 0 waiting, 1 flying, 2 crashed, 3 finished, 4 away. */
   state: number
   shield: boolean
+  /** The catch-up wind is behind it. */
+  wind?: boolean
   /** Shown above the bird. Left out for this device's own bird. */
   name?: string
   me?: boolean
@@ -54,6 +56,12 @@ export interface Hud {
   feather: boolean
   seed: boolean
   boost: boolean
+  /** The catch-up wind is behind this device's bird. */
+  wind?: boolean
+  /** This bird's place in the race, such as "2nd of 4". */
+  place?: string | null
+  /** A short word when it gains or loses a place. */
+  flash?: string | null
   /** 0 to 1: how much of the crash wait is left. Null when not waiting. */
   wait: number | null
   waitAt: { x: number; y: number } | null
@@ -244,6 +252,22 @@ export class Stage {
       angle = 0
       frame = 1
     }
+    if (b.wind) {
+      // Three streaks of air streaming off behind the bird.
+      c.strokeStyle = 'rgba(255,255,255,0.75)'
+      c.lineCap = 'round'
+      c.lineWidth = 2.5
+      for (let k = 0; k < 3; k++) {
+        const slide = ((time * 2.2 + k * 0.37 + seed) % 1) * 26
+        const sx = b.x - 24 - slide
+        const sy = y - 11 + k * 11
+        c.globalAlpha = alpha * (1 - slide / 26) * 0.9
+        c.beginPath()
+        c.moveTo(sx, sy)
+        c.lineTo(sx - 20, sy)
+        c.stroke()
+      }
+    }
     if (b.shield && Math.floor(time * 9) % 2 === 0) alpha *= 0.4
     c.globalAlpha = alpha
     drawBird(c, this.birds, b.kind, frame, b.x, y, angle, b.plain ? 1 : bodyScale(b.kind))
@@ -343,11 +367,11 @@ export class Stage {
       drawItem(c, kind, hx, top + (hud.best !== null ? 84 : 62), 0.8, time)
       hx -= 34
     }
-    if (hud.boost) {
+    if (hud.boost || hud.wind) {
       c.textAlign = 'right'
       c.font = `700 15px ${TEXT}`
       c.lineWidth = 4
-      this.outlined(c, 'Burst!', hx + 12, top + (hud.best !== null ? 90 : 68))
+      this.outlined(c, hud.boost ? 'Burst!' : 'Tailwind', hx + 12, top + (hud.best !== null ? 90 : 68))
     }
     if (hud.best !== null) {
       c.textAlign = 'right'
@@ -400,6 +424,19 @@ export class Stage {
         drawBird(c, this.birds, m.kind, 1, mx, y, 0, m.me ? 0.44 : 0.36)
         c.globalAlpha = 1
       }
+    }
+
+    if (hud.place && hud.strip) {
+      c.textAlign = 'center'
+      c.font = `700 17px ${TEXT}`
+      c.lineWidth = 4
+      this.outlined(c, hud.place, (80 + cssW - 118) / 2, top + 58)
+    }
+    if (hud.flash && !hud.call) {
+      c.textAlign = 'center'
+      c.font = `30px ${DISPLAY}`
+      c.lineWidth = 6
+      this.outlined(c, hud.flash, cssW / 2, top + 104)
     }
 
     if (hud.call) {
