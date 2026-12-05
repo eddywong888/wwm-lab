@@ -7,6 +7,8 @@ interface CardProps {
   image: string;
   face: 'both' | 'picture' | 'name';
   look: 'plain' | 'cameo' | 'postcard';
+  /** Language of the name, so it is set and read out correctly. */
+  lang: string;
   isFlipped: boolean;
   isMatched: boolean;
   onClick: () => void;
@@ -18,6 +20,7 @@ export const Card: React.FC<CardProps> = ({
   image,
   face,
   look,
+  lang,
   isFlipped,
   isMatched,
   onClick,
@@ -58,13 +61,13 @@ export const Card: React.FC<CardProps> = ({
         <div className="memory-card-front">
           <div className={`card-front-content card-look--${look}${face === 'name' ? ' card-front-content--name' : ''}`}>
             {face === 'name' ? (
-              <div className="card-name-only">{name}</div>
+              <div className="card-name-only" lang={lang}>{name}</div>
             ) : image.startsWith('http') || image.startsWith('data:') || image.startsWith('/') ? (
               <img src={image} alt={name} className="card-image" />
             ) : (
               <div className="card-emoji" aria-label={name}>{image}</div>
             )}
-            {face === 'both' && name && <div className="card-label" title={name}>{name}</div>}
+            {face === 'both' && name && <div className="card-label" title={name} lang={lang}>{name}</div>}
           </div>
         </div>
       </div>

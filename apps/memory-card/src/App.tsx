@@ -2,28 +2,35 @@ import { useState, useEffect, useRef } from 'react';
 import { SetupScreen, LEVELS, THEMES } from './components/SetupScreen';
 import { GameBoard } from './components/GameBoard';
 import { COUNTRIES, getFlagUrl } from './data/countries';
-import { ANIMALS, FOOD, VEHICLES, LETTERS } from './data/emojis';
+import { ANIMALS, FOOD, VEHICLES, LETTERS, NUMBERS, YOUNG } from './data/emojis';
+import type { EmojiItem } from './data/emojis';
+import { styleFor, langFor, nameIn } from './data/options';
+import type { NameLang } from './utils/speech';
 import { FACES, PLACES, pictureUrl } from './data/pictures';
 import { getCustomImages } from './utils/db';
 import type { CustomImage } from './utils/db';
 import { loadSetup, saveSetup, recordKey } from './utils/storage';
 import './App.css';
 
-export type GameTheme = 'flags' | 'uploads' | 'emojis' | 'food' | 'vehicles' | 'letters' | 'faces' | 'places';
+export type GameTheme = 'flags' | 'uploads' | 'emojis' | 'food' | 'vehicles' | 'letters' | 'numbers' | 'faces' | 'places';
 /** How a card front is dressed: plain paper, an oval portrait mat, or a full-bleed postcard. */
 export type CardLook = 'plain' | 'cameo' | 'postcard';
 /** Solo only: free play, a time limit, a move limit, or a computer opponent. */
 export type SoloMode = 'free' | 'timed' | 'moves' | 'cpu';
 export type CpuLevel = 'easy' | 'normal' | 'hard';
-/** 'same': two identical cards. 'name': one card shows the picture, its pair shows the name. */
-export type MatchStyle = 'same' | 'name';
+/**
+ * 'same': two identical cards. 'name': one card shows the picture, its pair shows the name.
+ * 'alt': the pair shows a fact instead (a flag's capital, an animal's young); only some sets have it.
+ */
+export type MatchStyle = 'same' | 'name' | 'alt';
 export type Challenge = 'none' | 'timed' | 'moves';
 
-const EMOJI_SETS: Partial<Record<GameTheme, { emoji: string; name: string }[]>> = {
+const EMOJI_SETS: Partial<Record<GameTheme, EmojiItem[]>> = {
   emojis: ANIMALS,
   food: FOOD,
   vehicles: VEHICLES,
   letters: LETTERS,
+  numbers: NUMBERS,
 };
 
 
@@ -44,6 +51,9 @@ export interface CardItem {
   /** What the face shows. Picture-to-name pairs split into a 'picture' and a 'name' card. */
   face: 'both' | 'picture' | 'name';
   look: CardLook;
+  /** What is said aloud when the card is turned (empty: nothing), and in which language. */
+  say: string;
+  lang: NameLang;
 }
 
 export default function App() {
@@ -57,6 +67,7 @@ export default function App() {
   const [soloMode, setSoloMode] = useState<SoloMode>((saved?.soloMode as SoloMode | undefined) ?? 'free');
   const [cpuLevel, setCpuLevel] = useState<CpuLevel>((saved?.cpuLevel as CpuLevel | undefined) ?? 'normal');
   const [matchStyle, setMatchStyle] = useState<MatchStyle>((saved?.matchStyle as MatchStyle | undefined) ?? 'same');
+  const [nameLang, setNameLang] = useState<NameLang>((saved?.nameLang as NameLang | undefined) ?? 'en');
   const [customImages, setCustomImages] = useState<CustomImage[]>([]);
   const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
   // Who was playing last time (names, and the computer's level): the tally of wins belongs to them
@@ -90,26 +101,44 @@ export default function App() {
   };
 
   const generateGameBoard = () => {
-    let selectedPairs: { pairKey: string; name: string; image: string; pictureOnly?: boolean }[] = [];
+    // name: what the picture is called. answer: what its name card shows, when
+    // that is something else (a capital, a baby name). say: empty for silence.
+    let selectedPairs: {
+      pairKey: string;
+      name: string;
+      image: string;
+      answer?: string;
+      say?: string;
+      pictureOnly?: boolean;
+    }[] = [];
+    const style = styleFor(theme, matchStyle);
+    const lang = langFor(theme, matchStyle, nameLang);
 
     if (theme === 'flags') {
       // Shuffle the list of countries first, then pick the requested number of pairs
       const shuffledCountries = shuffle(COUNTRIES).slice(0, level);
       selectedPairs = shuffledCountries.map((c) => ({
         pairKey: c.code,
-        name: c.name,
+        name: nameIn(c, lang),
+        answer: style === 'alt' ? c.capital : undefined,
         image: getFlagUrl(c.code),
       }));
     } else if (theme === 'faces' || theme === 'places') {
       const set = theme;
       selectedPairs = shuffle(set === 'faces' ? FACES : PLACES)
         .slice(0, level)
-        .map((p) => ({ pairKey: `${set}-${p.key}`, name: p.name, image: pictureUrl(set, p.key) }));
+        .map((p) => ({ pairKey: `${set}-${p.key}`, name: nameIn(p, lang), image: pictureUrl(set, p.key) }));
+    } else if (theme === 'emojis' && style === 'alt') {
+      selectedPairs = shuffle(YOUNG)
+        .slice(0, level)
+        .map((a) => ({ pairKey: a.emoji, name: a.name, answer: a.young, image: a.emoji }));
     } else if (theme !== 'uploads') {
       const picked = shuffle(EMOJI_SETS[theme] ?? ANIMALS).slice(0, level);
       selectedPairs = picked.map((a) => ({
         pairKey: a.emoji,
-        name: a.name,
+        name: nameIn(a, lang),
+        // "Aa" is how the letter is written, not how it is said
+        say: theme === 'letters' ? a.emoji : undefined,
         image: a.emoji,
       }));
     } else {
@@ -128,6 +157,7 @@ export default function App() {
         pictureOnly: !img.name.trim() || (nameCount.get(img.name.trim().toLowerCase()) ?? 0) > 1,
         // An unnamed photo still needs something to be called on the board
         name: img.name.trim() || `Photo ${idx + 1}`,
+        say: img.name.trim(),
         image: img.dataUrl,
       }));
     }
@@ -142,16 +172,20 @@ export default function App() {
         pairKey: pair.pairKey,
         name: pair.name,
         image: pair.image,
-        face: matchStyle === 'name' && !pair.pictureOnly ? 'picture' : 'both',
+        face: style !== 'same' && !pair.pictureOnly ? 'picture' : 'both',
         look,
+        say: pair.say ?? pair.name,
+        lang,
       });
       boardCards.push({
         id: `${pair.pairKey}-card-2`,
         pairKey: pair.pairKey,
-        name: pair.name,
+        name: pair.answer ?? pair.name,
         image: pair.image,
-        face: matchStyle === 'name' && !pair.pictureOnly ? 'name' : 'both',
+        face: style !== 'same' && !pair.pictureOnly ? 'name' : 'both',
         look,
+        say: pair.answer ?? pair.say ?? pair.name,
+        lang,
       });
     });
 
@@ -179,6 +213,7 @@ export default function App() {
       soloMode,
       cpuLevel,
       matchStyle,
+      nameLang,
     });
 
     if (vsComputer) {
@@ -206,7 +241,7 @@ export default function App() {
   // some photos could not be split is an easier game than a fully split one.
   const split = cards.some((c) => c.face === 'name');
   const whole = cards.some((c) => c.face === 'both');
-  const recordBoard = split && whole ? `${theme}+mixed` : recordKey(theme, split ? 'name' : 'picture');
+  const recordBoard = split && whole ? `${theme}+mixed` : recordKey(theme, split ? styleFor(theme, matchStyle) : 'same');
 
   return (
     <main className="app-main-layout">
@@ -227,6 +262,8 @@ export default function App() {
             setCpuLevel={setCpuLevel}
             matchStyle={matchStyle}
             setMatchStyle={setMatchStyle}
+            nameLang={nameLang}
+            setNameLang={setNameLang}
             customImages={customImages}
             imagesLoaded={imagesLoaded}
             setCustomImages={setCustomImages}

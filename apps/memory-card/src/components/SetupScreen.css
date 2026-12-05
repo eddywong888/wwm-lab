@@ -66,8 +66,8 @@
 .choice-row--2 { grid-template-columns: repeat(2, 1fr); }
 .choice-row--3 { grid-template-columns: repeat(3, 1fr); }
 .choice-row--sub { margin-top: 0.5rem; }
-/* Eight picture sets: two rows of four, or four rows of two on a phone */
-.choice-row--themes { grid-template-columns: repeat(4, 1fr); }
+/* Nine picture sets: three rows of three at every width */
+.choice-row--themes { grid-template-columns: repeat(3, 1fr); }
 
 .setup-hint {
   margin-top: 0.5rem;
@@ -96,6 +96,32 @@
 .setup .choice[aria-pressed='true'] {
   background: var(--ink);
   color: var(--amber);
+}
+
+.setup .choice:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+/* An on/off switch written out in words: the label left, its state right */
+.setup .choice--switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  text-align: left;
+}
+.setup .choice--switch[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--amber);
+}
+.switch-state {
+  min-width: 2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .setup button:focus-visible,
@@ -334,6 +360,5 @@
 
 @media (max-width: 420px) {
   .choice-row--4 { grid-template-columns: repeat(2, 1fr); }
-  .choice-row--themes { grid-template-columns: repeat(2, 1fr); }
   .setup-subtitle { font-size: 1.125rem; }
 }

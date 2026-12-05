@@ -4,6 +4,8 @@
 export interface PictureItem {
   key: string;
   name: string;
+  ms?: string;
+  zh?: string;
 }
 
 export const FACES: PictureItem[] = [
@@ -34,30 +36,30 @@ export const FACES: PictureItem[] = [
 ];
 
 export const PLACES: PictureItem[] = [
-  { key: 'night-city', name: 'Night city' },
-  { key: 'mountain', name: 'Mountain' },
-  { key: 'waterfall', name: 'Waterfall' },
-  { key: 'lake', name: 'Mountain lake' },
-  { key: 'canyon', name: 'Canyon' },
-  { key: 'volcano', name: 'Volcano' },
-  { key: 'glacier', name: 'Iceberg' },
-  { key: 'harbour', name: 'Harbour' },
-  { key: 'rice', name: 'Rice fields' },
-  { key: 'savanna', name: 'Savanna' },
-  { key: 'cave', name: 'Cave' },
-  { key: 'lighthouse', name: 'Lighthouse' },
-  { key: 'reef', name: 'Coral reef' },
-  { key: 'street', name: 'Old street' },
-  { key: 'market', name: 'Market' },
-  { key: 'city', name: 'City' },
-  { key: 'jungle', name: 'Jungle' },
-  { key: 'desert', name: 'Desert' },
-  { key: 'beach', name: 'Beach' },
-  { key: 'island', name: 'Island' },
-  { key: 'village', name: 'Village' },
-  { key: 'castle', name: 'Castle' },
-  { key: 'temple', name: 'Temple' },
-  { key: 'pyramid', name: 'Pyramids' },
+  { key: 'night-city', name: 'Night city', ms: 'Bandar waktu malam', zh: '城市夜景' },
+  { key: 'mountain', name: 'Mountain', ms: 'Gunung', zh: '雪山' },
+  { key: 'waterfall', name: 'Waterfall', ms: 'Air terjun', zh: '瀑布' },
+  { key: 'lake', name: 'Mountain lake', ms: 'Tasik gunung', zh: '高山湖' },
+  { key: 'canyon', name: 'Canyon', ms: 'Ngarai', zh: '峡谷' },
+  { key: 'volcano', name: 'Volcano', ms: 'Gunung berapi', zh: '火山' },
+  { key: 'glacier', name: 'Iceberg', ms: 'Bongkah ais', zh: '冰山' },
+  { key: 'harbour', name: 'Harbour', ms: 'Pelabuhan', zh: '港口' },
+  { key: 'rice', name: 'Rice fields', ms: 'Sawah padi', zh: '稻田' },
+  { key: 'savanna', name: 'Savanna', ms: 'Savana', zh: '草原' },
+  { key: 'cave', name: 'Cave', ms: 'Gua', zh: '洞穴' },
+  { key: 'lighthouse', name: 'Lighthouse', ms: 'Rumah api', zh: '灯塔' },
+  { key: 'reef', name: 'Coral reef', ms: 'Terumbu karang', zh: '珊瑚礁' },
+  { key: 'street', name: 'Old street', ms: 'Jalan lama', zh: '老街' },
+  { key: 'market', name: 'Market', ms: 'Pasar', zh: '市场' },
+  { key: 'city', name: 'City', ms: 'Bandar', zh: '城市' },
+  { key: 'jungle', name: 'Jungle', ms: 'Hutan', zh: '丛林' },
+  { key: 'desert', name: 'Desert', ms: 'Gurun', zh: '沙漠' },
+  { key: 'beach', name: 'Beach', ms: 'Pantai', zh: '海滩' },
+  { key: 'island', name: 'Island', ms: 'Pulau', zh: '岛屿' },
+  { key: 'village', name: 'Village', ms: 'Kampung', zh: '村庄' },
+  { key: 'castle', name: 'Castle', ms: 'Istana kota', zh: '城堡' },
+  { key: 'temple', name: 'Temple', ms: 'Kuil', zh: '寺庙' },
+  { key: 'pyramid', name: 'Pyramids', ms: 'Piramid', zh: '金字塔' },
 ];
 
 // Bundled rather than served from public/, so the paths also resolve when the

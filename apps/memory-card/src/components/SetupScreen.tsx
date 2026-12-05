@@ -4,6 +4,9 @@ import type { CustomImage } from '../utils/db';
 import { UploadManager } from './UploadManager';
 import { getFlagUrl } from '../data/countries';
 import { ANIMALS, FOOD, VEHICLES } from '../data/emojis';
+import { ALT_STYLES, NAME_LANGS, styleFor, hasLanguages, langFor } from '../data/options';
+import { canSpeak, getSpeakState, toggleSpeak, hasVoiceFor } from '../utils/speech';
+import type { NameLang } from '../utils/speech';
 import { pictureUrl } from '../data/pictures';
 import { toggleMute, getMuteState, playFlip } from '../utils/audio';
 import { getBest, recordKey } from '../utils/storage';
@@ -26,6 +29,8 @@ interface SetupScreenProps {
   setCpuLevel: (level: CpuLevel) => void;
   matchStyle: MatchStyle;
   setMatchStyle: (style: MatchStyle) => void;
+  nameLang: NameLang;
+  setNameLang: (lang: NameLang) => void;
   customImages: CustomImage[];
   /** False until the saved photo library has been read. */
   imagesLoaded: boolean;
@@ -44,6 +49,7 @@ export const THEMES: { value: GameTheme; label: string }[] = [
   { value: 'food', label: 'Food' },
   { value: 'vehicles', label: 'Vehicles' },
   { value: 'letters', label: 'ABC' },
+  { value: 'numbers', label: '123' },
   { value: 'faces', label: 'Faces' },
   { value: 'places', label: 'Places' },
   { value: 'uploads', label: 'Your photos' },
@@ -67,6 +73,7 @@ const PREVIEW_EMOJI: Partial<Record<GameTheme, string>> = {
   food: FOOD[0].emoji,
   vehicles: VEHICLES[0].emoji,
   letters: 'A',
+  numbers: '7',
 };
 
 export const SetupScreen: React.FC<SetupScreenProps> = ({
@@ -84,12 +91,28 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   setCpuLevel,
   matchStyle,
   setMatchStyle,
+  nameLang,
+  setNameLang,
   customImages,
   imagesLoaded,
   setCustomImages,
   onStartGame,
 }) => {
   const [muted, setMuted] = React.useState(getMuteState());
+  const [speakOn, setSpeakOn] = React.useState(getSpeakState());
+  // Browsers list their voices a moment after the page loads
+  const [, setVoicesTick] = React.useState(0);
+  React.useEffect(() => {
+    if (!canSpeak) return;
+    const onVoices = () => setVoicesTick((n) => n + 1);
+    window.speechSynthesis.addEventListener?.('voiceschanged', onVoices);
+    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', onVoices);
+  }, []);
+
+  const playedStyle = styleFor(theme, matchStyle);
+  const altStyle = ALT_STYLES[theme];
+  const languages = hasLanguages(theme, matchStyle);
+  const playedLang = langFor(theme, matchStyle, nameLang);
 
   const handlePlayerCountChange = (count: number) => {
     playFlip();
@@ -132,7 +155,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
   const cardCount = level * 2;
   const soloBest =
-    playerCount === 1 && soloMode !== 'cpu' ? getBest(recordKey(theme, matchStyle), cardCount) : null;
+    playerCount === 1 && soloMode !== 'cpu' ? getBest(recordKey(theme, playedStyle), cardCount) : null;
 
   const soloHint =
     soloMode === 'timed'
@@ -305,11 +328,11 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
           <fieldset className="setup-field">
             <legend className="setup-legend">Match</legend>
-            <div className="choice-row choice-row--2">
+            <div className={altStyle ? 'choice-row choice-row--3' : 'choice-row choice-row--2'}>
               <button
                 type="button"
                 className="choice"
-                aria-pressed={matchStyle === 'same'}
+                aria-pressed={playedStyle === 'same'}
                 onClick={() => {
                   playFlip();
                   setMatchStyle('same');
@@ -320,7 +343,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               <button
                 type="button"
                 className="choice"
-                aria-pressed={matchStyle === 'name'}
+                aria-pressed={playedStyle === 'name'}
                 onClick={() => {
                   playFlip();
                   setMatchStyle('name');
@@ -328,9 +351,71 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               >
                 Picture to name
               </button>
+              {altStyle && (
+                <button
+                  type="button"
+                  className="choice"
+                  aria-pressed={playedStyle === 'alt'}
+                  onClick={() => {
+                    playFlip();
+                    setMatchStyle('alt');
+                  }}
+                >
+                  {altStyle.label}
+                </button>
+              )}
             </div>
-            {matchStyle === 'name' && (
+            {playedStyle === 'name' && (
               <p className="setup-hint">Harder: one card shows the picture, its pair shows only the name.</p>
+            )}
+            {playedStyle === 'alt' && altStyle && <p className="setup-hint">Harder: {altStyle.hint}</p>}
+          </fieldset>
+
+          <fieldset className="setup-field">
+            <legend className="setup-legend">Names</legend>
+            <div className="choice-row choice-row--3">
+              {NAME_LANGS.map((l) => (
+                <button
+                  key={l.value}
+                  type="button"
+                  className="choice"
+                  lang={l.value}
+                  aria-pressed={playedLang === l.value}
+                  disabled={!languages && l.value !== 'en'}
+                  onClick={() => {
+                    playFlip();
+                    setNameLang(l.value);
+                  }}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+            {!languages && (
+              <p className="setup-hint">
+                {playedStyle === 'alt' ? 'Capitals and baby names are in English only.' : 'This set has English names only.'}
+              </p>
+            )}
+            {canSpeak && (
+              <>
+                <button
+                  type="button"
+                  className="choice choice--switch"
+                  role="switch"
+                  aria-checked={speakOn}
+                  onClick={() => {
+                    playFlip();
+                    setSpeakOn(toggleSpeak());
+                  }}
+                >
+                  <span>Say names aloud</span>
+                  <span className="switch-state">{speakOn ? 'On' : 'Off'}</span>
+                </button>
+                {speakOn && muted && <p className="setup-hint">Sound is off, so names stay silent too.</p>}
+                {speakOn && !muted && !hasVoiceFor(playedLang) && (
+                  <p className="setup-hint">This device has no voice for this language, so these names stay silent.</p>
+                )}
+              </>
             )}
           </fieldset>
 

@@ -9,6 +9,7 @@ export interface SavedSetup {
   soloMode: string;
   cpuLevel: string;
   matchStyle: string;
+  nameLang: string;
 }
 
 export interface BestRecord {
@@ -46,7 +47,8 @@ function writeJson(key: string, value: unknown): void {
 
 const SOLO_MODES = ['free', 'timed', 'moves', 'cpu'];
 const CPU_LEVELS = ['easy', 'normal', 'hard'];
-const MATCH_STYLES = ['same', 'name'];
+const MATCH_STYLES = ['same', 'name', 'alt'];
+const NAME_LANGS = ['en', 'ms', 'zh'];
 
 function oneOf(value: unknown, allowed: string[], fallback: string): string {
   return typeof value === 'string' && allowed.includes(value) ? value : fallback;
@@ -73,6 +75,7 @@ export function loadSetup(validLevels: number[], validThemes: string[]): SavedSe
     soloMode: oneOf(data.soloMode, SOLO_MODES, 'free'),
     cpuLevel: oneOf(data.cpuLevel, CPU_LEVELS, 'normal'),
     matchStyle: oneOf(data.matchStyle, MATCH_STYLES, 'same'),
+    nameLang: oneOf(data.nameLang, NAME_LANGS, 'en'),
   };
 }
 
@@ -108,9 +111,9 @@ function readAllBest(): Record<string, BestRecord> {
   return bestCache;
 }
 
-/** Board key for solo records: picture-to-name is a different, harder game. */
+/** Board key for solo records: picture-to-name and picture-to-fact are different, harder games. */
 export function recordKey(theme: string, matchStyle: string): string {
-  return matchStyle === 'name' ? `${theme}+name` : theme;
+  return matchStyle === 'name' || matchStyle === 'alt' ? `${theme}+${matchStyle}` : theme;
 }
 
 /** Solo best for one board: a picture set at a card count. */

@@ -230,10 +230,32 @@
   font-stretch: 125%;
 }
 
+/* Chinese names are a few broad characters: they can be set much larger */
+.card-name-only:lang(zh) {
+  font-size: clamp(1.05rem, 4vw, 2.25rem);
+  font-weight: 700;
+}
+
 /* Small cards (big boards on a phone): the labels tighten up to stay readable */
-.card-look--cameo,
-.card-look--postcard {
+.card-front-content {
   container-type: inline-size;
+}
+
+@container (max-width: 76px) {
+  /* The wide display face breaks short words here: the text face keeps them whole */
+  .card-name-only {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.62rem;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    /* Borrow most of the card's padding: every pixel is a letter here */
+    margin: 0 -4px;
+  }
+
+  .card-name-only:lang(zh) {
+    font-size: 0.95rem;
+  }
 }
 
 @container (max-width: 100px) {
@@ -253,8 +275,14 @@
   }
 
   .card-look--postcard .card-name-only {
-    font-size: 0.5rem;
-    font-stretch: 100%;
+    font-size: 0.62rem;
+    margin: 0 -3px;
+  }
+
+  .card-look--cameo .card-name-only {
+    font-family: var(--label-serif);
+    font-weight: 600;
+    font-size: 0.68rem;
   }
 }
 

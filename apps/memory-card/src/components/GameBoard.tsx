@@ -7,6 +7,7 @@ import { formatTime } from '../utils/format';
 import { recordResult } from '../utils/storage';
 import type { RecordOutcome } from '../utils/storage';
 import { timeLimitFor, moveLimitFor } from '../utils/limits';
+import { speak, canSpeak, getSpeakState, toggleSpeak } from '../utils/speech';
 import { CPU_RECALL, chooseCard, observe } from '../utils/cpu';
 import type { CpuMemory } from '../utils/cpu';
 import './GameBoard.css';
@@ -120,6 +121,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const [currentPlayerIdx, setCurrentPlayerIdx] = useState<number>(0);
   const [boardLocked, setBoardLocked] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(getMuteState());
+  const [speakOn, setSpeakOn] = useState<boolean>(getSpeakState());
   const [showVictory, setShowVictory] = useState<boolean>(false);
   const [currentStreak, setCurrentStreak] = useState<number>(0);
   const [shoutout, setShoutout] = useState<{ text: string; level: number; streak: number } | null>(null);
@@ -364,6 +366,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     if (flipped.includes(index) || matchedKeys.includes(cards[index].pairKey)) return;
 
     playFlip();
+    speak(cards[index].say, cards[index].lang);
 
     const byComputer = players[currentPlayerIdx].isComputer === true;
     const seen = seenRef.current;
@@ -601,6 +604,21 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               </svg>
             )}
           </button>
+          {canSpeak && (
+            <button
+              type="button"
+              className="hud-btn mute-hud-btn"
+              onClick={() => setSpeakOn(toggleSpeak())}
+              aria-pressed={speakOn}
+              aria-label="Say names aloud"
+              title="Say names aloud"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+                {speakOn ? <path d="M9 12h.01M13 12h.01M17 12h.01" strokeLinecap="round" /> : <path d="M9 9l8 6M17 9l-8 6" />}
+              </svg>
+            </button>
+          )}
           <button type="button" className="hud-btn" onClick={handleRestartClick}>
             Restart
           </button>
@@ -696,6 +714,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 image={card.image}
                 face={card.face}
                 look={card.look}
+                lang={card.lang}
                 isFlipped={isFlipped || peekActive}
                 isMatched={isMatched}
                 onClick={() => handleCardClick(index)}
