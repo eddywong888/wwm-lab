@@ -308,10 +308,10 @@
   border-radius: 5%;
 }
 .preview-photo--cameo {
-  width: 66%;
-  height: 84%;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--ink), 0 0 0 3px #b98a2e, 0 0 0 4px var(--ink);
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-position: 50% 45%;
 }
 .preview-photo--postcard {
   width: 100%;

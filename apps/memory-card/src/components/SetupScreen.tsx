@@ -4,7 +4,7 @@ import type { CustomImage } from '../utils/db';
 import { UploadManager } from './UploadManager';
 import { getFlagUrl } from '../data/countries';
 import { ANIMALS, FOOD, VEHICLES } from '../data/emojis';
-import { ALT_STYLES, NAME_LANGS, styleFor, hasLanguages, langFor } from '../data/options';
+import { ALT_STYLES, NAME_LANGS, styleFor, langsFor, langFor } from '../data/options';
 import { canSpeak, getSpeakState, toggleSpeak, hasVoiceFor } from '../utils/speech';
 import type { NameLang } from '../utils/speech';
 import { pictureUrl } from '../data/pictures';
@@ -112,7 +112,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
   const playedStyle = styleFor(theme, matchStyle);
   const altStyle = ALT_STYLES[theme];
-  const languages = hasLanguages(theme, matchStyle);
+  const languages = langsFor(theme, matchStyle);
   const playedLang = langFor(theme, matchStyle, nameLang);
 
   const handlePlayerCountChange = (count: number) => {
@@ -384,7 +384,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   className="choice"
                   lang={l.value}
                   aria-pressed={playedLang === l.value}
-                  disabled={!languages && l.value !== 'en'}
+                  disabled={!languages.includes(l.value)}
                   onClick={() => {
                     playFlip();
                     setNameLang(l.value);
@@ -394,9 +394,13 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                 </button>
               ))}
             </div>
-            {!languages && (
+            {languages.length < NAME_LANGS.length && (
               <p className="setup-hint">
-                {playedStyle === 'alt' ? 'Capitals and baby names are in English only.' : 'This set has English names only.'}
+                {playedStyle === 'alt'
+                  ? 'Capitals and baby names are in English only.'
+                  : languages.includes('zh')
+                    ? 'This set has English and Chinese names.'
+                    : 'This set has English names only.'}
               </p>
             )}
             {canSpeak && (

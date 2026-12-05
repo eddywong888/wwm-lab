@@ -12,14 +12,14 @@ A responsive, highly interactive browser memory match game.
   - Animals, Food, Vehicles: emoji sets with names.
   - ABC: capital letters, named with both cases (Aa).
   - 123: the numbers 1 to 30, named in words.
-  - Faces: 24 famous portrait paintings, shown as oval portrait miniatures with an italic name label.
-  - Asian faces: 24 portraits from China, Korea, Japan, India and South-East Asia (emperors, a kabuki actor, Tagore, Raden Saleh, José Rizal and more), in the same oval style.
+  - Faces: 24 famous portrait paintings, shown full-card with the name on an ivory plaque.
+  - Asian faces: 24 portraits from China, Korea, Japan, India and South-East Asia (emperors, a kabuki actor, Tagore, Raden Saleh, José Rizal and more), in the same full-card style.
   - Places: 24 photographs (city, jungle, desert, reef and more), shown as full-bleed postcards with the name on a corner tab.
     Image sources and licences are listed in `CREDITS.md`; the files live in `src/assets/sets/`.
   - Custom uploads: Upload your own images and set custom names. Each game picks a random set from your library.
 - **Match Styles**: "Same picture" (two identical cards) or "Picture to name" (one card shows the picture, its pair shows only the name).
   Flags also offer "Flag to capital" and Animals "Animal to baby" (cat to kitten), both in English.
-- **Names in Three Languages**: English, Bahasa Melayu or 中文 for Flags, Animals, Food, Vehicles, 123 and Places.
+- **Names in Three Languages**: English, Bahasa Melayu or 中文 for Flags, Animals, Food, Vehicles, 123 and Places; English or 中文 for Asian faces.
 - **Say Names Aloud**: an on/off switch (setup screen and the speech button in the game) reads each card's name when it is turned, using the device's own voices. Sound off silences it too; a language the device has no voice for stays silent.
 - **Solo Games**: free play, Beat the clock (8 seconds per pair), Move limit (2 moves per pair), or vs Computer (easy, normal, hard; it remembers a share of the cards it sees).
 - **Solo Records**: 1 to 3 stars from moves per pair, plus best time and fewest moves kept per board size and picture set (in the browser's local storage).

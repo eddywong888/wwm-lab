@@ -13,7 +13,7 @@ import { loadSetup, saveSetup, recordKey } from './utils/storage';
 import './App.css';
 
 export type GameTheme = 'flags' | 'uploads' | 'emojis' | 'food' | 'vehicles' | 'letters' | 'numbers' | 'faces' | 'asia' | 'places';
-/** How a card front is dressed: plain paper, an oval portrait mat, or a full-bleed postcard. */
+/** How a card front is dressed: plain paper, a full-card portrait over a name plaque, or a full-bleed postcard. */
 export type CardLook = 'plain' | 'cameo' | 'postcard';
 /** Solo only: free play, a time limit, a move limit, or a computer opponent. */
 export type SoloMode = 'free' | 'timed' | 'moves' | 'cpu';

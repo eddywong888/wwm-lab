@@ -22,13 +22,22 @@ export function styleFor(theme: GameTheme, style: MatchStyle): MatchStyle {
   return style === 'alt' && !ALT_STYLES[theme] ? 'name' : style;
 }
 
-export function hasLanguages(theme: GameTheme, style: MatchStyle): boolean {
-  return LANG_THEMES.includes(theme) && styleFor(theme, style) !== 'alt';
+/** Sets with names in some of the languages only. */
+const PARTIAL_LANGS: Partial<Record<GameTheme, NameLang[]>> = {
+  // People's names: English and Chinese, no separate Malay forms
+  asia: ['en', 'zh'],
+};
+
+/** The languages on offer for this set and style; English is always one of them. */
+export function langsFor(theme: GameTheme, style: MatchStyle): NameLang[] {
+  if (styleFor(theme, style) === 'alt') return ['en'];
+  if (LANG_THEMES.includes(theme)) return ['en', 'ms', 'zh'];
+  return PARTIAL_LANGS[theme] ?? ['en'];
 }
 
 /** The language actually used: capitals, baby names and some sets are English only. */
 export function langFor(theme: GameTheme, style: MatchStyle, lang: NameLang): NameLang {
-  return hasLanguages(theme, style) ? lang : 'en';
+  return langsFor(theme, style).includes(lang) ? lang : 'en';
 }
 
 export function nameIn(item: { name: string; ms?: string; zh?: string }, lang: NameLang): string {
