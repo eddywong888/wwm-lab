@@ -87,6 +87,8 @@ export class Flight implements Driver {
   private readonly weather: number
   /** When the finger went down, or 0 when it is up. */
   private heldSince = 0
+  /** Stretches whose feather or seed this bird has taken, so the rest stay on show until they scroll away. */
+  private readonly taken = new Set<number>()
   private acc = 0
   private camX: number | null = null
   private lastSend = 0
@@ -99,7 +101,7 @@ export class Flight implements Driver {
 
   constructor(opts: FlightOpts) {
     this.o = opts
-    this.course = new Course(opts.seed, opts.gates, opts.theme, opts.items)
+    this.course = new Course(opts.seed, opts.gates, opts.theme, opts.items, opts.mode === 'race')
     this.weather = weatherFor(opts.seed)
     this.remote = opts.roster.map(() => [])
     this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3, opts.same ? PLAIN : opts.roster[opts.meIndex].kind) : null
@@ -118,9 +120,10 @@ export class Flight implements Driver {
     if (b.state === 'fly') this.flapQueued = true
   }
 
-  /** A finger or key going down (true) or coming up. */
+  /** Whether any finger or key is down. The hold is timed from when the first one went down. */
   hold(down: boolean): void {
-    this.heldSince = down ? performance.now() : 0
+    if (!down) this.heldSince = 0
+    else if (!this.heldSince) this.heldSince = performance.now()
   }
 
   destroy(): void {
@@ -148,7 +151,10 @@ export class Flight implements Driver {
       b.feather = v.feather === true
       b.seed = v.seed === true
       // What it had already flown past stays behind it.
-      for (let it = this.course.item(b.nextItem); it && it.x < b.x; it = this.course.item(b.nextItem)) b.nextItem += 1
+      for (let it = this.course.item(b.nextItem); it && it.x < b.x; it = this.course.item(b.nextItem)) {
+        this.taken.add(b.nextItem)
+        b.nextItem += 1
+      }
       if (v.finishMs > 0) {
         b.state = 'done'
         this.finishMs = v.finishMs
@@ -226,6 +232,7 @@ export class Flight implements Driver {
           if (o.mode === 'solo') this.endAt = now + 1000
         } else if (e === 'respawn') sfx('back')
         else if (e === 'feather' || e === 'seed') {
+          if (b.took >= 0) this.taken.add(b.took)
           sfx('pick')
           o.fx.sparkle(b.x, b.y)
           o.fx.sparkle(b.x + 10, b.y - 8)
@@ -295,10 +302,10 @@ export class Flight implements Driver {
     // Feathers and seeds near the screen that this bird (or, when watching, nobody) has taken yet.
     const items: Item[] = []
     if (this.course.items) {
-      for (let i = b ? b.nextItem : Math.max(0, leadGates - 2), n = 0; n < 8; i++, n++) {
+      for (let i = Math.max(0, (b ? b.nextItem : leadGates) - 3), n = 0; n < 10; i++, n++) {
         const it = this.course.item(i)
         if (!it || it.x > this.camX + view.w + 40) break
-        if (it.kind !== 0 && it.x > this.camX - 40) items.push(it)
+        if (it.kind !== 0 && it.x > this.camX - 40 && !this.taken.has(i)) items.push(it)
       }
     }
 

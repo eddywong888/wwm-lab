@@ -98,6 +98,8 @@ export interface Bird {
   boost: number
   /** The next stretch whose feather or seed this bird has not yet passed. */
   nextItem: number
+  /** The stretch whose feather or seed it took last, or -1. */
+  took: number
 }
 
 export type FlightEvent = 'flap' | 'gate' | 'crash' | 'respawn' | 'finish' | 'feather' | 'seed' | 'saved' | 'burst'
@@ -109,7 +111,7 @@ export function startY(place: number): number {
 
 export function newBird(place = 3, kind = PLAIN): Bird {
   const feather = flightType(kind).special === 'feather'
-  return { feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
+  return { took: -1, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
 }
 
 function hitsGate(b: Bird, course: Course, BIRD_R: number): boolean {
@@ -213,7 +215,7 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
     b.gates += 1
     b.clean += 1
     out.push('gate')
-    if (type.special === 'burst' && b.clean % BURST_GATES === 0) {
+    if (type.special === 'burst' && !solo && b.clean % BURST_GATES === 0) {
       b.boost = BURST_SECONDS
       out.push('burst')
     } else if (type.special === 'streak' && b.clean % STREAK_GATES === 0 && !b.feather) {
@@ -231,6 +233,7 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
     if (it.kind !== 0 && dx * dx + dy * dy < reach * reach) {
       if (it.kind === 1) b.feather = true
       else b.seed = true
+      b.took = b.nextItem
       out.push(it.kind === 1 ? 'feather' : 'seed')
     } else if (dx < reach) break
     b.nextItem += 1
@@ -243,7 +246,7 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
 }
 
 /** The fastest a course can possibly be flown, in milliseconds. */
-export function minFinishMs(course: Course): number {
+export function minFinishMs(course: Course, top = SPEED): number {
   const finish = course.finishX
-  return finish === null ? 0 : ((finish - START_X) / TOP_SPEED) * 1000
+  return finish === null ? 0 : ((finish - START_X) / top) * 1000
 }

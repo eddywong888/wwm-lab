@@ -5,13 +5,19 @@ import { isReaction } from './reactions.ts'
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 export const PEER_PREFIX = 'wwmlab-wingit-'
 
-export type RejectReason = 'full' | 'bad-request'
+/**
+ * Raised whenever a change means two versions of the page would fly different races (a new course
+ * shape, a new rule). A guest and a host on different numbers are kept apart.
+ */
+export const PROTO = 2
+
+export type RejectReason = 'full' | 'bad-request' | 'version'
 
 /** A device's report about its own bird: [x, y, vy, gates, state, crashes, finishMs]. */
 export type PosTuple = number[]
 
 export type GuestMessage =
-  | { t: 'hello'; playerId: string; name: string; bird: number }
+  | { t: 'hello'; playerId: string; name: string; bird: number; v: number }
   | { t: 'bird'; bird: number }
   /** `n` counts up, so a report that arrives late can be told from a newer one. */
   | { t: 'pos'; r: number; n: number; p: PosTuple }
@@ -22,7 +28,7 @@ export type GuestMessage =
 
 export type HostMessage =
   /** `elapsed` is milliseconds since take-off (negative during the countdown), or null outside a race. */
-  | { t: 'state'; view: RoomView; elapsed: number | null }
+  | { t: 'state'; view: RoomView; elapsed: number | null; v: number }
   | { t: 'reject'; reason: RejectReason }
   | { t: 'react'; playerId: string; emoji: string }
   | { t: 'pong'; c: number }
@@ -96,7 +102,7 @@ export function parseGuestMessage(x: unknown): GuestMessage | null {
     if (typeof x.playerId !== 'string' || !PLAYER_ID_RE.test(x.playerId)) return null
     const name = sanitizeName(x.name)
     if (!name) return null
-    return { t: 'hello', playerId: x.playerId, name, bird: isBird(x.bird) ? x.bird : 0 }
+    return { t: 'hello', playerId: x.playerId, name, bird: isBird(x.bird) ? x.bird : 0, v: int(x.v, 0, 1e6) ? x.v : 1 }
   }
   return null
 }
@@ -120,7 +126,14 @@ function parseMatch(x: unknown): Match | null {
   if (!isRecord(x) || !int(x.of, 1, 9) || !isRecord(x.wins)) return null
   const wins: Record<string, number> = {}
   for (const [id, n] of Object.entries(x.wins).slice(0, 12)) if (id.length <= 40 && int(n, 0, 9)) wins[id] = n
-  return { of: x.of, wins, over: x.over === true }
+  const names: Record<string, string> = {}
+  if (isRecord(x.names)) {
+    for (const [id, n] of Object.entries(x.names).slice(0, 12)) {
+      const name = sanitizeName(n)
+      if (id.length <= 40 && name) names[id] = name
+    }
+  }
+  return { of: x.of, wins, names, over: x.over === true }
 }
 
 function parseView(x: unknown): RoomView | null {
@@ -143,7 +156,15 @@ function parseView(x: unknown): RoomView | null {
     results = []
     for (const s of x.results.slice(0, MAX_PLAYERS)) {
       if (!isRecord(s) || typeof s.id !== 'string' || !int(s.place, 1, MAX_PLAYERS) || !int(s.gates, 0, 200) || !int(s.crashes, 0, 1e5)) return null
-      results.push({ id: s.id, place: s.place, gates: s.gates, crashes: s.crashes, timeMs: num(s.timeMs) && s.timeMs > 0 ? s.timeMs : null })
+      results.push({
+        id: s.id,
+        place: s.place,
+        gates: s.gates,
+        crashes: s.crashes,
+        timeMs: num(s.timeMs) && s.timeMs > 0 ? s.timeMs : null,
+        name: sanitizeName(s.name) ?? undefined,
+        bird: isBird(s.bird) ? s.bird : undefined,
+      })
     }
   }
   return {
@@ -172,9 +193,9 @@ export function parseHostMessage(x: unknown): HostMessage | null {
   if (x.t === 'pong') return { t: 'pong', c: num(x.c) ? x.c : 0 }
   if (x.t === 'state') {
     const view = parseView(x.view)
-    return view ? { t: 'state', view, elapsed: num(x.elapsed) ? x.elapsed : null } : null
+    return view ? { t: 'state', view, elapsed: num(x.elapsed) ? x.elapsed : null, v: int(x.v, 0, 1e6) ? x.v : 1 } : null
   }
-  if (x.t === 'reject' && (x.reason === 'full' || x.reason === 'bad-request')) return { t: 'reject', reason: x.reason }
+  if (x.t === 'reject' && (x.reason === 'full' || x.reason === 'bad-request' || x.reason === 'version')) return { t: 'reject', reason: x.reason }
   if (x.t === 'react' && typeof x.playerId === 'string' && x.playerId.length <= 40 && isReaction(x.emoji)) {
     return { t: 'react', playerId: x.playerId, emoji: x.emoji }
   }

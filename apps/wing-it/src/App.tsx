@@ -74,7 +74,11 @@ function GuestSession({ room, stage, onLeave, onClose }: { room: GuestRoom; stag
     return (
       <div className="sheet sheet--short">
         <p className="notice notice--bad" role="alert">
-          {snap.rejectReason === 'full' ? 'That room already has 6 players.' : 'The host removed you from the room.'}
+          {snap.rejectReason === 'full'
+            ? 'That room already has 6 players.'
+            : snap.rejectReason === 'version'
+              ? 'This phone and the host have different versions of the game. Reload the page on both phones, then join again.'
+              : 'The host removed you from the room.'}
         </p>
         {back}
       </div>

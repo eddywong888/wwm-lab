@@ -43,6 +43,8 @@ export interface Match {
   of: number
   /** Races won so far, by player id. */
   wins: Record<string, number>
+  /** The names of those who have won a race, kept in case they leave. */
+  names: Record<string, string>
   over: boolean
 }
 
@@ -53,6 +55,9 @@ export interface Standing {
   crashes: number
   /** Milliseconds to the finish, or null if the bird did not get there. */
   timeMs: number | null
+  /** Who this was and what they flew, as it was in that race. */
+  name?: string
+  bird?: number
 }
 
 export interface RoomView {

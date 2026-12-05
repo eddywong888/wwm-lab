@@ -22,10 +22,15 @@ interface Props {
 export default function Results({ view, host, reactions, onReact, onBird, onLeave }: Props) {
   const results = view.results ?? []
   const total = view.race?.gates ?? view.gates
-  const winner = results[0]?.timeMs != null ? view.players.find((p) => p.id === results[0].id) : undefined
+  const first = results[0]?.timeMs != null ? results[0] : undefined
+  const nameOf = (id: string, kept?: string) => view.players.find((p) => p.id === id)?.name ?? kept ?? 'A bird that left'
+  const winner = first ? { id: first.id, name: nameOf(first.id, first.name) } : undefined
   const match = view.match
-  const champion = match?.over ? view.players.find((p) => (match.wins[p.id] ?? 0) > match.of / 2) : undefined
-  const table = match ? [...view.players].sort((a, b) => (match.wins[b.id] ?? 0) - (match.wins[a.id] ?? 0)) : []
+  const champId = match?.over ? Object.keys(match.wins).find((id) => match.wins[id] > match.of / 2) : undefined
+  const champion = match && champId ? { id: champId, name: nameOf(champId, match.names[champId]) } : undefined
+  // Everyone in the room, plus anyone who won a race and has since left.
+  const scorers = match ? [...new Set([...view.players.map((p) => p.id), ...Object.keys(match.wins)])] : []
+  const table = match ? scorers.map((id) => ({ id, name: nameOf(id, match.names[id]), won: match.wins[id] ?? 0 })).sort((a, b) => b.won - a.won) : []
   const me = view.players.find((p) => p.id === view.youId)
   const taken = new Map(view.players.filter((p) => p.id !== view.youId).map((p) => [p.bird, p.name]))
   const [iWon] = useState(() => (match?.over ? champion?.id === view.youId : winner?.id === view.youId))
@@ -49,7 +54,7 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
       {match && (
         <p className="series" role="status">
           <strong>{match.over ? 'Final score' : `Best of ${match.of}`}:</strong>{' '}
-          {table.map((p) => `${p.name} ${match.wins[p.id] ?? 0}`).join(', ')}.
+          {table.map((p) => `${p.name} ${p.won}`).join(', ')}.
           {!match.over && ` First to ${Math.floor(match.of / 2) + 1} wins.`}
         </p>
       )}
@@ -60,9 +65,9 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
           return (
             <li key={s.id} className={`places__one${s.id === view.youId ? ' is-you' : ''}`}>
               <span className="places__n">{s.place}</span>
-              <BirdIcon kind={p?.bird ?? 0} size={46} />
+              <BirdIcon kind={s.bird ?? p?.bird ?? 0} size={46} />
               <span className="places__name">
-                {p?.name ?? 'Left the room'}
+                {p?.name ?? s.name ?? 'Left the room'}
                 <small>
                   {s.crashes === 0 ? 'No crashes' : `${s.crashes} ${s.crashes === 1 ? 'crash' : 'crashes'}`}
                   {p && p.wins > 0 ? `, ${p.wins} ${p.wins === 1 ? 'win' : 'wins'} so far` : ''}

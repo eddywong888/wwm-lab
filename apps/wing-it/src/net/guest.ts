@@ -4,7 +4,7 @@ import type { BirdListener, PosReport, RoomLink, RoomView } from '../game/types.
 import type { RejectReason } from './protocol.ts'
 import { ReactionFeed } from './reactions.ts'
 import type { Reaction } from './reactions.ts'
-import { hostPeerId, parseHostMessage, PLAYER_ID_RE, randomId, safeStorageGet, safeStorageRemove, safeStorageSet } from './protocol.ts'
+import { hostPeerId, parseHostMessage, PLAYER_ID_RE, PROTO, randomId, safeStorageGet, safeStorageRemove, safeStorageSet } from './protocol.ts'
 
 export type GuestStatus = 'connecting' | 'connected' | 'reconnecting' | 'rejected' | 'not-found' | 'closed'
 
@@ -301,6 +301,14 @@ export class GuestRoom implements RoomLink {
       return
     }
     if (this.lastPong > 0) this.lastPong = Date.now()
+    if (msg.t === 'state' && msg.v !== PROTO) {
+      // The host's page is older or newer than this one: the two would not fly the same race.
+      this.stopRetry()
+      this.rejectReason = 'version'
+      this.status = 'rejected'
+      this.commit()
+      return
+    }
     if (msg.t === 'state') {
       this.everConnected = true
       this.blocked = false
@@ -348,7 +356,7 @@ export class GuestRoom implements RoomLink {
     conn.on('open', () => {
       if (this.conn !== conn) return
       try {
-        conn.send({ t: 'hello', playerId: this.playerId, name: this.name, bird: this.bird })
+        conn.send({ t: 'hello', playerId: this.playerId, name: this.name, bird: this.bird, v: PROTO })
         conn.send({ t: 'ping', c: Date.now() }) // start the heartbeat at once, so a quick drop is still noticed
       } catch {
         /* retry loop */

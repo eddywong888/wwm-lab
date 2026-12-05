@@ -61,14 +61,17 @@ export class Course {
   readonly theme: Theme
   /** Whether feathers and seeds hang between the gates. */
   readonly items: boolean
+  private readonly seeds: boolean
   private readonly rand: () => number
   private readonly gates: Gate[] = []
 
-  constructor(seed: number, total: number | null, theme = 0, items = false) {
+  /** `seeds` off leaves only feathers: in a solo run a crash ends the flight, so a seed would do nothing. */
+  constructor(seed: number, total: number | null, theme = 0, items = false, seeds = true) {
     this.seed = seed
     this.total = total
     this.theme = THEMES[theme] ?? THEMES[0]
     this.items = items
+    this.seeds = seeds
     this.rand = seeded(seed)
   }
 
@@ -84,7 +87,7 @@ export class Course {
     if (!this.items) return { x, y: 0, kind: 0 }
     const r = seeded((this.seed ^ Math.imul(i + 1, 0x9e3779b1)) >>> 0)
     const roll = r()
-    const kind: ItemKind = roll < 0.13 ? 1 : roll < 0.32 ? 2 : 0
+    const kind: ItemKind = roll < 0.13 ? 1 : roll < 0.32 && this.seeds ? 2 : 0
     const y = (a.gapY + b.gapY) / 2 + (r() - 0.5) * 90
     return { x, y: Math.max(90, Math.min(y, GROUND_Y - 90)), kind }
   }

@@ -149,6 +149,12 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
       <h2 className="h">
         Race settings {!host && <span className="h__note">set by the host</span>}
       </h2>
+      {view.match && !view.match.over && (
+        <p className="series" role="status">
+          <strong>Best of {view.match.of} in progress:</strong>{' '}
+          {view.players.map((p) => `${p.name} ${view.match?.wins[p.id] ?? 0}`).join(', ')}.{host ? ' Changing the series length starts it again.' : ''}
+        </p>
+      )}
       {host ? (
         <div className="opts">
           <Choice label="Length" value={view.gates} options={GATE_CHOICES.map((n) => [n, `${n} gates`])} onPick={host.setGates} />

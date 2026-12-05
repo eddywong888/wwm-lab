@@ -6,7 +6,7 @@
  * Usage: node .sim-test/scripts/simulate.js [number of seeds]
  */
 import { Course, THEMES } from '../src/game/course.ts'
-import { FLIGHT_TYPES, newBird, step, STEP, minFinishMs } from '../src/game/physics.ts'
+import { FLIGHT_TYPES, flightType, newBird, step, STEP, minFinishMs, SPEED, TOP_SPEED } from '../src/game/physics.ts'
 import type { Bird, FlightEvent } from '../src/game/physics.ts'
 import { botFlaps, newBrain } from '../src/game/bot.ts'
 import type { BotSkill } from '../src/game/bot.ts'
@@ -23,12 +23,15 @@ const fail = (msg: string) => {
 }
 
 function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSeconds: number, kind = i_kind) {
+  // A flawless flyer proves the course can be flown, so it gets no feather to lean on.
   const b: Bird = { ...newBird(3, kind), state: 'fly' }
+  if (skill < 0) b.feather = false
   const brain = newBrain(skill, seeded(seed))
   const ev: FlightEvent[] = []
   let t = 0
   while (t < maxSeconds && b.state !== 'done' && b.state !== 'dead') {
     step(b, course, b.state === 'fly' && botFlaps(b, course, brain), solo, ev)
+    if (skill < 0 && b.feather) b.feather = false
     t += STEP
   }
   return { b, t }
@@ -57,6 +60,7 @@ for (let i = 0; i < runs; i++) {
     const name = FLIGHT_TYPES[kind].style
     const perfect = fly(a, -1, seed, true, 600, kind)
     if (perfect.b.state !== 'done') fail(`seed ${seed} (${total} gates): flawless ${name} stopped at gate ${perfect.b.gates}`)
+    const top = flightType(kind).special === 'burst' ? TOP_SPEED : SPEED
     if (perfect.t * 1000 < minFinishMs(a) - 50) fail(`seed ${seed}: finished faster than possible`)
     const far = fly(endless, -1, seed, true, 120, kind)
     if (far.b.state === 'dead') fail(`seed ${seed} (endless): flawless ${name} crashed at gate ${far.b.gates}`)
@@ -72,7 +76,7 @@ for (let i = 0; i < runs; i++) {
       }
       const r = fly(themed, 1, seed + kind * 7 + t * 101 + 9, false, total * 6 + 60, kind)
       if (r.b.state !== 'done') fail(`seed ${seed} (${theme.name}): ${name} bot never finished`)
-      if (r.t * 1000 < minFinishMs(themed) - 50) fail(`seed ${seed} (${theme.name}): ${name} finished faster than possible`)
+      if (r.t * 1000 < minFinishMs(themed, top) - 50) fail(`seed ${seed} (${theme.name}): ${name} finished faster than possible`)
       themePace[t][kind] += r.t / total
     })
   }
