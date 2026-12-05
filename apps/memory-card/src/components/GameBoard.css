@@ -721,3 +721,39 @@
   .streak-fire-icon, .first-player-dice, .victory-modal, .first-player-modal, .peek-banner { animation: none; }
   .confetti-container { display: none; }
 }
+
+/* ── Daily board ── */
+.daily-tag {
+  font-weight: 700;
+}
+
+.victory-daily {
+  margin-bottom: var(--s4);
+}
+.victory-daily .victory-best {
+  margin-bottom: var(--s3);
+}
+.victory-share {
+  display: flex;
+  gap: var(--s3);
+}
+.victory-share-note {
+  margin-top: var(--s3);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.victory-share-text {
+  display: block;
+  width: 100%;
+  margin-top: var(--s2);
+  padding: var(--s2) var(--s3);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: left;
+  resize: none;
+}

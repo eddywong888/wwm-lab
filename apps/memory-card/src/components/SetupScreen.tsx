@@ -12,6 +12,18 @@ import { toggleMute, getMuteState, playFlip } from '../utils/audio';
 import { getBest, recordKey } from '../utils/storage';
 import { formatTime } from '../utils/format';
 import { timeLimitFor, moveLimitFor } from '../utils/limits';
+import {
+  DAILY_PAIRS,
+  copyText,
+  dailyStreak,
+  dailyTheme,
+  dayOfMonth,
+  formatDay,
+  getDaily,
+  monthName,
+  shareText,
+  todayKey,
+} from '../utils/daily';
 import './SetupScreen.css';
 
 interface SetupScreenProps {
@@ -36,6 +48,7 @@ interface SetupScreenProps {
   imagesLoaded: boolean;
   setCustomImages: React.Dispatch<React.SetStateAction<CustomImage[]>>;
   onStartGame: () => void;
+  onStartDaily: () => void;
 }
 
 // Pairs per game; the buttons show the card count (pairs x 2).
@@ -98,7 +111,20 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   imagesLoaded,
   setCustomImages,
   onStartGame,
+  onStartDaily,
 }) => {
+  // Today's board: which set it uses, and this player's result if they have one
+  const today = todayKey();
+  const dailySet = THEMES.find((t) => t.value === dailyTheme(today))?.label ?? '';
+  const dailyResult = getDaily(today);
+  const streak = dailyStreak(today);
+  const [dailyCopied, setDailyCopied] = React.useState<'copied' | 'failed' | null>(null);
+  const handleCopyDaily = async () => {
+    if (!dailyResult) return;
+    const text = shareText(today, dailySet, dailyResult, streak, `${window.location.origin}${window.location.pathname}`);
+    setDailyCopied((await copyText(text)) ? 'copied' : 'failed');
+  };
+
   const [muted, setMuted] = React.useState(getMuteState());
   const [speakOn, setSpeakOn] = React.useState(getSpeakState());
   // Browsers list their voices a moment after the page loads
@@ -202,6 +228,51 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
           </h1>
           <p className="setup-subtitle">Flip two cards, find the pair. Most pairs wins.</p>
         </header>
+
+        <section className="daily" aria-labelledby="daily-title">
+          <div className="daily-leaf" aria-hidden="true">
+            <span className="daily-leaf-month">{monthName(today)}</span>
+            <span className="daily-leaf-day">{dayOfMonth(today)}</span>
+          </div>
+          <div className="daily-body">
+            <h2 className="daily-title" id="daily-title">
+              Daily board
+            </h2>
+            <p className="daily-line">
+              <span className="sr-only">{formatDay(today)}: </span>
+              {dailySet}, {DAILY_PAIRS * 2} cards. The same board for everyone today.
+            </p>
+            {dailyResult ? (
+              <p className="daily-result">
+                <span role="img" aria-label={`${dailyResult.stars} of 3 stars`}>
+                  {'★'.repeat(dailyResult.stars)}
+                  {'☆'.repeat(3 - dailyResult.stars)}
+                </span>{' '}
+                {formatTime(dailyResult.time)}, {dailyResult.moves} moves
+                {streak > 1 ? `, ${streak} days in a row` : ''}
+              </p>
+            ) : (
+              streak > 0 && (
+                <p className="daily-result">
+                  {streak} {streak === 1 ? 'day' : 'days'} in a row so far. Play today to keep it going.
+                </p>
+              )
+            )}
+            <div className="daily-actions">
+              <button type="button" className="daily-btn" onClick={onStartDaily}>
+                {dailyResult ? 'Play again for practice' : 'Play today’s board'}
+              </button>
+              {dailyResult && (
+                <button type="button" className="daily-btn daily-btn--quiet" onClick={handleCopyDaily}>
+                  {dailyCopied === 'copied' ? 'Copied' : dailyCopied === 'failed' ? 'Could not copy' : 'Copy result'}
+                </button>
+              )}
+            </div>
+            <p className="sr-only" role="status">
+              {dailyCopied === 'copied' ? 'Result copied.' : dailyCopied === 'failed' ? 'Could not copy the result.' : ''}
+            </p>
+          </div>
+        </section>
 
         <div className="setup-form">
           <fieldset className="setup-field">

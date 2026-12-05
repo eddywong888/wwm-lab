@@ -363,3 +363,105 @@
   .choice-row--themes { grid-template-columns: repeat(2, 1fr); }
   .setup-subtitle { font-size: 1.125rem; }
 }
+
+/* ── Daily board: a leaf torn from a calendar, pinned above the form ── */
+.daily {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 0.875rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 5px 6px 0 var(--amber-deep);
+}
+
+.daily-leaf {
+  flex: none;
+  width: 4.75rem;
+  min-height: 5.25rem;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  text-align: center;
+}
+.daily-leaf-month {
+  padding: 0.2rem 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.daily-leaf-day {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 2.5rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-body {
+  flex: 1;
+  min-width: 0;
+}
+.daily-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.daily-line {
+  margin-top: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.daily-result {
+  margin-top: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.daily-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+.setup .daily-btn {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 1rem;
+  transition: background-color 0.12s ease;
+}
+.setup .daily-btn:hover {
+  background: #2a2a2a;
+}
+.setup .daily-btn--quiet {
+  background: transparent;
+  color: var(--ink);
+}
+.setup .daily-btn--quiet:hover {
+  background: rgba(10, 10, 10, 0.08);
+}
+
+@media (max-width: 420px) {
+  .daily { gap: 0.75rem; padding: 0.75rem; }
+  .daily-leaf { width: 3.75rem; }
+  .daily-leaf-day { font-size: 2rem; }
+}

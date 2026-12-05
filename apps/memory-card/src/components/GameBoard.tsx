@@ -10,6 +10,8 @@ import { timeLimitFor, moveLimitFor } from '../utils/limits';
 import { speak, canSpeak, getSpeakState, toggleSpeak } from '../utils/speech';
 import { CPU_RECALL, chooseCard, observe } from '../utils/cpu';
 import type { CpuMemory } from '../utils/cpu';
+import { copyText, dailyStreak, formatDay, recordDaily, shareText } from '../utils/daily';
+import type { DailyResult } from '../utils/daily';
 import './GameBoard.css';
 
 const SHOUTOUTS = {
@@ -40,6 +42,8 @@ interface GameBoardProps {
   recordBoard: string;
   /** Solo limit that can end the game in a loss. */
   challenge: Challenge;
+  /** Set when this is the daily board: its date, and the name of the picture set. */
+  daily?: { date: string; setLabel: string };
   cpuLevel: CpuLevel;
   setPlayers: React.Dispatch<React.SetStateAction<Player[]>>;
   onNewGame: () => void;
@@ -111,6 +115,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   players,
   recordBoard,
   challenge,
+  daily,
   cpuLevel,
   setPlayers,
   onNewGame,
@@ -142,7 +147,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   // Set when a solo challenge ends in a loss; the game-over screen then shows it
   const [lostReason, setLostReason] = useState<'time' | 'moves' | null>(null);
   const [firstPlayerReason, setFirstPlayerReason] = useState<'draw' | 'last'>('draw');
-  const [soloResult, setSoloResult] = useState<{ stars: 1 | 2 | 3; time: number; record: RecordOutcome } | null>(null);
+  const [soloResult, setSoloResult] = useState<{
+    stars: 1 | 2 | 3;
+    time: number;
+    /** Best scores for an ordinary board; the daily board keeps its own result instead. */
+    record: RecordOutcome | null;
+    daily: { first: boolean; kept: DailyResult; streak: number } | null;
+  } | null>(null);
+  const [shareNote, setShareNote] = useState<'copied' | 'failed' | null>(null);
 
   const shoutoutTimeoutRef = useRef<number | null>(null);
   const turnFlashTimeoutRef = useRef<number | null>(null);
@@ -240,6 +252,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   // Every new deck (first deal and each restart) gets the opening sequence
   useEffect(() => {
+    // A new deck resets the board in one go; that is what this effect is for
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     startSequence(players, cards);
     return () => {
       // A plain counter, not a DOM node: reading the latest value is the point
@@ -252,11 +266,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   // Peek countdown tick
   useEffect(() => {
     if (!peekActive) return;
-    if (peekCountdown <= 0) {
-      setPeekActive(false);
-      return;
-    }
-    const tid = window.setTimeout(() => setPeekCountdown((c) => c - 1), 1000);
+    const tid = window.setTimeout(() => {
+      // The last second ends the peek
+      if (peekCountdown <= 1) setPeekActive(false);
+      setPeekCountdown(peekCountdown - 1);
+    }, 1000);
     return () => window.clearTimeout(tid);
   }, [peekActive, peekCountdown]);
 
@@ -432,12 +446,20 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           if (isLastPair) {
             decidedRef.current = true;
             if (players.length === 1) {
-              setSoloResult({
-                stars: starsFor(movesNow, cards.length / 2),
-                // The time that goes on record is the time the win screen shows
-                time: elapsedRef.current,
-                record: recordResult(recordBoard, cards.length, elapsedRef.current, movesNow),
-              });
+              const stars = starsFor(movesNow, cards.length / 2);
+              // The time that goes on record is the time the win screen shows
+              const time = elapsedRef.current;
+              if (daily) {
+                const filed = recordDaily(daily.date, { time, moves: movesNow, stars });
+                setSoloResult({ stars, time, record: null, daily: { ...filed, streak: dailyStreak(daily.date) } });
+              } else {
+                setSoloResult({
+                  stars,
+                  time,
+                  record: recordResult(recordBoard, cards.length, time, movesNow),
+                  daily: null,
+                });
+              }
             }
             setShowVictory(true);
             // No fanfare when the computer takes the game
@@ -514,6 +536,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     setMismatchShowing(false);
     setTurnFlash(null);
     setSoloResult(null);
+    setShareNote(null);
     setLostReason(null);
     decidedRef.current = false;
     elapsedRef.current = 0;
@@ -542,7 +565,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           ? `You beat the clock with ${formatTime(Math.max(0, timeLimit - finalTime))} to spare.`
           : challenge === 'moves'
             ? `Done with ${moveLimit - moves} ${moveLimit - moves === 1 ? 'move' : 'moves'} to spare.`
-            : '';
+            : daily
+              ? `Daily board, ${formatDay(daily.date)}.`
+              : '';
       return { text: 'Congratulations! You matched all pairs!', scores: spare };
     }
 
@@ -577,6 +602,26 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     showVictory && cpuIdx >= 0 && players.every((p, idx) => idx === cpuIdx || p.score < players[cpuIdx].score);
   const totalPairs = cards.length / 2;
   const gamesWon = players.reduce((sum, p) => sum + p.wins, 0);
+
+  // What gets shared is the result that stands for the day, not a practice round
+  const dailyOutcome = soloResult?.daily ?? null;
+  const dailyShare =
+    daily && dailyOutcome
+      ? shareText(
+          daily.date,
+          daily.setLabel,
+          dailyOutcome.kept,
+          dailyOutcome.streak,
+          `${window.location.origin}${window.location.pathname}`,
+        )
+      : '';
+  const handleCopyResult = async () => {
+    setShareNote((await copyText(dailyShare)) ? 'copied' : 'failed');
+  };
+  const handleShareResult = () => {
+    // Closing the share sheet is not an error
+    navigator.share({ text: dailyShare }).catch(() => undefined);
+  };
   const winsLabel = (wins: number) => `${wins} ${wins === 1 ? 'win' : 'wins'}`;
 
   return (
@@ -658,6 +703,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           </p>
         ) : (
           <p className="game-status-text">
+            {daily && <span className="daily-tag">Daily board, {formatDay(daily.date)}. </span>}
             {matchedKeys.length} of {totalPairs} pairs found.
           </p>
         )}
@@ -817,7 +863,43 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 </div>
               </div>
 
-              {soloResult && (
+              {dailyOutcome && (
+                <div className="victory-daily">
+                  <p className="victory-best">
+                    {!dailyOutcome.first
+                      ? `Practice round. Your result for today stays ${formatTime(dailyOutcome.kept.time)} · ${dailyOutcome.kept.moves} moves.`
+                      : dailyOutcome.streak > 1
+                        ? `That is your result for today. ${dailyOutcome.streak} days in a row.`
+                        : 'That is your result for today. A new board comes tomorrow.'}
+                  </p>
+                  <div className="victory-share">
+                    <button type="button" className="victory-btn primary" onClick={handleCopyResult}>
+                      {shareNote === 'copied' ? 'Copied' : 'Copy result'}
+                    </button>
+                    {typeof navigator.share === 'function' && (
+                      <button type="button" className="victory-btn primary" onClick={handleShareResult}>
+                        Share
+                      </button>
+                    )}
+                  </div>
+                  <p className="sr-only" role="status">{shareNote === 'copied' ? 'Result copied.' : ''}</p>
+                  {shareNote === 'failed' && (
+                    <>
+                      <p className="victory-share-note">Copying is blocked here. Select the text below instead.</p>
+                      <textarea
+                        className="victory-share-text"
+                        readOnly
+                        rows={5}
+                        value={dailyShare}
+                        aria-label="Your daily result"
+                        onFocus={(e) => e.currentTarget.select()}
+                      />
+                    </>
+                  )}
+                </div>
+              )}
+
+              {soloResult?.record && (
                 <p className="victory-best">
                   {soloResult.record.previous === null
                     ? 'First game on this board. That is the score to beat.'
@@ -851,7 +933,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   {lostReason ? 'Try again' : 'Play again'}
                 </button>
                 <button type="button" className="victory-btn primary" onClick={onNewGame}>
-                  Change settings
+                  {daily ? 'Back to start' : 'Change settings'}
                 </button>
               </div>
             </div>

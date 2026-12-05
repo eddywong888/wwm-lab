@@ -10,6 +10,7 @@ import { FACES, ASIA, PLACES, pictureUrl } from './data/pictures';
 import { getCustomImages } from './utils/db';
 import type { CustomImage } from './utils/db';
 import { loadSetup, saveSetup, recordKey } from './utils/storage';
+import { DAILY_PAIRS, dailyRandom, dailyTheme, todayKey } from './utils/daily';
 import './App.css';
 
 export type GameTheme = 'flags' | 'uploads' | 'emojis' | 'food' | 'vehicles' | 'letters' | 'numbers' | 'faces' | 'asia' | 'places';
@@ -74,6 +75,8 @@ export default function App() {
   const groupKeyRef = useRef<string>('');
   const [players, setPlayers] = useState<Player[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
+  // Set while the daily board is being played: the date it was dealt for
+  const [dailyDate, setDailyDate] = useState<string | null>(null);
 
   // Load custom images from DB on mount
   useEffect(() => {
@@ -90,17 +93,33 @@ export default function App() {
     loadImages();
   }, []);
 
-  // Fisher-Yates Shuffling algorithm
-  const shuffle = <T,>(array: T[]): T[] => {
-    const arr = [...array];
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  };
+  // What to deal. The daily board fixes all of it from the date, random numbers included.
+  interface Deal {
+    theme: GameTheme;
+    level: number;
+    matchStyle: MatchStyle;
+    random: () => number;
+  }
 
-  const generateGameBoard = () => {
+  const setupDeal = (): Deal => ({ theme, level, matchStyle, random: Math.random });
+  const dailyDeal = (date: string): Deal => ({
+    theme: dailyTheme(date),
+    level: DAILY_PAIRS,
+    matchStyle: 'same',
+    random: dailyRandom(date),
+  });
+
+  const generateGameBoard = ({ theme, level, matchStyle, random }: Deal) => {
+    // Fisher-Yates Shuffling algorithm
+    const shuffle = <T,>(array: T[]): T[] => {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    };
+
     // name: what the picture is called. answer: what its name card shows, when
     // that is something else (a capital, a baby name). say: empty for silence.
     let selectedPairs: {
@@ -112,7 +131,7 @@ export default function App() {
       // Set when this name is not in the chosen language (it fell back to English)
       lang?: NameLang;
       pictureOnly?: boolean;
-    }[] = [];
+    }[];
     const style = styleFor(theme, matchStyle);
     const lang = langFor(theme, matchStyle, nameLang);
 
@@ -201,7 +220,9 @@ export default function App() {
   };
 
   const vsComputer = playerCount === 1 && soloMode === 'cpu';
-  const challenge: Challenge = playerCount === 1 && (soloMode === 'timed' || soloMode === 'moves') ? soloMode : 'none';
+  // The daily board is always a plain solo game, with no limit
+  const challenge: Challenge =
+    !dailyDate && playerCount === 1 && (soloMode === 'timed' || soloMode === 'moves') ? soloMode : 'none';
 
   const handleStartGame = () => {
     // Generate initial players list
@@ -232,15 +253,28 @@ export default function App() {
     const sameGroup = groupKey === groupKeyRef.current && players.length === initialPlayers.length;
     groupKeyRef.current = groupKey;
     setPlayers(sameGroup ? initialPlayers.map((p, i) => ({ ...p, wins: players[i].wins })) : initialPlayers);
-    generateGameBoard();
+    setDailyDate(null);
+    generateGameBoard(setupDeal());
+    setGameState('playing');
+  };
+
+  // Today's board: solo, no limits, and nothing about the saved setup changes
+  const handleStartDaily = () => {
+    const date = todayKey();
+    groupKeyRef.current = '';
+    setPlayers([{ id: 1, name: playerNames[0]?.trim() || 'Player 1', score: 0, wins: 0 }]);
+    setDailyDate(date);
+    generateGameBoard(dailyDeal(date));
     setGameState('playing');
   };
 
   const handleRestartGame = () => {
-    generateGameBoard();
+    // A daily board deals the same cards again, even past midnight
+    generateGameBoard(dailyDate ? dailyDeal(dailyDate) : setupDeal());
   };
 
   const handleNewGame = () => {
+    setDailyDate(null);
     setGameState('setup');
   };
 
@@ -275,6 +309,7 @@ export default function App() {
             imagesLoaded={imagesLoaded}
             setCustomImages={setCustomImages}
             onStartGame={handleStartGame}
+            onStartDaily={handleStartDaily}
           />
         ) : (
           <GameBoard
@@ -282,6 +317,11 @@ export default function App() {
             players={players}
             recordBoard={recordBoard}
             challenge={challenge}
+            daily={
+              dailyDate
+                ? { date: dailyDate, setLabel: THEMES.find((t) => t.value === dailyTheme(dailyDate))?.label ?? '' }
+                : undefined
+            }
             cpuLevel={cpuLevel}
             setPlayers={setPlayers}
             onNewGame={handleNewGame}

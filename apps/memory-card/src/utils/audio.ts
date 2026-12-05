@@ -1,7 +1,7 @@
 let isMuted = false;
 try {
   isMuted = localStorage.getItem('memory_card_muted') === 'true';
-} catch (e) {
+} catch {
   // Ignore localStorage security/unavailability issues
 }
 
@@ -10,7 +10,10 @@ let audioCtx: AudioContext | null = null;
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    // Older Safari only has the prefixed name
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return null;
+    audioCtx = new Ctor();
   }
   if (audioCtx.state === 'suspended') {
     audioCtx.resume();
@@ -22,7 +25,9 @@ export function toggleMute(): boolean {
   isMuted = !isMuted;
   try {
     localStorage.setItem('memory_card_muted', String(isMuted));
-  } catch (e) {}
+  } catch {
+    // Storage blocked: the choice still holds for this visit
+  }
   return isMuted;
 }
 
