@@ -11,6 +11,7 @@ import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../net/protoc
 import { BIRDS } from '../render/birds.ts'
 import type { Particles } from '../render/particles.ts'
 import type { BirdDraw, Driver, Frame, View } from '../render/stage.ts'
+import { WEATHER, weatherFor } from '../render/weather.ts'
 import { sfx } from '../sound.ts'
 
 const RUN_KEY = 'wwmlab-wingit-run'
@@ -83,6 +84,7 @@ export class Flight implements Driver {
   private readonly remote: Sample[][]
   private readonly events: FlightEvent[] = []
   private flapQueued = false
+  private readonly weather: number
   /** When the finger went down, or 0 when it is up. */
   private heldSince = 0
   private acc = 0
@@ -98,6 +100,7 @@ export class Flight implements Driver {
   constructor(opts: FlightOpts) {
     this.o = opts
     this.course = new Course(opts.seed, opts.gates, opts.theme, opts.items)
+    this.weather = weatherFor(opts.seed)
     this.remote = opts.roster.map(() => [])
     this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3, opts.same ? PLAIN : opts.roster[opts.meIndex].kind) : null
     if (this.bird && opts.saveKey) this.restore(this.bird, opts.saveKey)
@@ -223,11 +226,11 @@ export class Flight implements Driver {
           if (o.mode === 'solo') this.endAt = now + 1000
         } else if (e === 'respawn') sfx('back')
         else if (e === 'feather' || e === 'seed') {
-          sfx('gate')
+          sfx('pick')
           o.fx.sparkle(b.x, b.y)
           o.fx.sparkle(b.x + 10, b.y - 8)
         } else if (e === 'saved') {
-          sfx('back')
+          sfx('saved')
           o.fx.feathers(b.x, b.y, ['#ffffff', '#ffd45e'])
         } else if (e === 'burst') sfx('go')
         else if (e === 'finish') {
@@ -307,7 +310,7 @@ export class Flight implements Driver {
         const n = Math.ceil(left / 1000)
         if (n <= 3) {
           call = String(n)
-          note = this.course.theme.name
+          note = this.course.theme.name + (this.weather ? `, ${WEATHER[this.weather]}` : '')
           if (n < this.lastCount) sfx('tick')
         }
         this.lastCount = n
@@ -321,6 +324,7 @@ export class Flight implements Driver {
       day,
       course: this.course,
       birds,
+      weather: this.weather,
       items,
       hud: {
         gates,

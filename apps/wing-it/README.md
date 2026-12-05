@@ -55,3 +55,7 @@ Every bird flies forward at the same speed. They differ in weight (gravity), fla
 - **Specials** (`special` in `FLIGHT_TYPES`): one per bird, for example the Kingfisher dives while a finger is held down and the Oriole gets a short burst of speed after 5 clean gates. The burst is the only thing that changes forward speed, and the host's check of what is possible allows for it (`TOP_SPEED`). "Same for all" turns specials off.
 
 The build's simulation also flies every bird through every theme, and fails if any theme leaves more than 15% between the fastest and slowest bird.
+
+## Weather and vibration
+
+Half of all races are a clear morning; the rest are rain, dusk or mist (`src/render/weather.ts`), chosen from the course seed so every device sees the same sky. It is looks only. On phones that can vibrate (Android; not iPhones), a flap, a crash, a pickup and the finish each give a short buzz, which the in-flight menu can turn off.

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { isMuted, setMuted } from '../sound.ts'
+import { canBuzz, isBuzzing, isMuted, setBuzzing, setMuted } from '../sound.ts'
 
 interface Props {
   /** What the way out is called here: "Leave room" in a race, "Quit run" when flying solo. */
@@ -7,10 +7,11 @@ interface Props {
   onExit: () => void
 }
 
-/** The small menu in the corner while flying: sound on or off, and the way out. */
+/** The small menu in the corner while flying: sound and vibration on or off, and the way out. */
 export default function FlightMenu({ exitLabel, onExit }: Props) {
   const [open, setOpen] = useState(false)
   const [muted, setMutedState] = useState(isMuted)
+  const [buzz, setBuzzState] = useState(isBuzzing)
   return (
     <div className="fmenu" data-noflap>
       <button type="button" className="fmenu__btn" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>
@@ -30,6 +31,18 @@ export default function FlightMenu({ exitLabel, onExit }: Props) {
           >
             {muted ? 'Turn sound on' : 'Turn sound off'}
           </button>
+          {canBuzz() && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setBuzzing(!buzz)
+                setBuzzState(!buzz)
+              }}
+            >
+              {buzz ? 'Turn vibration off' : 'Turn vibration on'}
+            </button>
+          )}
           <button type="button" className="btn" onClick={onExit}>
             {exitLabel}
           </button>

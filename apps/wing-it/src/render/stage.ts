@@ -2,6 +2,7 @@
  * The one canvas behind every screen. It owns the animation loop and the painted artwork, and each
  * frame asks its current driver (the idle scene, or a flight) what to show.
  */
+import { drawWeather } from './weather.ts'
 import type { Item } from '../game/course.ts'
 import { flightType } from '../game/physics.ts'
 import { GATE_W, GROUND_Y, WORLD_H } from '../game/course.ts'
@@ -63,6 +64,8 @@ export interface Frame {
   /** 0 first light, 1 full morning. */
   day: number
   course: Course | null
+  /** The sky over this flight (see render/weather.ts). */
+  weather: number
   /** Feathers and seeds to draw. */
   items: Item[]
   birds: BirdDraw[]
@@ -178,6 +181,8 @@ export class Stage {
     const vw = this.view.w
     c.setTransform(k, 0, 0, k, 0, 0)
     this.scene.drawBack(c, f.camX, vw, f.day, time)
+    // Mist lies behind the gates and birds, so it never hides what matters.
+    if (f.weather === 3) drawWeather(c, 3, f.camX, vw, time, this.calm)
 
     c.save()
     c.translate(-f.camX, 0)
@@ -204,6 +209,7 @@ export class Stage {
     c.restore()
 
     this.scene.drawFront(c, f.camX, vw, time)
+    if (f.weather && f.weather !== 3) drawWeather(c, f.weather, f.camX, vw, time, this.calm)
     if (f.hud) {
       c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
       this.drawHud(c, f, time)

@@ -1,11 +1,48 @@
 import { safeStorageGet, safeStorageSet } from './net/protocol.ts'
 
 /** Tiny synthesised sound effects (no audio files). */
-export type Sfx = 'flap' | 'gate' | 'crash' | 'back' | 'tick' | 'go' | 'finish' | 'win' | 'join'
+export type Sfx = 'flap' | 'gate' | 'crash' | 'back' | 'tick' | 'go' | 'finish' | 'win' | 'join' | 'pick' | 'saved'
 
 const KEY = 'wwmlab-wingit-muted'
 let muted = safeStorageGet(KEY) === '1'
 let ctx: AudioContext | null = null
+
+const BUZZ_KEY = 'wwmlab-wingit-buzz'
+let buzzing = safeStorageGet(BUZZ_KEY) !== '0'
+
+/** Whether this device can vibrate at all (iPhones cannot, from a web page). */
+export function canBuzz(): boolean {
+  return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+}
+
+export function isBuzzing(): boolean {
+  return buzzing
+}
+
+export function setBuzzing(on: boolean): void {
+  buzzing = on
+  safeStorageSet(BUZZ_KEY, on ? '1' : '0')
+}
+
+/** What the phone does in the hand for each sound, in milliseconds of buzz and pause. Sounds not listed are silent to the hand. */
+const BUZZ: Partial<Record<Sfx, number | number[]>> = {
+  flap: 6,
+  crash: [70, 40, 90],
+  pick: 22,
+  saved: [18, 30, 18],
+  go: 30,
+  finish: [30, 40, 30, 40, 80],
+}
+
+function buzz(name: Sfx): void {
+  const pattern = BUZZ[name]
+  if (!buzzing || pattern === undefined || !canBuzz()) return
+  try {
+    navigator.vibrate(pattern)
+  } catch {
+    /* not allowed here */
+  }
+}
 
 export function isMuted(): boolean {
   return muted
@@ -50,6 +87,14 @@ const NOTES: Record<Sfx, Note[]> = {
     [784, 0.46, 0.08],
     [1047, 0.54, 0.5],
   ],
+  pick: [
+    [1175, 0, 0.07],
+    [1568, 0.06, 0.12],
+  ],
+  saved: [
+    [392, 0, 0.08],
+    [784, 0.07, 0.16],
+  ],
   join: [
     [660, 0, 0.08],
     [880, 0.08, 0.12],
@@ -81,6 +126,7 @@ if (typeof document !== 'undefined') {
 }
 
 export function sfx(name: Sfx): void {
+  buzz(name)
   if (muted || !ctx || ctx.state !== 'running') return
   try {
     const t0 = ctx.currentTime
