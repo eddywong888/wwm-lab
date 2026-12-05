@@ -7,6 +7,8 @@ interface Props {
   /** Birds other players in the room are flying, by bird number, with who has each. */
   taken?: Map<number, string>
   onChange: (bird: number) => void
+  /** The host has set every bird to fly the same way, so there are no traits to show. */
+  same?: boolean
 }
 
 /** Where a bird sits between the lowest and highest of all the birds, as a share of a bar. */
@@ -23,7 +25,7 @@ const TRAITS: { label: string; low: string; high: string; pick: (kind: number) =
   { label: 'Size', low: 'small', high: 'big', pick: (k) => flightType(k).r },
 ]
 
-export default function BirdPicker({ value, taken, onChange }: Props) {
+export default function BirdPicker({ value, taken, onChange, same }: Props) {
   const type = flightType(value)
   return (
     <>
@@ -46,6 +48,9 @@ export default function BirdPicker({ value, taken, onChange }: Props) {
         )
       })}
     </div>
+    {same ? (
+      <p className="hint">Same for all is on: every bird flies the same way in this room.</p>
+    ) : (
     <div className="trait" aria-live="polite">
       <p>
         <strong>
@@ -73,6 +78,7 @@ export default function BirdPicker({ value, taken, onChange }: Props) {
         </div>
       </dl>
     </div>
+    )}
     </>
   )
 }

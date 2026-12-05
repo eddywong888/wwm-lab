@@ -28,6 +28,8 @@ export interface BirdDraw {
   /** Shown above the bird. Left out for this device's own bird. */
   name?: string
   me?: boolean
+  /** Drawn at the standard size: body sizes do not differ in this flight. */
+  plain?: boolean
 }
 
 export interface StripMark {
@@ -218,7 +220,7 @@ export class Stage {
     }
     if (b.shield && Math.floor(time * 9) % 2 === 0) alpha *= 0.4
     c.globalAlpha = alpha
-    drawBird(c, this.birds, b.kind, frame, b.x, y, angle, bodyScale(b.kind))
+    drawBird(c, this.birds, b.kind, frame, b.x, y, angle, b.plain ? 1 : bodyScale(b.kind))
     c.globalAlpha = 1
     if (b.shield) {
       c.strokeStyle = 'rgba(255,255,255,0.7)'

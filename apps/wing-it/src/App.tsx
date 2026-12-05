@@ -36,6 +36,7 @@ function HostSession({ room, stage, onLeave }: { room: HostRoom; stage: Stage; o
           cycleBotSkill: (id) => room.cycleBotSkill(id),
           removePlayer: (id) => room.removePlayer(id),
           setGates: (n) => room.setGates(n),
+          setSame: (v) => room.setSame(v),
           start: () => room.start(),
           backToLobby: () => room.backToLobby(),
         }}

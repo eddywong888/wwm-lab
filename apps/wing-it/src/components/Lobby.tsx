@@ -14,6 +14,7 @@ export interface HostControls {
   cycleBotSkill: (id: string) => void
   removePlayer: (id: string) => void
   setGates: (gates: number) => void
+  setSame: (same: boolean) => void
   start: () => void
   backToLobby: () => void
 }
@@ -122,7 +123,7 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
       </ul>
 
       <h2 className="h">Your bird</h2>
-      <BirdPicker value={me?.bird ?? 0} taken={taken} onChange={onBird} />
+      <BirdPicker value={me?.bird ?? 0} taken={taken} onChange={onBird} same={view.same} />
 
       <h2 className="h" id="len-h">
         Race length {!host && <span className="h__note">set by the host</span>}
@@ -137,6 +138,22 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
         </div>
       ) : (
         <p className="hint">{view.gates} gates.</p>
+      )}
+
+      <h2 className="h" id="fly-h">
+        How the birds fly {!host && <span className="h__note">set by the host</span>}
+      </h2>
+      {host ? (
+        <div className="seg" role="group" aria-labelledby="fly-h">
+          <button type="button" aria-pressed={!view.same} onClick={() => host.setSame(false)}>
+            Each its own way
+          </button>
+          <button type="button" aria-pressed={view.same} onClick={() => host.setSame(true)}>
+            Same for all
+          </button>
+        </div>
+      ) : (
+        <p className="hint">{view.same ? 'Same for all: every bird flies the same way.' : 'Each bird flies its own way.'}</p>
       )}
 
       {host ? (

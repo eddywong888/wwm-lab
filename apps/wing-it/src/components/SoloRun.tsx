@@ -33,6 +33,7 @@ export default function SoloRun({ stage, bird, onExit }: Props) {
       roster: [{ id: 'me', name: '', kind: bird }],
       meIndex: 0,
       link: null,
+      same: false,
       fx: stage.fx,
       best: before > 0 ? before : null,
       onSoloEnd: (gates) => {

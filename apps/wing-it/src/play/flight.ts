@@ -3,7 +3,7 @@
  * birds in the room as the host last reported them. It tells the stage what to draw each frame.
  */
 import { Course, GROUND_Y, START_X } from '../game/course.ts'
-import { flightType, newBird, SPEED, startY, step, STEP } from '../game/physics.ts'
+import { flightType, newBird, SPEED, STEADY, startY, step, STEP } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
 import type { BirdRow, RoomLink } from '../game/types.ts'
 import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../net/protocol.ts'
@@ -32,6 +32,8 @@ export interface FlightOpts {
   /** Take-off on this device's clock. Ignored in a solo run, which starts on the first tap. */
   startAt: number
   raceId: number
+  /** Every bird flies the same way, whatever its kind. */
+  same: boolean
   /** Identifies this race across a page reload, or null to keep nothing. */
   saveKey: string | null
   roster: RosterEntry[]
@@ -85,7 +87,7 @@ export class Flight implements Driver {
     this.o = opts
     this.course = new Course(opts.seed, opts.gates)
     this.remote = opts.roster.map(() => [])
-    this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3, opts.roster[opts.meIndex].kind) : null
+    this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3, opts.same ? STEADY : opts.roster[opts.meIndex].kind) : null
     if (this.bird && opts.saveKey) this.restore(this.bird, opts.saveKey)
     opts.link?.setBirdListener((raceId, rows) => this.onBirds(raceId, rows))
   }
@@ -237,17 +239,17 @@ export class Flight implements Driver {
       if (i === o.meIndex) return
       const s = this.remoteAt(this.remote[i], at)
       if (!s) {
-        birds.push({ kind: r.kind, x: START_X, y: startY(i), vy: 0, state: 0, shield: false, name: r.name })
+        birds.push({ kind: r.kind, x: START_X, y: startY(i), vy: 0, state: 0, shield: false, name: r.name, plain: o.same })
         strip?.push({ kind: r.kind, p: 0, me: false })
         return
       }
       leadX = Math.max(leadX, s.x)
       leadGates = Math.max(leadGates, s.gates)
-      birds.push({ kind: r.kind, x: s.x, y: s.y, vy: s.vy, state: s.state, shield: s.shield, name: r.name })
+      birds.push({ kind: r.kind, x: s.x, y: s.y, vy: s.vy, state: s.state, shield: s.shield, name: r.name, plain: o.same })
       strip?.push({ kind: r.kind, p: finishX ? s.x / finishX : 0, me: false })
     })
     if (b) {
-      birds.push({ kind: o.roster[o.meIndex].kind, x: b.x, y: b.y, vy: b.vy, state: stateCode(b), shield: b.shield > 0, me: true })
+      birds.push({ kind: o.roster[o.meIndex].kind, x: b.x, y: b.y, vy: b.vy, state: stateCode(b), shield: b.shield > 0, me: true, plain: o.same })
       strip?.push({ kind: o.roster[o.meIndex].kind, p: finishX ? b.x / finishX : 0, me: true })
     }
 

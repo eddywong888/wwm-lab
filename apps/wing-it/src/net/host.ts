@@ -1,7 +1,7 @@
 import Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
 import { Course, START_X } from '../game/course.ts'
-import { newBird, minFinishMs, startY, step, SPEED, STEP } from '../game/physics.ts'
+import { newBird, minFinishMs, startY, step, SPEED, STEADY, STEP } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
 import { botFlaps, newBrain } from '../game/bot.ts'
 import type { BotBrain, BotLevel } from '../game/bot.ts'
@@ -47,6 +47,7 @@ interface HostState {
   phase: Phase
   players: PlayerInfo[]
   gates: number
+  same?: boolean
   race: RaceSetup | null
   startAt: number
   results: Standing[] | null
@@ -220,7 +221,7 @@ export class HostRoom implements RoomLink {
       brain.offset = num(b.offset) ? b.offset : 0
       brain.reaim = num(b.reaim) ? b.reaim : 0
       brain.asleep = num(b.asleep) ? b.asleep : 0
-      this.bots.set(id, { bird: { ...newBird(3, p.bird), ...b.bird, kind: p.bird }, brain, steps: b.steps })
+      this.bots.set(id, { bird: { ...newBird(3), ...b.bird, kind: race.same ? STEADY : p.bird }, brain, steps: b.steps })
     }
     this.firstDoneAt = live.firstDoneAt
     if (Array.isArray(live.gone)) for (const id of live.gone) if (typeof id === 'string') this.gone.add(id)
@@ -279,6 +280,12 @@ export class HostRoom implements RoomLink {
     this.setState({ ...this.state, gates })
   }
 
+  /** Whether every bird flies the same way, or each its own. */
+  setSame(same: boolean): void {
+    if (this.state.phase === 'race' || (this.state.same === true) === same) return
+    this.setState({ ...this.state, same })
+  }
+
   setBird(bird: number): void {
     this.birdFor(this.hostPlayerId, bird)
   }
@@ -294,6 +301,7 @@ export class HostRoom implements RoomLink {
       id: (this.state.race?.id ?? 0) + 1,
       seed: randomSeed(),
       gates: this.state.gates,
+      same: this.state.same === true,
       roster: players.map((p) => p.id),
     }
     this.course = new Course(race.seed, race.gates)
@@ -303,7 +311,7 @@ export class HostRoom implements RoomLink {
     this.firstDoneAt = 0
     players.forEach((p, place) => {
       this.tracks.set(p.id, { x: START_X, y: startY(place), vy: 0, gates: 0, state: 0, crashes: 0, shield: false, finishMs: null, n: -1 })
-      if (p.isBot) this.bots.set(p.id, { bird: newBird(place, p.bird), brain: newBrain(p.skill, seeded(randomSeed())), steps: 0 })
+      if (p.isBot) this.bots.set(p.id, { bird: newBird(place, race.same ? STEADY : p.bird), brain: newBrain(p.skill, seeded(randomSeed())), steps: 0 })
     })
     this.setState({ ...this.state, phase: 'race', race, startAt: Date.now() + COUNTDOWN_MS, results: null })
   }
@@ -362,6 +370,7 @@ export class HostRoom implements RoomLink {
       phase: s.phase,
       players: s.players,
       gates: s.gates,
+      same: s.same === true,
       race: s.race,
       results: s.results,
     }

@@ -26,6 +26,8 @@ export interface RaceSetup {
   id: number
   seed: number
   gates: number
+  /** Every bird flies the same way in this race, whatever its kind. */
+  same: boolean
   /** Player ids flying in this race, in a fixed order. Positions on the wire refer to this order. */
   roster: string[]
 }
@@ -47,6 +49,8 @@ export interface RoomView {
   players: PlayerInfo[]
   /** Race length chosen in the lobby. */
   gates: number
+  /** The host's choice for the next race: all birds fly alike instead of each its own way. */
+  same: boolean
   race: RaceSetup | null
   results: Standing[] | null
 }
