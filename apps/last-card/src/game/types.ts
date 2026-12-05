@@ -103,6 +103,8 @@ export interface PlayerView {
   roomCode: string
   youId: string
   youAreHost: boolean
+  /** Who is hosting the room right now. */
+  hostId: string
   phase: Phase
   rules: HouseRules
   /** All seats in seat order (includes you); hands are reduced to counts. */

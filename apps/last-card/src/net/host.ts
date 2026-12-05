@@ -45,6 +45,9 @@ const STALE_MS = 8000
 const SWEEP_MS = 2000
 const ID_RETRY_MS = 2000
 const ID_RETRY_MAX = 6
+/** How many rounds of retries a host makes for its own id before giving up. */
+const ID_ROUNDS_MAX = 5
+const TAKEN_CHECK_MS = 6000
 const BOT_NAMES = ['Mei', 'Arjun', 'Sofia', 'Kenji', 'Zara', 'Omar', 'Lena', 'Ravi']
 
 export type HostStatus = 'connecting' | 'open' | 'error' | 'taken'
@@ -87,6 +90,7 @@ export class HostRoom {
   private status: HostStatus = 'connecting'
   private error: string | null = null
   private idRetries = 0
+  private idRounds = 0
   private destroyed = false
   private timer: ReturnType<typeof setTimeout> | null = null
   private retryTimer: ReturnType<typeof setTimeout> | null = null
@@ -438,7 +442,8 @@ export class HostRoom {
   private createPeer(): void {
     if (this.destroyed) return
     // A takeover hands us a peer that already owns the id; only the first attempt may use it.
-    const given = this.takeoverPeer && !this.takeoverUsed ? this.takeoverPeer : null
+    let given = this.takeoverPeer && !this.takeoverUsed ? this.takeoverPeer : null
+    if (given?.destroyed) given = null
     this.takeoverUsed = true
     const peer = given ?? new Peer(hostPeerId(this.code))
     this.peer = peer
@@ -447,9 +452,17 @@ export class HostRoom {
       this.status = 'open'
       this.error = null
       this.idRetries = 0
+      this.idRounds = 0
       this.commit()
     })
-    if (given && peer.open) {
+    if (given?.disconnected) {
+      // It lost the broker before we got here, and that event has already gone by.
+      try {
+        given.reconnect()
+      } catch {
+        /* the next event will retry */
+      }
+    } else if (given?.open) {
       this.status = 'open'
       this.error = null
       this.commit()
@@ -495,19 +508,19 @@ export class HostRoom {
     this.idRetries += 1
     if (this.idRetries > ID_RETRY_MAX) {
       if (this.resumed || this.everGuest) {
-        // Someone else took over this room while we were away.
-        this.status = 'taken'
-        this.error = 'Another player is hosting this room now.'
+        // Either someone took the room over while we were away, or the broker is still holding
+        // our own old registration. Find out which before giving the room up.
+        this.checkTaken()
       } else {
         this.status = 'error'
         this.error = 'That room code is already in use. Leave and create a new room.'
+        this.commit()
       }
-      this.commit()
       return
     }
     this.status = 'connecting'
     this.commit()
-    if (!this.resumed && this.state.phase === 'lobby' && this.conns.size === 0) {
+    if (!this.resumed && !this.everGuest && this.state.phase === 'lobby' && this.conns.size === 0) {
       // Fresh room, nobody joined yet: simply pick another code.
       this.code = generateCode()
       this.persist()
@@ -520,6 +533,43 @@ export class HostRoom {
       this.retryTimer = null
       this.createPeer()
     }, ID_RETRY_MS)
+  }
+
+  /** Dials our own room code as a stranger. Only a live host answers, so an answer means the room was taken over. */
+  private checkTaken(): void {
+    this.idRounds += 1
+    const probe = new Peer()
+    let done = false
+    const finish = (taken: boolean) => {
+      if (done) return
+      done = true
+      clearTimeout(timeout)
+      try {
+        probe.destroy()
+      } catch {
+        /* ignore */
+      }
+      if (this.destroyed) return
+      if (taken) {
+        this.status = 'taken'
+        this.error = 'Another player is hosting this room now.'
+        this.commit()
+      } else if (this.idRounds >= ID_ROUNDS_MAX) {
+        this.status = 'error'
+        this.error = 'That room code is already in use. Leave and create a new room.'
+        this.commit()
+      } else {
+        // Nobody answered: the broker has not let go of our old registration yet. Keep trying.
+        this.idRetries = 0
+        this.createPeer()
+      }
+    }
+    const timeout = setTimeout(() => finish(false), TAKEN_CHECK_MS)
+    probe.on('open', () => {
+      const conn = probe.connect(hostPeerId(this.code))
+      conn.on('open', () => finish(true))
+    })
+    probe.on('error', () => finish(false))
   }
 
   private onConnection(conn: DataConnection): void {

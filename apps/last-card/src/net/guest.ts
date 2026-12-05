@@ -39,6 +39,8 @@ const CLAIM_AFTER_MS = 10000
 const CLAIM_GAP_MS = 4000
 /** A backup older than this (since the host was lost) is not trusted any more. */
 const BACKUP_STALE_MS = 100000
+/** A room we were in a moment ago may be between hosts: do not call it gone for this long. */
+const KNOWN_GRACE_MS = 80000
 const LAST_KEY = 'wwmlab-lastcard-last'
 const PING_MS = 2500
 /** A host that answers heartbeats and then goes quiet for this long is treated as lost. */
@@ -74,6 +76,8 @@ export class GuestRoom {
   private backup: { state: GameState; hostPlayerId: string } | null = null
   /** When the host was lost (0 while connected). */
   private lostAt = 0
+  /** Until when a missing host is treated as "between hosts" and not as "no such room". */
+  private readonly graceUntil: number
   private probe: Peer | null = null
   private lastProbeAt = 0
   private claim: { peer: Peer; state: GameState; formerHostId: string } | null = null
@@ -94,6 +98,7 @@ export class GuestRoom {
       safeStorageSet(key, id)
     }
     this.playerId = id
+    this.graceUntil = GuestRoom.loadLast()?.code === code ? Date.now() + KNOWN_GRACE_MS : 0
     this.snapshot = this.buildSnapshot()
     this.makePeer()
     this.scheduleRetry()
@@ -143,8 +148,9 @@ export class GuestRoom {
   private beat(): void {
     if (this.destroyed || this.status !== 'connected') return
     if (this.lastPong > 0 && Date.now() - this.lastPong > HOST_QUIET_MS) {
+      // The host went quiet at its last answer, not just now.
+      this.markLost(this.lastPong)
       this.lastPong = 0
-      this.markLost()
       this.setStatus('reconnecting')
       this.reconnectNow()
       this.scheduleRetry()
@@ -255,8 +261,8 @@ export class GuestRoom {
     this.commit()
   }
 
-  private markLost(): void {
-    if (this.lostAt === 0) this.lostAt = Date.now()
+  private markLost(at = Date.now()): void {
+    if (this.lostAt === 0) this.lostAt = at
   }
 
   private dropProbe(): void {
@@ -281,19 +287,23 @@ export class GuestRoom {
     this.lastProbeAt = now
     const p = new Peer(hostPeerId(this.code))
     this.probe = p
-    p.on('open', () => {
+    const onOpen = () => {
       if (this.destroyed || this.status !== 'reconnecting' || this.probe !== p || !this.backup) {
         if (this.probe === p) this.probe = null
         p.destroy()
         return
       }
       // The id is ours: nobody else is hosting this room.
+      // The peer is handed to the new host room and fires 'open' again after every broker reconnect,
+      // so nothing of ours may stay attached to it.
+      p.off('open', onOpen)
+      p.off('error', onError)
       this.probe = null
       this.stopRetry()
       this.claim = { peer: p, state: this.backup.state, formerHostId: this.backup.hostPlayerId }
       this.setStatus('takeover')
-    })
-    p.on('error', () => {
+    }
+    const onError = () => {
       if (this.probe !== p) return
       this.probe = null
       try {
@@ -301,7 +311,9 @@ export class GuestRoom {
       } catch {
         /* ignore */
       }
-    })
+    }
+    p.on('open', onOpen)
+    p.on('error', onError)
   }
 
   private sendRaw(msg: unknown): void {
@@ -330,7 +342,7 @@ export class GuestRoom {
     peer.on('error', (err) => {
       if (this.destroyed || this.peer !== peer) return
       const type = (err as { type?: string }).type
-      if (type === 'peer-unavailable' && !this.everConnected && this.status === 'connecting') {
+      if (type === 'peer-unavailable' && !this.everConnected && this.status === 'connecting' && Date.now() > this.graceUntil) {
         this.stopRetry()
         this.forgetIfLast()
         this.setStatus('not-found')
@@ -376,6 +388,8 @@ export class GuestRoom {
         return
       }
       if (msg.t === 'state') {
+        // Back after a drop: any copy of the game we held is out of date. The host sends a new one if we are still the deputy.
+        if (this.lostAt > 0) this.backup = null
         this.lostAt = 0
         if (this.probe && !this.claim) this.dropProbe()
         this.everConnected = true

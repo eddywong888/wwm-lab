@@ -87,7 +87,7 @@ export default function Lobby({ view, host, onLeave }: Props) {
               {p.name}
               <small>
                 {p.id === view.youId ? 'You' : p.isBot ? 'Bot' : p.connected ? 'Joined' : 'Offline'}
-                {p.id === view.players[0]?.id && !p.isBot ? ', host' : ''}
+                {p.id === view.hostId ? ', host' : ''}
               </small>
             </span>
             {host && p.id !== view.youId && (

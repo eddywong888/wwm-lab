@@ -33,7 +33,7 @@ Dropping and coming back:
 Host handover:
 
 - The deputy is the first connected guest in seat order (on the current version of the page). The host sends the deputy the full game state after every change. That means this one device's browser memory holds the other hands and the deck order.
-- If the host disappears, the deputy takes over after about 10 seconds under the same room code, so the other guests reconnect to it by themselves. If the host's device died without closing the page, the broker can take up to about a minute to release the room code, so it can take that long.
+- If the host disappears, the deputy takes over about 10 seconds after the host was last heard from, under the same room code, so the other guests reconnect to it by themselves. If the host's device died without closing the page, the broker can take up to about a minute to release the room code, so it can take that long.
 - The old host's seat stays theirs: the bot plays their turns, and if they come back they rejoin as a normal player in that seat. In the lobby their seat is simply removed.
 
 ### Known limits

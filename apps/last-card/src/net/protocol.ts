@@ -121,6 +121,8 @@ export function parseHostMessage(x: unknown): HostMessage | null {
     const view = {
       ...x.view,
       rules: normalizeRules(x.view.rules),
+      // Older hosts do not say who hosts; there it is always the first seat.
+      hostId: typeof x.view.hostId === 'string' ? x.view.hostId : isRecord(players[0]) && typeof players[0].id === 'string' ? players[0].id : '',
       players,
       turnTimer,
       matchWinnerId: typeof x.view.matchWinnerId === 'string' ? x.view.matchWinnerId : null,
