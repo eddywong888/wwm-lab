@@ -399,7 +399,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                 {playedStyle === 'alt'
                   ? 'Capitals and baby names are in English only.'
                   : languages.includes('zh')
-                    ? 'This set has English and Chinese names.'
+                    ? 'Chinese names are for the Chinese faces only; the others stay in English.'
                     : 'This set has English names only.'}
               </p>
             )}

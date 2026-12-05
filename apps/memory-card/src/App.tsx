@@ -109,6 +109,8 @@ export default function App() {
       image: string;
       answer?: string;
       say?: string;
+      // Set when this name is not in the chosen language (it fell back to English)
+      lang?: NameLang;
       pictureOnly?: boolean;
     }[] = [];
     const style = styleFor(theme, matchStyle);
@@ -127,7 +129,12 @@ export default function App() {
       const set = theme;
       selectedPairs = shuffle(set === 'faces' ? FACES : set === 'asia' ? ASIA : PLACES)
         .slice(0, level)
-        .map((p) => ({ pairKey: `${set}-${p.key}`, name: nameIn(p, lang), image: pictureUrl(set, p.key) }));
+        .map((p) => ({
+          pairKey: `${set}-${p.key}`,
+          name: nameIn(p, lang),
+          lang: lang !== 'en' && !p[lang] ? 'en' : undefined,
+          image: pictureUrl(set, p.key),
+        }));
     } else if (theme === 'emojis' && style === 'alt') {
       selectedPairs = shuffle(YOUNG)
         .slice(0, level)
@@ -175,7 +182,7 @@ export default function App() {
         face: style !== 'same' && !pair.pictureOnly ? 'picture' : 'both',
         look,
         say: pair.say ?? pair.name,
-        lang,
+        lang: pair.lang ?? lang,
       });
       boardCards.push({
         id: `${pair.pairKey}-card-2`,
@@ -185,7 +192,7 @@ export default function App() {
         face: style !== 'same' && !pair.pictureOnly ? 'name' : 'both',
         look,
         say: pair.answer ?? pair.say ?? pair.name,
-        lang,
+        lang: pair.lang ?? lang,
       });
     });
 
