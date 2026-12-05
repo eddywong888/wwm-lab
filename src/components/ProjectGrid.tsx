@@ -7,6 +7,7 @@ interface Project {
   liveUrl?: string;
   sourceUrl?: string;
   downloadUrl?: string;
+  compareUrl?: string;
   previewImage?: string;
   status?: 'live' | 'wip' | 'soon';
 }
@@ -57,6 +58,17 @@ const PROJECTS: Project[] = [
     liveUrl: '/apps/thane-war-2/',
     downloadUrl: '/downloads/thane-war-2',
     previewImage: '/previews/thane-war-2.jpg?v=2',
+    status: 'live',
+  },
+  {
+    title: 'Thane War III: Banners of Aldermark',
+    description:
+      'The third Thane War, rebuilt by Claude Fable 5.2. Every character, building and icon is drawn in code in one heraldic style, armies move in formation and flow through chokepoints, and the Horde now gathers, regroups and attacks as a squad. Play in the browser, download the single-file version, or see how it compares with the first two.',
+    tags: ['game', 'rts', 'canvas', 'flow fields'],
+    liveUrl: '/apps/thane-war-3/',
+    downloadUrl: '/downloads/thane-war-3',
+    compareUrl: '/thane-war-compare/',
+    previewImage: '/previews/thane-war-3.jpg',
     status: 'live',
   },
   {
@@ -137,6 +149,12 @@ function ProjectCard({ project }: { project: Project }) {
             <a href={project.sourceUrl} className="project-card__link" target="_blank" rel="noopener noreferrer">
               <GithubIcon />
               <span>Source</span>
+            </a>
+          )}
+          {project.compareUrl && (
+            <a href={project.compareUrl} className="project-card__link" target="_blank" rel="noopener noreferrer">
+              <ExternalIcon />
+              <span>Compare</span>
             </a>
           )}
           {project.downloadUrl && (

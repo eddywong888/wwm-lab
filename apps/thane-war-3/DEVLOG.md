@@ -4,6 +4,16 @@ Every entry records which model did the work and at what effort. Thane War I and
 were led by Claude Fable 5; III is led by Claude Fable 5.2 with Claude Opus 5.5
 subagents at high effort, and each sub-task goes through `/code-review` before commit.
 
+## 2026-12-05 — Grace period before the first wave
+
+**Model:** Claude Fable 5.2 (lead), at the owner's request. Bot III reached the player
+after about two minutes on missions 3 to 5. The first wave now starts massing 1500 ticks
+later on Normal and 2400 later on Easy (Hard unchanged); later waves keep their own
+times unless that would put them within 600 ticks of the wave before. First contact on
+Normal is now about tick 2600 to 3050 (bot benchmark, small garrison); regression passes.
+The landing page has a Thane War III card linking to the game, the download and the
+comparison page.
+
 ## 2026-12-05 — Comparison page
 
 **Model:** Claude Fable 5.2 (lead). `public/thane-war-compare/` (live at
