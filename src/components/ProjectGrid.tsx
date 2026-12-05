@@ -68,7 +68,7 @@ const PROJECTS: Project[] = [
     liveUrl: '/apps/thane-war-3/',
     downloadUrl: '/downloads/thane-war-3',
     compareUrl: '/thane-war-compare/',
-    previewImage: '/previews/thane-war-3.jpg',
+    previewImage: '/previews/thane-war-3.jpg?v=2',
     status: 'live',
   },
   {

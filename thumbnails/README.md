@@ -1,16 +1,18 @@
 # Landing page thumbnails
 
-Sources for four of the project card pictures in `public/previews/` (1800×1125, the card's 16:10 crop):
+Sources for five of the project card pictures in `public/previews/` (1800×1125, the card's 16:10 crop):
 
 | Source | Output |
 | --- | --- |
 | `wwm-lab.html` | `public/previews/wwm-lab.jpg` |
 | `thane-war.html` | `public/previews/thane-war.jpg` |
 | `thane-war-2.html` | `public/previews/thane-war-2.jpg` |
+| `thane-war-3.html` | `public/previews/thane-war-3.jpg` |
 | `last-card.html` | `public/previews/last-card.jpg` |
 
 `base.css` holds the shared layout and type. `sprites/` holds unit sprites exported from each game's
-`buildSprites()` (spearman and orc, facing each other). The wwm-lab page uses `public/avatar.jpg`.
+`buildSprites()` (spearman and orc, facing each other). The Thane War III pair are not pixel art: they are
+`drawUnit(...)` from `apps/thane-war-3/src/assets/art/figures.ts` drawn at 20x (headings 3 and 5) and cropped. The wwm-lab page uses `public/avatar.jpg`.
 `last-card.html` is self-contained: the five cards are the game's own SVGs, copied from the home screen.
 If the card artwork changes, run the site (`npm run dev`), open `/apps/last-card/`, and replace each
 `<svg>` in the file with the matching one from `.home__fan` (copy its outer HTML from the browser's inspector).
