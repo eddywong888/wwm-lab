@@ -81,7 +81,7 @@ function GuestSession({ room, stage, onLeave, onClose }: { room: GuestRoom; stag
       <div className="sheet sheet--short">
         <p className="notice notice--bad" role="alert">
           {snap.blocked
-            ? `Room ${snap.code} is open, but this network will not let the two phones connect. Put both phones on the same Wi-Fi, then try again.`
+            ? `Could not connect to room ${snap.code}. Check that the host's phone is awake with the game on screen. If it is, this network may be blocking the link: put both phones on the same Wi-Fi, then try again.`
             : "The connection to the room was lost. Your place is kept while the host's room is still open."}
         </p>
         <div className="row">
@@ -99,7 +99,7 @@ function GuestSession({ room, stage, onLeave, onClose }: { room: GuestRoom; stag
         <p role="status">Connecting to room {snap.code}…</p>
         {snap.blocked && (
           <p className="hint" role="status">
-            This is taking longer than it should. Some mobile networks block the direct link between phones. Putting both phones on the same Wi-Fi usually fixes it.
+            This is taking longer than it should. Check that the host's phone is awake with the game on screen. Some mobile networks also block the direct link between phones; putting both phones on the same Wi-Fi usually fixes that.
           </p>
         )}
         {back}
@@ -130,10 +130,20 @@ function GuestSession({ room, stage, onLeave, onClose }: { room: GuestRoom; stag
 
 let reopened: HostRoom | null | undefined
 
+/** A duplicated tab copies the saved room too; only a reload (or a restored tab) may take the race over by itself. */
+function isReload(): boolean {
+  try {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    return nav !== undefined && nav.type !== 'navigate'
+  } catch {
+    return false
+  }
+}
+
 /** A host who reloads the page mid-race goes straight back into it, with no button to press. */
 function reopenRace(): HostRoom | null {
   if (reopened === undefined) {
-    const s = HostRoom.loadSaved()
+    const s = isReload() ? HostRoom.loadSaved() : null
     reopened = s && HostRoom.raceInProgress(s) ? new HostRoom('', 0, s) : null
     if (reopened) setDebug({ host: reopened, guest: null })
   }

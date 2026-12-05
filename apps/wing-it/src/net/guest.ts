@@ -13,7 +13,7 @@ export interface GuestSnapshot {
   status: GuestStatus
   rejectReason: RejectReason | null
   view: RoomView | null
-  /** The room exists, but a direct link to the host's device will not open from this network. */
+  /** The room is listed, but a direct link to the host's device has not opened after a fair wait. */
   blocked: boolean
   reactions: Reaction[]
   /** When the birds take off, on this device's clock, or null outside a race. */
@@ -29,7 +29,9 @@ export interface LastRoom {
 const RETRY_MS = 2000
 const RETRY_MAX = 45 // ~90 s
 /** Retries without ever reaching a room that is there, before saying the network is in the way. */
-const BLOCKED_AFTER = 6
+const BLOCKED_AFTER = 10
+/** An attempt to reach the host is given this long before another replaces it. */
+const CONNECT_PATIENCE_MS = 8000
 const LAST_KEY = 'wwmlab-wingit-last'
 const PID_KEY = 'wwmlab-wingit-pid-'
 const PING_MS = 2500
@@ -62,6 +64,8 @@ export class GuestRoom implements RoomLink {
   private lastPong = 0
   private everConnected = false
   private blocked = false
+  /** When the current attempt to reach the host began, or 0 if it is known to have failed. */
+  private connStarted = 0
   private attempts = 0
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private destroyed = false
@@ -269,6 +273,7 @@ export class GuestRoom implements RoomLink {
     peer.on('error', (err) => {
       if (this.destroyed || this.peer !== peer) return
       const type = (err as { type?: string }).type
+      if (type === 'peer-unavailable') this.connStarted = 0
       if (type === 'peer-unavailable' && !this.everConnected && this.status === 'connecting') {
         this.stopRetry()
         this.forgetIfLast()
@@ -338,6 +343,7 @@ export class GuestRoom implements RoomLink {
     this.posConn = null
     const conn = peer.connect(hostPeerId(this.code), { reliable: true })
     this.conn = conn
+    this.connStarted = Date.now()
     this.lastPong = 0
     conn.on('open', () => {
       if (this.conn !== conn) return
@@ -355,6 +361,7 @@ export class GuestRoom implements RoomLink {
     const lost = () => {
       if (this.conn !== conn || this.destroyed) return
       if (this.status === 'rejected' || this.status === 'closed' || this.status === 'not-found') return
+      this.connStarted = 0
       if (this.everConnected) this.setStatus('reconnecting')
       this.scheduleRetry()
     }
@@ -414,7 +421,9 @@ export class GuestRoom implements RoomLink {
         this.blocked = true
         this.commit()
       }
-      this.reconnectNow()
+      // On a slow link the handshake can take several seconds: leave an attempt that is still under way alone.
+      const underWay = this.conn !== null && !this.conn.open && this.connStarted > 0 && Date.now() - this.connStarted < CONNECT_PATIENCE_MS
+      if (!underWay || !this.peer?.open) this.reconnectNow()
       this.scheduleRetry()
     }, RETRY_MS)
   }

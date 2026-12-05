@@ -246,19 +246,27 @@ export class Stage {
       if (b.state === 0) {
         // Beside the bird, shortened if the edge of the screen is close.
         const room = Math.max(30, b.x - 30 - f.camX - 6)
-        while (w > room && text.length > 2) {
-          text = text.slice(0, -2).trimEnd() + '…'
+        // Shortened by whole characters, so an emoji is never cut in half.
+        const chars = [...text]
+        while (w > room && chars.length > 1) {
+          chars.pop()
+          text = chars.join('').trimEnd() + '…'
           w = c.measureText(text).width
         }
         c.textAlign = 'right'
         this.tag(c, text, b.x - 30, b.y + 5)
         continue
       }
-      let y = b.y - 34
-      for (let tries = 0; tries < 6 && placed.some((p) => Math.abs(p.x - b.x) < (p.w + w) / 2 + 6 && Math.abs(p.y - y) < 15); tries++) y -= 15
+      // Stack upwards, and downwards once the top of the screen is reached.
+      let y = Math.max(14, b.y - 34)
+      let dir = -15
+      for (let tries = 0; tries < 10 && placed.some((p) => Math.abs(p.x - b.x) < (p.w + w) / 2 + 6 && Math.abs(p.y - y) < 15); tries++) {
+        if (dir < 0 && y + dir < 14) dir = 15
+        y += dir
+      }
       placed.push({ x: b.x, y, w })
       c.textAlign = 'center'
-      this.tag(c, text, b.x, Math.max(14, y))
+      this.tag(c, text, b.x, y)
     }
   }
 
