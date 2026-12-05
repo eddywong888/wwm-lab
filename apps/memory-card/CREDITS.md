@@ -1,6 +1,6 @@
 # Picture credits
 
-The Faces and Places sets use images from Wikimedia Commons that are in the public domain or released under CC0. Each was cropped and resized for the cards.
+The Faces, Asian faces and Places sets use images from Wikimedia Commons that are in the public domain or released under CC0. Each was cropped and resized for the cards.
 
 ## Faces (portrait paintings)
 
@@ -30,6 +30,35 @@ The Faces and Places sets use images from Wikimedia Commons that are in the publ
 | La Belle | [Leonardo da Vinci (attrib)- la Belle Ferroniere.jpg](https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_(attrib)-_la_Belle_Ferroniere.jpg) | Public domain |
 | Napoleon | [Jacques-Louis David - The Emperor Napoleon in His Study at the Tuileries - Google Art Project (cropped).jpg](https://commons.wikimedia.org/wiki/File:Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project_(cropped).jpg) | Public domain |
 | Grandfather | [Domenico ghirlandaio, ritratto di nonno con nipote.jpg](https://commons.wikimedia.org/wiki/File:Domenico_ghirlandaio,_ritratto_di_nonno_con_nipote.jpg) | Public domain |
+
+## Asian faces (portrait paintings, prints and two photographs)
+
+| Card | Source file | Licence |
+| --- | --- | --- |
+| Qianlong | [清高宗乾隆帝朝服像.jpg](https://commons.wikimedia.org/wiki/File:%E6%B8%85%E9%AB%98%E5%AE%97%E4%B9%BE%E9%9A%86%E5%B8%9D%E6%9C%9D%E6%9C%8D%E5%83%8F.jpg) | Public domain |
+| Empress Cixi | [Empress-Dowager-Cixi1.jpg](https://commons.wikimedia.org/wiki/File:Empress-Dowager-Cixi1.jpg) | Public domain |
+| Genghis Khan | [YuanEmperorAlbumGenghisPortrait (cropped).jpg](https://commons.wikimedia.org/wiki/File:YuanEmperorAlbumGenghisPortrait_(cropped).jpg) | Public domain |
+| Empress Xiaoxian | [《孝贤纯皇后朝服像》局部.jpg](https://commons.wikimedia.org/wiki/File:%E3%80%8A%E5%AD%9D%E8%B4%A4%E7%BA%AF%E7%9A%87%E5%90%8E%E6%9C%9D%E6%9C%8D%E5%83%8F%E3%80%8B%E5%B1%80%E9%83%A8.jpg) | Public domain |
+| Wu Zetian | [則天大聖皇帝像圖.jpg](https://commons.wikimedia.org/wiki/File:%E5%89%87%E5%A4%A9%E5%A4%A7%E8%81%96%E7%9A%87%E5%B8%9D%E5%83%8F%E5%9C%96.jpg) | Public domain |
+| King Taejo | [King Taejo Yi 02.jpg](https://commons.wikimedia.org/wiki/File:King_Taejo_Yi_02.jpg) | Public domain |
+| King Yeongjo | [Portrait of King Yeongjo - Chae Yong Shin (蔡龍臣 1850-1941) Cho Seok-jin (趙錫晉 1853-1920) et (cropped).jpg](https://commons.wikimedia.org/wiki/File:Portrait_of_King_Yeongjo_-_Chae_Yong_Shin_(%E8%94%A1%E9%BE%8D%E8%87%A3_1850-1941)_Cho_Seok-jin_(%E8%B6%99%E9%8C%AB%E6%99%89_1853-1920)_et_(cropped).jpg) | Public domain |
+| Yi Chae | [이채 초상 (slight crop, Google Art & Culture).jpeg](https://commons.wikimedia.org/wiki/File:%EC%9D%B4%EC%B1%84_%EC%B4%88%EC%83%81_(slight_crop,_Google_Art_%26_Culture).jpeg) | Public domain |
+| Mitsuyoshi | [Fujiwara no Mitsuyoshi.jpg](https://commons.wikimedia.org/wiki/File:Fujiwara_no_Mitsuyoshi.jpg) | Public domain |
+| Nobunaga | [Odanobunaga.jpg](https://commons.wikimedia.org/wiki/File:Odanobunaga.jpg) | Public domain |
+| Kabuki Actor | [三代目大谷鬼次の奴江戸兵衛-Kabuki Actor Ōtani Oniji III as Yakko Edobei in the Play The Colored Reins of a Loving Wife (Koi nyōbō somewake tazuna) MET DP130228.jpg](https://commons.wikimedia.org/wiki/File:%E4%B8%89%E4%BB%A3%E7%9B%AE%E5%A4%A7%E8%B0%B7%E9%AC%BC%E6%AC%A1%E3%81%AE%E5%A5%B4%E6%B1%9F%E6%88%B8%E5%85%B5%E8%A1%9B-Kabuki_Actor_%C5%8Ctani_Oniji_III_as_Yakko_Edobei_in_the_Play_The_Colored_Reins_of_a_Loving_Wife_(Koi_ny%C5%8Db%C5%8D_somewake_tazuna)_MET_DP130228.jpg) | CC0 |
+| Utamaro Beauty | [Ase o fuku onna2.jpg](https://commons.wikimedia.org/wiki/File:Ase_o_fuku_onna2.jpg) | Public domain |
+| Emperor Meiji | [Black and white portrait of emperor Meiji of Japan in 1888.jpg](https://commons.wikimedia.org/wiki/File:Black_and_white_portrait_of_emperor_Meiji_of_Japan_in_1888.jpg) | Public domain |
+| Mumtaz Mahal | [Portrait of Mumtaz Mahal on Ivory (cropped).jpg](https://commons.wikimedia.org/wiki/File:Portrait_of_Mumtaz_Mahal_on_Ivory_(cropped).jpg) | Public domain |
+| Jahangir | [Jahangir Miniature Portrait.jpg](https://commons.wikimedia.org/wiki/File:Jahangir_Miniature_Portrait.jpg) | CC0 |
+| Tipu Sultan | [Tipu Sultan Portrait.jpg](https://commons.wikimedia.org/wiki/File:Tipu_Sultan_Portrait.jpg) | Public domain |
+| Varma Lady | [Raja Ravi Varma - Portrait of a Lady - Google Art Project.jpg](https://commons.wikimedia.org/wiki/File:Raja_Ravi_Varma_-_Portrait_of_a_Lady_-_Google_Art_Project.jpg) | Public domain |
+| Expectation | [Raja Ravi Varma, Expectation.jpg](https://commons.wikimedia.org/wiki/File:Raja_Ravi_Varma,_Expectation.jpg) | Public domain |
+| Tagore | [Rabindranath Tagore in 1909.jpg](https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore_in_1909.jpg) | Public domain |
+| King Rama V | [King Rama V of Siam (Chulalongkorn) Portrait.jpg](https://commons.wikimedia.org/wiki/File:King_Rama_V_of_Siam_(Chulalongkorn)_Portrait.jpg) | Public domain |
+| King Mongkut | [King Mongkut Portrait 1856 E Peyre Ferry.png](https://commons.wikimedia.org/wiki/File:King_Mongkut_Portrait_1856_E_Peyre_Ferry.png) | Public domain |
+| Raden Saleh | [Raden Saleh.jpg](https://commons.wikimedia.org/wiki/File:Raden_Saleh.jpg) | Public domain |
+| La Bulaqueña | [La Bulaquena by Juan Luna.jpg](https://commons.wikimedia.org/wiki/File:La_Bulaquena_by_Juan_Luna.jpg) | Public domain |
+| José Rizal | [Portrait of José Rizal (1883).jpg](https://commons.wikimedia.org/wiki/File:Portrait_of_Jos%C3%A9_Rizal_(1883).jpg) | Public domain |
 
 ## Places (photographs)
 

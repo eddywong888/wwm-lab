@@ -35,6 +35,34 @@ export const FACES: PictureItem[] = [
   { key: 'grandfather', name: 'Grandfather' },
 ];
 
+// Portraits from China, Korea, Japan, India and South-East Asia
+export const ASIA: PictureItem[] = [
+  { key: 'qianlong', name: 'Qianlong' },
+  { key: 'cixi', name: 'Empress Cixi' },
+  { key: 'genghis', name: 'Genghis Khan' },
+  { key: 'xiaoxian', name: 'Empress Xiaoxian' },
+  { key: 'wuzetian', name: 'Wu Zetian' },
+  { key: 'taejo', name: 'King Taejo' },
+  { key: 'yeongjo', name: 'King Yeongjo' },
+  { key: 'yichae', name: 'Yi Chae' },
+  { key: 'mitsuyoshi', name: 'Mitsuyoshi' },
+  { key: 'nobunaga', name: 'Nobunaga' },
+  { key: 'kabuki', name: 'Kabuki Actor' },
+  { key: 'utamaro', name: 'Utamaro Beauty' },
+  { key: 'meiji', name: 'Emperor Meiji' },
+  { key: 'mumtaz', name: 'Mumtaz Mahal' },
+  { key: 'jahangir', name: 'Jahangir' },
+  { key: 'tipu', name: 'Tipu Sultan' },
+  { key: 'varma-lady', name: 'Varma Lady' },
+  { key: 'expectation', name: 'Expectation' },
+  { key: 'tagore', name: 'Tagore' },
+  { key: 'rama5', name: 'King Rama V' },
+  { key: 'mongkut', name: 'King Mongkut' },
+  { key: 'saleh', name: 'Raden Saleh' },
+  { key: 'bulaquena', name: 'La Bulaqueña' },
+  { key: 'rizal', name: 'José Rizal' },
+];
+
 export const PLACES: PictureItem[] = [
   { key: 'night-city', name: 'Night city', ms: 'Bandar waktu malam', zh: '城市夜景' },
   { key: 'mountain', name: 'Mountain', ms: 'Gunung', zh: '雪山' },
@@ -70,6 +98,6 @@ const urls = import.meta.glob<string>('../assets/sets/*/*.jpg', {
   eager: true,
 });
 
-export function pictureUrl(set: 'faces' | 'places', key: string): string {
+export function pictureUrl(set: 'faces' | 'asia' | 'places', key: string): string {
   return urls[`../assets/sets/${set}/${key}.jpg`] ?? '';
 }

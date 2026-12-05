@@ -66,8 +66,8 @@
 .choice-row--2 { grid-template-columns: repeat(2, 1fr); }
 .choice-row--3 { grid-template-columns: repeat(3, 1fr); }
 .choice-row--sub { margin-top: 0.5rem; }
-/* Nine picture sets: three rows of three at every width */
-.choice-row--themes { grid-template-columns: repeat(3, 1fr); }
+/* Ten picture sets: two rows of five, or five rows of two on a phone */
+.choice-row--themes { grid-template-columns: repeat(5, 1fr); }
 
 .setup-hint {
   margin-top: 0.5rem;
@@ -360,5 +360,6 @@
 
 @media (max-width: 420px) {
   .choice-row--4 { grid-template-columns: repeat(2, 1fr); }
+  .choice-row--themes { grid-template-columns: repeat(2, 1fr); }
   .setup-subtitle { font-size: 1.125rem; }
 }

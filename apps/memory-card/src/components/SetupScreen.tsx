@@ -51,6 +51,7 @@ export const THEMES: { value: GameTheme; label: string }[] = [
   { value: 'letters', label: 'ABC' },
   { value: 'numbers', label: '123' },
   { value: 'faces', label: 'Faces' },
+  { value: 'asia', label: 'Asian faces' },
   { value: 'places', label: 'Places' },
   { value: 'uploads', label: 'Your photos' },
 ];
@@ -176,6 +177,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       <img src={getFlagUrl('my')} alt="" className="preview-flag" />
     ) : theme === 'faces' ? (
       <img src={pictureUrl('faces', 'pearl-earring')} alt="" className="preview-photo preview-photo--cameo" />
+    ) : theme === 'asia' ? (
+      <img src={pictureUrl('asia', 'expectation')} alt="" className="preview-photo preview-photo--cameo" />
     ) : theme === 'places' ? (
       <img src={pictureUrl('places', 'lighthouse')} alt="" className="preview-photo preview-photo--postcard" />
     ) : theme !== 'uploads' ? (

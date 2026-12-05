@@ -13,6 +13,7 @@ A responsive, highly interactive browser memory match game.
   - ABC: capital letters, named with both cases (Aa).
   - 123: the numbers 1 to 30, named in words.
   - Faces: 24 famous portrait paintings, shown as oval portrait miniatures with an italic name label.
+  - Asian faces: 24 portraits from China, Korea, Japan, India and South-East Asia (emperors, a kabuki actor, Tagore, Raden Saleh, José Rizal and more), in the same oval style.
   - Places: 24 photographs (city, jungle, desert, reef and more), shown as full-bleed postcards with the name on a corner tab.
     Image sources and licences are listed in `CREDITS.md`; the files live in `src/assets/sets/`.
   - Custom uploads: Upload your own images and set custom names. Each game picks a random set from your library.

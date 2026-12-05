@@ -6,13 +6,13 @@ import { ANIMALS, FOOD, VEHICLES, LETTERS, NUMBERS, YOUNG } from './data/emojis'
 import type { EmojiItem } from './data/emojis';
 import { styleFor, langFor, nameIn } from './data/options';
 import type { NameLang } from './utils/speech';
-import { FACES, PLACES, pictureUrl } from './data/pictures';
+import { FACES, ASIA, PLACES, pictureUrl } from './data/pictures';
 import { getCustomImages } from './utils/db';
 import type { CustomImage } from './utils/db';
 import { loadSetup, saveSetup, recordKey } from './utils/storage';
 import './App.css';
 
-export type GameTheme = 'flags' | 'uploads' | 'emojis' | 'food' | 'vehicles' | 'letters' | 'numbers' | 'faces' | 'places';
+export type GameTheme = 'flags' | 'uploads' | 'emojis' | 'food' | 'vehicles' | 'letters' | 'numbers' | 'faces' | 'asia' | 'places';
 /** How a card front is dressed: plain paper, an oval portrait mat, or a full-bleed postcard. */
 export type CardLook = 'plain' | 'cameo' | 'postcard';
 /** Solo only: free play, a time limit, a move limit, or a computer opponent. */
@@ -123,9 +123,9 @@ export default function App() {
         answer: style === 'alt' ? c.capital : undefined,
         image: getFlagUrl(c.code),
       }));
-    } else if (theme === 'faces' || theme === 'places') {
+    } else if (theme === 'faces' || theme === 'asia' || theme === 'places') {
       const set = theme;
-      selectedPairs = shuffle(set === 'faces' ? FACES : PLACES)
+      selectedPairs = shuffle(set === 'faces' ? FACES : set === 'asia' ? ASIA : PLACES)
         .slice(0, level)
         .map((p) => ({ pairKey: `${set}-${p.key}`, name: nameIn(p, lang), image: pictureUrl(set, p.key) }));
     } else if (theme === 'emojis' && style === 'alt') {
@@ -162,7 +162,7 @@ export default function App() {
       }));
     }
 
-    const look: CardLook = theme === 'faces' ? 'cameo' : theme === 'places' ? 'postcard' : 'plain';
+    const look: CardLook = theme === 'faces' || theme === 'asia' ? 'cameo' : theme === 'places' ? 'postcard' : 'plain';
 
     // Create two cards for each pair
     const boardCards: CardItem[] = [];
