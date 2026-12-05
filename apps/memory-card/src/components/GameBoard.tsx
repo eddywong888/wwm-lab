@@ -200,6 +200,37 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   else if (cards.length === 48) portraitColumns = 6;
   const portraitRows = cards.length / portraitColumns;
 
+  // Keyboard play: Tab reaches one card, the arrow keys move from card to card
+  const [focusIdx, setFocusIdx] = useState<number>(0);
+  const handleGridFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    const card = (e.target as HTMLElement).closest('.memory-card-wrapper');
+    if (!card) return;
+    const idx = Array.prototype.indexOf.call(e.currentTarget.children, card);
+    if (idx >= 0) setFocusIdx(idx);
+  };
+  const handleGridKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const grid = e.currentTarget;
+    const items = Array.from(grid.children) as HTMLElement[];
+    const from = items.findIndex((el) => el === document.activeElement);
+    if (from < 0) return;
+    // The board has a different shape on an upright phone, so read the columns off the page
+    const perRow = items.filter((el) => el.offsetTop === items[0].offsetTop).length || 1;
+    const rowStart = from - (from % perRow);
+    const rowEnd = Math.min(rowStart + perRow, items.length) - 1;
+    let to: number;
+    if (e.key === 'ArrowRight') to = Math.min(from + 1, rowEnd);
+    else if (e.key === 'ArrowLeft') to = Math.max(from - 1, rowStart);
+    else if (e.key === 'ArrowDown') to = from + perRow < items.length ? from + perRow : from;
+    else if (e.key === 'ArrowUp') to = from - perRow >= 0 ? from - perRow : from;
+    else if (e.key === 'Home') to = rowStart;
+    else if (e.key === 'End') to = rowEnd;
+    else return;
+    // Arrow keys must not scroll the page while a card has the focus
+    e.preventDefault();
+    if (to !== from) items[to].focus();
+  };
+
   const clearTurnTimers = () => {
     if (turnTimeoutRef.current !== null) window.clearTimeout(turnTimeoutRef.current);
     if (shoutoutTimeoutRef.current !== null) window.clearTimeout(shoutoutTimeoutRef.current);
@@ -740,8 +771,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             <span className="peek-countdown">{peekCountdown}</span>
           </div>
         )}
+        <p id="card-grid-keys" className="sr-only">
+          Use the arrow keys to move between cards, and Enter or Space to turn one over.
+        </p>
         <div
           className="card-grid"
+          role="group"
+          aria-label="Cards"
+          aria-describedby="card-grid-keys"
+          onFocus={handleGridFocus}
+          onKeyDown={handleGridKeyDown}
           style={{
             '--cols': columns,
             '--rows': rows,
@@ -765,6 +804,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 isMatched={isMatched}
                 onClick={() => handleCardClick(index)}
                 disabled={((boardLocked || isCpuTurn) && !mismatchShowing) || isMatched || peekActive || dealing}
+                tabStop={index === Math.min(focusIdx, cards.length - 1)}
               />
             );
           })}

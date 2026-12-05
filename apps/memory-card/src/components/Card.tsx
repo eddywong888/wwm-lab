@@ -13,6 +13,8 @@ interface CardProps {
   isMatched: boolean;
   onClick: () => void;
   disabled: boolean;
+  /** The one card Tab lands on; the arrow keys move between the rest. */
+  tabStop: boolean;
 }
 
 export const Card: React.FC<CardProps> = ({
@@ -25,6 +27,7 @@ export const Card: React.FC<CardProps> = ({
   isMatched,
   onClick,
   disabled,
+  tabStop,
 }) => {
   const handleClick = () => {
     if (!isFlipped && !isMatched && !disabled) {
@@ -39,7 +42,8 @@ export const Card: React.FC<CardProps> = ({
       }`}
       onClick={handleClick}
       role="button"
-      tabIndex={isMatched || isFlipped || disabled ? -1 : 0}
+      tabIndex={tabStop ? 0 : -1}
+      aria-disabled={isMatched || disabled || undefined}
       aria-label={`Card: ${isFlipped || isMatched ? name : 'hidden'}`}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {

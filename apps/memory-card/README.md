@@ -28,6 +28,7 @@ A responsive, highly interactive browser memory match game.
 - **Remembers Your Setup**: players, names, board size and picture set come back on the next visit.
 - **Tap to Move On**: after a miss, tap the board (or the next card) instead of waiting.
 - **Turn Hand-over**: the next player's name flashes in their colour; phones that support it vibrate on a match or a slip.
+- **Keyboard Play**: Tab reaches the board once; the arrow keys move from card to card (Home and End jump along a row) and Enter or Space turns a card.
 - **Web Audio FX**: Synthetic retro sound effects generated in-browser.
 - **Responsive Layout**: Ink-on-Paper theme, designed with pure CSS.
 
@@ -50,9 +51,9 @@ npx eslint apps/memory-card
 
 ## Browser tests
 
-`tests/` holds eight scripts that play the game in a headless browser: dealing, solo and two-player
+`tests/` holds nine scripts that play the game in a headless browser: dealing, solo and two-player
 games, the solo challenges, the computer opponent, a shared phone, a 320px phone, names and speech,
-and the daily board. The runner starts the site itself (port 5198) and stops it afterwards.
+the daily board, and keyboard play. The runner builds the game into `tests/.site`, serves it itself (port 5198) and stops afterwards.
 
 First time only:
 ```bash
