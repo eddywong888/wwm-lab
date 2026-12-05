@@ -190,10 +190,16 @@ export class Stage {
     c.translate(-f.camX, 0)
     if (f.course) {
       const total = f.course.total
-      // Find the first gate that could be on screen, then draw until they run off the right.
-      let i = 0
-      const first = f.course.gate(0)
-      if (first) i = Math.max(0, Math.floor((f.camX - first.x) / 400) - 1)
+      // Find the first gate that could be on screen, then draw until they run off the right. The
+      // search carries on from where it was last frame, since gates are not evenly spaced.
+      if (this.gateCourse !== f.course) {
+        this.gateCourse = f.course
+        this.gateFrom = 0
+      }
+      let i = this.gateFrom
+      for (let g = f.course.gate(i - 1); i > 0 && g && g.x + g.w + 20 >= f.camX; g = f.course.gate(i - 1)) i -= 1
+      for (let g = f.course.gate(i); g && g.x + g.w + 20 < f.camX; g = f.course.gate(i)) i += 1
+      this.gateFrom = i
       for (; ; i++) {
         const g = f.course.gate(i)
         if (!g || g.x - 20 > f.camX + vw) break
@@ -216,6 +222,9 @@ export class Stage {
       this.drawHud(c, f, time)
     }
   }
+
+  private gateCourse: Course | null = null
+  private gateFrom = 0
 
   private drawOne(c: C, b: BirdDraw, time: number): void {
     const seed = b.kind * 0.37

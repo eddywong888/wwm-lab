@@ -132,6 +132,12 @@ function hitsGate(b: Bird, course: Course, BIRD_R: number): boolean {
   return dx * dx + dy * dy < BIRD_R * BIRD_R
 }
 
+/** Seconds of safety a bird needs to get clear of the gate in front of it, so a shield never runs out inside a tunnel. */
+function clearTime(b: Bird, course: Course): number {
+  const g = course.gate(b.gates)
+  return g ? (g.x + g.w + flightType(b.kind).r + 24 - b.x) / SPEED : 0
+}
+
 function respawn(b: Bird, course: Course): void {
   const g = course.gate(b.gates)
   const type = flightType(b.kind)
@@ -139,7 +145,7 @@ function respawn(b: Bird, course: Course): void {
   b.x = Math.max(START_X, g ? Math.min(b.crashX, g.x - back) : b.crashX)
   b.y = g ? Math.max(120, Math.min(g.gapY, GROUND_Y - 120)) : 300
   b.vy = -type.flap * 0.7
-  b.shield = type.special === 'shield' ? LONG_SHIELD : SHIELD
+  b.shield = Math.max(type.special === 'shield' ? LONG_SHIELD : SHIELD, clearTime(b, course))
   b.state = 'fly'
 }
 
@@ -192,7 +198,7 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
     // The feather takes the knock: the bird flies on, safe for a moment.
     b.feather = false
     b.clean = 0
-    b.shield = 1
+    b.shield = Math.max(1, clearTime(b, course))
     out.push('saved')
   }
   if (b.shield > 0 || (grounded && type.special === 'skim' && !hit)) {

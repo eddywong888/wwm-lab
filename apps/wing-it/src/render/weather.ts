@@ -1,5 +1,6 @@
 /**
- * Weather is looks only: it is laid over the finished scene and changes nothing about the flying.
+ * Weather is looks only: it is drawn over the backdrop but behind the gates, birds,
+ * pickups and foreground, and changes nothing about the flying.
  * It comes from the course's seed, so every device in a race sees the same sky.
  */
 import { WORLD_H } from '../game/course.ts'

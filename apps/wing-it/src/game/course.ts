@@ -125,7 +125,7 @@ export class Course {
   }
 
   private build(i: number): Gate {
-    // Gaps narrow and gates draw closer as the course goes on, and the last third bites harder.
+    // Gaps narrow and gates draw closer as the course goes on, and the last two fifths bite harder.
     const p = this.total !== null ? (this.total > 1 ? i / (this.total - 1) : 0) : Math.min(0.85, i / 45)
     const late = Math.max(0, (p - 0.6) / 0.4)
     const t = this.theme

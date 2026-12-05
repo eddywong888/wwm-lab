@@ -214,6 +214,9 @@ export class Flight implements Driver {
       b.vy = -flightType(b.kind).flap * 0.75
       felt('go')
     }
+    // After a hitch or a moment in the background the room's clock has moved on, and a sliding gap
+    // with it. A short shield stops it landing on a bird that could not have dodged.
+    if (o.mode === 'race' && b.state === 'fly' && b.clock > 0 && (now - o.startAt) / 1000 - b.clock > 0.4) b.shield = Math.max(b.shield, 0.8)
     const holding = this.heldSince > 0 && performance.now() - this.heldSince > HOLD_MS
     this.acc += dt
     while (this.acc >= STEP) {
