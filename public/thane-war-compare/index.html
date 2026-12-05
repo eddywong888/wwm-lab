@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thane War I, II and III compared — wwm-lab</title>
+    <meta
+      name="description"
+      content="The same strategy game built three times: twice with Claude Fable 5, once with Claude Fable 5.2. Same scene, same tests, measured side by side."
+    />
+    <style>
+      :root {
+        --ink: #1d1a2b;
+        --field: #2b2840;
+        --well: #221f33;
+        --fillet: #4d4870;
+        --argent: #ecebe2;
+        --dim: #aeaac4;
+        --azure: #5b8be0;
+        --gold: #e2b23a;
+        --sanguine: #e58a7f;
+        --display: 'Palatino Linotype', Palatino, 'Book Antiqua', 'P052', Georgia, serif;
+        --text: Optima, Candara, 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--field);
+        color: var(--argent);
+        font: 17px/1.55 var(--text);
+      }
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 56px 24px 96px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--display);
+        font-weight: 600;
+        line-height: 1.1;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(40px, 7vw, 76px);
+        letter-spacing: -0.01em;
+        max-width: 14ch;
+      }
+      h2 {
+        font-size: 32px;
+        margin: 72px 0 12px;
+      }
+      h3 {
+        font-size: 21px;
+      }
+      p {
+        max-width: 68ch;
+        margin: 12px 0;
+      }
+      .lede {
+        font-size: 20px;
+        color: var(--dim);
+        margin-top: 20px;
+      }
+      a {
+        color: var(--azure);
+      }
+      a:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+      /* The three games side by side: the page's one loud moment. */
+      .three {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin: 40px 0 8px;
+      }
+      .three figure,
+      .wide figure {
+        margin: 0;
+      }
+      .three img,
+      .wide img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 2px solid var(--ink);
+        box-shadow: 0 0 0 1px var(--fillet);
+      }
+      .three img.pixel {
+        image-rendering: pixelated;
+      }
+      figcaption {
+        margin-top: 10px;
+        color: var(--dim);
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      figcaption strong {
+        display: block;
+        font-family: var(--display);
+        font-size: 20px;
+        color: var(--argent);
+      }
+      .wide {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 24px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        margin-top: 20px;
+        border: 2px solid var(--ink);
+        box-shadow: 0 0 0 1px var(--fillet);
+        background: var(--well);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 640px;
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 11px 16px;
+        vertical-align: top;
+        border-bottom: 1px solid var(--fillet);
+      }
+      tr:last-child td,
+      tbody tr:last-child th {
+        border-bottom: 0;
+      }
+      thead th {
+        font-family: var(--display);
+        font-size: 18px;
+        font-weight: 600;
+        border-bottom: 2px solid var(--ink);
+      }
+      tbody th {
+        font-weight: 400;
+        color: var(--dim);
+      }
+      .better {
+        color: var(--gold);
+      }
+      .worse {
+        color: var(--sanguine);
+      }
+      ul {
+        max-width: 68ch;
+        padding-left: 20px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      .play {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+      }
+      .play a {
+        display: inline-block;
+        padding: 11px 20px;
+        background: #3a3654;
+        color: var(--argent);
+        text-decoration: none;
+        border: 2px solid var(--ink);
+        box-shadow: 2px 2px 0 #1d1a2b;
+        font-weight: 600;
+      }
+      .play a.primary {
+        background: var(--gold);
+        color: var(--ink);
+      }
+      footer {
+        margin-top: 72px;
+        color: var(--dim);
+        font-size: 15px;
+      }
+      @media (max-width: 760px) {
+        .three,
+        .wide {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>One game, built three times</h1>
+      <p class="lede">
+        Thane War is a small real-time strategy game made in this lab entirely by AI models. The first two were led
+        by Claude Fable 5 in July 2026. The third was led by Claude Fable 5.2 in December. Below is the same opening
+        moment in each, and the same tests run against the second and third.
+      </p>
+
+      <div class="three">
+        <figure>
+          <img class="pixel" src="scene-1.jpg" width="640" height="400" alt="Thane War I: small pixel-art town hall, villagers and a spearman on dithered grass." />
+          <figcaption><strong>Thane War</strong>Pixel grids typed as text, 16-pixel tiles. Shown at twice its size.</figcaption>
+        </figure>
+        <figure>
+          <img class="pixel" src="scene-2.jpg" width="640" height="400" alt="Thane War II: the same town with larger, more detailed bitmap characters." />
+          <figcaption><strong>Thane War II</strong>Same rules at double resolution, with characters cut from a prepared sprite sheet. One pose per unit, mirrored.</figcaption>
+        </figure>
+        <figure>
+          <img src="scene-3.jpg" width="640" height="400" alt="Thane War III: the same town drawn as flat heraldic cut-paper shapes with a blue-roofed hall." />
+          <figcaption><strong>Thane War III</strong>Every character, building and tile drawn in code in one style. Eight facings, walk and attack frames.</figcaption>
+        </figure>
+      </div>
+
+      <h2>Who built each one</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">Thane War</th>
+              <th scope="col">Thane War II</th>
+              <th scope="col">Thane War III</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Built</th>
+              <td>4 to 7 July 2026</td>
+              <td>7 to 8 July 2026</td>
+              <td>5 December 2026</td>
+            </tr>
+            <tr>
+              <th scope="row">Lead model</th>
+              <td>Claude Fable 5</td>
+              <td>Claude Fable 5</td>
+              <td>Claude Fable 5.2</td>
+            </tr>
+            <tr>
+              <th scope="row">Helpers</th>
+              <td>Gemini 3.1 Pro coded the later features; one Claude Sonnet subagent</td>
+              <td>Gemini 3.1 Pro coded most of it from written briefs</td>
+              <td>Claude Opus 5.5 subagents only</td>
+            </tr>
+            <tr>
+              <th scope="row">Effort setting</th>
+              <td>Not recorded</td>
+              <td>Not recorded</td>
+              <td>High, for every subagent</td>
+            </tr>
+            <tr>
+              <th scope="row">Review</th>
+              <td>Browser checks by the lead</td>
+              <td>Browser checks by the lead</td>
+              <td>A code review after each part: 29 findings, all fixed</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How armies move</h2>
+      <p>
+        The same orders were given in II and III with no rendering, and the simulation was run until every unit
+        stood still or 3,000 ticks (five minutes of game time) had passed. Thane War II was forked from the first
+        game, so its movement is the first game's too.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Test</th>
+              <th scope="col">Thane War II</th>
+              <th scope="col">Thane War III</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">30 units across open ground</th>
+              <td>4 never stop walking; 14 pairs end stacked on one tile</td>
+              <td class="better">All settled at tick 118; none stacked</td>
+            </tr>
+            <tr>
+              <th scope="row">30 units through a one-tile gap</th>
+              <td>4 never stop; 13 pairs stacked</td>
+              <td class="better">All settled at tick 156; none stacked</td>
+            </tr>
+            <tr>
+              <th scope="row">Two groups of 15 meeting head-on in a corridor</th>
+              <td>Deadlock; nobody arrives</td>
+              <td class="better">All arrive by tick 114</td>
+            </tr>
+            <tr>
+              <th scope="row">12 units past 4 idle friends in a corridor</th>
+              <td>Deadlock</td>
+              <td class="better">All arrive by tick 99</td>
+            </tr>
+            <tr>
+              <th scope="row">40 units converging on one point</th>
+              <td>5 never stop; 20 pairs stacked</td>
+              <td class="better">All settled at tick 66; none stacked</td>
+            </tr>
+            <tr>
+              <th scope="row">10 workers mining for 3,000 ticks</th>
+              <td>48,200 gold</td>
+              <td class="better">68,100 gold</td>
+            </tr>
+            <tr>
+              <th scope="row">Last unit through the one-tile gap</th>
+              <td class="better">Tick 93</td>
+              <td class="worse">Tick 120</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The last row is where II is ahead: it gets through a gap sooner because it lets several units walk into the
+        same tile. III never does, so it queues.
+      </p>
+
+      <h2>How the enemy fights</h2>
+      <p>
+        Each bot attacked the same fixed garrison that defends itself but never gives orders, on three campaign
+        missions and the skirmish map, with a small and a large garrison.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Result</th>
+              <th scope="col">Thane War II</th>
+              <th scope="col">Thane War III</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Runs won, of 8</th>
+              <td>4</td>
+              <td class="better">8</td>
+            </tr>
+            <tr>
+              <th scope="row">Breaks the large garrison</th>
+              <td>Never</td>
+              <td class="better">Every time</td>
+            </tr>
+            <tr>
+              <th scope="row">Second wave launched, missions 2 to 5</th>
+              <td>Never</td>
+              <td class="better">Every wave that fell due</td>
+            </tr>
+            <tr>
+              <th scope="row">Own units lost</th>
+              <td class="better">Fewer in 5 of 8 runs</td>
+              <td class="worse">More in 5 of 8 runs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        III's enemy gathers its wave, marches to a staging point, regroups and then attacks; archers focus one
+        target; the wounded fall back to a healer. It also commits more soldiers, which is why it loses more.
+      </p>
+
+      <h2>What the new art can do</h2>
+      <p>
+        In III a character is a small jointed figure posed in three dimensions and then drawn, not a stored
+        picture. That is why one description gives eight facings and every animation frame, and why research
+        changes what a soldier wears: cloth, then mail, then plate with a plume.
+      </p>
+      <div class="wide">
+        <figure>
+          <img src="iii-spearman-tiers.jpg" width="1152" height="432" alt="An Aldermark spearman in three gear tiers, each turned through eight facings." />
+          <figcaption>One spearman, three armour tiers, eight facings.</figcaption>
+        </figure>
+        <figure>
+          <img src="iii-spearman-walk.jpg" width="1152" height="576" alt="Four frames of a spearman's walk cycle in eight facings." />
+          <figcaption>The walk cycle, four frames in each facing.</figcaption>
+        </figure>
+        <figure>
+          <img src="iii-aldermark-base.jpg" width="1280" height="800" alt="An Aldermark town: timber and plaster buildings with blue roofs and pennons." />
+          <figcaption>Aldermark: timber and plaster, azure roofs.</figcaption>
+        </figure>
+        <figure>
+          <img src="iii-horde-base.jpg" width="1280" height="800" alt="A Gharok camp: hide tents, bone ornaments and ember-lit doorways." />
+          <figcaption>The Gharok Horde: hide, dark timber and bone.</figcaption>
+        </figure>
+      </div>
+
+      <h2>What this does not show</h2>
+      <ul>
+        <li>The rules, missions and units are the same in II and III on purpose, so only movement, the enemy and the art differ.</li>
+        <li>The enemy was tested against a defender that never gives orders. That measures how hard it pushes, not how it plays against a person.</li>
+        <li>The tests do not show that III's waves arrive more tightly grouped, and its retreat and step-back behaviours were only proven in set-up cases.</li>
+        <li>III's campaign is harder than II's: the first attack arrives after about two minutes on the later missions.</li>
+        <li>Effort settings were never written down for the first two games, so that column cannot be compared.</li>
+      </ul>
+
+      <h2>Play them</h2>
+      <div class="play">
+        <a class="primary" href="/apps/thane-war-3/">Play Thane War III</a>
+        <a href="/apps/thane-war-2/">Play Thane War II</a>
+        <a href="/apps/thane-war/">Play Thane War</a>
+      </div>
+
+      <footer>
+        <p>
+          Figures come from the benchmark scripts in the repository under <code>apps/thane-war-3/bench</code>, run on
+          5 December 2026. A <a href="/">wwm-lab</a> experiment.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

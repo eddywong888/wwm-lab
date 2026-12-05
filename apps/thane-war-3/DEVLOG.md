@@ -4,6 +4,13 @@ Every entry records which model did the work and at what effort. Thane War I and
 were led by Claude Fable 5; III is led by Claude Fable 5.2 with Claude Opus 5.5
 subagents at high effort, and each sub-task goes through `/code-review` before commit.
 
+## 2026-12-05 — Comparison page
+
+**Model:** Claude Fable 5.2 (lead). `public/thane-war-compare/` (live at
+`/thane-war-compare/`): the same opening scene captured in I, II and III, who built
+each, the movement and bot benchmark tables with the cases where II is ahead, and
+what the tests do not show.
+
 ## 2026-12-05 — Banners: all-original art, icons and interface
 
 **Models:** art direction, style rulebook and characters by Claude Fable 5.2 (lead,
