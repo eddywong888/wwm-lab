@@ -61,3 +61,52 @@ R = ceil(sqrt(N)) + 1 tiles, where N is the size of the order group.
 - `stuckUnitTicks` counts any non-idle unit that did not move, including legitimate waits (a
   worker queued beside a full mine, a unit giving way).
 - Timing numbers vary run to run; compare them only within one `compare.mjs` run.
+
+# Enemy bot bench (Bot III)
+
+Same loader, same rule: only API common to II and III (`new Game(mission, difficulty)`, `tick()`,
+`world`, `world.dealDamage`, `gameOver`, the private `game['ai']` for `waveIdx` / `profile` / III's
+`squads`), with each app's own `data/missions` (CAMPAIGN, `makeSkirmish(CLASSIC_SKIRMISH_SEED)`).
+
+```sh
+node apps/thane-war-3/bench/bot.mjs --app thane-war-3 [--garrison small|big] [--mission m4] [--ticks 9000] [--json]
+node apps/thane-war-3/bench/bot-compare.mjs [--garrison small|big|both]   # II vs III, markdown tables
+node apps/thane-war-3/bench/regress.mjs --app thane-war-3 [--difficulty easy|normal|hard] [--ticks 6000]
+```
+
+`bot.mjs`: m3, m4, m5 and the classic skirmish on normal, up to 9000 ticks. The player is passive
+(never ordered) with a fixed garrison added through the mission definition (`botlib.withGarrison`):
+`small` = 4 spearmen + 4 archers beside `playerStart`, `big` = 16 spearmen + 8 archers; plus
++5000 gold/lumber (unused, since the player never acts). Per mission: first tick an enemy military
+unit is within 8 tiles of `playerStart`, first player unit/building loss, player units killed,
+player buildings destroyed, enemy military lost, waves launched, outcome and its tick. Per wave
+(`botlib.launchTracker`): members are the new squad's ids on III, and on II the units switched onto
+a new attack-move on the tick `waveIdx` goes up. `spread` = ticks between the first and last member
+to come within 10 tiles of `playerStart`, printed only when at least 75% of the wave got there
+(otherwise `n/a`: a spread over a few survivors says nothing about the wave).
+
+`regress.mjs` (exit 1 on failure): every campaign mission plus the skirmish, 6000 ticks, passive
+player, unmodified mission. The player is kept alive by a "fortress" that behaves identically in II
+and III: before every tick its town halls are restored to full hp and every enemy military unit
+within 7 tiles of a hall's footprint is killed. Fails on:
+- an exception;
+- an enemy building still incomplete at tick 2500 (gotcha 11);
+- no wave launched in a mission that defines waves;
+- a wave not launched by `atTick + 600 + 100 * size` (stall), or launched later than that;
+- a wave launched with under 80% of its achievable size: the defined (difficulty-scaled) size minus
+  unit kinds whose tech building the AI lacked at launch, capped by units sent + pop room left.
+  Several missions define waves bigger than the AI's pop cap can ever hold (m5: cap 17 with about 7
+  workers, waves of 12-35), and m2's AI never builds a lumber mill, so its archers never exist;
+- III only: a squad timed out marching instead of reaching its staging point.
+
+Caveats:
+- The player never reacts, so this measures how fast and how cohesively the bot pushes, not how it
+  fares against a real opponent. The garrison also gets III's combat changes (focus fire,
+  attack-move resume), so III's defenders are slightly better too.
+- III's waves stop about 12 tiles out to regroup, then attack the nearest building, so "within 10
+  tiles of playerStart" is reached after fighting through outer buildings; the arrival spread is
+  not a clean measure of trickling for III. II's wave membership misses units that were already
+  fighting on the launch tick.
+- Once one side wins the bot.mjs run stops, so later waves (and the clerics/retreats in them) are
+  played out only with the `big` garrison, and even then rarely. The regress fortress is the
+  run that exercises every wave.

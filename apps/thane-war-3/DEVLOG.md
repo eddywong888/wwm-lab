@@ -4,6 +4,72 @@ Every entry records which model did the work and at what effort. Thane War I and
 were led by Claude Fable 5; III is led by Claude Fable 5.2 with Claude Opus 5.5
 subagents at high effort, and each sub-task goes through `/code-review` before commit.
 
+## 2026-12-05 — Banners: all-original art, icons and interface
+
+**Models:** art direction, style rulebook and characters by Claude Fable 5.2 (lead,
+using the frontend-design skill); terrain/buildings/props by one Claude Opus 5.5
+subagent and icons/HUD/screens by another (both high effort), each working from the
+rulebook; reviewed with `/code-review` (high).
+
+Nothing visual is inherited from Thane War II any more: its extracted bitmap sprites
+(`units48.ts`, `sprites.ts`) and pixel-rectangle terrain and buildings are deleted.
+
+- **Direction** (`assets/art/style.ts`): flat heraldic cut-paper. An indigo ink line,
+  two tones per form with light from the upper left, no gradients or noise, drawn in
+  code at 3x and reduced. Each side shows its tinctures on cloth: Aldermark azure,
+  argent and gold; Gharok sanguine, sable, bone and ember.
+- **Characters** (`assets/art/figures.ts`): each unit is a small jointed figure posed
+  in 3D and projected, so it has 8 facings, a 4-frame walk and 3-frame attacks (II had
+  one mirrored pose). Research changes what is worn: cloth, mail, then plate with a
+  plume; the spear's pennon grows a swallowtail. Sprites are drawn on demand and cached.
+- **World** (`terrain.ts`, `buildings.ts`, `props.ts`): meadow, forest, water with
+  shore foam, rock, rubble and 16 road tiles; two architectures (timber-and-plaster
+  with azure roofs; hide, dark timber and bone), each building showing its job; waving
+  pennons, smoke and forge glow as drawn shapes.
+- **Interface** (`hud/`, `screens/`): about 40 original SVG glyphs replace the emoji;
+  portraits are the real character art on a faction shield; the command card is a tile
+  grid that fits 1280x800 and tablets; the title is a field of banners with one gust.
+- Dev contact sheets: `/apps/thane-war-3/artlab.html?view=units|terrain|buildings`.
+
+`/code-review` reported ten findings on the art and interface; all fixed: a mixed
+unit-and-building selection no longer crashes the app, game-over and briefing panels
+stay reachable on short screens, strikes stay inside the sprite, `Path2D.roundRect` is
+replaced by a portable helper (older Safari/Firefox), the Barracks shows its research
+row (it was hotkey-only since Thane War I), faint instructional text meets contrast,
+dying and enemy units show their real gear, and unused sprite keys are gone.
+
+Not verified: the Palatino/Optima font stack on a Mac (this server substitutes other
+fonts), the reduced-motion rule, and the "Continue saved game" button.
+
+## 2026-12-05 — Bot III
+
+**Models:** design by Claude Fable 5.2 (lead); implementation, benchmark and fixes by a
+Claude Opus 5.5 subagent (high effort); reviewed with `/code-review` (high), nine
+findings, all fixed.
+
+- **Attack-move resumes** after a kill instead of going idle (both sides).
+- **Squads**: a wave gathers, marches to a staging point about 12 tiles out (side
+  alternates by wave), regroups, then assaults the nearest player building, and keeps
+  re-targeting until it is dead or has nothing left to attack.
+- **Focus fire** for ranged units; AI archers **kite** one step from melee; wounded AI
+  units **fall back to a Bone Shaman** and rejoin at 60% hp; healers follow the
+  fighters instead of charging.
+- **Pop-cap stall fixed**: a wave launches after 900 ticks without training progress,
+  or at once when nothing more can ever be trained; idle squads disband.
+- Units no longer flip-flop on a target they cannot reach.
+
+### Benchmark against Thane War II's bot (`node apps/thane-war-3/bench/bot-compare.mjs`)
+
+Passive defender, normal difficulty, two garrison sizes on m3, m4, m5 and the skirmish:
+III wins all 8 runs, II wins 4; II never breaks the big garrison. In the regression run
+(player kept alive), II never launches a second wave in m2 to m5; III launches every wave
+that falls due.
+
+Honest caveats: III loses more of its own units in 5 of 8 runs; arrival spread is not
+better (III stops to regroup, so the metric fits it badly); kiting and retreat are only
+proven in synthetic cases; the defender never reacts. The campaign is harder: first
+contact comes at about tick 1100 to 1400 on missions 3 to 5.
+
 ## 2026-12-05 — Movement III
 
 **Models:** design and sim code by Claude Fable 5.2 (lead session); benchmark harness
