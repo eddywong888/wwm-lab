@@ -16,6 +16,8 @@ const BUNDLES = [
   ['apps/thane-war/prebuilt/downloads', 'downloads'],
   ['apps/thane-war-2/prebuilt/web', 'apps/thane-war-2'],
   ['apps/thane-war-2/prebuilt/downloads', 'downloads'],
+  ['apps/thane-war-3/prebuilt/web', 'apps/thane-war-3'],
+  ['apps/thane-war-3/prebuilt/downloads', 'downloads'],
 ];
 
 for (const [from, to] of BUNDLES) {

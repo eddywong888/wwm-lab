@@ -18,6 +18,8 @@ dist-ssr
 apps/thane-war/src/
 # Same for the Thane War II remaster: npm run pack:thane-war-2
 apps/thane-war-2/src/
+# And Thane War III: npm run pack:thane-war-3
+apps/thane-war-3/src/
 
 # Browser-automation scratch output
 .playwright-mcp/
