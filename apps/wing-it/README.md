@@ -58,4 +58,8 @@ The build's simulation also flies every bird through every theme, and fails if a
 
 ## Weather and vibration
 
-Half of all races are a clear morning; the rest are rain, dusk or mist (`src/render/weather.ts`), chosen from the course seed so every device sees the same sky. It is looks only. On phones that can vibrate (Android; not iPhones), a flap, a crash, a pickup and the finish each give a short buzz, which the in-flight menu can turn off.
+Half of all races are a clear morning; the rest are rain, dusk or mist (`src/render/weather.ts`), chosen from the course seed so every device sees the same sky. It is looks only, and is drawn behind the gates, birds and pickups. On phones that can vibrate (Android; not iPhones), a flap, a crash, a pickup and the finish each give a short buzz, which the in-flight menu can turn off.
+
+## Gate kinds
+
+After the first three gates, some gates are not plain, and more of them late in a race (`build` in `src/game/course.ts`): a **sliding** gap that moves up and down (marked with a yellow band; it moves by the race clock, so it is in the same place on every phone), a long **tunnel**, and a **pair** of gates set close together. The last third of a race also tightens faster than before. Endless solo runs use the same gates and level off a little below a race's hardest.

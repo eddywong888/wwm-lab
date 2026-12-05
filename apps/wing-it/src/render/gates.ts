@@ -2,7 +2,7 @@
  * The gates. From above hangs the trunk of a strangler fig, wrapped in its own roots; from below
  * rises a carved timber post bound with rattan. Both are painted once and reused for every gate.
  */
-import { GATE_W, GROUND_Y } from '../game/course.ts'
+import { gapAt, GATE_W, GROUND_Y } from '../game/course.ts'
 import type { Gate } from '../game/course.ts'
 import { seeded } from '../game/rng.ts'
 
@@ -200,14 +200,30 @@ export function bakeGates(px: number): GateSprites {
   return { top, bottom }
 }
 
-export function drawGate(c: C, sprites: GateSprites, g: Gate): void {
-  const top = g.gapY - g.gapH / 2
-  const bottom = g.gapY + g.gapH / 2
-  c.drawImage(sprites.top, g.x - PAD, top - SPR_H, SPR_W, SPR_H)
+export function drawGate(c: C, sprites: GateSprites, g: Gate, clock: number): void {
+  const mid = gapAt(g, clock)
+  const top = mid - g.gapH / 2
+  const bottom = mid + g.gapH / 2
   const shown = Math.min(SPR_H, GROUND_Y + 6 - bottom)
-  if (shown > 0) {
-    const k = sprites.bottom.height / SPR_H
-    c.drawImage(sprites.bottom, 0, 0, sprites.bottom.width, shown * k, g.x - PAD, bottom, SPR_W, shown)
+  const k = sprites.bottom.height / SPR_H
+  // A tunnel is several trunks and posts standing shoulder to shoulder.
+  const n = Math.max(1, Math.ceil(g.w / GATE_W))
+  for (let i = 0; i < n; i++) {
+    const x = g.x + (n > 1 ? (i * (g.w - GATE_W)) / (n - 1) : 0)
+    c.drawImage(sprites.top, x - PAD, top - SPR_H, SPR_W, SPR_H)
+    if (shown > 0) c.drawImage(sprites.bottom, 0, 0, sprites.bottom.width, shown * k, x - PAD, bottom, SPR_W, shown)
+  }
+  if (g.amp > 0) {
+    // A sliding gap wears a bright band on both lips, so it reads as the one that moves.
+    c.fillStyle = '#ffd45e'
+    c.strokeStyle = '#0f3b30'
+    c.lineWidth = 2
+    for (const y of [top - 9, bottom + 2]) {
+      c.beginPath()
+      c.rect(g.x - 4, y, g.w + 8, 7)
+      c.fill()
+      c.stroke()
+    }
   }
 }
 

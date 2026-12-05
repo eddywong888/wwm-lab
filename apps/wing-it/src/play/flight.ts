@@ -12,7 +12,7 @@ import { BIRDS } from '../render/birds.ts'
 import type { Particles } from '../render/particles.ts'
 import type { BirdDraw, Driver, Frame, View } from '../render/stage.ts'
 import { WEATHER, weatherFor } from '../render/weather.ts'
-import { sfx } from '../sound.ts'
+import { felt, sfx } from '../sound.ts'
 
 const RUN_KEY = 'wwmlab-wingit-run'
 const SEND_MS = 80
@@ -115,7 +115,7 @@ export class Flight implements Driver {
     if (!b) return
     if (b.state === 'ready' && this.o.mode === 'solo') {
       b.state = 'fly'
-      sfx('go')
+      felt('go')
     }
     if (b.state === 'fly') this.flapQueued = true
   }
@@ -212,37 +212,41 @@ export class Flight implements Driver {
     if (b.state === 'ready' && o.mode === 'race' && now >= o.startAt) {
       b.state = 'fly'
       b.vy = -flightType(b.kind).flap * 0.75
-      sfx('go')
+      felt('go')
     }
     const holding = this.heldSince > 0 && performance.now() - this.heldSince > HOLD_MS
     this.acc += dt
     while (this.acc >= STEP) {
       this.acc -= STEP
+      // In a race the clock is the room's, so sliding gates sit in the same place on every phone.
+      if (o.mode === 'race') b.clock = Math.max(0, now - o.startAt) / 1000
+      else if (b.state !== 'ready') b.clock += STEP
       this.events.length = 0
       step(b, this.course, this.flapQueued && b.state === 'fly', o.mode === 'solo', this.events, holding)
       this.flapQueued = false
       for (const e of this.events) {
-        if (e === 'flap') sfx('flap')
+        if (e === 'flap') felt('flap')
         else if (e === 'gate') {
-          sfx('gate')
+          // A gate that also earns a feather plays the feather's sound alone.
+          if (!this.events.includes('feather')) felt('gate')
           o.fx.sparkle(b.x - 20, b.y)
         } else if (e === 'crash') {
-          sfx('crash')
+          felt('crash')
           o.fx.feathers(b.x, b.y, BIRDS[o.roster[o.meIndex].kind % BIRDS.length].feathers)
           if (o.mode === 'solo') this.endAt = now + 1000
-        } else if (e === 'respawn') sfx('back')
+        } else if (e === 'respawn') felt('back')
         else if (e === 'feather' || e === 'seed') {
           if (b.took >= 0) this.taken.add(b.took)
-          sfx('pick')
+          felt('pick')
           o.fx.sparkle(b.x, b.y)
           o.fx.sparkle(b.x + 10, b.y - 8)
         } else if (e === 'saved') {
-          sfx('saved')
+          felt('saved')
           o.fx.feathers(b.x, b.y, ['#ffffff', '#ffd45e'])
-        } else if (e === 'burst') sfx('go')
+        } else if (e === 'burst') felt('go')
         else if (e === 'finish') {
           this.finishMs = Math.max(1, now - o.startAt)
-          sfx('finish')
+          felt('finish')
           this.lastSend = 0
           this.save(b)
           o.onFinish?.(this.finishMs)
@@ -332,6 +336,7 @@ export class Flight implements Driver {
       course: this.course,
       birds,
       weather: this.weather,
+      clock: o.mode === 'race' ? Math.max(0, now - o.startAt) / 1000 : (b?.clock ?? 0),
       items,
       hud: {
         gates,

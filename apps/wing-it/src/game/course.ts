@@ -44,12 +44,30 @@ export interface Item {
 }
 export const ITEM_R = 16
 
+/** 0 a plain gate, 1 a gap that slides up and down, 2 a long tunnel, 3 one of a pair set close together. */
+export type GateKind = 0 | 1 | 2 | 3
+
 export interface Gate {
   x: number
-  /** Centre of the gap. */
+  /** Centre of the gap (the middle of its travel, for a sliding gate). */
   gapY: number
   gapH: number
+  /** How long the gate is, front to back. */
+  w: number
+  kind: GateKind
+  /** How far a sliding gap travels either side of its centre. */
+  amp: number
+  phase: number
+  /** The second post of a pair. */
+  second: boolean
 }
+
+export const TUNNEL_W = 176
+const PAIR_SPACING = 178
+/** No gap is ever smaller than this, whatever the theme. */
+const MIN_GAP = 134
+/** A sliding gap goes up and down once in about four seconds. */
+const SLIDE_RATE = 1.5
 
 /**
  * The gates of one course. Built from a seed, in order, so every device in a room gets the same
@@ -83,8 +101,9 @@ export class Course {
     const a = this.gate(i)
     const b = this.gate(i + 1)
     if (!a || !b) return null
-    const x = (a.x + GATE_W + b.x) / 2
-    if (!this.items) return { x, y: 0, kind: 0 }
+    const x = (a.x + a.w + b.x) / 2
+    // Nothing hangs in the short stretch inside a pair.
+    if (!this.items || b.x - a.x - a.w < 200) return { x, y: 0, kind: 0 }
     const r = seeded((this.seed ^ Math.imul(i + 1, 0x9e3779b1)) >>> 0)
     const roll = r()
     const kind: ItemKind = roll < 0.13 ? 1 : roll < 0.32 && this.seeds ? 2 : 0
@@ -101,24 +120,58 @@ export class Course {
 
   get finishX(): number | null {
     if (this.total === null) return null
-    return (this.gate(this.total - 1) as Gate).x + GATE_W + FINISH_AFTER
+    const last = this.gate(this.total - 1) as Gate
+    return last.x + last.w + FINISH_AFTER
   }
 
   private build(i: number): Gate {
-    // Gaps narrow and gates draw closer as the course goes on.
-    const p = this.total !== null ? (this.total > 1 ? i / (this.total - 1) : 0) : Math.min(1, i / 60)
+    // Gaps narrow and gates draw closer as the course goes on, and the last third bites harder.
+    const p = this.total !== null ? (this.total > 1 ? i / (this.total - 1) : 0) : Math.min(0.85, i / 45)
+    const late = Math.max(0, (p - 0.6) / 0.4)
     const t = this.theme
-    const gapH = t.gap[0] - t.gap[1] * p
-    const spacing = t.spacing[0] - t.spacing[1] * p
-    const lo = 64 + gapH / 2
-    const hi = GROUND_Y - 58 - gapH / 2
+    let gapH = Math.max(MIN_GAP, t.gap[0] - t.gap[1] * p - 20 * late)
+    let spacing = t.spacing[0] - t.spacing[1] * p - 8 * late
+    // With less room between gates late on, the climbs and drops ease a little so every bird can still make them.
+    let maxStep = t.maxStep * (1 - 0.18 * late)
     const r = this.rand()
-    if (i === 0) {
-      return { x: FIRST_GATE_X, gapY: 300 + (r - 0.5) * 120, gapH }
+    const prev = i > 0 ? this.gates[i - 1] : null
+
+    // After a gentle start, some gates are not plain ones, and more of them towards the end.
+    let kind: GateKind = 0
+    let w = GATE_W
+    let amp = 0
+    if (prev && prev.kind === 3 && !prev.second) {
+      // The second post of a pair: close behind the first, its gap only a little off.
+      kind = 3
+      spacing = PAIR_SPACING
+      maxStep = 34
+      gapH += 8
+    } else if (i >= 3) {
+      const roll = this.rand()
+      const odds = 0.14 + 0.3 * p
+      if (roll < odds * 0.4) {
+        kind = 1
+        amp = 28 + 12 * p
+        gapH += 24
+      } else if (roll < odds * 0.7) {
+        kind = 2
+        w = TUNNEL_W
+        gapH += 10
+      } else if (roll < odds && (this.total === null || i < this.total - 1)) kind = 3
     }
-    const prev = this.gates[i - 1]
-    const from = Math.max(lo, prev.gapY - t.maxStep)
-    const to = Math.min(hi, prev.gapY + t.maxStep)
-    return { x: prev.x + GATE_W + spacing, gapY: from + r * (to - from), gapH }
+    const second = kind === 3 && prev !== null && prev.kind === 3 && !prev.second
+    const lo = 64 + gapH / 2 + amp
+    const hi = GROUND_Y - 58 - gapH / 2 - amp
+    const phase = this.rand() * Math.PI * 2
+    const more = { gapH, w, kind, amp, phase, second }
+    if (!prev) return { x: FIRST_GATE_X, gapY: 300 + (r - 0.5) * 120, ...more }
+    const from = Math.max(lo, Math.min(hi, prev.gapY - maxStep))
+    const to = Math.min(hi, Math.max(lo, prev.gapY + maxStep))
+    return { x: prev.x + prev.w + spacing, gapY: from + r * (to - from), ...more }
   }
+}
+
+/** Where the middle of a gate's gap is at `clock` seconds into the flight. Only a sliding gate moves. */
+export function gapAt(g: Gate, clock: number): number {
+  return g.amp > 0 ? g.gapY + g.amp * Math.sin(clock * SLIDE_RATE + g.phase) : g.gapY
 }

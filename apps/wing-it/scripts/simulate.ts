@@ -30,6 +30,7 @@ function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSe
   const ev: FlightEvent[] = []
   let t = 0
   while (t < maxSeconds && b.state !== 'done' && b.state !== 'dead') {
+    b.clock = t
     step(b, course, b.state === 'fly' && botFlaps(b, course, brain), solo, ev)
     if (skill < 0 && b.feather) b.feather = false
     t += STEP
@@ -52,7 +53,7 @@ for (let i = 0; i < runs; i++) {
   for (let g = total - 1; g >= 0; g--) {
     const x = a.gate(g)
     const y = c.gate(total - 1 - g) && c.gate(g) // built in a different order on purpose
-    if (!x || !y || x.x !== y.x || x.gapY !== y.gapY || x.gapH !== y.gapH) fail(`seed ${seed}: gate ${g} differs between two builds`)
+    if (!x || !y || x.x !== y.x || x.gapY !== y.gapY || x.gapH !== y.gapH || x.kind !== y.kind || x.w !== y.w || x.phase !== y.phase) fail(`seed ${seed}: gate ${g} differs between two builds`)
   }
 
   const endless = new Course(seed, null)

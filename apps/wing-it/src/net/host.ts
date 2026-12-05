@@ -552,6 +552,7 @@ export class HostRoom implements RoomLink {
       // If this tab was held up, catch the bots up, but not by more than ten seconds at once.
       let budget = 600
       while (bot.steps < due && budget-- > 0) {
+        b.clock = bot.steps * STEP
         if (b.state !== 'done') {
           step(b, course, b.state === 'fly' && botFlaps(b, course, bot.brain), false, events)
           if ((b.state as string) === 'done') {

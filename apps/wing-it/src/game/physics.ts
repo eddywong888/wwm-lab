@@ -1,5 +1,5 @@
 import type { Course } from './course.ts'
-import { GATE_W, GROUND_Y, ITEM_R, START_X } from './course.ts'
+import { gapAt, GROUND_Y, ITEM_R, START_X } from './course.ts'
 
 /** The simulation always advances in steps of this size, whatever the screen's refresh rate. */
 export const STEP = 1 / 60
@@ -98,6 +98,8 @@ export interface Bird {
   boost: number
   /** The next stretch whose feather or seed this bird has not yet passed. */
   nextItem: number
+  /** Seconds since take-off, set by whoever steps the bird. Sliding gates move by it. */
+  clock: number
   /** The stretch whose feather or seed it took last, or -1. */
   took: number
 }
@@ -111,17 +113,18 @@ export function startY(place: number): number {
 
 export function newBird(place = 3, kind = PLAIN): Bird {
   const feather = flightType(kind).special === 'feather'
-  return { took: -1, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
+  return { clock: 0, took: -1, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
 }
 
 function hitsGate(b: Bird, course: Course, BIRD_R: number): boolean {
   const g = course.gate(b.gates)
   if (!g) return false
-  const nearX = Math.max(g.x, Math.min(b.x, g.x + GATE_W))
+  const nearX = Math.max(g.x, Math.min(b.x, g.x + g.w))
   const dx = b.x - nearX
   if (dx * dx >= BIRD_R * BIRD_R) return false
-  const top = g.gapY - g.gapH / 2
-  const bottom = g.gapY + g.gapH / 2
+  const mid = gapAt(g, b.clock)
+  const top = mid - g.gapH / 2
+  const bottom = mid + g.gapH / 2
   // Inside the gate's width the walls are flat; just outside it, the corners are what the bird meets.
   if (dx === 0) return b.y - BIRD_R < top || b.y + BIRD_R > bottom
   if (b.y <= top || b.y >= bottom) return true
@@ -211,7 +214,7 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
   }
 
   let g = course.gate(b.gates)
-  while (g && b.x - BIRD_R > g.x + GATE_W) {
+  while (g && b.x - BIRD_R > g.x + g.w) {
     b.gates += 1
     b.clean += 1
     out.push('gate')

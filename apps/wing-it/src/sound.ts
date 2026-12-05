@@ -12,7 +12,8 @@ let buzzing = safeStorageGet(BUZZ_KEY) !== '0'
 
 /** Whether this device can vibrate at all (iPhones cannot, from a web page). */
 export function canBuzz(): boolean {
-  return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+  // Desktop browsers have the function too, with nothing to shake, so a touch screen is asked for as well.
+  return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && navigator.maxTouchPoints > 0
 }
 
 export function isBuzzing(): boolean {
@@ -34,10 +35,16 @@ const BUZZ: Partial<Record<Sfx, number | number[]>> = {
   finish: [30, 40, 30, 40, 80],
 }
 
+/** When the pattern now playing ends. A new buzz replaces the old one, so a flap must not cut a longer one short. */
+let buzzEnds = 0
+
 function buzz(name: Sfx): void {
   const pattern = BUZZ[name]
   if (!buzzing || pattern === undefined || !canBuzz()) return
+  const now = performance.now()
+  if (name === 'flap' && now < buzzEnds) return
   try {
+    buzzEnds = now + (typeof pattern === 'number' ? pattern : pattern.reduce((a, b) => a + b, 0))
     navigator.vibrate(pattern)
   } catch {
     /* not allowed here */
@@ -125,8 +132,13 @@ if (typeof document !== 'undefined') {
   document.addEventListener('keydown', unlockAudio, { passive: true })
 }
 
-export function sfx(name: Sfx): void {
+/** A sound for something this device's own bird did, which is also felt in the hand. */
+export function felt(name: Sfx): void {
   buzz(name)
+  sfx(name)
+}
+
+export function sfx(name: Sfx): void {
   if (muted || !ctx || ctx.state !== 'running') return
   try {
     const t0 = ctx.currentTime

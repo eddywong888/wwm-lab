@@ -23,6 +23,25 @@ const spot = (i: number, salt: number): number => {
 
 const wrap = (v: number, size: number): number => ((v % size) + size) % size
 
+let bankSprite: HTMLCanvasElement | null = null
+
+/** One soft bank of mist, painted once and stretched to size, which is far cheaper than a new gradient per bank per frame. */
+function mistBank(): HTMLCanvasElement {
+  if (bankSprite) return bankSprite
+  const cv = document.createElement('canvas')
+  cv.width = 256
+  cv.height = 128
+  const c = cv.getContext('2d') as C
+  c.scale(1, 0.5)
+  const g = c.createRadialGradient(128, 128, 0, 128, 128, 128)
+  g.addColorStop(0, 'rgba(240, 246, 236, 0.62)')
+  g.addColorStop(1, 'rgba(240, 246, 236, 0)')
+  c.fillStyle = g
+  c.fillRect(0, 0, 256, 256)
+  bankSprite = cv
+  return cv
+}
+
 /** `calm` (reduced motion) keeps the colour of the sky but holds everything still. */
 export function drawWeather(c: C, kind: number, camX: number, vw: number, time: number, calm: boolean): void {
   if (kind === 1) {
@@ -69,23 +88,15 @@ export function drawWeather(c: C, kind: number, camX: number, vw: number, time: 
     c.fillStyle = 'rgba(232, 240, 226, 0.22)'
     c.fillRect(0, 0, vw, WORLD_H)
     // Banks of mist drifting through, thickest low down.
-    const w = vw + 700
+    // The margin is wider than the biggest bank, so none is on screen when it wraps round.
+    const w = vw + 920
     const t = calm ? 0 : time
+    const bank = mistBank()
     for (let i = 0; i < 7; i++) {
       const rx = 240 + spot(i, 6) * 200
-      const x = wrap(spot(i, 7) * w - camX * 0.7 - t * (10 + spot(i, 8) * 14), w) - 350
+      const x = wrap(spot(i, 7) * w - camX * 0.7 - t * (10 + spot(i, 8) * 14), w) - 460
       const y = 230 + spot(i, 9) * 360
-      c.save()
-      c.translate(x, y)
-      c.scale(1, 0.26)
-      const g = c.createRadialGradient(0, 0, 0, 0, 0, rx)
-      g.addColorStop(0, 'rgba(240, 246, 236, 0.62)')
-      g.addColorStop(1, 'rgba(240, 246, 236, 0)')
-      c.fillStyle = g
-      c.beginPath()
-      c.arc(0, 0, rx, 0, TAU)
-      c.fill()
-      c.restore()
+      c.drawImage(bank, x - rx, y - rx * 0.26, rx * 2, rx * 0.52)
     }
   }
 }
