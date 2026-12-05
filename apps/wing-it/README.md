@@ -42,3 +42,7 @@ Dropping and coming back works as in Last Card: guests keep a per-room player id
 - Dev: `npm run dev` at the repo root, then open `/apps/wing-it/`.
 - Check the game core: `npm run test:sim` (from this folder). It checks that a seed always builds the same course, that every course can be flown without a crash, and that a race between bots always ends with a full ranking. The build runs it first.
 - For automated browser tests the page exposes `window.__wingit` (`host`, `guest`, `flight`, `stage`).
+
+## Bird types
+
+Every bird flies forward at the same speed. They differ in weight (gravity), flap strength, body size and what a crash costs; the values are in `FLIGHT_TYPES` in `src/game/physics.ts`, in the same order as the birds in `src/render/birds.ts`. The build's simulation flies every type through every test course (all must be flyable) and fails if bots on any two types differ by more than 10% in pace. Bots tap a little late, like people, so the comparison means something; it is still no substitute for people playing.

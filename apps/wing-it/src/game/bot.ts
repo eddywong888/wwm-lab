@@ -1,4 +1,5 @@
 import type { Course } from './course.ts'
+import { flightType, lift } from './physics.ts'
 import type { Bird } from './physics.ts'
 
 /** 0 easy, 1 normal, 2 sharp. -1 is a flawless flyer, used only to check that a course can be flown. */
@@ -7,11 +8,16 @@ export type BotSkill = -1 | BotLevel
 export const BOT_SKILL_NAMES = ['Easy', 'Normal', 'Sharp'] as const
 
 /** How far a bot's aim wanders from the middle of the gap, in world units. */
-const WANDER = [50, 41, 31]
+const WANDER = [48, 47, 41]
 /** Chance, each time a bot re-aims, that it stops paying attention for a moment. */
 const LAPSE = [0.05, 0.02, 0.006]
 
+/** A bot taps a little late, like a person: up to this many steps after it means to. */
+const LATE = [6, 4, 2]
+
 export interface BotBrain {
+  /** Steps left before a tap it has decided on, or -1 when none is on its way. */
+  late: number
   skill: BotSkill
   rand: () => number
   offset: number
@@ -22,7 +28,7 @@ export interface BotBrain {
 }
 
 export function newBrain(skill: BotSkill, rand: () => number): BotBrain {
-  return { skill, rand, offset: 0, reaim: 0, asleep: 0 }
+  return { late: -1, skill, rand, offset: 0, reaim: 0, asleep: 0 }
 }
 
 /** Whether the bot flaps on this step. Call once per simulation step while the bird is flying. */
@@ -40,7 +46,19 @@ export function botFlaps(b: Bird, course: Course, brain: BotBrain): boolean {
     }
   }
   const g = course.gate(b.gates)
-  // A flap lifts the bird about 60 units, so aim a little under the middle of the gap.
-  const aim = (g ? g.gapY + 26 : 320) + brain.offset
-  return b.y + b.vy * 0.04 > aim && b.vy > -120
+  // The bird bobs between its aim and one flap's lift above it, so aim a little under the middle of the gap.
+  const aim = (g ? g.gapY + lift(flightType(b.kind)) * 0.42 : 320) + brain.offset
+  const wants = b.y + b.vy * 0.04 > aim && b.vy > -120
+  if (brain.skill < 0) return wants
+  if (!wants) {
+    brain.late = -1
+    return false
+  }
+  if (brain.late < 0) brain.late = Math.floor(brain.rand() * (LATE[brain.skill] + 1))
+  if (brain.late > 0) {
+    brain.late -= 1
+    return false
+  }
+  brain.late = -1
+  return true
 }

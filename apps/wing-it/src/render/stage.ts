@@ -2,6 +2,7 @@
  * The one canvas behind every screen. It owns the animation loop and the painted artwork, and each
  * frame asks its current driver (the idle scene, or a flight) what to show.
  */
+import { flightType } from '../game/physics.ts'
 import { GATE_W, GROUND_Y, WORLD_H } from '../game/course.ts'
 import type { Course } from '../game/course.ts'
 import { BIRDS, bakeBirds, drawBird, wingFrame } from './birds.ts'
@@ -217,7 +218,7 @@ export class Stage {
     }
     if (b.shield && Math.floor(time * 9) % 2 === 0) alpha *= 0.4
     c.globalAlpha = alpha
-    drawBird(c, this.birds, b.kind, frame, b.x, y, angle)
+    drawBird(c, this.birds, b.kind, frame, b.x, y, angle, bodyScale(b.kind))
     c.globalAlpha = 1
     if (b.shield) {
       c.strokeStyle = 'rgba(255,255,255,0.7)'
@@ -384,6 +385,11 @@ export class Stage {
       c.stroke()
     }
   }
+}
+
+/** Birds are drawn nearer to their true size, so a big body looks big. Kept within a range that stays easy to see. */
+function bodyScale(kind: number): number {
+  return Math.max(0.82, Math.min(1.2, flightType(kind).r / 14))
 }
 
 /** The colour pair for a bird, for use outside the canvas. */

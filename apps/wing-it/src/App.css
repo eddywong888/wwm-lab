@@ -245,6 +245,48 @@
   flex: none;
 }
 
+.trait {
+  padding: 10px 14px 12px;
+  border-radius: 16px;
+  background: rgba(28, 138, 132, 0.12);
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.trait dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 12px;
+}
+.trait dt {
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.trait dd {
+  min-height: 1.3em;
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.trait__bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(15, 59, 48, 0.16);
+  overflow: hidden;
+}
+.trait__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--canopy);
+}
+
 /* ---------- Lobby ---------- */
 .lobby__invite {
   display: flex;

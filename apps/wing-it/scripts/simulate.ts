@@ -6,7 +6,7 @@
  * Usage: node .sim-test/scripts/simulate.js [number of seeds]
  */
 import { Course } from '../src/game/course.ts'
-import { newBird, step, STEP, minFinishMs } from '../src/game/physics.ts'
+import { FLIGHT_TYPES, newBird, step, STEP, minFinishMs } from '../src/game/physics.ts'
 import type { Bird, FlightEvent } from '../src/game/physics.ts'
 import { botFlaps, newBrain } from '../src/game/bot.ts'
 import type { BotSkill } from '../src/game/bot.ts'
@@ -14,6 +14,7 @@ import { seeded } from '../src/game/rng.ts'
 import { rank } from '../src/game/race.ts'
 import { GATE_CHOICES } from '../src/game/types.ts'
 
+let i_kind = 5
 const runs = Math.max(1, Number(process.argv[2]) || 200)
 let failures = 0
 const fail = (msg: string) => {
@@ -21,8 +22,8 @@ const fail = (msg: string) => {
   if (failures <= 10) console.error('FAIL ' + msg)
 }
 
-function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSeconds: number) {
-  const b: Bird = { ...newBird(), state: 'fly' }
+function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSeconds: number, kind = i_kind) {
+  const b: Bird = { ...newBird(3, kind), state: 'fly' }
   const brain = newBrain(skill, seeded(seed))
   const ev: FlightEvent[] = []
   let t = 0
@@ -34,6 +35,9 @@ function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSe
 }
 
 const crashes = [0, 0, 0]
+const KINDS = FLIGHT_TYPES.length
+/** Mean seconds per gate for each kind of bird at each bot skill, to see that no bird is simply the best. */
+const pace = FLIGHT_TYPES.map(() => [0, 0, 0])
 for (let i = 0; i < runs; i++) {
   const seed = (i * 2654435761 + 12345) >>> 0
   const total = GATE_CHOICES[i % GATE_CHOICES.length]
@@ -46,13 +50,20 @@ for (let i = 0; i < runs; i++) {
     if (!x || !y || x.x !== y.x || x.gapY !== y.gapY || x.gapH !== y.gapH) fail(`seed ${seed}: gate ${g} differs between two builds`)
   }
 
-  const perfect = fly(a, -1, seed, true, 600)
-  if (perfect.b.state !== 'done') fail(`seed ${seed} (${total} gates): flawless flyer stopped at gate ${perfect.b.gates}`)
-  if (perfect.t * 1000 < minFinishMs(a) - 50) fail(`seed ${seed}: finished faster than possible`)
-
   const endless = new Course(seed, null)
-  const far = fly(endless, -1, seed, true, 120)
-  if (far.b.state === 'dead') fail(`seed ${seed} (endless): flawless flyer crashed at gate ${far.b.gates}`)
+  for (let kind = 0; kind < KINDS; kind++) {
+    const name = FLIGHT_TYPES[kind].style
+    const perfect = fly(a, -1, seed, true, 600, kind)
+    if (perfect.b.state !== 'done') fail(`seed ${seed} (${total} gates): flawless ${name} stopped at gate ${perfect.b.gates}`)
+    if (perfect.t * 1000 < minFinishMs(a) - 50) fail(`seed ${seed}: finished faster than possible`)
+    const far = fly(endless, -1, seed, true, 120, kind)
+    if (far.b.state === 'dead') fail(`seed ${seed} (endless): flawless ${name} crashed at gate ${far.b.gates}`)
+    for (const skill of [0, 1, 2] as const) {
+      const r = fly(a, skill, seed + skill * 31 + kind * 7 + 5, false, total * 6 + 60, kind)
+      pace[kind][skill] += r.t / total
+    }
+  }
+  i_kind = i % KINDS
 
   const entries = ([0, 1, 2] as const).map((skill) => {
     const r = fly(a, skill, seed + skill + 1, false, total * 4 + 60)
@@ -64,6 +75,13 @@ for (let i = 0; i < runs; i++) {
   if (entries.some((e) => e.timeMs === null)) fail(`seed ${seed}: a bot never finished`)
 }
 
+console.log('Seconds per gate (easy, normal, sharp bot):')
+pace.forEach((p, k) => console.log(`  ${FLIGHT_TYPES[k].style.padEnd(8)} ${p.map((v) => (v / runs).toFixed(3)).join('  ')}`))
+for (const skill of [0, 1, 2]) {
+  const all = pace.map((p) => p[skill] / runs)
+  const spread = Math.max(...all) / Math.min(...all) - 1
+  if (spread > 0.1) fail(`birds are out of balance for bot skill ${skill}: ${(spread * 100).toFixed(1)}% between fastest and slowest`)
+}
 const per30 = crashes.map((c) => ((c / runs) * 30).toFixed(1))
 console.log(`${runs} courses. Bot crashes per 30 gates: easy ${per30[0]}, normal ${per30[1]}, sharp ${per30[2]}.`)
 if (failures > 0) {

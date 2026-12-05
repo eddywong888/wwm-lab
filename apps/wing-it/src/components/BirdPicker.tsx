@@ -1,3 +1,4 @@
+import { FLIGHT_TYPES, flightType, lift } from '../game/physics.ts'
 import { BIRDS } from '../render/birds.ts'
 import BirdIcon from './BirdIcon.tsx'
 
@@ -8,8 +9,24 @@ interface Props {
   onChange: (bird: number) => void
 }
 
+/** Where a bird sits between the lowest and highest of all the birds, as a share of a bar. */
+function share(pick: (kind: number) => number, kind: number): number {
+  const all = FLIGHT_TYPES.map((_, i) => pick(i))
+  const lo = Math.min(...all)
+  const hi = Math.max(...all)
+  return 0.14 + 0.86 * ((pick(kind) - lo) / (hi - lo || 1))
+}
+
+const TRAITS: { label: string; low: string; high: string; pick: (kind: number) => number }[] = [
+  { label: 'Weight', low: 'light', high: 'heavy', pick: (k) => flightType(k).gravity },
+  { label: 'Flap', low: 'gentle', high: 'strong', pick: (k) => lift(flightType(k)) },
+  { label: 'Size', low: 'small', high: 'big', pick: (k) => flightType(k).r },
+]
+
 export default function BirdPicker({ value, taken, onChange }: Props) {
+  const type = flightType(value)
   return (
+    <>
     <div className="birds" role="group" aria-label="Your bird">
       {BIRDS.map((b, i) => {
         const owner = i === value ? undefined : taken?.get(i)
@@ -29,5 +46,33 @@ export default function BirdPicker({ value, taken, onChange }: Props) {
         )
       })}
     </div>
+    <div className="trait" aria-live="polite">
+      <p>
+        <strong>
+          {BIRDS[value % BIRDS.length].name}: {type.style.toLowerCase()}.
+        </strong>{' '}
+        {type.blurb}
+      </p>
+      <dl>
+        {TRAITS.map((t) => {
+          const s = share(t.pick, value)
+          return (
+            <div key={t.label}>
+              <dt>{t.label}</dt>
+              <dd>
+                <span className="trait__bar" role="img" aria-label={s < 0.4 ? t.low : s > 0.7 ? t.high : 'medium'}>
+                  <span style={{ width: `${Math.round(s * 100)}%` }} />
+                </span>
+              </dd>
+            </div>
+          )
+        })}
+        <div>
+          <dt>Crash costs</dt>
+          <dd>{type.penalty} s</dd>
+        </div>
+      </dl>
+    </div>
+    </>
   )
 }

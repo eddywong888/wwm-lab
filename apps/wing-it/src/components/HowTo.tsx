@@ -19,7 +19,8 @@ export default function HowTo({ open, onClose }: Props) {
       <ul>
         <li>Tap the screen, click, or press Space to flap. Stop flapping and your bird sinks.</li>
         <li>Fly through the gap in each gate. Touch a gate or the riverbank and you crash.</li>
-        <li>In a race a crash costs you 2 seconds. You come back just before the gate you missed.</li>
+        <li>In a race a crash costs you about 2 seconds. You come back just before the gate you missed.</li>
+        <li>Every bird flies forward at the same speed, but each handles differently: weight, flap, size and what a crash costs. Try a few.</li>
         <li>Everyone flies the same course at the same time. The first bird through the garland wins.</li>
         <li>Flying solo, one crash ends the run. Count the gates and beat your best.</li>
       </ul>

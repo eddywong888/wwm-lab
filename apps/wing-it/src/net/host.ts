@@ -220,7 +220,7 @@ export class HostRoom implements RoomLink {
       brain.offset = num(b.offset) ? b.offset : 0
       brain.reaim = num(b.reaim) ? b.reaim : 0
       brain.asleep = num(b.asleep) ? b.asleep : 0
-      this.bots.set(id, { bird: { ...newBird(), ...b.bird }, brain, steps: b.steps })
+      this.bots.set(id, { bird: { ...newBird(3, p.bird), ...b.bird, kind: p.bird }, brain, steps: b.steps })
     }
     this.firstDoneAt = live.firstDoneAt
     if (Array.isArray(live.gone)) for (const id of live.gone) if (typeof id === 'string') this.gone.add(id)
@@ -303,7 +303,7 @@ export class HostRoom implements RoomLink {
     this.firstDoneAt = 0
     players.forEach((p, place) => {
       this.tracks.set(p.id, { x: START_X, y: startY(place), vy: 0, gates: 0, state: 0, crashes: 0, shield: false, finishMs: null, n: -1 })
-      if (p.isBot) this.bots.set(p.id, { bird: newBird(place), brain: newBrain(p.skill, seeded(randomSeed())), steps: 0 })
+      if (p.isBot) this.bots.set(p.id, { bird: newBird(place, p.bird), brain: newBrain(p.skill, seeded(randomSeed())), steps: 0 })
     })
     this.setState({ ...this.state, phase: 'race', race, startAt: Date.now() + COUNTDOWN_MS, results: null })
   }

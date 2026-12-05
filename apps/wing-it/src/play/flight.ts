@@ -3,7 +3,7 @@
  * birds in the room as the host last reported them. It tells the stage what to draw each frame.
  */
 import { Course, GROUND_Y, START_X } from '../game/course.ts'
-import { FLAP_V, newBird, PENALTY, SPEED, startY, step, STEP } from '../game/physics.ts'
+import { flightType, newBird, SPEED, startY, step, STEP } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
 import type { BirdRow, RoomLink } from '../game/types.ts'
 import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../net/protocol.ts'
@@ -85,7 +85,7 @@ export class Flight implements Driver {
     this.o = opts
     this.course = new Course(opts.seed, opts.gates)
     this.remote = opts.roster.map(() => [])
-    this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3) : null
+    this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3, opts.roster[opts.meIndex].kind) : null
     if (this.bird && opts.saveKey) this.restore(this.bird, opts.saveKey)
     opts.link?.setBirdListener((raceId, rows) => this.onBirds(raceId, rows))
   }
@@ -179,7 +179,7 @@ export class Flight implements Driver {
     const o = this.o
     if (b.state === 'ready' && o.mode === 'race' && now >= o.startAt) {
       b.state = 'fly'
-      b.vy = FLAP_V * 0.75
+      b.vy = -flightType(b.kind).flap * 0.75
       sfx('go')
     }
     this.acc += dt
@@ -282,7 +282,7 @@ export class Flight implements Driver {
         best: o.mode === 'solo' ? o.best : null,
         strip,
         call,
-        wait: b && b.state === 'crash' ? Math.max(0, b.timer / PENALTY) : null,
+        wait: b && b.state === 'crash' ? Math.max(0, b.timer / flightType(b.kind).penalty) : null,
         waitAt: b ? { x: b.crashX, y: b.y } : null,
       },
     }
