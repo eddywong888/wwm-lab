@@ -9,7 +9,7 @@ export const PEER_PREFIX = 'wwmlab-wingit-'
  * Raised whenever a change means two versions of the page would fly different races (a new course
  * shape, a new rule). A guest and a host on different numbers are kept apart.
  */
-export const PROTO = 7
+export const PROTO = 8
 
 export type RejectReason = 'full' | 'bad-request' | 'version'
 
@@ -192,7 +192,7 @@ export function parseHostMessage(x: unknown): HostMessage | null {
   if (!isRecord(x)) return null
   if (x.t === 'birds') {
     if (!int(x.r, 0, 1e9) || !int(x.n, 0, 1e9) || !Array.isArray(x.b) || x.b.length > MAX_PLAYERS) return null
-    return x.b.every((row) => numbers(row, 7)) ? { t: 'birds', r: x.r, n: x.n, b: x.b as BirdRow[] } : null
+    return x.b.every((row) => numbers(row, 8)) ? { t: 'birds', r: x.r, n: x.n, b: x.b as BirdRow[] } : null
   }
   if (x.t === 'pong') return { t: 'pong', c: num(x.c) ? x.c : 0 }
   if (x.t === 'state') {

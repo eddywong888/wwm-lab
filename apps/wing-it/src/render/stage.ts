@@ -36,6 +36,9 @@ export interface BirdDraw {
   plain?: boolean
 }
 
+/** Whether a gate has scrolled off the left of the screen. Answer boards hang well out to either side of their cord. */
+const gone = (g: { x: number; w: number; kind: number }, camX: number): boolean => g.x + g.w + (g.kind === 6 ? 110 : 20) < camX
+
 export interface StripMark {
   kind: number
   /** 0 at the start, 1 at the finish. */
@@ -49,8 +52,8 @@ export interface Hud {
   best: number | null
   /** The question coming up in a grammar race, with ___ for the blank. */
   ask?: string | null
-  /** Right answers so far in a grammar race. */
-  score?: number | null
+  /** Everyone's right answers so far in a grammar race, best first. */
+  scores?: { name: string; score: number; me: boolean }[] | null
   strip: StripMark[] | null
   /** Big text in the middle of the screen: the countdown. */
   call: string | null
@@ -210,14 +213,14 @@ export class Stage {
         this.gateFrom = 0
       }
       let i = this.gateFrom
-      for (let g = f.course.gate(i - 1); i > 0 && g && g.x + g.w + 20 >= f.camX; g = f.course.gate(i - 1)) i -= 1
-      for (let g = f.course.gate(i); g && g.x + g.w + 20 < f.camX; g = f.course.gate(i)) i += 1
+      for (let g = f.course.gate(i - 1); i > 0 && g && !gone(g, f.camX); g = f.course.gate(i - 1)) i -= 1
+      for (let g = f.course.gate(i); g && gone(g, f.camX); g = f.course.gate(i)) i += 1
       this.gateFrom = i
       for (; ; i++) {
         const g = f.course.gate(i)
         // A fruit on a vine swings out well in front of its post.
         if (!g || g.x - 200 > f.camX + vw) break
-        if (g.x + g.w + 20 < f.camX) continue
+        if (gone(g, f.camX)) continue
         drawGate(c, this.gates, g, f.clock, f.weather === 3 ? f.day : 0, f.course.question(i))
       }
       const finish = f.course.finishX
@@ -336,11 +339,11 @@ export class Stage {
     c.fillText(text, x, y)
   }
 
-  private outlined(c: C, text: string, x: number, y: number): void {
+  private outlined(c: C, text: string, x: number, y: number, fill = '#f3f8ee'): void {
     c.lineJoin = 'round'
     c.strokeStyle = '#0f3b30'
     c.strokeText(text, x, y)
-    c.fillStyle = '#f3f8ee'
+    c.fillStyle = fill
     c.fillText(text, x, y)
   }
 
@@ -438,11 +441,15 @@ export class Stage {
       c.lineWidth = 4
       this.outlined(c, hud.place, (80 + cssW - 118) / 2, top + 58)
     }
-    if (hud.score != null) {
+    if (hud.scores) {
+      // The score list, down the right-hand side: this device's bird in the sun colour.
       c.textAlign = 'right'
-      c.font = `700 17px ${TEXT}`
       c.lineWidth = 4
-      this.outlined(c, `${hud.score} right`, cssW - 16, top + 62)
+      hud.scores.forEach((s, i) => {
+        c.font = `${s.me ? 800 : 600} ${s.me ? 17 : 15}px ${TEXT}`
+        const name = s.me ? 'You' : s.name.length > 9 ? s.name.slice(0, 8) + '…' : s.name
+        this.outlined(c, `${name}  ${s.score}`, cssW - 16, top + 62 + i * 20, s.me ? '#ffd45e' : undefined)
+      })
     }
     if (hud.ask && !hud.call) {
       // The question, as large as the screen allows on one line. It sits over the bank, below
@@ -458,13 +465,13 @@ export class Stage {
     }
     if (hud.flash && !hud.call) {
       c.textAlign = 'center'
-      let size = hud.score != null ? 22 : 30
+      let size = hud.scores ? 22 : 30
       c.font = `${size}px ${DISPLAY}`
       const wide = c.measureText(hud.flash).width
       if (wide > cssW - 28) size = Math.max(16, (size * (cssW - 28)) / wide)
       c.font = `${size}px ${DISPLAY}`
       c.lineWidth = size * 0.2
-      this.outlined(c, hud.flash, cssW / 2, hud.score != null ? cssH - 52 : top + 104)
+      this.outlined(c, hud.flash, cssW / 2, hud.scores ? cssH - 52 : top + 104)
     }
 
     if (hud.call) {

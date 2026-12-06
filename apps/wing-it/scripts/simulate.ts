@@ -41,6 +41,7 @@ function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSe
 
 const crashes = [0, 0, 0]
 let quizShare = 0
+let quizCrashes = 0
 /** Seconds per gate and crashes per gate for a normal bot, without and with the catch-up wind. */
 const windTime = [0, 0]
 const windCrashes = [0, 0]
@@ -89,18 +90,20 @@ for (let i = 0; i < runs; i++) {
       themePace[t][kind] += r.t / total
     })
   }
-  // A grammar race: every question has exactly one right answer among distinct options, a flyer
-  // who knows them all scores full marks, and nobody is ever knocked down.
+  // A grammar race: every question has exactly one right answer among distinct options, and a
+  // flawless flyer who knows them all gets through every gate from whatever lane the answer was in.
   const topic = i % (MIXED + 1)
   const asked = makeQuestions(topic, seed, total)
   for (const q of asked) {
     if (q.answer < 0 || q.answer >= q.options.length || new Set(q.options).size !== q.options.length || !q.text.includes('___')) fail(`seed ${seed}: bad question "${q.text}"`)
   }
   const exam = new Course(seed, total, 0, false, true, topic)
-  const scholar = fly(exam, -1, seed, false, total * 6 + 60)
+  if (exam.total !== total * 2 || exam.asked !== total) fail(`seed ${seed}: a grammar race of ${total} questions has ${exam.total} gates`)
+  const scholar = fly(exam, -1, seed, false, total * 12 + 60)
   if (scholar.b.state !== 'done' || scholar.b.score !== total || scholar.b.crashes > 0) fail(`seed ${seed}: a flyer who knows every answer scored ${scholar.b.score} of ${total}`)
-  const pupil = fly(exam, 1, seed + 3, false, total * 6 + 60)
-  if (pupil.b.state !== 'done' || pupil.b.crashes > 0 || pupil.b.score > total) fail(`seed ${seed}: a bot in a grammar race ended ${pupil.b.state} with ${pupil.b.score} of ${total}`)
+  const pupil = fly(exam, 1, seed + 3, false, total * 20 + 60)
+  quizCrashes += pupil.b.crashes / total
+  if (pupil.b.state !== 'done' || pupil.b.score > total) fail(`seed ${seed}: a bot in a grammar race ended ${pupil.b.state} with ${pupil.b.score} of ${total}`)
   quizShare += pupil.b.score / total
   // The catch-up wind must help: a bird that has it all the way still gets round, and sooner.
   const calm = fly(a, 1, seed + 77, false, total * 6 + 60, i_kind)
@@ -141,7 +144,7 @@ themePace.forEach((row, t) => {
 })
 console.log(`Catch-up wind (normal bot): ${(windTime[0] / runs).toFixed(3)} s a gate without, ${(windTime[1] / runs).toFixed(3)} with; crashes per 30 gates ${((windCrashes[0] / runs) * 30).toFixed(1)} without, ${((windCrashes[1] / runs) * 30).toFixed(1)} with.`)
 if (windTime[1] >= windTime[0]) fail('the catch-up wind does not make a bot faster')
-console.log(`Grammar race: ${TOPICS.reduce((n, t) => n + t.items.length, 0)} questions in ${TOPICS.length} topics; a normal bot gets ${((quizShare / runs) * 100).toFixed(0)}% right.`)
+console.log(`Grammar race: ${TOPICS.reduce((n, t) => n + t.items.length, 0)} questions in ${TOPICS.length} topics; a normal bot gets ${((quizShare / runs) * 100).toFixed(0)}% right and hits ${((quizCrashes / runs) * 30).toFixed(1)} gates in 30.`)
 const per30 = crashes.map((c) => ((c / runs) * 30).toFixed(1))
 console.log(`${runs} courses. Bot crashes per 30 gates: easy ${per30[0]}, normal ${per30[1]}, sharp ${per30[2]}.`)
 if (failures > 0) {

@@ -213,7 +213,6 @@ function snowCap(c: C, x: number, y: number, k: number): void {
   c.globalAlpha = 1
 }
 
-/** `snow` runs from 0 to 1 when it is snowing: how much has settled on the posts. */
 /** The colours of the answer boards. A word keeps its colour wherever it hangs, so it gives nothing away. */
 const BOARDS = ['#c9302c', '#2f55c8', '#1c8a6e', '#b3602a', '#7a3fa8']
 
@@ -269,6 +268,7 @@ function drawAnswers(c: C, g: Gate, q: Question): void {
   c.textBaseline = 'alphabetic'
 }
 
+/** `snow` runs from 0 to 1 when it is snowing: how much has settled on the posts. */
 export function drawGate(c: C, sprites: GateSprites, g: Gate, clock: number, snow = 0, q: Question | null = null): void {
   if (g.kind === 6) {
     if (q) drawAnswers(c, g, q)

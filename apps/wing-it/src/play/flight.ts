@@ -79,6 +79,7 @@ interface Sample {
   state: number
   shield: boolean
   wind: boolean
+  score: number
 }
 
 interface SavedRun {
@@ -180,9 +181,9 @@ export class Flight implements Driver {
       const v = JSON.parse(safeStorageGet(RUN_KEY, 'session') ?? 'null') as SavedRun | null
       if (!v || v.key !== key || typeof v.x !== 'number' || typeof v.gates !== 'number') return
       b.x = v.x
-      b.gates = Math.max(0, Math.min(Math.floor(v.gates), this.o.gates ?? 0))
+      b.gates = Math.max(0, Math.min(Math.floor(v.gates), this.course.total ?? 0))
       b.crashes = Math.max(0, Math.floor(v.crashes) || 0)
-      b.score = Math.max(0, Math.min(Math.floor(v.score ?? 0) || 0, b.gates))
+      b.score = Math.max(0, Math.min(Math.floor(v.score ?? 0) || 0, Math.ceil(b.gates / 2)))
       b.feather = v.feather === true
       b.seed = v.seed === true
       // What it had already flown past stays behind it.
@@ -221,7 +222,7 @@ export class Flight implements Driver {
       }
       const list = this.remote[row[0]]
       if (!list) continue
-      list.push({ t, x: row[1], y: row[2], vy: row[3], gates: row[4], state: row[5], shield: (row[6] & 1) === 1, wind: (row[6] & 2) === 2 })
+      list.push({ t, x: row[1], y: row[2], vy: row[3], gates: row[4], state: row[5], shield: (row[6] & 1) === 1, wind: (row[6] & 2) === 2, score: row[7] ?? 0 })
       if (list.length > 4) list.shift()
     }
   }
@@ -275,12 +276,20 @@ export class Flight implements Driver {
           // The answer is shown and read out either way, so a wrong lane still teaches the right one.
           const q = this.course.question(b.gates - 1)
           const phrase = q ? filled(q) : ''
-          this.flash = e === 'right' ? `Yes! ${phrase}` : `It is: ${phrase}`
+          this.flash = e === 'right' ? `Yes! ${phrase}` : `Wrong! It is: ${phrase}`
           this.flashUntil = now + ANSWER_FLASH_MS
           this.cheerAt = now
           say(phrase)
-          felt(e === 'right' ? 'cheer' : 'back')
-          if (e === 'right') o.fx.sparkle(b.x - 20, b.y)
+          // Kept at once, so a reload cannot bring the bird back in front of a question it has answered.
+          this.save(b)
+          if (e === 'right') {
+            felt('cheer')
+            o.fx.sparkle(b.x - 20, b.y)
+          } else {
+            // A wrong answer knocks the bird down, like hitting a gate.
+            felt('crash')
+            o.fx.feathers(b.x, b.y, BIRDS[o.roster[o.meIndex].kind % BIRDS.length].feathers)
+          }
         } else if (e === 'gate') {
           // A gate that also earns a feather plays the feather's sound alone, and praise has its own.
           if (!this.gateCheer(b, now) && !this.events.includes('feather')) felt('gate')
@@ -360,12 +369,14 @@ export class Flight implements Driver {
   /** Praise for the gate just passed, if it earned any. Returns whether it did. */
   private gateCheer(b: Bird, now: number): boolean {
     const o = this.o
+    // In a grammar race the course has a gate after every question, so it is twice as long as the number asked.
+    const total = this.course.total
     let text: string | null = null
-    if (o.gates !== null && b.gates === o.gates - 1) text = 'Last gate!'
+    if (total !== null && b.gates === total - 1) text = 'Last gate!'
     else if (o.mode === 'solo' && o.best !== null && o.best > 0 && b.gates === o.best + 1) text = 'New best!'
     else if (b.clean > 0 && b.clean % 10 === 0) text = b.clean >= 30 ? 'Flawless!' : b.clean === 20 ? 'Unstoppable!' : 'On a roll!'
     else if (b.clean === 5) text = 'Keep it up!'
-    else if (o.gates !== null && b.gates === Math.floor(o.gates / 2)) text = 'Halfway!'
+    else if (total !== null && b.gates === Math.floor(total / 2)) text = 'Halfway!'
     else if (this.course.gate(b.gates - 1)?.narrow && now - this.cheerAt > CHEER_GAP_MS) text = 'Threaded it!'
     else if (now - this.cheerAt > STANDING_GAP_MS && now - o.startAt > STANDING_FROM_MS) {
       // Nothing else to say for a while: how the race stands.
@@ -467,6 +478,16 @@ export class Flight implements Driver {
     } else if (b && b.state === 'ready') call = 'Tap!'
 
     const gates = b ? b.gates : leadGates
+    const quiz = this.course.quiz >= 0
+    // Everyone's right answers so far, best first.
+    const scores = quiz
+      ? o.roster
+          .map((r, i) => {
+            const list = this.remote[i]
+            return { name: r.name, me: i === o.meIndex, score: i === o.meIndex && b ? b.score : (list[list.length - 1]?.score ?? 0) }
+          })
+          .sort((x, y) => y.score - x.score)
+      : null
     const day = finishX ? Math.max(0, Math.min(1, focus / finishX)) : Math.min(1, gates / 40)
     return {
       camX: this.camX,
@@ -477,10 +498,11 @@ export class Flight implements Driver {
       clock: o.mode === 'race' ? Math.max(0, now - o.startAt) / 1000 : (b?.clock ?? 0),
       items,
       hud: {
-        gates,
+        gates: quiz ? Math.ceil(gates / 2) : gates,
         total: o.gates,
-        ask: this.course.question(gates)?.text ?? null,
-        score: this.course.quiz >= 0 && b ? b.score : null,
+        // The next question shows while the bird is still on its way through the gate before it.
+        ask: (this.course.question(gates) ?? this.course.question(gates + 1))?.text ?? null,
+        scores,
         best: o.mode === 'solo' ? o.best : null,
         strip,
         call,
@@ -491,7 +513,7 @@ export class Flight implements Driver {
         wind: b !== null && b.wind && b.state === 'fly',
         place: b && this.place ? `${ORDINALS[this.place - 1] ?? this.place} of ${o.roster.length}` : null,
         flash: now < this.flashUntil ? this.flash : null,
-        wait: b && b.state === 'crash' ? Math.max(0, b.timer / flightType(b.kind).penalty) : null,
+        wait: b && b.state === 'crash' ? Math.max(0, b.timer / (b.penalty || flightType(b.kind).penalty)) : null,
         waitAt: b ? { x: b.crashX, y: b.y } : null,
       },
     }

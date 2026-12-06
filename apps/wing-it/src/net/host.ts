@@ -40,6 +40,8 @@ const LEAD = 60
 /** Two birds closer than this are level, and share a place on the screen. */
 const LEVEL = 20
 const PLACES_FROM_MS = 1500
+/** In a grammar race the questions still ahead of a slow bird are worth points, so the others wait longer for it. */
+const QUIZ_GRACE_MS = 45000
 /** A report older than this says too little about where a bird is now. */
 const FRESH_MS = 400
 const BOT_NAMES = ['Mei', 'Arjun', 'Sofia', 'Kenji', 'Zara', 'Omar', 'Lena', 'Ravi']
@@ -234,7 +236,8 @@ export class HostRoom implements RoomLink {
       if (!validRace(s, saved.live)) return false
       if (!s.players.every((p) => p && typeof p.id === 'string')) return false
       const elapsed = Date.now() - s.startAt
-      return elapsed < (s.race as RaceSetup).gates * 5000 + 90000
+      const r = s.race as RaceSetup
+      return elapsed < r.gates * ((r.quiz ?? -1) >= 0 ? 2 : 1) * 5000 + 90000
     } catch {
       // A damaged save: the room can still be reopened in its lobby, or discarded.
       return false
@@ -567,18 +570,19 @@ export class HostRoom implements RoomLink {
     const top = (!race.same && flyer && flightType(flyer.bird).special === 'burst' ? TOP_SPEED : SPEED) * (race.wind ? WIND_SPEED : 1)
     const maxX = START_X + top * (Math.max(0, elapsed) / 1000) + SPEED * 1.5
     const x = Math.max(START_X, Math.min(p.x, maxX, finishX + 3000))
-    let gates = Math.max(0, Math.min(Math.floor(p.gates), race.gates))
+    const total = course.total as number
+    let gates = Math.max(0, Math.min(Math.floor(p.gates), total))
     while (gates > 0 && (course.gate(gates - 1)?.x ?? 0) > x) gates -= 1
     t.x = x
     t.y = Math.max(-50, Math.min(p.y, 800))
     t.vy = Math.max(-2000, Math.min(p.vy, 2000))
     t.gates = Math.max(t.gates, gates)
     t.crashes = Math.max(t.crashes, Math.min(Math.floor(p.crashes), 9999))
-    // A score can never be more than the questions passed.
-    if (course.quiz >= 0) t.score = Math.max(t.score ?? 0, Math.min(Math.floor(p.score) || 0, t.gates))
+    // A score can never be more than the questions passed, which are every other gate from the first.
+    if (course.quiz >= 0) t.score = Math.max(t.score ?? 0, Math.min(Math.floor(p.score) || 0, Math.ceil(t.gates / 2)))
     t.state = p.state === 0 || p.state === 2 ? p.state : 1
     t.shield = false
-    if (p.state === 3 && t.gates >= race.gates && x >= finishX - 2) {
+    if (p.state === 3 && t.gates >= total && x >= finishX - 2) {
       t.state = 3
       t.finishMs = Math.max(minFinishMs(course, top), Math.min(p.finishMs, elapsed + 500))
       if (!this.firstDoneAt) this.firstDoneAt = Date.now()
@@ -684,7 +688,7 @@ export class HostRoom implements RoomLink {
       const t = this.tracks.get(id) as Track
       const p = players.find((x) => x.id === id)
       const away = !p || (!p.isBot && !p.connected && t.state !== 3)
-      return [i, Math.round(t.x * 10) / 10, Math.round(t.y), Math.round(t.vy), t.gates, away ? 4 : t.state, (t.shield ? 1 : 0) | (t.wind ? 2 : 0) | ((t.place ?? 0) << 2)]
+      return [i, Math.round(t.x * 10) / 10, Math.round(t.y), Math.round(t.vy), t.gates, away ? 4 : t.state, (t.shield ? 1 : 0) | (t.wind ? 2 : 0) | ((t.place ?? 0) << 2), t.score ?? 0]
     })
     this.relayCount += 1
     if (this.relayCount % SAVE_EVERY === 0) this.persist()
@@ -700,8 +704,8 @@ export class HostRoom implements RoomLink {
       return p && (p.isBot || p.connected)
     })
     const allHome = flying.every((id) => this.tracks.get(id)?.finishMs != null)
-    const graceOver = this.firstDoneAt > 0 && now - this.firstDoneAt > GRACE_MS
-    const tooLong = elapsed > race.gates * 5000 + 90000
+    const graceOver = this.firstDoneAt > 0 && now - this.firstDoneAt > (race.quiz >= 0 ? QUIZ_GRACE_MS : GRACE_MS)
+    const tooLong = elapsed > ((this.course.total as number) ?? race.gates) * 5000 + 90000
     if (tooLong || ((allHome || graceOver) && !this.awaitingGuests(now, race))) this.endRace()
   }
 
@@ -737,12 +741,11 @@ export class HostRoom implements RoomLink {
     }
     let winner = results[0]?.timeMs != null ? results[0].id : null
     if (race.quiz >= 0) {
-      // A grammar race goes to the most right answers, however the birds came home. A tie at the top has no winner.
+      // A grammar race goes to the most right answers. Birds level on answers stay in the order they came home.
       for (const r of results) r.score = this.tracks.get(r.id)?.score ?? 0
       results.sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
       results.forEach((r, i) => (r.place = i + 1))
-      const top = results[0]?.score ?? 0
-      winner = top > 0 && top > (results[1]?.score ?? -1) ? results[0].id : null
+      winner = (results[0]?.score ?? 0) > 0 ? results[0].id : null
     }
     const players = this.state.players
       .filter((p) => !this.gone.has(p.id))

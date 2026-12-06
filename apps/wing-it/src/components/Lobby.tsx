@@ -173,8 +173,12 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
             label="Race"
             value={view.quiz >= 0 ? 1 : 0}
             options={[[0, 'Gates'], [1, 'Grammar']]}
-            onPick={(v) => host.setQuiz(v === 1 ? 0 : -1)}
-            note={view.quiz >= 0 ? 'Each stretch asks a question. Fly through the right answer. The most right answers wins, and nothing can knock you down.' : undefined}
+            onPick={(v) => {
+              // Picking Grammar again keeps the topic already chosen.
+              if (v !== 1) host.setQuiz(-1)
+              else if (view.quiz < 0) host.setQuiz(0)
+            }}
+            note={view.quiz >= 0 ? 'A question, then a gate, all the way round. Fly through the right answer: a wrong one knocks you down. The most right answers wins; if birds are level, the first one home.' : undefined}
           />
           {view.quiz >= 0 && (
             <Choice
@@ -216,7 +220,7 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
         </div>
       ) : (
         <ul className="hint opts-list">
-          {view.quiz >= 0 && <li>Grammar race: {TOPIC_NAMES[view.quiz] ?? TOPIC_NAMES[0]}. Fly through the right answer; the most right answers wins.</li>}
+          {view.quiz >= 0 && <li>Grammar race: {TOPIC_NAMES[view.quiz] ?? TOPIC_NAMES[0]}. Fly through the right answer, then the gate after it. The most right answers wins.</li>}
           <li>
             {view.gates} {view.quiz >= 0 ? 'questions' : 'gates'}, {view.series === 1 ? 'single race' : `best of ${view.series}`}.
           </li>

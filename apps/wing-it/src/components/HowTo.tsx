@@ -25,7 +25,7 @@ export default function HowTo({ open, onClose }: Props) {
         <li>Fly into a white feather and your next crash does not count. A golden seed halves the wait after your next crash.</li>
         <li>Everyone flies the same course at the same time. The first bird through the garland wins.</li>
         <li>Fall well behind in last place and a light tailwind helps you catch up, unless the host has turned it off.</li>
-        <li>In a grammar race there are no gates to hit. Each stretch asks a question with the answers hung in lanes: fly through the right one. The most right answers wins.</li>
+        <li>In a grammar race each question hangs its answers in lanes: fly through the right one, then through the gate after it. A wrong answer knocks you down for a moment, just like hitting a gate. The most right answers wins; if birds are level, the first one home.</li>
         <li>Flying solo, one crash ends the run, unless you are holding a feather. Count the gates and beat your best.</li>
       </ul>
       <button type="button" className="btn btn--primary" onClick={onClose}>

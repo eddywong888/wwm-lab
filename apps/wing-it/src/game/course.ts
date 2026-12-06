@@ -82,8 +82,13 @@ const NARROW_STEP = 0.55
 /** A sliding gap goes up and down once in about four seconds. */
 const SLIDE_RATE = 1.5
 const BOUGH_W = 190
-/** In a grammar race the answers come this far apart, which leaves time to read the next question. */
-const QUIZ_SPACING = 540
+/**
+ * A grammar race goes answers, gate, answers, gate. The answers hang this far after a gate, which
+ * leaves time to read the question and reach any lane, and the gate this far after the answers,
+ * which is room to get to its gap from the highest lane or the lowest.
+ */
+const QUIZ_LEAD = 470
+const QUIZ_AFTER = 400
 const QUIZ_W = 26
 /** The fruit on a swinging vine, and how its swing is shaped. */
 export const FRUIT_R = 26
@@ -107,23 +112,26 @@ export class Course {
   private readonly gates: Gate[] = []
   /** The grammar topic of this course, or -1 for an ordinary race of gates. */
   readonly quiz: number
+  /** How many questions a grammar race asks. Each is followed by a gate, so `total` is twice this. */
+  readonly asked: number
   private readonly questions: Question[]
 
   /** `seeds` off leaves only feathers: in a solo run a crash ends the flight, so a seed would do nothing. */
   constructor(seed: number, total: number | null, theme = 0, items = false, seeds = true, quiz = -1) {
     this.seed = seed
-    this.total = total
     this.theme = THEMES[theme] ?? THEMES[0]
     this.items = items
     this.seeds = seeds
     this.rand = seeded(seed)
     this.quiz = total !== null ? quiz : -1
-    this.questions = this.quiz >= 0 ? makeQuestions(this.quiz, seed, total as number) : []
+    this.asked = this.quiz >= 0 ? (total as number) : 0
+    this.total = this.quiz >= 0 ? (total as number) * 2 : total
+    this.questions = this.quiz >= 0 ? makeQuestions(this.quiz, seed, this.asked) : []
   }
 
-  /** The question asked at gate `i` of a grammar race, or null. */
+  /** The question asked at gate `i` of a grammar race (every other one, starting with the first), or null. */
   question(i: number): Question | null {
-    return this.questions[i] ?? null
+    return i % 2 === 0 ? (this.questions[i / 2] ?? null) : null
   }
 
   /**
@@ -157,11 +165,49 @@ export class Course {
     return last.x + last.w + FINISH_AFTER
   }
 
-  private build(i: number): Gate {
-    if (this.quiz >= 0) {
-      const x = i === 0 ? FIRST_GATE_X + 160 : this.gates[i - 1].x + QUIZ_SPACING
+  /** A grammar race: a row of answers, then a gate to get through before the next row. */
+  private buildQuiz(i: number): Gate {
+    const before = i > 0 ? this.gates[i - 1] : null
+    if (i % 2 === 0) {
+      const x = before ? before.x + before.w + QUIZ_LEAD : FIRST_GATE_X + 160
       return { x, gapY: 320, gapH: 600, w: QUIZ_W, kind: 6, amp: 0, phase: 0, second: false, narrow: false }
     }
+    const total = this.total as number
+    const p = total > 1 ? i / (total - 1) : 0
+    const t = this.theme
+    let gapH = Math.max(MIN_GAP, t.gap[0] + 16 - t.gap[1] * p)
+    let kind: GateKind = 0
+    let w = GATE_W
+    let amp = 0
+    const roll = this.rand()
+    if (i >= 3) {
+      const odds = 0.2 + 0.3 * p
+      if (roll < odds * 0.35) {
+        kind = 1
+        amp = 28 + 12 * p
+        gapH += 24
+      } else if (roll < odds * 0.65) {
+        kind = 2
+        w = TUNNEL_W
+        gapH += 10
+      } else if (roll < odds) {
+        kind = 5
+        w = GATE_W + VINE_REACH + FRUIT_R
+        gapH += 14
+      }
+    }
+    const narrow = this.rand() < NARROW_ODDS && i >= 3 && kind === 0
+    if (narrow) gapH = Math.max(NARROW_MIN, gapH * NARROW_KEEP)
+    // The bird may come from any lane, so the gap keeps towards the middle heights.
+    const lo = Math.max(210, (kind === 5 ? 200 : 64) + gapH / 2 + amp)
+    const hi = Math.max(lo, Math.min(450, GROUND_Y - 58 - gapH / 2 - amp))
+    const gapY = lo + this.rand() * (hi - lo)
+    const phase = this.rand() * Math.PI * 2
+    return { x: (before as Gate).x + (before as Gate).w + QUIZ_AFTER, gapY, gapH, w, kind, amp, phase, second: false, narrow }
+  }
+
+  private build(i: number): Gate {
+    if (this.quiz >= 0) return this.buildQuiz(i)
     // Gaps narrow and gates draw closer as the course goes on, and the last two fifths bite harder.
     const p = this.total !== null ? (this.total > 1 ? i / (this.total - 1) : 0) : Math.min(0.85, i / 45)
     const late = Math.max(0, (p - 0.6) / 0.4)

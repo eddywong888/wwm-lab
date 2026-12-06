@@ -110,7 +110,7 @@ export interface PosReport {
   score: number
 }
 
-/** One bird in the host's relay: [roster index, x, y, vy, gates, state, flags]. Flags: 1 shielded, 2 has the catch-up wind, and from the third bit up its place in the race (0 for none). */
+/** One bird in the host's relay: [roster index, x, y, vy, gates, state, flags, right answers]. Flags: 1 shielded, 2 has the catch-up wind, and from the third bit up its place in the race (0 for none). */
 export type BirdRow = number[]
 
 export type BirdListener = (raceId: number, rows: BirdRow[]) => void

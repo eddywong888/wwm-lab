@@ -27,11 +27,12 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
   const total = view.race?.gates ?? view.gates
   const first = results[0]?.timeMs != null ? results[0] : undefined
   const nameOf = (id: string, kept?: string) => view.players.find((p) => p.id === id)?.name ?? kept ?? 'A bird that left'
-  // A grammar race goes to the most right answers; a tie at the top has no winner.
+  // A grammar race goes to the most right answers; among birds level on answers, to the first one home.
   const quiz = (view.race?.quiz ?? -1) >= 0
   const topScore = results[0]?.score ?? 0
   const tied = quiz ? results.filter((s) => (s.score ?? 0) === topScore) : []
-  const lead = quiz ? (tied.length === 1 && topScore > 0 ? results[0] : undefined) : first
+  const lead = quiz ? (topScore > 0 ? results[0] : undefined) : first
+  const homeFirst = tied.length > 1 && lead?.timeMs != null ? ', and home first' : ''
   const winner = lead ? { id: lead.id, name: nameOf(lead.id, lead.name) } : undefined
   const match = view.match
   const champId = match?.over ? Object.keys(match.wins).find((id) => match.wins[id] > match.of / 2) : undefined
@@ -74,15 +75,13 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
           : winner
             ? winner.id === view.youId
               ? quiz
-                ? `You won with ${topScore} right`
+                ? `You won with ${topScore} right${homeFirst}`
                 : 'You won the race'
               : quiz
-                ? `${winner.name} won with ${topScore} right`
+                ? `${winner.name} won with ${topScore} right${homeFirst}`
                 : `${winner.name} won the race`
             : quiz
-              ? topScore > 0
-                ? `A tie on ${topScore} right: ${tied.map((s) => (s.id === view.youId ? 'you' : nameOf(s.id, s.name))).join(' and ')}`
-                : 'Nobody got one right'
+              ? 'Nobody got one right'
               : 'Nobody reached the garland'}
       </h1>
       {match && (
@@ -116,7 +115,7 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
               <span className="places__name">
                 {p?.name ?? s.name ?? 'Left the room'}
                 <small>
-                  {quiz ? `${total - (s.score ?? 0)} wrong` : s.crashes === 0 ? 'No crashes' : `${s.crashes} ${s.crashes === 1 ? 'crash' : 'crashes'}`}
+                  {quiz ? s.timeMs !== null ? `Home in ${formatTime(s.timeMs)}` : 'Did not get home' : s.crashes === 0 ? 'No crashes' : `${s.crashes} ${s.crashes === 1 ? 'crash' : 'crashes'}`}
                   {p && p.wins > 0 ? `, ${p.wins} ${p.wins === 1 ? 'win' : 'wins'} so far` : ''}
                 </small>
               </span>

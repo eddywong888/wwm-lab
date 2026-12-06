@@ -28,21 +28,21 @@ export const TOPICS: Topic[] = [
     items: [
       ...fixed('in', [
         '___ January', '___ spring', '___ the morning', '___ the evening', '___ December', '___ 2026', '___ the 1990s',
-        '___ Japan', '___ the kitchen', '___ a box', '___ a car', '___ a taxi', '___ a van',
+        '___ Japan', '___ the kitchen', '___ a car', '___ a taxi', '___ a van',
         '___ a book', '___ an email', '___ a photo', '___ the newspaper',
         '___ trouble', '___ a hurry', '___ danger', '___ love',
       ]),
       ...fixed('on', [
         '___ Monday', '___ April 5th', '___ Friday night', '___ my birthday', '___ Christmas Day',
         'a picture ___ the wall', 'a stain ___ the floor', '___ page 10',
-        '___ a bus', '___ a train', '___ a bicycle', '___ a plane', '___ foot',
+        '___ a bus', '___ a train', '___ a bicycle', '___ foot',
         '___ TV', '___ the phone', '___ social media', '___ the radio', '___ the Internet',
         '___ duty', '___ leave', '___ hold', '___ fire',
       ]),
       ...fixed('at', [
-        '___ 5:00 PM', '___ noon', '___ night', '___ midnight', '___ sunrise', '___ lunchtime', '___ the moment',
+        '___ 5:00 PM', '___ noon', '___ night', '___ midnight', '___ sunrise', '___ lunchtime', 'busy ___ the moment',
         '___ the entrance', '___ the bus stop', '___ home', '___ work', '___ the top of the page',
-        '___ the airport', '___ the train station', '___ the departure gate',
+        '___ the departure gate', '___ the front desk',
         '___ this email address', '___ a press conference',
         '___ risk', '___ ease', '___ a loss',
       ]),

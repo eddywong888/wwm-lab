@@ -14,6 +14,8 @@ export const PENALTY = 2
 /** Seconds after a respawn during which nothing can knock the bird down. */
 export const SHIELD = 1.5
 const RESPAWN_BACK = 170
+/** Seconds a wrong answer costs in a grammar race: the bird tumbles as if it had hit something. */
+export const WRONG_PENALTY = 1.5
 
 /**
  * How one kind of bird flies. Every bird moves forward at the same speed, so none is simply the
@@ -90,8 +92,9 @@ export interface Bird {
   /** Gates passed so far. */
   gates: number
   state: BirdState
-  /** Seconds left of the crash penalty. */
+  /** Seconds left of the crash penalty, and how long it was to begin with. */
   timer: number
+  penalty: number
   shield: number
   crashes: number
   crashX: number
@@ -126,7 +129,7 @@ export function startY(place: number): number {
 
 export function newBird(place = 3, kind = PLAIN): Bird {
   const feather = flightType(kind).special === 'feather'
-  return { clock: 0, took: -1, wind: false, blown: false, score: 0, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
+  return { clock: 0, took: -1, wind: false, blown: false, score: 0, penalty: 0, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
 }
 
 /** Whether the bird touches a swinging vine or the fruit on the end of it. */
@@ -175,7 +178,9 @@ function respawn(b: Bird, course: Course): void {
   b.x = Math.max(START_X, g ? Math.min(b.crashX, g.x - back) : b.crashX)
   b.y = g ? Math.max(120, Math.min(g.gapY, GROUND_Y - 120)) : 300
   b.vy = -type.flap * 0.7
-  b.shield = Math.max(type.special === 'shield' ? LONG_SHIELD : SHIELD, clearTime(b, course))
+  // After a wrong answer the next gate is still a long way off: the shield does not stretch to cover it.
+  const far = course.quiz >= 0 && !!g && g.x - b.x > back + 60
+  b.shield = Math.max(type.special === 'shield' ? LONG_SHIELD : SHIELD, far ? 0 : clearTime(b, course))
   b.state = 'fly'
 }
 
@@ -229,9 +234,7 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
   }
 
   const grounded = b.y + BIRD_R >= GROUND_Y
-  // In a grammar race nothing knocks a bird down: the bank only bounces it.
-  const quiz = course.quiz >= 0
-  const hit = !quiz && b.shield <= 0 && ((grounded && type.special !== 'skim') || hitsGate(b, course, BIRD_R))
+  const hit = b.shield <= 0 && ((grounded && type.special !== 'skim') || hitsGate(b, course, BIRD_R))
   if (hit && b.feather) {
     // The feather takes the knock: the bird flies on, safe for a moment.
     b.feather = false
@@ -239,7 +242,7 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
     b.shield = Math.max(1, clearTime(b, course))
     out.push('saved')
   }
-  if (b.shield > 0 || quiz || (grounded && type.special === 'skim' && !hit)) {
+  if (b.shield > 0 || (grounded && type.special === 'skim' && !hit)) {
     if (grounded) {
       b.y = GROUND_Y - BIRD_R
       b.vy = -type.flap * 0.6
@@ -250,7 +253,7 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
     b.vy = -260
     b.clean = 0
     b.boost = 0
-    b.timer = type.penalty * (b.seed ? 0.5 : 1)
+    b.timer = b.penalty = type.penalty * (b.seed ? 0.5 : 1)
     b.seed = false
     b.state = solo ? 'dead' : 'crash'
     out.push('crash')
@@ -259,16 +262,25 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
 
   let g = course.gate(b.gates)
   while (g && b.x - BIRD_R > g.x + g.w) {
-    if (quiz) {
+    if (g.kind === 6) {
       // The lane the bird is in as it passes is its answer.
       const q = course.question(b.gates)
       const right = !!q && laneAt(b.y, q.options.length) === q.answer
       b.gates += 1
-      if (right) {
-        b.score += 1
-        b.clean += 1
-      } else b.clean = 0
-      out.push(right ? 'right' : 'wrong')
+      if (!right) {
+        // A wrong answer knocks it out of the air for a moment. The question is behind it all the same.
+        b.clean = 0
+        b.boost = 0
+        b.crashX = b.x
+        b.vy = -260
+        b.timer = b.penalty = WRONG_PENALTY
+        b.state = 'crash'
+        out.push('wrong')
+        return
+      }
+      b.score += 1
+      b.clean += 1
+      out.push('right')
       g = course.gate(b.gates)
       continue
     }
