@@ -296,6 +296,24 @@
   flex-direction: column;
   gap: 8px;
 }
+.fact figure {
+  margin: 0;
+}
+.fact img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: rgba(15, 59, 48, 0.12);
+}
+.fact figcaption {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+.fact figcaption a {
+  color: inherit;
+}
 .fact dl {
   display: flex;
   flex-direction: column;

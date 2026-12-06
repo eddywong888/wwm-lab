@@ -12,6 +12,9 @@ interface Props {
   same?: boolean
 }
 
+/** The photographs, by path, as the built page will serve them. */
+const PHOTOS = import.meta.glob<string>('../assets/birds/*.jpg', { eager: true, query: '?url', import: 'default' })
+
 /** Where a bird sits between the lowest and highest of all the birds, as a share of a bar. */
 function share(pick: (kind: number) => number, kind: number): number {
   const all = FLIGHT_TYPES.map((_, i) => pick(i))
@@ -88,6 +91,13 @@ export default function BirdPicker({ value, taken, onChange, same }: Props) {
       <p>
         <strong>The real bird: {fact.name}</strong> <i lang="la">({fact.latin})</i>
       </p>
+      <figure>
+        <img src={PHOTOS[`../assets/birds/${fact.photo.file}`]} alt={`A ${fact.name.toLowerCase()}`} width={640} height={480} loading="lazy" />
+        <figcaption>
+          Photo: <a href={fact.photo.source} target="_blank" rel="noreferrer">{fact.photo.by}</a>,{' '}
+          <a href={fact.photo.licenceUrl} target="_blank" rel="noreferrer">{fact.photo.licence}</a>, via Wikimedia Commons. Cropped.
+        </figcaption>
+      </figure>
       <dl>
         <div>
           <dt>Size</dt>

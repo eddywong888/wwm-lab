@@ -12,11 +12,14 @@ export interface BirdFact {
   lives: string
   /** One thing worth remembering. */
   know: string
+  /** A photograph from Wikimedia Commons, cropped and shrunk, kept in src/assets/birds. Its licence asks for this credit. */
+  photo: { file: string; by: string; licence: string; licenceUrl: string; source: string }
 }
 
 export const BIRD_FACTS: BirdFact[] = [
   {
     name: 'Rhinoceros hornbill',
+    photo: { file: 'hornbill.jpg', by: 'JP Bennett', licence: 'CC BY 2.0', licenceUrl: 'https://creativecommons.org/licenses/by/2.0/', source: 'https://commons.wikimedia.org/wiki/File:Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg' },
     latin: 'Buceros rhinoceros',
     size: 'About 80 to 90 cm, one of the biggest hornbills',
     eats: 'Mostly fruit, figs above all, with insects and small animals',
@@ -25,6 +28,7 @@ export const BIRD_FACTS: BirdFact[] = [
   },
   {
     name: 'Blue-eared kingfisher',
+    photo: { file: 'kingfisher.jpg', by: 'JJ Harrison', licence: 'CC BY-SA 3.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', source: 'https://commons.wikimedia.org/wiki/File:Blue-eared_Kingfisher_0A2A2569.jpg' },
     latin: 'Alcedo meninting',
     size: 'About 16 cm, roughly the size of a sparrow',
     eats: 'Small fish, shrimps and water insects',
@@ -33,6 +37,7 @@ export const BIRD_FACTS: BirdFact[] = [
   },
   {
     name: 'Blue-tailed bee-eater',
+    photo: { file: 'bee-eater.jpg', by: 'Tisha Mukherjee', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Blue-tailed_Bee-eater_in_Sundarbans_National_Park_July_2025_by_Tisha_Mukherjee_03.jpg' },
     latin: 'Merops philippinus',
     size: 'About 23 to 26 cm, plus its two long tail streamers',
     eats: 'Bees, wasps and dragonflies, caught in the air',
@@ -41,6 +46,7 @@ export const BIRD_FACTS: BirdFact[] = [
   },
   {
     name: 'Black-naped oriole',
+    photo: { file: 'oriole.jpg', by: 'J.M.Garg', licence: 'CC BY 3.0', licenceUrl: 'https://creativecommons.org/licenses/by/3.0/', source: 'https://commons.wikimedia.org/wiki/File:Black-naped_Oriole_eyeing_on_Lannea_coromandelica_fruits_W_IMG_7449.jpg' },
     latin: 'Oriolus chinensis',
     size: 'About 25 to 27 cm',
     eats: 'Fruit, berries and insects',
@@ -49,6 +55,7 @@ export const BIRD_FACTS: BirdFact[] = [
   },
   {
     name: 'Crimson sunbird',
+    photo: { file: 'sunbird.jpg', by: 'JJ Harrison', licence: 'CC BY-SA 3.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', source: 'https://commons.wikimedia.org/wiki/File:0A2A6965_Crimson_Sunbird.jpg' },
     latin: 'Aethopyga siparaja',
     size: 'About 11 cm, and only a few grams',
     eats: 'Nectar, and small insects for its chicks',
@@ -57,6 +64,7 @@ export const BIRD_FACTS: BirdFact[] = [
   },
   {
     name: 'Green broadbill',
+    photo: { file: 'broadbill.jpg', by: "Wich’yanan L", licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Calyptomena_viridis_caudacuta_232080909.jpg' },
     latin: 'Calyptomena viridis',
     size: 'About 17 to 20 cm, round and short-tailed',
     eats: 'Soft fruit, mostly figs',
@@ -65,6 +73,7 @@ export const BIRD_FACTS: BirdFact[] = [
   },
   {
     name: 'Buffy fish owl',
+    photo: { file: 'fish-owl.jpg', by: 'Charles J. Sharp', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Buffy_fish_owl_(Ketupa_ketupu)_Kota_Kinabatangan.jpg' },
     latin: 'Ketupa ketupu',
     size: 'About 40 to 48 cm',
     eats: 'Fish, frogs, crabs and other small animals',
@@ -73,6 +82,7 @@ export const BIRD_FACTS: BirdFact[] = [
   },
   {
     name: 'Asian fairy-bluebird',
+    photo: { file: 'fairy-bluebird.jpg', by: 'Jishnu Narayanan', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Asian_fairy_bluebird_male_marayoor.jpg' },
     latin: 'Irena puella',
     size: 'About 24 to 27 cm',
     eats: 'Fruit, figs above all, and some nectar',
