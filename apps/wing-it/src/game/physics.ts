@@ -46,7 +46,10 @@ export const STREAK_GATES = 8
 const LONG_SHIELD = 2.4
 const CLOSE_BACK = 90
 const DIVE_PULL = 1.7
-/** How much faster a bird flies with the catch-up wind behind it. */
+/**
+ * How much faster a bird flies with the catch-up wind behind it. Its flap and its fall quicken to
+ * match, so the path it can fly through the gates keeps the same shape and no gate becomes impossible.
+ */
 export const WIND_SPEED = 1.1
 
 /** In the same order as the birds are drawn (render/birds.ts). */
@@ -182,13 +185,14 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
     return
   }
 
+  const w = b.wind ? WIND_SPEED : 1
   if (flap) {
-    b.vy = -type.flap
+    b.vy = -type.flap * w
     out.push('flap')
   }
-  b.vy += type.gravity * STEP * (hold && !flap && type.special === 'dive' ? DIVE_PULL : 1)
+  b.vy += type.gravity * w * w * STEP * (hold && !flap && type.special === 'dive' ? DIVE_PULL : 1)
   b.y += b.vy * STEP
-  b.x += SPEED * STEP * (b.boost > 0 ? BURST_SPEED : 1) * (b.wind ? WIND_SPEED : 1)
+  b.x += SPEED * STEP * (b.boost > 0 ? BURST_SPEED : 1) * w
   if (b.boost > 0) b.boost = Math.max(0, b.boost - STEP)
   if (b.shield > 0) b.shield = Math.max(0, b.shield - STEP)
   if (b.y < BIRD_R) {

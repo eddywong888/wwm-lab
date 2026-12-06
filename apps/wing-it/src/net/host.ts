@@ -1,7 +1,7 @@
 import Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
 import { Course, START_X, SURPRISE, THEMES } from '../game/course.ts'
-import { flightType, newBird, minFinishMs, startY, step, PLAIN, SPEED, STEP, TOP_SPEED } from '../game/physics.ts'
+import { flightType, newBird, minFinishMs, startY, step, PLAIN, SPEED, STEP, TOP_SPEED, WIND_SPEED } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
 import { botFlaps, newBrain } from '../game/bot.ts'
 import type { BotBrain, BotLevel } from '../game/bot.ts'
@@ -36,6 +36,11 @@ const WIND_OFF = 150
 const SETTLE_MS = 3000
 /** How far ahead one bird must be of another to count as leading it. */
 const LEAD = 60
+/** Two birds closer than this are level, and share a place on the screen. */
+const LEVEL = 20
+const PLACES_FROM_MS = 1500
+/** A report older than this says too little about where a bird is now. */
+const FRESH_MS = 400
 const BOT_NAMES = ['Mei', 'Arjun', 'Sofia', 'Kenji', 'Zara', 'Omar', 'Lena', 'Ravi']
 
 export type HostStatus = 'connecting' | 'open' | 'error'
@@ -116,6 +121,10 @@ interface Track {
   wind?: boolean
   /** The worst place it has held in this race. */
   worst?: number
+  /** Its place now, or 0 when there is none to show. */
+  place?: number
+  /** When it last reported, on the host's clock. */
+  at?: number
 }
 
 interface BotPilot {
@@ -531,13 +540,14 @@ export class HostRoom implements RoomLink {
     const t = this.tracks.get(pid)
     if (!t || n <= t.n || t.finishMs !== null) return
     if (n !== Number.MAX_SAFE_INTEGER) t.n = n
+    t.at = Date.now()
     if (this.resumeAt) this.heard.add(pid)
     const elapsed = Date.now() - this.state.startAt
     const finishX = course.finishX as number
     // Nobody can be further along than flying flat out since take-off allows.
-    // Only a bird with the burst special can ever beat the common speed.
+    // Only a burst or the catch-up wind can beat the common speed, and they add up.
     const flyer = this.state.players.find((x) => x.id === pid)
-    const top = !race.same && flyer && flightType(flyer.bird).special === 'burst' ? TOP_SPEED : SPEED
+    const top = (!race.same && flyer && flightType(flyer.bird).special === 'burst' ? TOP_SPEED : SPEED) * (race.wind ? WIND_SPEED : 1)
     const maxX = START_X + top * (Math.max(0, elapsed) / 1000) + SPEED * 1.5
     const x = Math.max(START_X, Math.min(p.x, maxX, finishX + 3000))
     let gates = Math.max(0, Math.min(Math.floor(p.gates), race.gates))
@@ -592,39 +602,39 @@ export class HostRoom implements RoomLink {
   }
 
   /**
-   * Works out who is where: notes the worst place each bird has held, and puts the catch-up wind
-   * behind the last bird still in the race when it has fallen well behind the next one.
+   * Works out who is where: each bird's place, the worst place it has held, and whether the
+   * catch-up wind is behind it. The wind goes to the last bird still in the race once it has fallen
+   * well behind the next one. A bird the host has not heard from lately is judged on nothing: its
+   * place on record is old, so it earns no wind and no worst place from it.
    */
-  private placeBirds(elapsed: number, race: RaceSetup): void {
+  private placeBirds(now: number, elapsed: number, race: RaceSetup): void {
     const players = this.state.players
-    const order = race.roster
-      .map((id) => ({ id, t: this.tracks.get(id) as Track }))
-      .sort((a, b) => {
-        const fa = a.t.finishMs
-        const fb = b.t.finishMs
-        if (fa !== null && fb !== null) return fa - fb
-        if (fa !== null) return -1
-        if (fb !== null) return 1
-        return b.t.x - a.t.x
-      })
-    if (elapsed > SETTLE_MS) {
-      // Birds flying level do not count as ahead: only a clear lead does.
-      for (const e of order) {
-        if (e.t.finishMs !== null) continue
-        const ahead = order.filter((o) => o !== e && (o.t.finishMs !== null || o.t.x > e.t.x + LEAD)).length
-        e.t.worst = Math.max(e.t.worst ?? 0, ahead + 1)
-      }
+    const finishX = (this.course as Course).finishX as number
+    const birds = race.roster.map((id) => {
+      const t = this.tracks.get(id) as Track
+      const p = players.find((x) => x.id === id)
+      const bot = p?.isBot === true
+      const present = !!p && (bot || p.connected)
+      const age = bot ? 0 : now - (t.at ?? 0)
+      const fresh = present && (bot || (age < FRESH_MS && (!this.resumeAt || id === this.hostPlayerId || this.heard.has(id))))
+      const done = t.finishMs !== null
+      // A person's bird has flown on a little since it last reported. Past the garland nothing counts.
+      const x = done ? finishX : Math.min(finishX, t.x + (fresh && t.state === 1 ? (SPEED * age) / 1000 : 0))
+      return { t, present, fresh, done, x }
+    })
+    const ahead = (e: (typeof birds)[number], margin: number, known: boolean) =>
+      birds.filter((o) => o !== e && (!known || o.done || o.fresh) && (o.done || o.x > e.x + margin)).length
+    for (const e of birds) {
+      e.t.place = !e.done && elapsed > PLACES_FROM_MS ? ahead(e, LEVEL, false) + 1 : 0
+      if (!e.done && e.fresh && elapsed > SETTLE_MS) e.t.worst = Math.max(e.t.worst ?? 0, ahead(e, LEAD, true) + 1)
     }
     // Birds whose players have gone are not chased and get no help.
-    const present = order.filter((e) => {
-      const p = players.find((x) => x.id === e.id)
-      return p && (p.isBot || p.connected)
-    })
+    const present = birds.filter((e) => e.present).sort((a, b) => Number(b.done) - Number(a.done) || b.x - a.x)
     const last = present[present.length - 1]
     const had = last?.t.wind === true
-    for (const e of order) e.t.wind = false
-    if (race.wind && elapsed > 0 && present.length >= 2 && last.t.finishMs === null) {
-      const gap = present[present.length - 2].t.x - last.t.x
+    for (const e of birds) e.t.wind = false
+    if (race.wind && elapsed > 0 && present.length >= 2 && !last.done && last.fresh) {
+      const gap = present[present.length - 2].x - last.x
       last.t.wind = gap > (had ? WIND_OFF : WIND_ON)
     }
     for (const [id, bot] of this.bots) bot.bird.wind = this.tracks.get(id)?.wind === true
@@ -637,14 +647,14 @@ export class HostRoom implements RoomLink {
     const now = Date.now()
     const elapsed = now - this.state.startAt
     if (elapsed >= 0) this.flyBots(elapsed)
-    this.placeBirds(elapsed, race)
+    this.placeBirds(now, elapsed, race)
 
     const players = this.state.players
     const rows: BirdRow[] = race.roster.map((id, i) => {
       const t = this.tracks.get(id) as Track
       const p = players.find((x) => x.id === id)
       const away = !p || (!p.isBot && !p.connected && t.state !== 3)
-      return [i, Math.round(t.x * 10) / 10, Math.round(t.y), Math.round(t.vy), t.gates, away ? 4 : t.state, (t.shield ? 1 : 0) | (t.wind ? 2 : 0)]
+      return [i, Math.round(t.x * 10) / 10, Math.round(t.y), Math.round(t.vy), t.gates, away ? 4 : t.state, (t.shield ? 1 : 0) | (t.wind ? 2 : 0) | ((t.place ?? 0) << 2)]
     })
     this.relayCount += 1
     if (this.relayCount % SAVE_EVERY === 0) this.persist()

@@ -38,7 +38,7 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
   // A close finish, and a line each for what stood out in the race.
   const second = results[1]
   const gap = first && second?.timeMs != null && first.timeMs != null ? second.timeMs - first.timeMs : null
-  const who = (s: { id: string; name?: string }) => (s.id === view.youId ? 'You' : nameOf(s.id, s.name))
+  const who = (s: { id: string; name?: string }, start = true) => (s.id === view.youId ? (start ? 'You' : 'you') : nameOf(s.id, s.name))
   const awards: string[] = []
   if (results.length >= 2) {
     const home = results.filter((s) => s.timeMs !== null)
@@ -81,7 +81,15 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
       <p className="hint">Course: {THEMES[view.race?.theme ?? 0]?.name ?? THEMES[0].name}.</p>
       {first && second && gap !== null && gap < 500 && (
         <p className="series" role="status">
-          <strong>Photo finish:</strong> {who(first)} beat {who(second).replace(/^You$/, 'you')} by {(Math.max(10, gap) / 1000).toFixed(2)} s.
+          {gap < 5 ? (
+            <>
+              <strong>Dead heat:</strong> {who(first)} and {who(second, false)} reached the garland together.
+            </>
+          ) : (
+            <>
+              <strong>Photo finish:</strong> {who(first)} beat {who(second, false)} by {(Math.max(10, gap) / 1000).toFixed(2)} s.
+            </>
+          )}
         </p>
       )}
       <ol className="places">

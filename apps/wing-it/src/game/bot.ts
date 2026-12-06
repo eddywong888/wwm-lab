@@ -47,11 +47,13 @@ export function botFlaps(b: Bird, course: Course, brain: BotBrain): boolean {
     }
   }
   const g = course.gate(b.gates)
+  // With the wind behind it everything happens that much sooner.
+  const w = b.wind ? WIND_SPEED : 1
   // The bird bobs between its aim and one flap's lift above it, so aim a little under the middle of the gap.
   // For a sliding gap, where it will be by the time the bird gets there.
-  const mid = g ? gapAt(g, b.clock + Math.max(0, g.x + g.w / 2 - b.x) / (SPEED * (b.wind ? WIND_SPEED : 1))) : 0
+  const mid = g ? gapAt(g, b.clock + Math.max(0, g.x + g.w / 2 - b.x) / (SPEED * w)) : 0
   const aim = (g ? mid + lift(flightType(b.kind)) * 0.42 : 320) + brain.offset
-  const wants = b.y + b.vy * 0.04 > aim && b.vy > -120
+  const wants = b.y + (b.vy * 0.04) / w > aim && b.vy > -120 * w
   if (brain.skill < 0) return wants
   if (!wants) {
     brain.late = -1

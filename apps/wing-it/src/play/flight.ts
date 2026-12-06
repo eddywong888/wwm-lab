@@ -24,8 +24,6 @@ const WIND_HOLD_MS = 600
 /** A change of place has to last this long before it is shown, so two birds side by side do not flicker. */
 const PLACE_SETTLE_MS = 350
 const PLACE_FLASH_MS = 1700
-/** Two birds closer than this are level. */
-const LEVEL = 14
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th']
 
 export interface RosterEntry {
@@ -104,6 +102,8 @@ export class Flight implements Driver {
   /** This bird's place in the race as shown, and the one it seems to hold now. */
   private place = 0
   private seeming = 0
+  /** The place the host last gave this bird, or 0. */
+  private hostPlace = 0
   private seemingSince = 0
   private flash: string | null = null
   private flashUntil = 0
@@ -198,6 +198,7 @@ export class Flight implements Driver {
     for (const row of rows) {
       if (row[0] === this.o.meIndex) {
         this.windUntil = row[6] & 2 ? t + WIND_HOLD_MS : 0
+        this.hostPlace = (row[6] >> 2) & 7
         continue
       }
       const list = this.remote[row[0]]
@@ -294,24 +295,15 @@ export class Flight implements Driver {
     }
   }
 
-  /** Counts the birds ahead of this one, and notes when it gains or loses a place. */
+  /** Takes this bird's place from the host, and notes when it gains or loses one. */
   private findPlace(b: Bird, now: number): void {
-    // Before the birds have spread out there is no place to speak of. Once home, the host's results
-    // say who beat whom: a close finish cannot be judged from here.
-    if (b.state === 'done') {
+    // Once home, the results say who beat whom.
+    const seen = b.state === 'done' || b.state === 'ready' ? 0 : this.hostPlace
+    if (!seen) {
       this.place = 0
+      this.seeming = 0
       return
     }
-    if (b.state === 'ready' || now - this.o.startAt < 1500) return
-    const at = performance.now()
-    let ahead = 0
-    this.remote.forEach((list, i) => {
-      if (i === this.o.meIndex) return
-      const s = this.remoteAt(list, at)
-      // Birds flying level are a few units apart from timing alone, so being ahead takes a clear margin.
-      if (s && (s.state === 3 || s.x > b.x + LEVEL)) ahead += 1
-    })
-    const seen = ahead + 1
     if (seen !== this.seeming) {
       this.seeming = seen
       this.seemingSince = now

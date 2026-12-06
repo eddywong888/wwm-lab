@@ -74,6 +74,9 @@ for (let i = 0; i < runs; i++) {
     }
     THEMES.forEach((theme, t) => {
       const themed = new Course(seed, total, t, true)
+      // The catch-up wind must not make any gate impossible, alone or on top of a burst.
+      const windy = fly(new Course(seed, total, t, false), -1, seed, true, 600, kind, true)
+      if (windy.b.state !== 'done') fail(`seed ${seed} (${theme.name}, ${total} gates): flawless ${name} with the wind stopped at gate ${windy.b.gates}`)
       if (t > 0) {
         const clean = fly(new Course(seed, total, t, false), -1, seed, true, 600, kind)
         if (clean.b.state !== 'done') fail(`seed ${seed} (${theme.name}, ${total} gates): flawless ${name} stopped at gate ${clean.b.gates}`)
