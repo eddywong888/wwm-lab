@@ -25,6 +25,42 @@ export function setBuzzing(on: boolean): void {
   safeStorageSet(BUZZ_KEY, on ? '1' : '0')
 }
 
+const VOICE_KEY = 'wwmlab-wingit-voice'
+let speaking = safeStorageGet(VOICE_KEY) !== '0'
+
+/** Whether this browser has a voice to read the banners out with. */
+export function canSpeak(): boolean {
+  return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function'
+}
+
+export function isSpeaking(): boolean {
+  return speaking
+}
+
+export function setSpeaking(on: boolean): void {
+  speaking = on
+  safeStorageSet(VOICE_KEY, on ? '1' : '0')
+  if (!on && canSpeak()) window.speechSynthesis.cancel()
+}
+
+let voiceUnlocked = false
+
+/** Reads a banner out in the device's own voice. A new one cuts off the one before, so they never queue up. */
+export function say(text: string): void {
+  if (muted || !speaking || !canSpeak()) return
+  try {
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = 'en'
+    u.rate = 1.15
+    u.pitch = 1.2
+    u.volume = 0.9
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(u)
+  } catch {
+    /* no voice here */
+  }
+}
+
 /** What the phone does in the hand for each sound, in milliseconds of buzz and pause. Sounds not listed are silent to the hand. */
 const BUZZ: Partial<Record<Sfx, number | number[]>> = {
   flap: 6,
@@ -58,6 +94,7 @@ export function isMuted(): boolean {
 
 export function setMuted(m: boolean): void {
   muted = m
+  if (m && canSpeak()) window.speechSynthesis.cancel()
   safeStorageSet(KEY, m ? '1' : '0')
 }
 
@@ -155,6 +192,17 @@ export function unlockAudio(): void {
     if (ctx.state === 'suspended') void ctx.resume()
   } catch {
     /* audio unavailable */
+  }
+  // iPhones only let the voice speak once it has been started from a tap, so it says nothing, once.
+  if (!voiceUnlocked && canSpeak()) {
+    voiceUnlocked = true
+    try {
+      const u = new SpeechSynthesisUtterance(' ')
+      u.volume = 0
+      window.speechSynthesis.speak(u)
+    } catch {
+      /* no voice here */
+    }
   }
 }
 

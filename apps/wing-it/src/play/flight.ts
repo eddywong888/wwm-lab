@@ -12,7 +12,7 @@ import { BIRDS } from '../render/birds.ts'
 import type { Particles } from '../render/particles.ts'
 import type { BirdDraw, Driver, Frame, View } from '../render/stage.ts'
 import { WEATHER, weatherFor } from '../render/weather.ts'
-import { call as birdCall, felt, sfx } from '../sound.ts'
+import { call as birdCall, felt, say, sfx } from '../sound.ts'
 
 const RUN_KEY = 'wwmlab-wingit-run'
 const SEND_MS = 80
@@ -317,6 +317,7 @@ export class Flight implements Driver {
     this.flash = text
     this.flashUntil = now + PLACE_FLASH_MS
     this.cheerAt = now
+    say(text)
     if (sound === 'soft') sfx('back')
     else if (sound) felt('cheer')
   }
