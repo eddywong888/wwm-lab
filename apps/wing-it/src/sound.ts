@@ -108,6 +108,29 @@ const NOTES: Record<Sfx, Note[]> = {
   ],
 }
 
+/**
+ * Each bird's own call, in the order the birds are drawn (render/birds.ts): a wave, a loudness and
+ * a few notes. They are sketches of the real birds' voices, not recordings.
+ */
+const CALLS: [OscillatorType, number, Note[]][] = [
+  // Hornbill: three gruff honks.
+  ['square', 0.05, [[330, 0, 0.09, 280], [330, 0.14, 0.09, 280], [392, 0.28, 0.17, 290]]],
+  // Kingfisher: thin, high, hurried.
+  ['sine', 0.1, [[2400, 0, 0.07, 2100], [2400, 0.1, 0.07, 2100], [2600, 0.2, 0.11, 2200]]],
+  // Bee-eater: a rolling trill.
+  ['triangle', 0.09, [[1500, 0, 0.05, 1700], [1500, 0.07, 0.05, 1700], [1500, 0.14, 0.05, 1700], [1500, 0.21, 0.05, 1700], [1600, 0.28, 0.1, 1800]]],
+  // Oriole: a round, fluting whistle.
+  ['sine', 0.13, [[1200, 0, 0.14, 1500], [900, 0.16, 0.12], [1100, 0.3, 0.22, 800]]],
+  // Sunbird: quick, tiny chips.
+  ['sine', 0.08, [[3000, 0, 0.04], [3400, 0.06, 0.04], [3000, 0.12, 0.04], [3600, 0.18, 0.07]]],
+  // Broadbill: a bouncing run that speeds up.
+  ['triangle', 0.1, [[800, 0, 0.08, 1000], [800, 0.12, 0.07, 1000], [800, 0.21, 0.06, 1000], [800, 0.28, 0.05, 1000], [900, 0.34, 0.13, 1200]]],
+  // Fish owl: two low hoots.
+  ['sine', 0.16, [[300, 0, 0.25, 260], [300, 0.32, 0.36, 240]]],
+  // Fairy-bluebird: liquid, rising whistles.
+  ['sine', 0.11, [[1400, 0, 0.07, 2000], [1400, 0.12, 0.07, 2000], [1600, 0.26, 0.13, 2200]]],
+]
+
 /** Sounds that want a rougher wave than the default soft one, and how loud to play them. */
 const WAVE: Partial<Record<Sfx, [OscillatorType, number]>> = {
   flap: ['sine', 0.09],
@@ -139,11 +162,21 @@ export function felt(name: Sfx): void {
 }
 
 export function sfx(name: Sfx): void {
+  const [wave, level] = WAVE[name] ?? ['triangle', 0.12]
+  play(wave, level, NOTES[name], 0)
+}
+
+/** A bird's own call. `far` plays it softly, for a bird that is not this device's own; `after` delays it, in seconds. */
+export function call(kind: number, far = false, after = 0): void {
+  const [wave, level, notes] = CALLS[kind % CALLS.length]
+  play(wave, far ? level * 0.4 : level, notes, after)
+}
+
+function play(wave: OscillatorType, level: number, notes: Note[], after: number): void {
   if (muted || !ctx || ctx.state !== 'running') return
   try {
-    const t0 = ctx.currentTime
-    const [wave, level] = WAVE[name] ?? ['triangle', 0.12]
-    for (const [freq, at, len, slideTo] of NOTES[name]) {
+    const t0 = ctx.currentTime + after
+    for (const [freq, at, len, slideTo] of notes) {
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
       osc.type = wave

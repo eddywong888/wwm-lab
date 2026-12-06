@@ -19,6 +19,7 @@ export default function HowTo({ open, onClose }: Props) {
       <ul>
         <li>Tap the screen, click, or press Space to flap. Stop flapping and your bird sinks.</li>
         <li>Fly through the gap in each gate. Touch a gate or the riverbank and you crash.</li>
+        <li>Some gates are different: a gap that slides, a long tunnel, a low bough to duck under, and a spiky fruit swinging on a vine. Keep under the fruit.</li>
         <li>In a race a crash costs you about 2 seconds. You come back just before the gate you missed.</li>
         <li>Each bird handles differently and has one special of its own, shown when you pick it: one dives while you hold your finger down, one bounces off the riverbank, one earns short bursts of speed. Otherwise every bird flies forward at the same speed.</li>
         <li>Fly into a white feather and your next crash does not count. A golden seed halves the wait after your next crash.</li>

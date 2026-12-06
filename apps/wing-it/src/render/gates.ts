@@ -2,7 +2,7 @@
  * The gates. From above hangs the trunk of a strangler fig, wrapped in its own roots; from below
  * rises a carved timber post bound with rattan. Both are painted once and reused for every gate.
  */
-import { gapAt, GATE_W, GROUND_Y } from '../game/course.ts'
+import { FRUIT_R, gapAt, GATE_W, GROUND_Y, vineAt } from '../game/course.ts'
 import type { Gate } from '../game/course.ts'
 import { seeded } from '../game/rng.ts'
 
@@ -206,12 +206,38 @@ export function drawGate(c: C, sprites: GateSprites, g: Gate, clock: number): vo
   const bottom = mid + g.gapH / 2
   const shown = Math.min(SPR_H, GROUND_Y + 6 - bottom)
   const k = sprites.bottom.height / SPR_H
-  // A tunnel is several trunks and posts standing shoulder to shoulder.
+  if (g.kind === 5) {
+    // A post with a fruit swinging on a vine above it.
+    if (shown > 0) c.drawImage(sprites.bottom, 0, 0, sprites.bottom.width, shown * k, g.x - PAD, bottom, SPR_W, shown)
+    drawVine(c, g, clock)
+    return
+  }
+  // A tunnel is several trunks and posts standing shoulder to shoulder. A low bough has no posts.
   const n = Math.max(1, Math.ceil(g.w / GATE_W))
   for (let i = 0; i < n; i++) {
     const x = g.x + (n > 1 ? (i * (g.w - GATE_W)) / (n - 1) : 0)
     c.drawImage(sprites.top, x - PAD, top - SPR_H, SPR_W, SPR_H)
-    if (shown > 0) c.drawImage(sprites.bottom, 0, 0, sprites.bottom.width, shown * k, x - PAD, bottom, SPR_W, shown)
+    if (shown > 0 && g.kind !== 4) c.drawImage(sprites.bottom, 0, 0, sprites.bottom.width, shown * k, x - PAD, bottom, SPR_W, shown)
+  }
+  if (g.kind === 4) {
+    // The bough itself: one mossy limb along the underside. Its flat bottom is the top edge of the gap.
+    c.beginPath()
+    c.roundRect(g.x - 16, top - 20, g.w + 32, 20, [10, 10, 5, 5])
+    const bg = c.createLinearGradient(0, top - 20, 0, top)
+    bg.addColorStop(0, '#7a8f3c')
+    bg.addColorStop(0.45, '#6a4a2a')
+    bg.addColorStop(1, '#3d2a1a')
+    c.fillStyle = bg
+    c.fill()
+    c.strokeStyle = OUT
+    c.lineWidth = 2.6
+    c.stroke()
+    c.fillStyle = '#9fb84a'
+    for (let x = g.x - 6; x < g.x + g.w + 8; x += 23) {
+      c.beginPath()
+      c.ellipse(x, top - 18, 9, 4, 0, 0, TAU)
+      c.fill()
+    }
   }
   if (g.amp > 0) {
     // A sliding gap wears a bright band on both lips, so it reads as the one that moves.
@@ -225,6 +251,55 @@ export function drawGate(c: C, sprites: GateSprites, g: Gate, clock: number): vo
       c.stroke()
     }
   }
+}
+
+function drawVine(c: C, g: Gate, clock: number): void {
+  const v = vineAt(g, clock)
+  const lean = Math.atan2(v.x - v.ax, v.y - v.ay)
+  c.lineCap = 'round'
+  c.strokeStyle = OUT
+  c.lineWidth = 8
+  c.beginPath()
+  c.moveTo(v.ax, v.ay)
+  c.lineTo(v.x, v.y)
+  c.stroke()
+  c.strokeStyle = '#4f8a3a'
+  c.lineWidth = 4.5
+  c.stroke()
+  // Leaves down the vine, and the fruit: a spiky green one, heavy enough to mind.
+  c.save()
+  c.translate(v.ax, v.ay)
+  c.rotate(-lean)
+  const len = Math.hypot(v.x - v.ax, v.y - v.ay)
+  c.fillStyle = '#6fae45'
+  c.strokeStyle = OUT
+  c.lineWidth = 1.4
+  for (let y = 70, side = 1; y < len - FRUIT_R - 14; y += 46, side = -side) {
+    c.beginPath()
+    c.ellipse(side * 9, y, 10, 4.5, side * 0.6, 0, TAU)
+    c.fill()
+    c.stroke()
+  }
+  c.translate(0, len)
+  c.beginPath()
+  const spikes = 14
+  for (let i = 0; i < spikes * 2; i++) {
+    const a = (i / (spikes * 2)) * TAU
+    const r = i % 2 === 0 ? FRUIT_R + 3 : FRUIT_R - 4
+    c.lineTo(Math.sin(a) * r, -Math.cos(a) * r)
+  }
+  c.closePath()
+  const fg = c.createRadialGradient(-8, -9, 3, 0, 0, FRUIT_R + 3)
+  fg.addColorStop(0, '#dfe07a')
+  fg.addColorStop(0.6, '#9fb03e')
+  fg.addColorStop(1, '#5d7426')
+  c.fillStyle = fg
+  c.fill()
+  c.strokeStyle = OUT
+  c.lineWidth = 2.6
+  c.lineJoin = 'round'
+  c.stroke()
+  c.restore()
 }
 
 /** The finish: two bamboo poles with a garland of flowers strung between them. */

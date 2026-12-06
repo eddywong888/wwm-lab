@@ -44,15 +44,18 @@ export interface Item {
 }
 export const ITEM_R = 16
 
-/** 0 a plain gate, 1 a gap that slides up and down, 2 a long tunnel, 3 one of a pair set close together. */
-export type GateKind = 0 | 1 | 2 | 3
+/**
+ * 0 a plain gate, 1 a gap that slides up and down, 2 a long tunnel, 3 one of a pair set close together,
+ * 4 a low bough with only the riverbank under it, 5 a post with a fruit swinging on a vine above it.
+ */
+export type GateKind = 0 | 1 | 2 | 3 | 4 | 5
 
 export interface Gate {
   x: number
   /** Centre of the gap (the middle of its travel, for a sliding gate). */
   gapY: number
   gapH: number
-  /** How long the gate is, front to back. */
+  /** How long the gate is, front to back. For a swinging vine this takes in its swing; its post is GATE_W. */
   w: number
   kind: GateKind
   /** How far a sliding gap travels either side of its centre. */
@@ -68,6 +71,13 @@ const PAIR_SPACING = 178
 const MIN_GAP = 134
 /** A sliding gap goes up and down once in about four seconds. */
 const SLIDE_RATE = 1.5
+const BOUGH_W = 190
+/** The fruit on a swinging vine, and how its swing is shaped. */
+export const FRUIT_R = 26
+const VINE_TOP = -30
+const VINE_RATE = 2.1
+/** The furthest the fruit swings to either side, in world units. */
+const VINE_REACH = 105
 
 /**
  * The gates of one course. Built from a seed, in order, so every device in a room gets the same
@@ -158,13 +168,28 @@ export class Course {
         w = TUNNEL_W
         gapH += 10
       } else if (roll < odds && (this.total === null || i < this.total - 1)) kind = 3
+      else if (roll < odds * 1.28 && i >= 5 && prev && prev.kind !== 4) {
+        // A low bough: nothing under it but the riverbank, and room before it to get down there.
+        kind = 4
+        w = BOUGH_W
+        gapH += 14
+        spacing *= 1.3
+      } else if (roll < odds * 1.56) {
+        // The gate reaches as far back as its fruit swings, so the next one starts clear of it.
+        kind = 5
+        w = GATE_W + VINE_REACH + FRUIT_R
+        gapH += 14
+      }
     }
+    // After a low bough there is a long way back up.
+    if (prev && prev.kind === 4) spacing *= 1.25
     const second = kind === 3 && prev !== null && prev.kind === 3 && !prev.second
-    const lo = 64 + gapH / 2 + amp
+    const lo = (kind === 5 ? 200 : 64) + gapH / 2 + amp
     const hi = GROUND_Y - 58 - gapH / 2 - amp
     const phase = this.rand() * Math.PI * 2
     const more = { gapH, w, kind, amp, phase, second }
     if (!prev) return { x: FIRST_GATE_X, gapY: 300 + (r - 0.5) * 120, ...more }
+    if (kind === 4) return { x: prev.x + prev.w + spacing, gapY: GROUND_Y - gapH / 2, ...more }
     const from = Math.max(lo, Math.min(hi, prev.gapY - maxStep))
     const to = Math.min(hi, Math.max(lo, prev.gapY + maxStep))
     return { x: prev.x + prev.w + spacing, gapY: from + r * (to - from), ...more }
@@ -174,4 +199,16 @@ export class Course {
 /** Where the middle of a gate's gap is at `clock` seconds into the flight. Only a sliding gate moves. */
 export function gapAt(g: Gate, clock: number): number {
   return g.amp > 0 ? g.gapY + g.amp * Math.sin(clock * SLIDE_RATE + g.phase) : g.gapY
+}
+
+/**
+ * A swinging vine (gate kind 5) at `clock` seconds: where it hangs from and where its fruit is.
+ * Hanging straight down, the fruit's underside is the top of the gate's gap, so the gap is never
+ * smaller than it looks; swung to the side the fruit is higher, and out in front of or behind the post.
+ */
+export function vineAt(g: Gate, clock: number): { ax: number; ay: number; x: number; y: number } {
+  const ax = g.x + GATE_W / 2
+  const len = g.gapY - g.gapH / 2 - FRUIT_R - VINE_TOP
+  const swing = Math.min(0.6, VINE_REACH / len) * Math.sin(clock * VINE_RATE + g.phase)
+  return { ax, ay: VINE_TOP, x: ax + len * Math.sin(swing), y: VINE_TOP + len * Math.cos(swing) }
 }

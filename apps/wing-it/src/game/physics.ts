@@ -1,5 +1,6 @@
 import type { Course } from './course.ts'
-import { gapAt, GROUND_Y, ITEM_R, START_X } from './course.ts'
+import { FRUIT_R, gapAt, GATE_W, GROUND_Y, ITEM_R, START_X, vineAt } from './course.ts'
+import type { Gate } from './course.ts'
 
 /** The simulation always advances in steps of this size, whatever the screen's refresh rate. */
 export const STEP = 1 / 60
@@ -123,15 +124,32 @@ export function newBird(place = 3, kind = PLAIN): Bird {
   return { clock: 0, took: -1, wind: false, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
 }
 
+/** Whether the bird touches a swinging vine or the fruit on the end of it. */
+function hitsVine(b: Bird, g: Gate, r: number): boolean {
+  const v = vineAt(g, b.clock)
+  const fx = b.x - v.x
+  const fy = b.y - v.y
+  if (fx * fx + fy * fy < (r + FRUIT_R) * (r + FRUIT_R)) return true
+  // The vine itself: the nearest point on the line from where it hangs to the fruit.
+  const lx = v.x - v.ax
+  const ly = v.y - v.ay
+  const k = Math.max(0, Math.min(1, ((b.x - v.ax) * lx + (b.y - v.ay) * ly) / (lx * lx + ly * ly)))
+  const dx = b.x - (v.ax + lx * k)
+  const dy = b.y - (v.ay + ly * k)
+  return dx * dx + dy * dy < (r + 3) * (r + 3)
+}
+
 function hitsGate(b: Bird, course: Course, BIRD_R: number): boolean {
   const g = course.gate(b.gates)
   if (!g) return false
-  const nearX = Math.max(g.x, Math.min(b.x, g.x + g.w))
+  if (g.kind === 5 && hitsVine(b, g, BIRD_R)) return true
+  const nearX = Math.max(g.x, Math.min(b.x, g.x + (g.kind === 5 ? GATE_W : g.w)))
   const dx = b.x - nearX
   if (dx * dx >= BIRD_R * BIRD_R) return false
   const mid = gapAt(g, b.clock)
-  const top = mid - g.gapH / 2
-  const bottom = mid + g.gapH / 2
+  // A vine's post has nothing fixed above it, and a low bough has only the riverbank below.
+  const top = g.kind === 5 ? -1e6 : mid - g.gapH / 2
+  const bottom = g.kind === 4 ? 1e6 : mid + g.gapH / 2
   // Inside the gate's width the walls are flat; just outside it, the corners are what the bird meets.
   if (dx === 0) return b.y - BIRD_R < top || b.y + BIRD_R > bottom
   if (b.y <= top || b.y >= bottom) return true

@@ -9,7 +9,7 @@ export const PEER_PREFIX = 'wwmlab-wingit-'
  * Raised whenever a change means two versions of the page would fly different races (a new course
  * shape, a new rule). A guest and a host on different numbers are kept apart.
  */
-export const PROTO = 4
+export const PROTO = 5
 
 export type RejectReason = 'full' | 'bad-request' | 'version'
 

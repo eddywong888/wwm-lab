@@ -210,7 +210,8 @@ export class Stage {
       this.gateFrom = i
       for (; ; i++) {
         const g = f.course.gate(i)
-        if (!g || g.x - 20 > f.camX + vw) break
+        // A fruit on a vine swings out well in front of its post.
+        if (!g || g.x - 150 > f.camX + vw) break
         if (g.x + g.w + 20 < f.camX) continue
         drawGate(c, this.gates, g, f.clock)
       }

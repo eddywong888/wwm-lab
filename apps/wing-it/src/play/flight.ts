@@ -12,7 +12,7 @@ import { BIRDS } from '../render/birds.ts'
 import type { Particles } from '../render/particles.ts'
 import type { BirdDraw, Driver, Frame, View } from '../render/stage.ts'
 import { WEATHER, weatherFor } from '../render/weather.ts'
-import { felt, sfx } from '../sound.ts'
+import { call as birdCall, felt, sfx } from '../sound.ts'
 
 const RUN_KEY = 'wwmlab-wingit-run'
 const SEND_MS = 80
@@ -97,6 +97,8 @@ export class Flight implements Driver {
   /** Stretches whose feather or seed this bird has taken, so the rest stay on show until they scroll away. */
   private readonly taken = new Set<number>()
   private acc = 0
+  /** Other birds seen flying, so one is heard when it gets home but not when this device rejoins a race late. */
+  private readonly flying = new Set<number>()
   /** Until when the catch-up wind is behind this bird, on the page's clock. */
   private windUntil = 0
   /** This bird's place in the race as shown, and the one it seems to hold now. */
@@ -133,6 +135,7 @@ export class Flight implements Driver {
     if (b.state === 'ready' && this.o.mode === 'solo') {
       b.state = 'fly'
       felt('go')
+      birdCall(b.kind === PLAIN ? this.o.roster[this.o.meIndex].kind : b.kind, false, 0.25)
     }
     if (b.state === 'fly') this.flapQueued = true
   }
@@ -235,6 +238,7 @@ export class Flight implements Driver {
       b.state = 'fly'
       b.vy = -flightType(b.kind).flap * 0.75
       felt('go')
+      birdCall(o.roster[o.meIndex].kind, false, 0.25)
     }
     // After a hitch or a moment in the background the room's clock has moved on, and a sliding gap
     // with it. A short shield stops it landing on a bird that could not have dodged.
@@ -273,6 +277,7 @@ export class Flight implements Driver {
         else if (e === 'finish') {
           this.finishMs = Math.max(1, now - o.startAt)
           felt('finish')
+          birdCall(o.roster[o.meIndex].kind, false, 0.65)
           this.lastSend = 0
           this.save(b)
           o.onFinish?.(this.finishMs)
@@ -336,6 +341,9 @@ export class Flight implements Driver {
         strip?.push({ kind: r.kind, p: 0, me: false })
         return
       }
+      // Another bird reaching the garland is heard, faintly.
+      if (s.state === 1) this.flying.add(i)
+      else if (s.state === 3 && this.flying.delete(i)) birdCall(r.kind, true)
       leadX = Math.max(leadX, s.x)
       leadGates = Math.max(leadGates, s.gates)
       birds.push({ kind: r.kind, x: s.x, y: s.y, vy: s.vy, state: s.state, shield: s.shield, wind: s.wind && s.state === 1, name: r.name, plain: o.same })

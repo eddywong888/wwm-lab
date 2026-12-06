@@ -19,7 +19,7 @@ const runs = Math.max(1, Number(process.argv[2]) || 200)
 let failures = 0
 const fail = (msg: string) => {
   failures += 1
-  if (failures <= 10) console.error('FAIL ' + msg)
+  if (failures <= 10 || process.env.SIM_ALL) console.error('FAIL ' + msg)
 }
 
 function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSeconds: number, kind = i_kind, wind = false) {
@@ -63,7 +63,7 @@ for (let i = 0; i < runs; i++) {
   for (let kind = 0; kind < KINDS; kind++) {
     const name = FLIGHT_TYPES[kind].style
     const perfect = fly(a, -1, seed, true, 600, kind)
-    if (perfect.b.state !== 'done') fail(`seed ${seed} (${total} gates): flawless ${name} stopped at gate ${perfect.b.gates}`)
+    if (perfect.b.state !== 'done') fail(`seed ${seed} (${total} gates): flawless ${name} stopped at gate ${perfect.b.gates} (kind ${a.gate(perfect.b.gates)?.kind}, after kind ${a.gate(perfect.b.gates - 1)?.kind})`)
     const top = flightType(kind).special === 'burst' ? TOP_SPEED : SPEED
     if (perfect.t * 1000 < minFinishMs(a) - 50) fail(`seed ${seed}: finished faster than possible`)
     const far = fly(endless, -1, seed, true, 120, kind)

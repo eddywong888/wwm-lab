@@ -64,4 +64,8 @@ Half of all races are a clear morning; the rest are rain, dusk or mist (`src/ren
 
 ## Gate kinds
 
-After the first three gates, some gates are not plain, and more of them late in a race (`build` in `src/game/course.ts`): a **sliding** gap that moves up and down (marked with a yellow band; it moves by the race clock, so it is in the same place on every phone), a long **tunnel**, and a **pair** of gates set close together. The last two fifths of a race also tighten faster than before. Endless solo runs use the same gates and level off a little below a race's hardest.
+After the first three gates, some gates are not plain, and more of them late in a race (`build` in `src/game/course.ts`): a **sliding** gap that moves up and down (marked with a yellow band; it moves by the race clock, so it is in the same place on every phone), a long **tunnel**, a **pair** of gates set close together, a **low bough** with only the riverbank under it (and more room before and after it), and a **swinging vine**: a post with a spiky fruit on a vine above it (`vineAt`). Hanging straight down, the fruit's underside is the top of the gap, so the gap is never smaller than it looks; the gate reaches as far back as the fruit swings, so the next gate starts clear of it. The last two fifths of a race also tighten faster than before. Endless solo runs use the same gates and level off a little below a race's hardest.
+
+## Bird calls
+
+(`CALLS` in `src/sound.ts`): each bird has its own short synthesised call, played at take-off and at the garland. Other birds reaching the garland are heard faintly.
