@@ -435,7 +435,10 @@ export class Stage {
       }
     }
 
-    if (hud.place && hud.strip) {
+    // A phone on its side: the lanes of a grammar race fill the little height there is, so its score
+    // list goes along the bank in one line, where no answer can hang, and stands in for the place.
+    const low = cssH < 480 && !!hud.scores
+    if (hud.place && hud.strip && !low) {
       c.textAlign = 'center'
       c.font = `700 17px ${TEXT}`
       c.lineWidth = 4
@@ -443,13 +446,29 @@ export class Stage {
     }
     if (hud.scores) {
       // The score list, down the right-hand side: this device's bird in the sun colour.
-      c.textAlign = 'right'
       c.lineWidth = 4
-      hud.scores.forEach((s, i) => {
-        c.font = `${s.me ? 800 : 600} ${s.me ? 17 : 15}px ${TEXT}`
-        const name = s.me ? 'You' : s.name.length > 9 ? s.name.slice(0, 8) + '…' : s.name
-        this.outlined(c, `${name}  ${s.score}`, cssW - 16, top + 62 + i * 20, s.me ? '#ffd45e' : undefined)
-      })
+      const label = (s: { name: string; score: number; me: boolean }) => `${s.me ? 'You' : s.name.length > 9 ? s.name.slice(0, 8) + '…' : s.name}  ${s.score}`
+      const face = (me: boolean, size: number) => `${me ? 800 : 600} ${size}px ${TEXT}`
+      if (low) {
+        c.textAlign = 'left'
+        const gap = 22
+        const widths = hud.scores.map((s) => {
+          c.font = face(s.me, 14)
+          return c.measureText(label(s)).width
+        })
+        let x = (cssW - widths.reduce((a, w) => a + w, gap * (widths.length - 1))) / 2
+        hud.scores.forEach((s, i) => {
+          c.font = face(s.me, 14)
+          this.outlined(c, label(s), x, cssH - 10, s.me ? '#ffd45e' : undefined)
+          x += widths[i] + gap
+        })
+      } else {
+        c.textAlign = 'right'
+        hud.scores.forEach((s, i) => {
+          c.font = face(s.me, s.me ? 17 : 15)
+          this.outlined(c, label(s), cssW - 16, top + 62 + i * 20, s.me ? '#ffd45e' : undefined)
+        })
+      }
     }
     // In a grammar race the question floats in the middle of the screen, bobbing a little, with the
     // answer to the last one above it. A wrong answer is corrected in larger, warmer letters.
@@ -466,13 +485,13 @@ export class Stage {
     c.textAlign = 'center'
     if (hud.ask && !hud.call) {
       c.globalAlpha = 0.94
-      line(hud.ask, midY, 34)
+      line(hud.ask, midY, low ? 28 : 34)
       c.globalAlpha = 1
     }
     if (hud.flash && !hud.call) {
       if (!hud.scores) line(hud.flash, top + 104, 30)
-      else if (hud.flash.startsWith('Wrong')) line(hud.flash, midY - 52, 30, '#ffc2b0')
-      else line(hud.flash, midY - 48, 24)
+      else if (hud.flash.startsWith('Wrong')) line(hud.flash, midY - (low ? 40 : 52), low ? 25 : 30, '#ffc2b0')
+      else line(hud.flash, midY - (low ? 38 : 48), low ? 21 : 24)
     }
 
     if (hud.call) {

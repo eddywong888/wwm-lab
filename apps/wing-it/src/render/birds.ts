@@ -127,7 +127,9 @@ export const BIRDS: BirdKind[] = [
       const head = () => c.arc(10, -6, 10.5, 0, TAU)
       fill(c, '#1d6fd6', head)
       inside(c, head, () => {
-        fill(c, '#f08a2c', () => c.ellipse(7, -1, 5, 3.2, 0, 0, TAU), false)
+        // A blue-eared kingfisher: the cheek is blue, not orange, with only a small rufous spot before the eye.
+        fill(c, '#3f93f2', () => c.ellipse(7, -1, 5, 3.2, 0, 0, TAU), false)
+        fill(c, '#f08a2c', () => c.arc(17.5, -5.5, 1.7, 0, TAU), false)
         fill(c, '#ffffff', () => c.ellipse(15, 3, 5, 3.4, 0, 0, TAU), false)
         fill(c, '#5fd0ff', () => c.arc(5, -12, 1.5, 0, TAU), false)
         fill(c, '#5fd0ff', () => c.arc(10, -14, 1.3, 0, TAU), false)
