@@ -1,5 +1,6 @@
 /**
- * The backdrop: a lowland rainforest at dawn, drawn entirely in code.
+ * The backdrop, drawn entirely in code. This file holds the first place, a lowland rainforest at
+ * dawn, and the machinery every place shares; the other places are in places.ts.
  *
  * The parts that never change (mountains, hills, canopy, the far riverbank with its stilt house, the
  * near bank, the leaves along the top) are painted once into wide strips that repeat sideways. Each
@@ -9,82 +10,11 @@
 import { GROUND_Y, WORLD_H } from '../game/course.ts'
 import { seeded } from '../game/rng.ts'
 
-type C = CanvasRenderingContext2D
-const TAU = Math.PI * 2
+import { blob, crown, fillBelow, hex, makeStrip, mix, palm, ridge, stiltHouse, tallTree, wrapped, TAU } from './paint.ts'
+import type { C, Strip } from './paint.ts'
+import { OTHER_PLACES } from './places.ts'
+import type { PlaceSpec } from './places.ts'
 
-interface Strip {
-  canvas: HTMLCanvasElement
-  /** Width of one repeat, in world units. */
-  w: number
-  y: number
-  h: number
-  /** How fast it scrolls compared with the gates (1 = same speed). */
-  par: number
-}
-
-type Rgb = [number, number, number]
-const hex = (h: string): Rgb => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
-const mix = (a: Rgb, b: Rgb, t: number): string =>
-  `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`
-
-// Sky colours at first light and in full morning: top, middle, horizon.
-const SKY_DAWN = [hex('#2f3f74'), hex('#c9738a'), hex('#ffc592')]
-const SKY_DAY = [hex('#3f93d6'), hex('#9fd3ee'), hex('#fff0c6')]
-const SUN_DAWN = hex('#ffa46b')
-const SUN_DAY = hex('#fff6cf')
-const RIVER_TOP = 600
-
-function makeStrip(w: number, y: number, h: number, par: number, px: number, paint: (c: C) => void): Strip {
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(w * px))
-  canvas.height = Math.max(1, Math.round(h * px))
-  const c = canvas.getContext('2d') as C
-  c.scale(canvas.width / w, canvas.height / h)
-  c.translate(0, -y)
-  paint(c)
-  return { canvas, w, y, h, par }
-}
-
-/** A wavy line that joins up with itself at the ends, so a strip can repeat without a seam. */
-function ridge(rand: () => number, w: number, base: number, waves: [number, number][]): (x: number) => number {
-  const terms = waves.map(([k, amp]) => ({ k, amp, ph: rand() * TAU }))
-  return (x) => {
-    let y = base
-    for (const t of terms) y += Math.sin((x / w) * TAU * t.k + t.ph) * t.amp
-    return y
-  }
-}
-
-function fillBelow(c: C, w: number, line: (x: number) => number, bottom: number, paint: string | CanvasGradient, stepX = 6): void {
-  c.beginPath()
-  c.moveTo(0, bottom)
-  for (let x = 0; x <= w; x += stepX) c.lineTo(x, line(x))
-  c.lineTo(w, line(w))
-  c.lineTo(w, bottom)
-  c.closePath()
-  c.fillStyle = paint
-  c.fill()
-}
-
-function blob(c: C, x: number, y: number, r: number, color: string, alpha = 1): void {
-  c.globalAlpha = alpha
-  c.beginPath()
-  c.arc(x, y, r, 0, TAU)
-  c.fillStyle = color
-  c.fill()
-  c.globalAlpha = 1
-}
-
-/** Draws something that may hang over the strip's edge a second time on the other side. */
-function wrapped(c: C, w: number, x: number, reach: number, draw: () => void): void {
-  draw()
-  for (const dx of x < reach ? [w] : x > w - reach ? [-w] : []) {
-    c.save()
-    c.translate(dx, 0)
-    draw()
-    c.restore()
-  }
-}
 
 function paintMountains(c: C, w: number, rand: () => number): void {
   const far = ridge(rand, w, 420, [[2, 34], [5, 18], [11, 9], [23, 4]])
@@ -103,51 +33,6 @@ function paintMountains(c: C, w: number, rand: () => number): void {
   g.addColorStop(0, '#4b7f96')
   g.addColorStop(1, '#c2d6cb')
   fillBelow(c, w, near, 620, g, 3)
-}
-
-/** A rounded tree crown, lit from the upper right where the sun is. */
-function crown(c: C, x: number, y: number, r: number, dark: string, mid: string, light: string): void {
-  blob(c, x, y, r, dark)
-  blob(c, x + r * 0.2, y - r * 0.22, r * 0.72, mid, 0.85)
-  blob(c, x + r * 0.42, y - r * 0.45, r * 0.34, light, 0.6)
-}
-
-function tallTree(c: C, x: number, groundY: number, height: number, r: number, trunk: string, colors: [string, string, string]): void {
-  c.strokeStyle = trunk
-  c.lineWidth = Math.max(1.5, r * 0.16)
-  c.lineCap = 'round'
-  c.beginPath()
-  c.moveTo(x, groundY)
-  c.lineTo(x + r * 0.1, groundY - height)
-  c.stroke()
-  // Rainforest giants carry a wide, flat-topped umbrella of leaves.
-  const top = groundY - height
-  crown(c, x - r * 0.9, top + r * 0.2, r * 0.75, ...colors)
-  crown(c, x + r * 0.95, top + r * 0.15, r * 0.8, ...colors)
-  crown(c, x, top - r * 0.25, r, ...colors)
-}
-
-function palm(c: C, x: number, groundY: number, height: number, lean: number, color: string): void {
-  c.strokeStyle = color
-  c.lineCap = 'round'
-  c.lineWidth = 3.2
-  c.beginPath()
-  c.moveTo(x, groundY)
-  c.quadraticCurveTo(x + lean * 0.2, groundY - height * 0.6, x + lean, groundY - height)
-  c.stroke()
-  const tx = x + lean
-  const ty = groundY - height
-  c.lineWidth = 2.6
-  for (let i = 0; i < 9; i++) {
-    const a = -Math.PI * 0.08 - (i / 8) * Math.PI * 0.84
-    const len = 26 + (i % 3) * 5
-    const ex = tx + Math.cos(a) * len
-    const ey = ty + Math.sin(a) * len * 0.55 + len * 0.42
-    c.beginPath()
-    c.moveTo(tx, ty)
-    c.quadraticCurveTo(tx + Math.cos(a) * len * 0.6, ty + Math.sin(a) * len * 0.75, ex, ey)
-    c.stroke()
-  }
 }
 
 function paintFarHills(c: C, w: number, rand: () => number): void {
@@ -196,96 +81,6 @@ function paintCanopy(c: C, w: number, rand: () => number): void {
     const y = line(x) + 34 + rand() * 18
     wrapped(c, w, x, 44, () => crown(c, x, y, r, '#124233', '#1c5c43', '#3f8f5c'))
   }
-}
-
-/** A kampung house on stilts over the water, with a ladder, a jetty and a boat. */
-function stiltHouse(c: C, x: number, floorY: number, s: number, lit: boolean): void {
-  const wood = '#8b5a33'
-  const dark = '#3d2a1c'
-  c.save()
-  c.translate(x, floorY)
-  c.scale(s, s)
-  c.strokeStyle = dark
-  c.lineCap = 'round'
-  c.lineWidth = 3
-  for (const px of [-34, -12, 12, 34]) {
-    c.beginPath()
-    c.moveTo(px, 0)
-    c.lineTo(px, 46)
-    c.stroke()
-  }
-  // Jetty
-  c.lineWidth = 2.4
-  for (const px of [52, 74, 96]) {
-    c.beginPath()
-    c.moveTo(px, 18)
-    c.lineTo(px, 46)
-    c.stroke()
-  }
-  c.fillStyle = '#a9794a'
-  c.fillRect(40, 15, 62, 4)
-  // Ladder
-  c.lineWidth = 1.6
-  c.beginPath()
-  c.moveTo(38, 0)
-  c.lineTo(46, 16)
-  c.moveTo(32, 0)
-  c.lineTo(40, 16)
-  for (let i = 1; i < 4; i++) {
-    c.moveTo(32 + i * 2, i * 4)
-    c.lineTo(38 + i * 2, i * 4)
-  }
-  c.stroke()
-  // Walls of woven panels
-  c.fillStyle = wood
-  c.fillRect(-40, -30, 80, 30)
-  c.fillStyle = 'rgba(61,42,28,0.35)'
-  for (let i = -36; i < 40; i += 8) c.fillRect(i, -30, 1.2, 30)
-  c.fillStyle = dark
-  c.fillRect(-44, -2, 88, 4)
-  // Window and door glow while it is still early.
-  c.fillStyle = lit ? '#ffd45e' : '#5a3d28'
-  c.fillRect(-28, -22, 13, 12)
-  c.fillRect(6, -24, 12, 22)
-  c.fillStyle = dark
-  c.fillRect(-22, -22, 1.2, 12)
-  // Steep thatched roof with upturned gable ends.
-  c.beginPath()
-  c.moveTo(-52, -28)
-  c.quadraticCurveTo(-26, -40, -6, -70)
-  c.lineTo(6, -70)
-  c.quadraticCurveTo(26, -40, 52, -28)
-  c.closePath()
-  c.fillStyle = '#5c4630'
-  c.fill()
-  c.strokeStyle = '#3a2b1d'
-  c.lineWidth = 1.2
-  for (let i = -3; i <= 3; i++) {
-    c.beginPath()
-    c.moveTo(i * 2, -68)
-    c.quadraticCurveTo(i * 9, -44, i * 15, -30)
-    c.stroke()
-  }
-  c.strokeStyle = dark
-  c.lineWidth = 2
-  c.beginPath()
-  c.moveTo(-6, -70)
-  c.lineTo(-11, -79)
-  c.moveTo(6, -70)
-  c.lineTo(11, -79)
-  c.stroke()
-  // Sampan
-  c.beginPath()
-  c.moveTo(108, 36)
-  c.quadraticCurveTo(134, 48, 164, 34)
-  c.lineTo(158, 42)
-  c.quadraticCurveTo(134, 50, 114, 42)
-  c.closePath()
-  c.fillStyle = '#3a2a22'
-  c.fill()
-  c.fillStyle = '#e03a4e'
-  c.fillRect(120, 39, 34, 1.8)
-  c.restore()
 }
 
 function bananaPlant(c: C, x: number, y: number, s: number): void {
@@ -495,8 +290,58 @@ interface Mote {
   b: number
 }
 
+const FOREST: PlaceSpec = {
+  name: 'Rainforest',
+  skyStart: [hex('#2f3f74'), hex('#c9738a'), hex('#ffc592')],
+  skyEnd: [hex('#3f93d6'), hex('#9fd3ee'), hex('#fff0c6')],
+  sunStart: hex('#ffa46b'),
+  sunEnd: hex('#fff6cf'),
+  sunY: [452, 152],
+  waterTop: 600,
+  water: [hex('#e9a98e'), hex('#bfe6e6'), hex('#3f8f8d'), hex('#35a6a0'), '#0f5d63'],
+  warm: 0.2,
+  mist: 1,
+  smoke: SMOKE,
+  vines: '#17543d',
+  leaves: ['#e9b53c', '#cf7a2c', '#7fbf4f'],
+  fireflies: true,
+  paint: { mountains: paintMountains, hills: paintFarHills, canopy: paintCanopy, farBank: paintFarBank, nearBank: paintNearBank, top: paintTopLeaves, fronds: paintFronds },
+}
+
+/** Every place a flight can pass through, in the order of the skies (render/weather.ts) and so of the course themes. */
+export const PLACES: PlaceSpec[] = [FOREST, ...OTHER_PLACES]
+
+type StripName = 'clouds' | 'mountains' | 'hills' | 'canopy' | 'farBank' | 'nearBank' | 'top' | 'fronds' | 'mist'
+
+/** A copy of a strip with snow lying on everything in it, to fade in over the plain one. */
+function frosted(s: Strip): Strip {
+  const canvas = document.createElement('canvas')
+  canvas.width = s.canvas.width
+  canvas.height = s.canvas.height
+  const c = canvas.getContext('2d') as C
+  c.drawImage(s.canvas, 0, 0)
+  c.globalCompositeOperation = 'source-atop'
+  const g = c.createLinearGradient(0, 0, 0, canvas.height)
+  g.addColorStop(0, 'rgba(250,252,255,0.92)')
+  g.addColorStop(1, 'rgba(236,243,250,0.6)')
+  c.fillStyle = g
+  c.fillRect(0, 0, canvas.width, canvas.height)
+  return { ...s, canvas }
+}
+
+/** A steady number between 0 and 1 for the `i`th ripple or splash. */
+const spot = (i: number, salt: number): number => {
+  const v = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453
+  return v - Math.floor(v)
+}
+
 export class Scene {
-  private strips: Record<'clouds' | 'mountains' | 'hills' | 'canopy' | 'farBank' | 'nearBank' | 'top' | 'fronds' | 'mist', Strip>
+  private strips!: Record<StripName, Strip>
+  /** Snow-covered copies of the land, made only for a place where it snows. */
+  private frost: Partial<Record<StripName, Strip>> = {}
+  private place = -1
+  private spec: PlaceSpec = FOREST
+  private readonly px: number
   private readonly leaves: Mote[] = []
   private readonly flies: Mote[] = []
   private readonly vines: Mote[] = []
@@ -507,24 +352,43 @@ export class Scene {
 
   constructor(px: number, calm: boolean) {
     this.calm = calm
-    // The art always uses the same seed, so the forest looks the same on every device.
-    const r = seeded(20261204)
-    this.strips = {
-      clouds: makeStrip(1500, 30, 250, 0.015, px * 0.5, (c) => paintClouds(c, 1500, r)),
-      mountains: makeStrip(1500, 230, 390, 0.05, px * 0.7, (c) => paintMountains(c, 1500, r)),
-      hills: makeStrip(1700, 430, 200, 0.12, px * 0.8, (c) => paintFarHills(c, 1700, r)),
-      canopy: makeStrip(1900, 420, 250, 0.26, px, (c) => paintCanopy(c, 1900, r)),
-      farBank: makeStrip(2500, 480, 150, 0.42, px, (c) => paintFarBank(c, 2500, r)),
-      nearBank: makeStrip(1200, GROUND_Y - 12, WORLD_H - GROUND_Y + 12, 1, px, (c) => paintNearBank(c, 1200, r)),
-      top: makeStrip(1300, 0, 60, 1, px, (c) => paintTopLeaves(c, 1300, r)),
-      fronds: makeStrip(1600, 600, 120, 1.35, px, (c) => paintFronds(c, 1600, r)),
-      mist: makeStrip(1100, 0, 130, 1, px * 0.4, (c) => paintMist(c, 1100, 130, r)),
-    }
+    this.px = px
+    this.use(0)
     const m = seeded(77)
     for (let i = 0; i < 9; i++) this.leaves.push({ x: m(), y: m(), a: m() * TAU, b: m() })
     for (let i = 0; i < 16; i++) this.flies.push({ x: m(), y: m(), a: m() * TAU, b: 0.5 + m() })
     for (let i = 0; i < 13; i++) this.vines.push({ x: m() * 1300, y: 26 + m() * 44, a: m() * TAU, b: 0.6 + m() * 0.8 })
     for (let i = 0; i < 46; i++) this.glints.push({ x: m() * 1400, y: m(), a: m() * TAU, b: 8 + m() * 22 })
+  }
+
+  /** Paints the strips for a place, if it is not the one already showing. Only one place is kept at a time. */
+  use(place: number): void {
+    const n = ((Math.floor(place) % PLACES.length) + PLACES.length) % PLACES.length
+    if (n === this.place) return
+    this.place = n
+    const p = (this.spec = PLACES[n])
+    const px = this.px
+    // The art always uses the same seed, so a place looks the same on every device.
+    const r = seeded(20261204 + n * 7919)
+    this.strips = {
+      clouds: makeStrip(1500, 30, 250, 0.015, px * 0.5, (c) => paintClouds(c, 1500, r)),
+      mountains: makeStrip(1500, 230, 390, 0.05, px * 0.7, (c) => p.paint.mountains(c, 1500, r)),
+      hills: makeStrip(1700, 430, 200, 0.12, px * 0.8, (c) => p.paint.hills(c, 1700, r)),
+      canopy: makeStrip(1900, 420, 250, 0.26, px, (c) => p.paint.canopy(c, 1900, r)),
+      farBank: makeStrip(2500, 480, 150, 0.42, px, (c) => p.paint.farBank(c, 2500, r)),
+      nearBank: makeStrip(1200, GROUND_Y - 12, WORLD_H - GROUND_Y + 12, 1, px, (c) => p.paint.nearBank(c, 1200, r)),
+      top: makeStrip(1300, 0, 60, 1, px, (c) => p.paint.top(c, 1300, r)),
+      fronds: makeStrip(1600, 600, 120, 1.35, px, (c) => p.paint.fronds(c, 1600, r)),
+      mist: makeStrip(1100, 0, 130, 1, px * 0.4, (c) => paintMist(c, 1100, 130, r)),
+    }
+    this.frost = {}
+  }
+
+  /** The land under snow, drawn over the plain strip as the snow thickens. */
+  private snowOn(c: C, name: StripName, camX: number, viewW: number, k: number): void {
+    if (k <= 0.02) return
+    const s = (this.frost[name] ??= frosted(this.strips[name]))
+    this.strip(c, s, camX, viewW, 0, s.y, Math.min(1, k) * 0.6)
   }
 
   private strip(c: C, s: Strip, camX: number, viewW: number, drift = 0, y = s.y, alpha = 1): void {
@@ -536,28 +400,33 @@ export class Scene {
 
   /**
    * Everything behind the gates and birds. The context is in world units with the camera at
-   * `camX`. `day` runs from 0 (first light) to 1 (full morning); `time` is seconds.
+   * `camX`. `day` runs from 0 at the start of the flight to 1 at its end; `time` is seconds.
+   * `weather` (render/weather.ts) only matters here for what it leaves behind: snow lying on the
+   * land and rings on the water.
    */
-  drawBack(c: C, camX: number, viewW: number, day: number, time: number): void {
+  drawBack(c: C, camX: number, viewW: number, day: number, time: number, weather = 0): void {
     const t = this.calm ? 0 : time
     const d = Math.max(0, Math.min(1, day))
+    const p = this.spec
+    const snow = weather === 3 ? d : 0
+    const RIVER_TOP = p.waterTop
     const sky = c.createLinearGradient(0, 0, 0, RIVER_TOP)
-    sky.addColorStop(0, mix(SKY_DAWN[0], SKY_DAY[0], d))
-    sky.addColorStop(0.55, mix(SKY_DAWN[1], SKY_DAY[1], d))
-    sky.addColorStop(1, mix(SKY_DAWN[2], SKY_DAY[2], d))
+    sky.addColorStop(0, mix(p.skyStart[0], p.skyEnd[0], d))
+    sky.addColorStop(0.55, mix(p.skyStart[1], p.skyEnd[1], d))
+    sky.addColorStop(1, mix(p.skyStart[2], p.skyEnd[2], d))
     c.fillStyle = sky
     c.fillRect(0, 0, viewW, RIVER_TOP + 4)
 
-    // The sun climbs out from behind the mountains as the race goes on.
+    // The sun moves across the sky as the race goes on: up in most places, down by the sea.
     const sunX = viewW * 0.7
-    const sunY = 452 - d * 300
+    const sunY = p.sunY[0] + (p.sunY[1] - p.sunY[0]) * d
     const glow = c.createRadialGradient(sunX, sunY, 0, sunX, sunY, 330)
     glow.addColorStop(0, `rgba(255,236,190,${0.75 - d * 0.25})`)
     glow.addColorStop(0.25, `rgba(255,200,150,${0.32 - d * 0.14})`)
     glow.addColorStop(1, 'rgba(255,200,150,0)')
     c.fillStyle = glow
     c.fillRect(0, 0, viewW, RIVER_TOP)
-    c.fillStyle = mix(SUN_DAWN, SUN_DAY, d)
+    c.fillStyle = mix(p.sunStart, p.sunEnd, d)
     c.beginPath()
     c.arc(sunX, sunY, 36, 0, TAU)
     c.fill()
@@ -565,36 +434,110 @@ export class Scene {
     this.strip(c, this.strips.clouds, camX, viewW, t * 4, this.strips.clouds.y, 0.9)
     this.drawFlock(c, viewW, time)
     this.strip(c, this.strips.mountains, camX, viewW)
-    this.strip(c, this.strips.mist, camX * 0.07, viewW, t * 5, 430, 0.95 - d * 0.4)
+    this.snowOn(c, 'mountains', camX, viewW, snow * 1.3)
+    if (p.mist) this.strip(c, this.strips.mist, camX * 0.07, viewW, t * 5, 430, (0.95 - d * 0.4) * p.mist)
     this.strip(c, this.strips.hills, camX, viewW)
-    this.strip(c, this.strips.mist, camX * 0.16, viewW, 400 + t * 9, 500, 0.9 - d * 0.45)
+    this.snowOn(c, 'hills', camX, viewW, snow * 1.1)
+    if (p.mist) this.strip(c, this.strips.mist, camX * 0.16, viewW, 400 + t * 9, 500, (0.9 - d * 0.45) * p.mist)
     this.strip(c, this.strips.canopy, camX, viewW)
+    this.snowOn(c, 'canopy', camX, viewW, snow)
 
     this.drawRiver(c, camX, viewW, d, time, sunX)
+    if (weather === 1) this.drawRipples(c, viewW, d, time)
     this.strip(c, this.strips.farBank, camX, viewW)
+    this.snowOn(c, 'farBank', camX, viewW, snow * 0.9)
     this.drawSmoke(c, camX, viewW, time)
-    this.strip(c, this.strips.mist, camX * 0.42, viewW, 700 + t * 14, 548, 0.6 - d * 0.35)
+    if (p.mist) this.strip(c, this.strips.mist, camX * 0.42, viewW, 700 + t * 14, 548, (0.6 - d * 0.35) * p.mist)
 
     // The whole view is warmer at first light.
-    c.fillStyle = `rgba(255,140,100,${0.2 * (1 - d)})`
-    c.fillRect(0, 0, viewW, GROUND_Y)
-    this.drawFireflies(c, viewW, d, time)
+    if (p.warm) {
+      c.fillStyle = `rgba(255,140,100,${p.warm * (1 - d)})`
+      c.fillRect(0, 0, viewW, GROUND_Y)
+    }
+    if (p.fireflies) this.drawFireflies(c, viewW, d, time)
+  }
+
+  /** Rings where the rain meets the water: a few at first, the whole surface dancing by the end. */
+  private drawRipples(c: C, viewW: number, k: number, time: number): void {
+    if (this.calm) return
+    const top = this.spec.waterTop + 8
+    const n = Math.round(5 + 34 * k)
+    c.lineWidth = 1.1
+    for (let i = 0; i < n; i++) {
+      const age = (time * (0.9 + spot(i, 1) * 0.7) + spot(i, 2)) % 1
+      // Each ring comes back somewhere new.
+      const turn = Math.floor(time * (0.9 + spot(i, 1) * 0.7) + spot(i, 2))
+      const x = spot(i + turn * 31, 3) * viewW
+      const y = top + spot(i + turn * 17, 4) * (GROUND_Y - top - 6)
+      c.strokeStyle = `rgba(235,244,250,${(0.5 * (1 - age)).toFixed(3)})`
+      c.beginPath()
+      c.ellipse(x, y, 3 + age * 15, 1 + age * 3.6, 0, 0, TAU)
+      c.stroke()
+    }
   }
 
   /** Everything in front of the gates and birds. */
-  drawFront(c: C, camX: number, viewW: number, time: number): void {
+  drawFront(c: C, camX: number, viewW: number, time: number, weather = 0, day = 0): void {
+    const k = Math.max(0, Math.min(1, day))
     this.strip(c, this.strips.nearBank, camX, viewW)
+    if (weather === 3) this.drawSnowBank(c, camX, viewW, k)
+    else if (weather === 1) this.drawSplashes(c, viewW, k, time)
     this.strip(c, this.strips.top, camX, viewW)
-    this.drawVines(c, camX, viewW, time)
-    this.drawLeaves(c, camX, viewW, time)
+    if (weather === 3) this.snowOn(c, 'top', camX, viewW, k * 0.8)
+    if (this.spec.vines) this.drawVines(c, camX, viewW, time)
+    if (this.spec.leaves.length) this.drawLeaves(c, camX, viewW, time)
     this.strip(c, this.strips.fronds, camX, viewW)
   }
 
+  /** Snow lying along the bank, deeper and lumpier as it goes on falling. It lies below the line a bird crashes at. */
+  private drawSnowBank(c: C, camX: number, viewW: number, k: number): void {
+    if (k <= 0.02) return
+    const deep = 3 + 9 * k
+    c.beginPath()
+    c.moveTo(0, GROUND_Y + deep + 6)
+    for (let x = 0; x <= viewW + 12; x += 12) {
+      const wx = x + camX
+      c.lineTo(x, GROUND_Y + 1 + (deep * 0.5) * (1 - (0.5 + 0.5 * Math.sin(wx * 0.043) * Math.cos(wx * 0.017))))
+    }
+    c.lineTo(viewW + 12, GROUND_Y + deep + 6)
+    c.closePath()
+    c.globalAlpha = Math.min(1, 0.35 + k)
+    c.fillStyle = '#f4f8fc'
+    c.fill()
+    c.globalAlpha = 1
+    c.fillStyle = `rgba(150,176,206,${(0.5 * k).toFixed(3)})`
+    c.fillRect(0, GROUND_Y + deep + 4, viewW, 2)
+  }
+
+  /** Drops bursting along the top of the bank. */
+  private drawSplashes(c: C, viewW: number, k: number, time: number): void {
+    if (this.calm) return
+    const n = Math.round(4 + 22 * k)
+    c.strokeStyle = 'rgba(232,242,250,0.75)'
+    c.lineWidth = 1.3
+    c.lineCap = 'round'
+    c.beginPath()
+    for (let i = 0; i < n; i++) {
+      const rate = 2.2 + spot(i, 5) * 1.6
+      const age = (time * rate + spot(i, 6)) % 1
+      const turn = Math.floor(time * rate + spot(i, 6))
+      const x = spot(i + turn * 13, 7) * viewW
+      const up = 2 + age * 7
+      c.moveTo(x - 1, GROUND_Y)
+      c.lineTo(x - 2 - age * 5, GROUND_Y - up)
+      c.moveTo(x + 1, GROUND_Y)
+      c.lineTo(x + 2 + age * 5, GROUND_Y - up)
+    }
+    c.stroke()
+  }
+
   private drawRiver(c: C, camX: number, viewW: number, d: number, time: number, sunX: number): void {
+    const p = this.spec
+    const RIVER_TOP = p.waterTop
     const g = c.createLinearGradient(0, RIVER_TOP, 0, GROUND_Y)
-    g.addColorStop(0, mix(hex('#e9a98e'), hex('#bfe6e6'), d))
-    g.addColorStop(0.35, mix(hex('#3f8f8d'), hex('#35a6a0'), d))
-    g.addColorStop(1, '#0f5d63')
+    g.addColorStop(0, mix(p.water[0], p.water[1], d))
+    g.addColorStop(0.35, mix(p.water[2], p.water[3], d))
+    g.addColorStop(1, p.water[4])
     c.fillStyle = g
     c.fillRect(0, RIVER_TOP, viewW, GROUND_Y - RIVER_TOP + 2)
     // The sun's path on the water.
@@ -618,6 +561,8 @@ export class Scene {
   }
 
   private drawSmoke(c: C, camX: number, viewW: number, time: number): void {
+    const SMOKE = this.spec.smoke
+    if (!SMOKE) return
     const s = this.strips.farBank
     const x0 = -(((camX * s.par) % s.w) + s.w) % s.w
     for (let base = x0; base < viewW; base += s.w) {
@@ -693,7 +638,7 @@ export class Scene {
       const x = ((((v.x - camX) % w) + w) % w) - 40
       if (x > viewW + 20) continue
       const sway = this.calm ? 0 : Math.sin(time * 1.1 * v.b + v.a) * 7
-      c.strokeStyle = '#17543d'
+      c.strokeStyle = this.spec.vines ?? '#17543d'
       c.lineWidth = 2
       c.beginPath()
       c.moveTo(x, 8)
@@ -708,7 +653,7 @@ export class Scene {
 
   private drawLeaves(c: C, camX: number, viewW: number, time: number): void {
     if (this.calm) return
-    const colors = ['#e9b53c', '#cf7a2c', '#7fbf4f']
+    const colors = this.spec.leaves
     this.leaves.forEach((m, i) => {
       const span = viewW + 80
       const x = (((m.x * span - camX * 0.9 - time * 22 * (0.6 + m.b)) % span) + span) % span - 40

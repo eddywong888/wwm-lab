@@ -60,7 +60,9 @@ The build's simulation also flies every bird through every theme, and fails if a
 
 ## Weather and vibration
 
-Each course theme has its own sky (`src/render/weather.ts`): Classic is a clear morning, Tight squeeze is rain, Roller coaster is dusk and Long glide is snow. Rain and snow start light and are heavy by the end of the race. A solo run takes any of the four, from its seed. It is looks only, and is drawn behind the gates, birds and pickups. On phones that can vibrate (Android; not iPhones), a flap, a crash, a pickup and the finish each give a short buzz, which the in-flight menu can turn off.
+Each course theme has its own sky (`src/render/weather.ts`): Classic is a clear morning, Tight squeeze is rain, Roller coaster is dusk and Long glide is snow. Rain and snow start light and are heavy by the end of the race. A solo run takes any of the four, from its seed.
+
+Each sky comes with its own place (`PLACES` in `src/render/scene.ts`, the three newer ones in `src/render/places.ts`): the rainforest for a clear morning, a mangrove river for rain, a kampung by the sea for dusk (where the sun sets during the race instead of rising) and a highland tea estate for snow. A place is a set of painters for the same parallax strips, plus its sky, water and small touches; only the place in use is kept painted. Weather also leaves its mark: snow settles on the land, the bank and the tops of the gate posts as it thickens, and rain makes rings on the water and splashes along the bank. None of this changes the flying. It is looks only, and is drawn behind the gates, birds and pickups. On phones that can vibrate (Android; not iPhones), a flap, a crash, a pickup and the finish each give a short buzz, which the in-flight menu can turn off.
 
 ## Gate kinds
 

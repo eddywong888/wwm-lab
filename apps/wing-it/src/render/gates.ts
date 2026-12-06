@@ -200,7 +200,19 @@ export function bakeGates(px: number): GateSprites {
   return { top, bottom }
 }
 
-export function drawGate(c: C, sprites: GateSprites, g: Gate, clock: number): void {
+/** Snow lying on top of a post, thicker as it goes on falling. */
+function snowCap(c: C, x: number, y: number, k: number): void {
+  const deep = 2 + 5 * k
+  c.beginPath()
+  c.roundRect(x - 8, y - deep + 2, GATE_W + 16, deep + 3, [deep, deep, 3, 3])
+  c.globalAlpha = Math.min(1, 0.4 + k)
+  c.fillStyle = '#f4f8fc'
+  c.fill()
+  c.globalAlpha = 1
+}
+
+/** `snow` runs from 0 to 1 when it is snowing: how much has settled on the posts. */
+export function drawGate(c: C, sprites: GateSprites, g: Gate, clock: number, snow = 0): void {
   const mid = gapAt(g, clock)
   const top = mid - g.gapH / 2
   const bottom = mid + g.gapH / 2
@@ -209,6 +221,7 @@ export function drawGate(c: C, sprites: GateSprites, g: Gate, clock: number): vo
   if (g.kind === 5) {
     // A post with a fruit swinging on a vine above it.
     if (shown > 0) c.drawImage(sprites.bottom, 0, 0, sprites.bottom.width, shown * k, g.x - PAD, bottom, SPR_W, shown)
+    if (snow > 0.02) snowCap(c, g.x, bottom, snow)
     drawVine(c, g, clock)
     return
   }
@@ -217,7 +230,10 @@ export function drawGate(c: C, sprites: GateSprites, g: Gate, clock: number): vo
   for (let i = 0; i < n; i++) {
     const x = g.x + (n > 1 ? (i * (g.w - GATE_W)) / (n - 1) : 0)
     c.drawImage(sprites.top, x - PAD, top - SPR_H, SPR_W, SPR_H)
-    if (shown > 0 && g.kind !== 4) c.drawImage(sprites.bottom, 0, 0, sprites.bottom.width, shown * k, x - PAD, bottom, SPR_W, shown)
+    if (shown > 0 && g.kind !== 4) {
+      c.drawImage(sprites.bottom, 0, 0, sprites.bottom.width, shown * k, x - PAD, bottom, SPR_W, shown)
+      if (snow > 0.02) snowCap(c, x, bottom, snow)
+    }
   }
   if (g.kind === 4) {
     // The bough itself: one mossy limb along the underside. Its flat bottom is the top edge of the gap.

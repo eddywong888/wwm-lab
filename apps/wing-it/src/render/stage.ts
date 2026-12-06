@@ -74,7 +74,7 @@ export interface Frame {
   course: Course | null
   /** Seconds into the flight, which is what sliding gates move by. */
   clock: number
-  /** The sky over this flight (see render/weather.ts). */
+  /** The sky over this flight (see render/weather.ts), which also decides the place it is flown through. */
   weather: number
   /** Feathers and seeds to draw. */
   items: Item[]
@@ -190,7 +190,8 @@ export class Stage {
     const k = this.scale * this.dpr
     const vw = this.view.w
     c.setTransform(k, 0, 0, k, 0, 0)
-    this.scene.drawBack(c, f.camX, vw, f.day, time)
+    this.scene.use(f.weather)
+    this.scene.drawBack(c, f.camX, vw, f.day, time, f.weather)
     // The weather lies behind the gates, birds and pickups, so it never hides what matters.
     if (f.weather) drawWeather(c, f.weather, f.camX, vw, time, this.calm, f.day)
 
@@ -213,7 +214,7 @@ export class Stage {
         // A fruit on a vine swings out well in front of its post.
         if (!g || g.x - 150 > f.camX + vw) break
         if (g.x + g.w + 20 < f.camX) continue
-        drawGate(c, this.gates, g, f.clock)
+        drawGate(c, this.gates, g, f.clock, f.weather === 3 ? f.day : 0)
       }
       const finish = f.course.finishX
       if (finish !== null && total !== null && finish - 100 < f.camX + vw && finish + 100 > f.camX) drawFinish(c, finish, time)
@@ -225,7 +226,7 @@ export class Stage {
     this.fx.draw(c, dt)
     c.restore()
 
-    this.scene.drawFront(c, f.camX, vw, time)
+    this.scene.drawFront(c, f.camX, vw, time, f.weather, f.day)
     if (f.hud) {
       c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
       this.drawHud(c, f, time)

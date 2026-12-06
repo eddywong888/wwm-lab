@@ -76,17 +76,18 @@ export function drawWeather(c: C, kind: number, camX: number, vw: number, time: 
     c.stroke()
   } else if (kind === 2) {
     const g = c.createLinearGradient(0, 0, 0, WORLD_H)
-    g.addColorStop(0, 'rgba(34, 22, 84, 0.6)')
-    g.addColorStop(0.55, 'rgba(84, 36, 96, 0.38)')
-    g.addColorStop(1, 'rgba(210, 90, 50, 0.26)')
+    // The place under this sky is already lit for evening, so the wash is light and deepens as the sun goes.
+    g.addColorStop(0, `rgba(34, 22, 84, ${(0.12 + 0.34 * k).toFixed(3)})`)
+    g.addColorStop(0.55, `rgba(84, 36, 96, ${(0.06 + 0.22 * k).toFixed(3)})`)
+    g.addColorStop(1, `rgba(210, 90, 50, ${(0.04 + 0.12 * k).toFixed(3)})`)
     c.fillStyle = g
     c.fillRect(0, 0, vw, WORLD_H)
-    // Fireflies come out over the river.
+    // Fireflies come out low over the shore, more of them as it darkens.
     const w = vw + 80
     const t = calm ? 0 : time
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < Math.round(6 + 16 * k); i++) {
       const x = wrap(spot(i, 4) * w - camX * 0.55 + Math.sin(t * 0.7 + i) * 18, w) - 40
-      const y = 300 + spot(i, 5) * 330 + Math.sin(t * 0.9 + i * 2.3) * 14
+      const y = 500 + spot(i, 5) * 130 + Math.sin(t * 0.9 + i * 2.3) * 14
       const glow = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.2 + i * 1.7))
       c.fillStyle = `rgba(255, 236, 140, ${(0.2 * glow).toFixed(3)})`
       c.beginPath()
@@ -101,14 +102,14 @@ export function drawWeather(c: C, kind: number, camX: number, vw: number, time: 
     // A cold, pale sky that whitens as the snow thickens.
     const g = c.createLinearGradient(0, 0, 0, WORLD_H)
     g.addColorStop(0, `rgba(170, 196, 226, ${(0.26 + 0.14 * k).toFixed(3)})`)
-    g.addColorStop(1, `rgba(240, 246, 252, ${(0.18 + 0.24 * k).toFixed(3)})`)
+    g.addColorStop(1, `rgba(240, 246, 252, ${(0.12 + 0.16 * k).toFixed(3)})`)
     c.fillStyle = g
     c.fillRect(0, 0, vw, WORLD_H)
     // White settling low over the river, more of it as the race goes on.
     const bank = mistBank()
     const bw = vw + 920
     const t = calm ? 0 : time
-    c.globalAlpha = 0.35 + 0.65 * k
+    c.globalAlpha = 0.2 + 0.4 * k
     for (let i = 0; i < 5; i++) {
       const rx = 260 + spot(i, 6) * 200
       const x = wrap(spot(i, 7) * bw - camX * 0.7 - t * (8 + spot(i, 8) * 10), bw) - 460
