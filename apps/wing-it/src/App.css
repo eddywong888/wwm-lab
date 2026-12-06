@@ -287,6 +287,32 @@
   background: var(--canopy);
 }
 
+.fact {
+  padding: 10px 14px 12px;
+  border-radius: 16px;
+  background: rgba(255, 212, 94, 0.2);
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fact dl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fact dl div {
+  display: grid;
+  grid-template-columns: 3.4em 1fr;
+  gap: 10px;
+}
+.fact dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  padding-top: 0.15em;
+}
+
 /* ---------- Lobby ---------- */
 .opts {
   display: flex;

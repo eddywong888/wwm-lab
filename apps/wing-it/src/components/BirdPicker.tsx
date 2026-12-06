@@ -1,4 +1,5 @@
 import { FLIGHT_TYPES, flightType, lift } from '../game/physics.ts'
+import { BIRD_FACTS } from '../birdFacts.ts'
 import { BIRDS } from '../render/birds.ts'
 import BirdIcon from './BirdIcon.tsx'
 
@@ -27,6 +28,7 @@ const TRAITS: { label: string; low: string; high: string; pick: (kind: number) =
 
 export default function BirdPicker({ value, taken, onChange, same }: Props) {
   const type = flightType(value)
+  const fact = BIRD_FACTS[value % BIRD_FACTS.length]
   return (
     <>
     <div className="birds" role="group" aria-label="Your bird">
@@ -82,6 +84,26 @@ export default function BirdPicker({ value, taken, onChange, same }: Props) {
       </dl>
     </div>
     )}
+    <div className="fact" aria-live="polite">
+      <p>
+        <strong>The real bird: {fact.name}</strong> <i lang="la">({fact.latin})</i>
+      </p>
+      <dl>
+        <div>
+          <dt>Size</dt>
+          <dd>{fact.size}</dd>
+        </div>
+        <div>
+          <dt>Eats</dt>
+          <dd>{fact.eats}</dd>
+        </div>
+        <div>
+          <dt>Lives</dt>
+          <dd>{fact.lives}</dd>
+        </div>
+      </dl>
+      <p>{fact.know}</p>
+    </div>
     </>
   )
 }
