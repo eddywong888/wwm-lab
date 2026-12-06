@@ -49,6 +49,7 @@ export const UI_STRINGS = {
   mixedPractice: s('Mixed practice', '综合练习'),
   practiceWeakAreas: s('Practise weak areas', '练习薄弱项目'),
   weakAreaPractice: s('Weak-area practice', '薄弱项目练习'),
+  toPractise: s('to practise', '项待练习'),
   practiceByTopic: s('Practice', '练习'),
   badges: s('Stickers', '贴纸'),
   leaderboard: s('Class ranking', '成绩榜'),

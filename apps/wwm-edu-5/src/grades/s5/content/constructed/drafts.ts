@@ -1,4 +1,7 @@
 import type { Question } from '../../../../engine/types';
+import MORE_MATH from './drafts-math-2';
+import MORE_ENGLISH from './drafts-english-2';
+import MORE_CHINESE from './drafts-chinese-2';
 
 /** One authored self-check prompt: the task, an age-appropriate model response, and its rubric. */
 export type Draft = Omit<Question, 'id' | 'kind' | 'topic' | 'answer'> & { prompt: Question['prompt']; model: Question['prompt']; criteria: Question['prompt'][] };
@@ -42,6 +45,11 @@ const CHINESE: Draft[] = [
   { difficulty: 'advanced', prompt: { en: '续写七至八句话：“比赛只剩下最后一圈，我的双腿却越来越沉……”要写出结果和感受，并用上反复或引用的修辞手法。', zh: '续写七至八句话：“比赛只剩下最后一圈，我的双腿却越来越沉……”要写出结果和感受，并用上反复或引用的修辞手法。' }, model: { en: '我的喉咙干得快要冒烟，耳边只听见自己呼呼的喘气声。“坚持，坚持，再坚持！”我在心里一遍又一遍地对自己说。看台上传来同学们的加油声，我想起老师常说的一句话：“行百里者半九十。”于是，我咬紧牙关，使劲摆动双臂，一步一步向前冲。终点线越来越近，我终于超过了前面的选手。冲过终点的那一刻，我累得跌坐在草地上。虽然只得了第三名，但是我没有半途而废，心里感到无比自豪。', zh: '我的喉咙干得快要冒烟，耳边只听见自己呼呼的喘气声。“坚持，坚持，再坚持！”我在心里一遍又一遍地对自己说。看台上传来同学们的加油声，我想起老师常说的一句话：“行百里者半九十。”于是，我咬紧牙关，使劲摆动双臂，一步一步向前冲。终点线越来越近，我终于超过了前面的选手。冲过终点的那一刻，我累得跌坐在草地上。虽然只得了第三名，但是我没有半途而废，心里感到无比自豪。' }, criteria: [{ en: '情节紧接着开头，发展合理。', zh: '情节紧接着开头，发展合理。' }, { en: '用上反复（重复词语来加强语气）或引用（引用名言、俗语）。', zh: '用上反复（重复词语来加强语气）或引用（引用名言、俗语）。' }, { en: '写出比赛的结果。', zh: '写出比赛的结果。' }, { en: '结尾写出自己的感受或体会。', zh: '结尾写出自己的感受或体会。' }] },
 ];
 
-const BANKS: Record<string, Draft[]> = { 'math-reasoning-studio': MATH, 'english-writing-studio': ENGLISH, 'chinese-writing-studio': CHINESE };
+// The second set of ten per studio lives in its own file, one per subject.
+const BANKS: Record<string, Draft[]> = {
+  'math-reasoning-studio': [...MATH, ...MORE_MATH],
+  'english-writing-studio': [...ENGLISH, ...MORE_ENGLISH],
+  'chinese-writing-studio': [...CHINESE, ...MORE_CHINESE],
+};
 
 export default BANKS;

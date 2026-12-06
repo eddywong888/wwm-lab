@@ -201,8 +201,17 @@ export default function App() {
     setScreen('results');
   }
 
+  // Weak areas stay inside the open subject: an English review must not turn
+  // into Chinese or maths halfway through.
+  function dueSkillsIn(subject: Subject) {
+    return getDueReviewSkills(state).filter((skill) => {
+      const owner = constructedSubject(skill.topicId) ?? (isChineseTopic(skill.topicId) ? 'chinese' : isEnglishTopic(skill.topicId) ? 'english' : 'math');
+      return owner === subject;
+    });
+  }
+
   async function practiceWeakAreas() {
-    const skills = getDueReviewSkills(state);
+    const skills = dueSkillsIn(state.subject);
     setContentStatus('loading');
     try {
       await Promise.all([
@@ -265,7 +274,8 @@ export default function App() {
           onSignOut={handleSignOut}
           onOpenLeaderboard={openLeaderboard}
           onOpenBadges={openBadges}
-          dueReviewCount={getDueReviewSkills(state).length}
+          dueReviewCount={dueSkillsIn(state.subject).length}
+          dueReviewBySubject={{ math: dueSkillsIn('math').length, english: dueSkillsIn('english').length, chinese: dueSkillsIn('chinese').length }}
           onPracticeWeakAreas={practiceWeakAreas}
           onStartAssessment={startAssessment}
         />
@@ -300,7 +310,7 @@ export default function App() {
           bestStreak={lastResult.bestStreak}
           newBadges={newBadges}
           answers={lastResult.answers}
-          weakAreas={getDueReviewSkills(state)}
+          weakAreas={dueSkillsIn(state.subject)}
           isReview={topicId === REVIEW_TOPIC_ID}
           onPracticeWeakAreas={practiceWeakAreas}
           onRetry={retrySameTopic}

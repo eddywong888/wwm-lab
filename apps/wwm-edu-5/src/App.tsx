@@ -203,8 +203,11 @@ export default function App() {
 
   // Weak areas stay inside the open exercise book: an English review must not
   // turn into Chinese or maths halfway through.
+  function dueSkillsIn(subject: Subject) {
+    return getDueReviewSkills(state).filter((skill) => topicSubject(skill.topicId) === subject);
+  }
   function dueSkillsInOpenBook() {
-    return getDueReviewSkills(state).filter((skill) => topicSubject(skill.topicId) === state.subject);
+    return dueSkillsIn(state.subject);
   }
 
   async function practiceWeakAreas() {
@@ -272,6 +275,7 @@ export default function App() {
           onOpenLeaderboard={openLeaderboard}
           onOpenBadges={openBadges}
           dueReviewCount={dueSkillsInOpenBook().length}
+          dueReviewBySubject={{ math: dueSkillsIn('math').length, english: dueSkillsIn('english').length, chinese: dueSkillsIn('chinese').length }}
           onPracticeWeakAreas={practiceWeakAreas}
           onStartAssessment={startAssessment}
         />

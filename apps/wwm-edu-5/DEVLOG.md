@@ -1,5 +1,15 @@
 # WWM Edu Standard 5 — DEVLOG
 
+## v1.2.0 — 2026-12-06 — weak areas on the covers, more studio prompts
+Model and effort: Claude Fable 5.2 (lead, review) with three Fable 5.2 writers for the prompts.
+- Each book cover now carries a small red slip ("3 to practise") when weak areas are waiting in
+  that book, so they are not forgotten now that weak-area practice stays in the open book.
+- Studios: 30 new prompts with model answers and checklists, 10 per subject (5 standard,
+  5 advanced), so each studio has 20. They live in `drafts-<subject>-2.ts`.
+- Every number in the new maths model answers was recomputed; the English and Chinese model
+  answers pass the sentence-count check.
+- The same weak-area fix went into the Standard 4 app (its v1.6.2).
+
 ## v1.1.1 — 2026-12-06 — weak-area practice stays in one book
 Model and effort: Claude Fable 5.2. Owner bug report from a screenshot.
 - Bug: "Practise weak areas" drew from every subject, so an English review could switch to a

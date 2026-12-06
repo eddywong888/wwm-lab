@@ -26,6 +26,8 @@ interface HomeProps {
   onOpenLeaderboard: () => void;
   onOpenBadges: () => void;
   dueReviewCount: number;
+  /** Weak areas waiting in each book, shown on its cover so none is forgotten. */
+  dueReviewBySubject: Record<Subject, number>;
   onPracticeWeakAreas: () => void;
   onStartAssessment: () => void;
 }
@@ -54,6 +56,7 @@ export default function Home({
   onOpenLeaderboard,
   onOpenBadges,
   dueReviewCount,
+  dueReviewBySubject,
   onPracticeWeakAreas,
   onStartAssessment,
 }: HomeProps) {
@@ -154,6 +157,9 @@ export default function Home({
                 <span lang={lang === 'en' ? 'zh-Hans' : 'en'}>{t(UI_STRINGS[book.name], lang === 'en' ? 'zh' : 'en')}</span>
                 <small>{ticked}/{topics.length} <Mark kind="tick" /></small>
               </span>
+              {dueReviewBySubject[book.id] > 0 && (
+                <span className="book__due red-note">{dueReviewBySubject[book.id]} {t(UI_STRINGS.toPractise, lang)}</span>
+              )}
             </button>
           );
         })}

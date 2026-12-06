@@ -669,3 +669,18 @@
   }
 
 }
+
+/* Weak areas waiting in a subject, so none is forgotten behind another tab */
+.home__subject-due {
+  display: inline-grid;
+  min-width: 1.35rem;
+  min-height: 1.35rem;
+  margin-left: 0.15rem;
+  padding: 0 0.3rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--edu-secondary);
+  color: white;
+  font-size: 0.72rem;
+  line-height: 1;
+}

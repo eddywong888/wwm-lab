@@ -5,6 +5,15 @@ Version scheme: `0.<phase>.<patch>` until the full 4-phase plan is complete, the
 
 ---
 
+## v1.6.2 — Weak-area practice stays in one subject (2026-12-06)
+
+- Bug (owner report, first seen in the Standard 5 app): "Practice weak areas" drew from every
+  subject, so an English review could switch to a Chinese or maths question on the next page.
+- Fix: the button, its count and the list on the results page now use only the weak areas of the
+  open subject.
+- Each subject tab shows a small count when weak areas are waiting there.
+- Model and effort: Claude Fable 5.2.
+
 ## v1.6.1 — Coherent vector icon system (2026-09-13)
 
 - Replaced every active-interface emoji with a locally bundled SVG icon system informed by

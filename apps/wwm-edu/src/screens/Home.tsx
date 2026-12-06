@@ -26,6 +26,8 @@ interface HomeProps {
   onOpenLeaderboard: () => void;
   onOpenBadges: () => void;
   dueReviewCount: number;
+  /** Weak areas waiting in each subject, shown on its tab so none is forgotten. */
+  dueReviewBySubject: Record<Subject, number>;
   onPracticeWeakAreas: () => void;
   onStartAssessment: () => void;
 }
@@ -49,6 +51,7 @@ export default function Home({
   onOpenLeaderboard,
   onOpenBadges,
   dueReviewCount,
+  dueReviewBySubject,
   onPracticeWeakAreas,
   onStartAssessment,
 }: HomeProps) {
@@ -64,6 +67,12 @@ export default function Home({
   function handleToggleMute() {
     const next = toggleMuted();
     onMuteChange(next);
+  }
+
+  function dueBadge(tab: Subject) {
+    const due = dueReviewBySubject[tab];
+    if (due === 0) return null;
+    return <span className="home__subject-due" aria-label={`${t(UI_STRINGS.practiceWeakAreas, lang)}: ${due}`}>{due}</span>;
   }
 
   function chooseSubject(next: Subject) {
@@ -180,9 +189,9 @@ export default function Home({
           </div>
 
           <div className="home__subject-tabs" role="group" aria-label={t(UI_STRINGS.subject, lang)}>
-            <button type="button" aria-pressed={subject === 'math'} onClick={() => chooseSubject('math')}><Icon name="calculator" /> {t(UI_STRINGS.math, lang)}</button>
-            <button type="button" aria-pressed={subject === 'english'} onClick={() => chooseSubject('english')}><Icon name="book" /> {t(UI_STRINGS.englishSection, lang)}</button>
-            <button type="button" aria-pressed={subject === 'chinese'} onClick={() => chooseSubject('chinese')}><Icon name="book-text" /> {t(UI_STRINGS.chineseSection, lang)}</button>
+            <button type="button" aria-pressed={subject === 'math'} onClick={() => chooseSubject('math')}><Icon name="calculator" /> {t(UI_STRINGS.math, lang)}{dueBadge('math')}</button>
+            <button type="button" aria-pressed={subject === 'english'} onClick={() => chooseSubject('english')}><Icon name="book" /> {t(UI_STRINGS.englishSection, lang)}{dueBadge('english')}</button>
+            <button type="button" aria-pressed={subject === 'chinese'} onClick={() => chooseSubject('chinese')}><Icon name="book-text" /> {t(UI_STRINGS.chineseSection, lang)}{dueBadge('chinese')}</button>
           </div>
 
           {subject === 'math' ? (
