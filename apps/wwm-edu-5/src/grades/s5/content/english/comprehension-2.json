@@ -1,0 +1,1152 @@
+{
+  "id": "s5-english-comprehension-2",
+  "subject": "english",
+  "topic": "comprehension",
+  "title": {
+    "en": "Comprehension",
+    "zh": "阅读理解"
+  },
+  "version": 1,
+  "questions": [
+    {
+      "id": "c5-091",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Hi Kai Xin,\nGuess what! We have got a kitten. Dad found her under our car last Friday, and she was thin and very dirty. We took her to the animal clinic on Saturday, and the doctor said she is about eight weeks old. I named her Mochi because she is white and soft. She sleeps in a shoebox beside my bed, but at night she always climbs onto my pillow. Come and see her this weekend!\nJia Hao\n\nWhere did Jia Hao's father find the kitten?",
+        "zh": "阅读短文，选出正确的答案。Hi Kai Xin,\nGuess what! We have got a kitten. Dad found her under our car last Friday, and she was thin and very dirty. We took her to the animal clinic on Saturday, and the doctor said she is about eight weeks old. I named her Mochi because she is white and soft. She sleeps in a shoebox beside my bed, but at night she always climbs onto my pillow. Come and see her this weekend!\nJia Hao\n\nWhere did Jia Hao's father find the kitten?"
+      },
+      "choices": [
+        "under the family's car",
+        "inside an old shoebox",
+        "at the animal clinic",
+        "beside Jia Hao's bed"
+      ],
+      "answer": "under the family's car",
+      "explain": {
+        "en": "Jia Hao writes 'Dad found her under our car last Friday'. The shoebox and the clinic come later in the email.",
+        "zh": "信里写 Dad found her under our car，小猫是在自家车底下发现的；鞋盒和动物诊所都是后来的事。"
+      }
+    },
+    {
+      "id": "c5-092",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Hi Kai Xin,\nGuess what! We have got a kitten. Dad found her under our car last Friday, and she was thin and very dirty. We took her to the animal clinic on Saturday, and the doctor said she is about eight weeks old. I named her Mochi because she is white and soft. She sleeps in a shoebox beside my bed, but at night she always climbs onto my pillow. Come and see her this weekend!\nJia Hao\n\nHow do we know that Mochi likes to be close to Jia Hao?",
+        "zh": "阅读短文，选出正确的答案。Hi Kai Xin,\nGuess what! We have got a kitten. Dad found her under our car last Friday, and she was thin and very dirty. We took her to the animal clinic on Saturday, and the doctor said she is about eight weeks old. I named her Mochi because she is white and soft. She sleeps in a shoebox beside my bed, but at night she always climbs onto my pillow. Come and see her this weekend!\nJia Hao\n\nHow do we know that Mochi likes to be close to Jia Hao?"
+      },
+      "choices": [
+        "She sleeps in a shoebox all night.",
+        "She hides under the car every day.",
+        "She climbs onto his pillow at night.",
+        "She goes to the clinic with him."
+      ],
+      "answer": "She climbs onto his pillow at night.",
+      "explain": {
+        "en": "Mochi has her own shoebox, 'but at night she always climbs onto my pillow'. She leaves her bed to be next to him.",
+        "zh": "Mochi 有自己的鞋盒，可是夜里总是爬到 Jia Hao 的枕头上 (climbs onto my pillow)，可见它喜欢靠近他。"
+      }
+    },
+    {
+      "id": "c5-093",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Hi Kai Xin,\nGuess what! We have got a kitten. Dad found her under our car last Friday, and she was thin and very dirty. We took her to the animal clinic on Saturday, and the doctor said she is about eight weeks old. I named her Mochi because she is white and soft. She sleeps in a shoebox beside my bed, but at night she always climbs onto my pillow. Come and see her this weekend!\nJia Hao\n\nWhich sentence about Mochi is true?",
+        "zh": "阅读短文，选出正确的答案。Hi Kai Xin,\nGuess what! We have got a kitten. Dad found her under our car last Friday, and she was thin and very dirty. We took her to the animal clinic on Saturday, and the doctor said she is about eight weeks old. I named her Mochi because she is white and soft. She sleeps in a shoebox beside my bed, but at night she always climbs onto my pillow. Come and see her this weekend!\nJia Hao\n\nWhich sentence about Mochi is true?"
+      },
+      "choices": [
+        "She is about eight months old.",
+        "She was dirty when Dad found her.",
+        "She sleeps in a box under the car.",
+        "She came from the animal clinic."
+      ],
+      "answer": "She was dirty when Dad found her.",
+      "explain": {
+        "en": "The email says she was 'thin and very dirty' when Dad found her. She is eight weeks old, not eight months, and her box is beside the bed.",
+        "zh": "信里说爸爸发现它时 thin and very dirty。它大约八个星期大，不是八个月；鞋盒放在床边，不在车底。"
+      }
+    },
+    {
+      "id": "c5-094",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "RECYCLING WEEK\nTaman Mewah Primary School\nMonday 6 October to Friday 10 October\n\nBring your old things to the bicycle shed before the first bell.\nPaper and cardboard: 2 points for each kilogram\nPlastic bottles: 3 points for each kilogram\nDrink cans: 5 points for each kilogram\n\nPlease wash the bottles and cans first. We can't take glass or batteries. The class with the most points wins a pizza party. Mr Chong is going to tell everyone the winner at assembly on the following Monday.\n\nClass 5 Bestari brings 4 kilograms of paper and 2 kilograms of drink cans. How many points does the class get?",
+        "zh": "阅读短文，选出正确的答案。RECYCLING WEEK\nTaman Mewah Primary School\nMonday 6 October to Friday 10 October\n\nBring your old things to the bicycle shed before the first bell.\nPaper and cardboard: 2 points for each kilogram\nPlastic bottles: 3 points for each kilogram\nDrink cans: 5 points for each kilogram\n\nPlease wash the bottles and cans first. We can't take glass or batteries. The class with the most points wins a pizza party. Mr Chong is going to tell everyone the winner at assembly on the following Monday.\n\nClass 5 Bestari brings 4 kilograms of paper and 2 kilograms of drink cans. How many points does the class get?"
+      },
+      "choices": [
+        "12",
+        "14",
+        "18",
+        "30"
+      ],
+      "answer": "18",
+      "explain": {
+        "en": "Paper is 2 points a kilogram: 4 x 2 = 8. Cans are 5 points a kilogram: 2 x 5 = 10. 8 + 10 = 18.",
+        "zh": "纸每公斤 2 分：4 x 2 = 8；饮料罐每公斤 5 分：2 x 5 = 10。8 + 10 = 18。"
+      }
+    },
+    {
+      "id": "c5-095",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "RECYCLING WEEK\nTaman Mewah Primary School\nMonday 6 October to Friday 10 October\n\nBring your old things to the bicycle shed before the first bell.\nPaper and cardboard: 2 points for each kilogram\nPlastic bottles: 3 points for each kilogram\nDrink cans: 5 points for each kilogram\n\nPlease wash the bottles and cans first. We can't take glass or batteries. The class with the most points wins a pizza party. Mr Chong is going to tell everyone the winner at assembly on the following Monday.\n\nWhich of these can pupils NOT bring for Recycling Week?",
+        "zh": "阅读短文，选出正确的答案。RECYCLING WEEK\nTaman Mewah Primary School\nMonday 6 October to Friday 10 October\n\nBring your old things to the bicycle shed before the first bell.\nPaper and cardboard: 2 points for each kilogram\nPlastic bottles: 3 points for each kilogram\nDrink cans: 5 points for each kilogram\n\nPlease wash the bottles and cans first. We can't take glass or batteries. The class with the most points wins a pizza party. Mr Chong is going to tell everyone the winner at assembly on the following Monday.\n\nWhich of these can pupils NOT bring for Recycling Week?"
+      },
+      "choices": [
+        "old newspapers",
+        "cardboard boxes",
+        "clean drink cans",
+        "empty glass jars"
+      ],
+      "answer": "empty glass jars",
+      "explain": {
+        "en": "The notice says 'We can't take glass or batteries'. Newspapers are paper, and boxes and washed cans are on the list.",
+        "zh": "通告说 We can't take glass or batteries，所以玻璃瓶不收；报纸属于纸类，纸箱和洗干净的饮料罐都在回收名单上。"
+      }
+    },
+    {
+      "id": "c5-096",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "RECYCLING WEEK\nTaman Mewah Primary School\nMonday 6 October to Friday 10 October\n\nBring your old things to the bicycle shed before the first bell.\nPaper and cardboard: 2 points for each kilogram\nPlastic bottles: 3 points for each kilogram\nDrink cans: 5 points for each kilogram\n\nPlease wash the bottles and cans first. We can't take glass or batteries. The class with the most points wins a pizza party. Mr Chong is going to tell everyone the winner at assembly on the following Monday.\n\nMr Chong tells everyone the winner on 'the following Monday'. Which day is that?",
+        "zh": "阅读短文，选出正确的答案。RECYCLING WEEK\nTaman Mewah Primary School\nMonday 6 October to Friday 10 October\n\nBring your old things to the bicycle shed before the first bell.\nPaper and cardboard: 2 points for each kilogram\nPlastic bottles: 3 points for each kilogram\nDrink cans: 5 points for each kilogram\n\nPlease wash the bottles and cans first. We can't take glass or batteries. The class with the most points wins a pizza party. Mr Chong is going to tell everyone the winner at assembly on the following Monday.\n\nMr Chong tells everyone the winner on 'the following Monday'. Which day is that?"
+      },
+      "choices": [
+        "the Monday after Recycling Week",
+        "the Monday before Recycling Week",
+        "the first day of Recycling Week",
+        "every Monday in October"
+      ],
+      "answer": "the Monday after Recycling Week",
+      "explain": {
+        "en": "'Following' means 'next'. Recycling Week ends on Friday 10 October, and the points are counted after that, so it is the next Monday.",
+        "zh": "following 是“接下来的”意思。回收周在 10 月 10 日星期五结束，之后才能算出分数，所以是回收周过后的那个星期一。"
+      }
+    },
+    {
+      "id": "c5-097",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Dear Kavitha,\nThank you for looking after my plants while I am in Melaka. I am leaving on Thursday and coming back on Sunday night. The pots on the balcony need water every evening, because the sun there is strong. The orchid in the kitchen only needs water once, on Saturday. Please don't give it too much. Half a cup is enough. The key is with your mother. There is a box of pineapple tarts on the table for you!\nAunty Rosnah\n\nWhere is the orchid?",
+        "zh": "阅读短文，选出正确的答案。Dear Kavitha,\nThank you for looking after my plants while I am in Melaka. I am leaving on Thursday and coming back on Sunday night. The pots on the balcony need water every evening, because the sun there is strong. The orchid in the kitchen only needs water once, on Saturday. Please don't give it too much. Half a cup is enough. The key is with your mother. There is a box of pineapple tarts on the table for you!\nAunty Rosnah\n\nWhere is the orchid?"
+      },
+      "choices": [
+        "on the balcony",
+        "in the kitchen",
+        "on the table",
+        "beside the gate"
+      ],
+      "answer": "in the kitchen",
+      "explain": {
+        "en": "The note says 'The orchid in the kitchen'. The balcony has the other pots, and the table has the tarts.",
+        "zh": "便条写 The orchid in the kitchen，胡姬花在厨房；阳台上是其他盆栽，桌上放的是黄梨挞。"
+      }
+    },
+    {
+      "id": "c5-098",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Dear Kavitha,\nThank you for looking after my plants while I am in Melaka. I am leaving on Thursday and coming back on Sunday night. The pots on the balcony need water every evening, because the sun there is strong. The orchid in the kitchen only needs water once, on Saturday. Please don't give it too much. Half a cup is enough. The key is with your mother. There is a box of pineapple tarts on the table for you!\nAunty Rosnah\n\nWhy do the pots on the balcony need water every evening?",
+        "zh": "阅读短文，选出正确的答案。Dear Kavitha,\nThank you for looking after my plants while I am in Melaka. I am leaving on Thursday and coming back on Sunday night. The pots on the balcony need water every evening, because the sun there is strong. The orchid in the kitchen only needs water once, on Saturday. Please don't give it too much. Half a cup is enough. The key is with your mother. There is a box of pineapple tarts on the table for you!\nAunty Rosnah\n\nWhy do the pots on the balcony need water every evening?"
+      },
+      "choices": [
+        "The strong sun dries them quickly.",
+        "They are bigger than the orchid.",
+        "They get only half a cup each time.",
+        "Aunty Rosnah forgot to water them."
+      ],
+      "answer": "The strong sun dries them quickly.",
+      "explain": {
+        "en": "The reason in the note is 'because the sun there is strong'. Strong sun dries the soil, so the plants need water daily.",
+        "zh": "便条给的原因是 because the sun there is strong；阳光猛烈，泥土很快就干，所以要每天傍晚浇水。"
+      }
+    },
+    {
+      "id": "c5-099",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Dear Kavitha,\nThank you for looking after my plants while I am in Melaka. I am leaving on Thursday and coming back on Sunday night. The pots on the balcony need water every evening, because the sun there is strong. The orchid in the kitchen only needs water once, on Saturday. Please don't give it too much. Half a cup is enough. The key is with your mother. There is a box of pineapple tarts on the table for you!\nAunty Rosnah\n\nWhy did Aunty Rosnah leave a box of pineapple tarts on the table?",
+        "zh": "阅读短文，选出正确的答案。Dear Kavitha,\nThank you for looking after my plants while I am in Melaka. I am leaving on Thursday and coming back on Sunday night. The pots on the balcony need water every evening, because the sun there is strong. The orchid in the kitchen only needs water once, on Saturday. Please don't give it too much. Half a cup is enough. The key is with your mother. There is a box of pineapple tarts on the table for you!\nAunty Rosnah\n\nWhy did Aunty Rosnah leave a box of pineapple tarts on the table?"
+      },
+      "choices": [
+        "to eat when she comes back on Sunday",
+        "to give to Kavitha's mother",
+        "to thank Kavitha for her help",
+        "to take with her to Melaka"
+      ],
+      "answer": "to thank Kavitha for her help",
+      "explain": {
+        "en": "She writes that the tarts are 'for you', and the note begins with 'Thank you for looking after my plants'. They are a small gift for Kavitha's help.",
+        "zh": "她写明黄梨挞是 for you，而便条一开头就感谢 Kavitha 帮忙照顾植物，可见这是答谢她的小礼物。"
+      }
+    },
+    {
+      "id": "c5-100",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Last Wednesday, our class visited the fire station in Seremban. A firefighter called Encik Hafiz showed us the big red engine. He let us hold the hose, and it was heavier than we expected. Then he put on his uniform, boots and helmet in less than one minute! After that, we learnt what to do in a fire: stay low, cover your nose and walk to the nearest door. Before we left, we gave the firefighters a thank-you card.\n\nWhat did the pupils find out about the hose?",
+        "zh": "阅读短文，选出正确的答案。Last Wednesday, our class visited the fire station in Seremban. A firefighter called Encik Hafiz showed us the big red engine. He let us hold the hose, and it was heavier than we expected. Then he put on his uniform, boots and helmet in less than one minute! After that, we learnt what to do in a fire: stay low, cover your nose and walk to the nearest door. Before we left, we gave the firefighters a thank-you card.\n\nWhat did the pupils find out about the hose?"
+      },
+      "choices": [
+        "It was longer than the engine.",
+        "It was lighter than a helmet.",
+        "It was too hot to hold.",
+        "It was heavier than they thought."
+      ],
+      "answer": "It was heavier than they thought.",
+      "explain": {
+        "en": "The writer says the hose 'was heavier than we expected'. 'Expected' means what they thought before they held it.",
+        "zh": "作者说水管 heavier than we expected，也就是比他们原先想的还要重。"
+      }
+    },
+    {
+      "id": "c5-101",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Last Wednesday, our class visited the fire station in Seremban. A firefighter called Encik Hafiz showed us the big red engine. He let us hold the hose, and it was heavier than we expected. Then he put on his uniform, boots and helmet in less than one minute! After that, we learnt what to do in a fire: stay low, cover your nose and walk to the nearest door. Before we left, we gave the firefighters a thank-you card.\n\nWhat did the class do just before leaving the fire station?",
+        "zh": "阅读短文，选出正确的答案。Last Wednesday, our class visited the fire station in Seremban. A firefighter called Encik Hafiz showed us the big red engine. He let us hold the hose, and it was heavier than we expected. Then he put on his uniform, boots and helmet in less than one minute! After that, we learnt what to do in a fire: stay low, cover your nose and walk to the nearest door. Before we left, we gave the firefighters a thank-you card.\n\nWhat did the class do just before leaving the fire station?"
+      },
+      "choices": [
+        "held the heavy hose",
+        "gave the firefighters a card",
+        "looked at the red engine",
+        "learnt some fire safety rules"
+      ],
+      "answer": "gave the firefighters a card",
+      "explain": {
+        "en": "The last sentence says 'Before we left, we gave the firefighters a thank-you card'. The other three things happened earlier.",
+        "zh": "最后一句说 Before we left，他们送了一张感谢卡给消防员；其他三件事都发生在更早的时候。"
+      }
+    },
+    {
+      "id": "c5-102",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Last Wednesday, our class visited the fire station in Seremban. A firefighter called Encik Hafiz showed us the big red engine. He let us hold the hose, and it was heavier than we expected. Then he put on his uniform, boots and helmet in less than one minute! After that, we learnt what to do in a fire: stay low, cover your nose and walk to the nearest door. Before we left, we gave the firefighters a thank-you card.\n\nWhy did Encik Hafiz most probably put on his uniform so quickly?",
+        "zh": "阅读短文，选出正确的答案。Last Wednesday, our class visited the fire station in Seremban. A firefighter called Encik Hafiz showed us the big red engine. He let us hold the hose, and it was heavier than we expected. Then he put on his uniform, boots and helmet in less than one minute! After that, we learnt what to do in a fire: stay low, cover your nose and walk to the nearest door. Before we left, we gave the firefighters a thank-you card.\n\nWhy did Encik Hafiz most probably put on his uniform so quickly?"
+      },
+      "choices": [
+        "to show how fast firefighters get ready",
+        "to keep warm inside the fire station",
+        "to hurry to a fire in the town",
+        "to finish the class visit early"
+      ],
+      "answer": "to show how fast firefighters get ready",
+      "explain": {
+        "en": "He was showing the class his work. After he dressed, he stayed and taught them, so there was no real fire and no hurry to end the visit.",
+        "zh": "他是在向学生示范消防员的工作；穿好之后他还留下来教大家火灾时该怎么做，可见并没有真的火警，也不是想早点结束参观。"
+      }
+    },
+    {
+      "id": "c5-103",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My best friend is Priya. She lives two doors away from my house, so we walk to school together every day. Priya is taller than me, and she has got long curly hair. She is the fastest runner in our class, but she isn't good at drawing. I am the opposite! I draw pictures for her Science projects, and she teaches me how to run faster. We never quarrel for long, because Priya always makes me laugh.\n\nWhich sentence about Priya is true?",
+        "zh": "阅读短文，选出正确的答案。My best friend is Priya. She lives two doors away from my house, so we walk to school together every day. Priya is taller than me, and she has got long curly hair. She is the fastest runner in our class, but she isn't good at drawing. I am the opposite! I draw pictures for her Science projects, and she teaches me how to run faster. We never quarrel for long, because Priya always makes me laugh.\n\nWhich sentence about Priya is true?"
+      },
+      "choices": [
+        "She is shorter than the writer.",
+        "She draws better than the writer.",
+        "She runs faster than her classmates.",
+        "She lives two streets from school."
+      ],
+      "answer": "She runs faster than her classmates.",
+      "explain": {
+        "en": "Priya is 'the fastest runner in our class', so nobody in the class runs faster. She is taller, not shorter, and she isn't good at drawing.",
+        "zh": "Priya 是 the fastest runner in our class，班上没有人跑得比她快。她比作者高，不是矮，而且不擅长画画。"
+      }
+    },
+    {
+      "id": "c5-104",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My best friend is Priya. She lives two doors away from my house, so we walk to school together every day. Priya is taller than me, and she has got long curly hair. She is the fastest runner in our class, but she isn't good at drawing. I am the opposite! I draw pictures for her Science projects, and she teaches me how to run faster. We never quarrel for long, because Priya always makes me laugh.\n\nThe writer says, 'I am the opposite!' What does this mean?",
+        "zh": "阅读短文，选出正确的答案。My best friend is Priya. She lives two doors away from my house, so we walk to school together every day. Priya is taller than me, and she has got long curly hair. She is the fastest runner in our class, but she isn't good at drawing. I am the opposite! I draw pictures for her Science projects, and she teaches me how to run faster. We never quarrel for long, because Priya always makes me laugh.\n\nThe writer says, 'I am the opposite!' What does this mean?"
+      },
+      "choices": [
+        "The writer runs fast but can't draw well.",
+        "The writer is good at running and drawing.",
+        "The writer dislikes running and drawing.",
+        "The writer draws well but can't run fast."
+      ],
+      "answer": "The writer draws well but can't run fast.",
+      "explain": {
+        "en": "Priya runs fast and draws badly. The opposite is someone who draws well and runs slowly, and the writer does draw pictures for Priya.",
+        "zh": "Priya 跑得快却不会画画；“相反”就是会画画却跑不快，而作者确实替 Priya 画图。"
+      }
+    },
+    {
+      "id": "c5-105",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My best friend is Priya. She lives two doors away from my house, so we walk to school together every day. Priya is taller than me, and she has got long curly hair. She is the fastest runner in our class, but she isn't good at drawing. I am the opposite! I draw pictures for her Science projects, and she teaches me how to run faster. We never quarrel for long, because Priya always makes me laugh.\n\nHow do the two friends help each other?",
+        "zh": "阅读短文，选出正确的答案。My best friend is Priya. She lives two doors away from my house, so we walk to school together every day. Priya is taller than me, and she has got long curly hair. She is the fastest runner in our class, but she isn't good at drawing. I am the opposite! I draw pictures for her Science projects, and she teaches me how to run faster. We never quarrel for long, because Priya always makes me laugh.\n\nHow do the two friends help each other?"
+      },
+      "choices": [
+        "They do each other's homework every day.",
+        "Each one helps with what the other finds hard.",
+        "They carry each other's bags to school.",
+        "Each one teaches Science to the other's class."
+      ],
+      "answer": "Each one helps with what the other finds hard.",
+      "explain": {
+        "en": "The writer draws for Priya, who is not good at drawing. Priya teaches the writer to run faster. Each gives help where the other is weak.",
+        "zh": "作者替不擅长画画的 Priya 画图，Priya 则教作者跑得更快；两人都在对方较弱的地方帮忙。"
+      }
+    },
+    {
+      "id": "c5-106",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Orang-utans are large apes with long reddish-brown hair. They live in the rainforests of Borneo and Sumatra. Their arms are longer than their legs, so they can swing easily from branch to branch. They spend most of their time in the trees and don't often come down to the ground. Their favourite food is fruit, but they eat leaves and insects too. Every evening, an orang-utan builds a new nest of branches and leaves high above the ground and sleeps in it.\n\nWhere do orang-utans spend most of their time?",
+        "zh": "阅读短文，选出正确的答案。Orang-utans are large apes with long reddish-brown hair. They live in the rainforests of Borneo and Sumatra. Their arms are longer than their legs, so they can swing easily from branch to branch. They spend most of their time in the trees and don't often come down to the ground. Their favourite food is fruit, but they eat leaves and insects too. Every evening, an orang-utan builds a new nest of branches and leaves high above the ground and sleeps in it.\n\nWhere do orang-utans spend most of their time?"
+      },
+      "choices": [
+        "up in the trees",
+        "down on the ground",
+        "beside the rivers",
+        "inside dark caves"
+      ],
+      "answer": "up in the trees",
+      "explain": {
+        "en": "The text says they 'spend most of their time in the trees and don't often come down to the ground'.",
+        "zh": "文中说它们 spend most of their time in the trees，而且 don't often come down to the ground。"
+      }
+    },
+    {
+      "id": "c5-107",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Orang-utans are large apes with long reddish-brown hair. They live in the rainforests of Borneo and Sumatra. Their arms are longer than their legs, so they can swing easily from branch to branch. They spend most of their time in the trees and don't often come down to the ground. Their favourite food is fruit, but they eat leaves and insects too. Every evening, an orang-utan builds a new nest of branches and leaves high above the ground and sleeps in it.\n\nWhat helps orang-utans to swing easily from branch to branch?",
+        "zh": "阅读短文，选出正确的答案。Orang-utans are large apes with long reddish-brown hair. They live in the rainforests of Borneo and Sumatra. Their arms are longer than their legs, so they can swing easily from branch to branch. They spend most of their time in the trees and don't often come down to the ground. Their favourite food is fruit, but they eat leaves and insects too. Every evening, an orang-utan builds a new nest of branches and leaves high above the ground and sleeps in it.\n\nWhat helps orang-utans to swing easily from branch to branch?"
+      },
+      "choices": [
+        "their strong legs",
+        "their long hair",
+        "their light bodies",
+        "their long arms"
+      ],
+      "answer": "their long arms",
+      "explain": {
+        "en": "'Their arms are longer than their legs, so they can swing easily'. The word 'so' links the long arms to the swinging.",
+        "zh": "文中说手臂比腿长，so 它们能轻松地在树枝间荡来荡去；so 说明长手臂就是原因。"
+      }
+    },
+    {
+      "id": "c5-108",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Orang-utans are large apes with long reddish-brown hair. They live in the rainforests of Borneo and Sumatra. Their arms are longer than their legs, so they can swing easily from branch to branch. They spend most of their time in the trees and don't often come down to the ground. Their favourite food is fruit, but they eat leaves and insects too. Every evening, an orang-utan builds a new nest of branches and leaves high above the ground and sleeps in it.\n\nFrom the text, about how many nests does one orang-utan build in a week?",
+        "zh": "阅读短文，选出正确的答案。Orang-utans are large apes with long reddish-brown hair. They live in the rainforests of Borneo and Sumatra. Their arms are longer than their legs, so they can swing easily from branch to branch. They spend most of their time in the trees and don't often come down to the ground. Their favourite food is fruit, but they eat leaves and insects too. Every evening, an orang-utan builds a new nest of branches and leaves high above the ground and sleeps in it.\n\nFrom the text, about how many nests does one orang-utan build in a week?"
+      },
+      "choices": [
+        "one",
+        "two",
+        "seven",
+        "fourteen"
+      ],
+      "answer": "seven",
+      "explain": {
+        "en": "It builds a new nest every evening. A week has seven evenings, so that is about seven nests.",
+        "zh": "它每天傍晚都搭一个新窝；一个星期有七个傍晚，所以大约搭七个窝。"
+      }
+    },
+    {
+      "id": "c5-109",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "HOW TO MAKE AN EGG SANDWICH\nYou need: two eggs, two slices of bread, a spoonful of mayonnaise, a little pepper and some cucumber.\n\nFirst, ask an adult to boil the eggs for ten minutes. Next, put the eggs in cold water so that they cool down. After that, peel them and mash them in a bowl with a fork. Then add the mayonnaise and pepper and mix well. Finally, spread the mixture on one slice of bread, put some cucumber on top and cover it with the other slice.\n\nWhat is the next step after you peel the eggs?",
+        "zh": "阅读短文，选出正确的答案。HOW TO MAKE AN EGG SANDWICH\nYou need: two eggs, two slices of bread, a spoonful of mayonnaise, a little pepper and some cucumber.\n\nFirst, ask an adult to boil the eggs for ten minutes. Next, put the eggs in cold water so that they cool down. After that, peel them and mash them in a bowl with a fork. Then add the mayonnaise and pepper and mix well. Finally, spread the mixture on one slice of bread, put some cucumber on top and cover it with the other slice.\n\nWhat is the next step after you peel the eggs?"
+      },
+      "choices": [
+        "boil them for ten minutes",
+        "put them in cold water",
+        "mash them with a fork",
+        "spread them on the bread"
+      ],
+      "answer": "mash them with a fork",
+      "explain": {
+        "en": "The recipe says 'peel them and mash them in a bowl with a fork'. Boiling and cooling come before peeling, and spreading is the last step.",
+        "zh": "食谱说 peel them and mash them in a bowl with a fork；煮蛋和泡冷水在剥壳之前，涂在面包上是最后一步。"
+      }
+    },
+    {
+      "id": "c5-110",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "HOW TO MAKE AN EGG SANDWICH\nYou need: two eggs, two slices of bread, a spoonful of mayonnaise, a little pepper and some cucumber.\n\nFirst, ask an adult to boil the eggs for ten minutes. Next, put the eggs in cold water so that they cool down. After that, peel them and mash them in a bowl with a fork. Then add the mayonnaise and pepper and mix well. Finally, spread the mixture on one slice of bread, put some cucumber on top and cover it with the other slice.\n\nWhy do you put the boiled eggs in cold water?",
+        "zh": "阅读短文，选出正确的答案。HOW TO MAKE AN EGG SANDWICH\nYou need: two eggs, two slices of bread, a spoonful of mayonnaise, a little pepper and some cucumber.\n\nFirst, ask an adult to boil the eggs for ten minutes. Next, put the eggs in cold water so that they cool down. After that, peel them and mash them in a bowl with a fork. Then add the mayonnaise and pepper and mix well. Finally, spread the mixture on one slice of bread, put some cucumber on top and cover it with the other slice.\n\nWhy do you put the boiled eggs in cold water?"
+      },
+      "choices": [
+        "to make them clean",
+        "to make them less hot",
+        "to make them softer",
+        "to make them cook faster"
+      ],
+      "answer": "to make them less hot",
+      "explain": {
+        "en": "The recipe says 'so that they cool down'. To cool down means to become less hot, and then you can peel them.",
+        "zh": "食谱说 so that they cool down；cool down 就是降温、变得没那么烫，这样才能剥壳。"
+      }
+    },
+    {
+      "id": "c5-111",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "HOW TO MAKE AN EGG SANDWICH\nYou need: two eggs, two slices of bread, a spoonful of mayonnaise, a little pepper and some cucumber.\n\nFirst, ask an adult to boil the eggs for ten minutes. Next, put the eggs in cold water so that they cool down. After that, peel them and mash them in a bowl with a fork. Then add the mayonnaise and pepper and mix well. Finally, spread the mixture on one slice of bread, put some cucumber on top and cover it with the other slice.\n\nYou 'mash' the eggs with a fork. What does 'mash' mean?",
+        "zh": "阅读短文，选出正确的答案。HOW TO MAKE AN EGG SANDWICH\nYou need: two eggs, two slices of bread, a spoonful of mayonnaise, a little pepper and some cucumber.\n\nFirst, ask an adult to boil the eggs for ten minutes. Next, put the eggs in cold water so that they cool down. After that, peel them and mash them in a bowl with a fork. Then add the mayonnaise and pepper and mix well. Finally, spread the mixture on one slice of bread, put some cucumber on top and cover it with the other slice.\n\nYou 'mash' the eggs with a fork. What does 'mash' mean?"
+      },
+      "choices": [
+        "cut them into thin round slices",
+        "wash them well under the tap",
+        "fry them slowly in a hot pan",
+        "press them into small soft pieces"
+      ],
+      "answer": "press them into small soft pieces",
+      "explain": {
+        "en": "After mashing, the eggs become a 'mixture' that you can spread on bread. So the fork presses them until they are soft and broken up.",
+        "zh": "压过之后的鸡蛋变成可以涂在面包上的 mixture，可见 mash 是用叉子把鸡蛋压碎、压成泥。"
+      }
+    },
+    {
+      "id": "c5-112",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "GOTONG-ROYONG AT TAMAN BUKIT JAYA\nSaturday, 22 November, at the playground\nLet's make our playground clean and bright again!\n\n7.30 a.m. Meet at the basketball court\n8.00 a.m. Pick up rubbish and sweep the paths\n9.30 a.m. Paint the swings and benches\n11.00 a.m. Free nasi lemak and drinks\n\nBring gloves and a hat. We will give you brushes, paint and rubbish bags. Children under ten need to come with an adult. For questions, call Mr Gopal at the residents' office.\n\nWhat do people need to bring from home?",
+        "zh": "阅读短文，选出正确的答案。GOTONG-ROYONG AT TAMAN BUKIT JAYA\nSaturday, 22 November, at the playground\nLet's make our playground clean and bright again!\n\n7.30 a.m. Meet at the basketball court\n8.00 a.m. Pick up rubbish and sweep the paths\n9.30 a.m. Paint the swings and benches\n11.00 a.m. Free nasi lemak and drinks\n\nBring gloves and a hat. We will give you brushes, paint and rubbish bags. Children under ten need to come with an adult. For questions, call Mr Gopal at the residents' office.\n\nWhat do people need to bring from home?"
+      },
+      "choices": [
+        "brushes and paint",
+        "rubbish bags and brooms",
+        "nasi lemak and drinks",
+        "gloves and a hat"
+      ],
+      "answer": "gloves and a hat",
+      "explain": {
+        "en": "The poster says 'Bring gloves and a hat'. The brushes, paint and rubbish bags come from the organisers, and the food is free.",
+        "zh": "海报写 Bring gloves and a hat；刷子、油漆和垃圾袋由主办方提供，椰浆饭和饮料也是免费供应的。"
+      }
+    },
+    {
+      "id": "c5-113",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "GOTONG-ROYONG AT TAMAN BUKIT JAYA\nSaturday, 22 November, at the playground\nLet's make our playground clean and bright again!\n\n7.30 a.m. Meet at the basketball court\n8.00 a.m. Pick up rubbish and sweep the paths\n9.30 a.m. Paint the swings and benches\n11.00 a.m. Free nasi lemak and drinks\n\nBring gloves and a hat. We will give you brushes, paint and rubbish bags. Children under ten need to come with an adult. For questions, call Mr Gopal at the residents' office.\n\nWei Jie arrives at 9.45 a.m. What are the helpers doing at that time?",
+        "zh": "阅读短文，选出正确的答案。GOTONG-ROYONG AT TAMAN BUKIT JAYA\nSaturday, 22 November, at the playground\nLet's make our playground clean and bright again!\n\n7.30 a.m. Meet at the basketball court\n8.00 a.m. Pick up rubbish and sweep the paths\n9.30 a.m. Paint the swings and benches\n11.00 a.m. Free nasi lemak and drinks\n\nBring gloves and a hat. We will give you brushes, paint and rubbish bags. Children under ten need to come with an adult. For questions, call Mr Gopal at the residents' office.\n\nWei Jie arrives at 9.45 a.m. What are the helpers doing at that time?"
+      },
+      "choices": [
+        "meeting at the basketball court",
+        "sweeping the paths",
+        "painting the swings and benches",
+        "eating nasi lemak"
+      ],
+      "answer": "painting the swings and benches",
+      "explain": {
+        "en": "Painting starts at 9.30 a.m. and the next activity is at 11.00 a.m. 9.45 a.m. is between these two times.",
+        "zh": "上午 9.30 开始油漆，下一项活动是 11.00；9.45 在这两个时间之间，所以大家正在漆秋千和长凳。"
+      }
+    },
+    {
+      "id": "c5-114",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "GOTONG-ROYONG AT TAMAN BUKIT JAYA\nSaturday, 22 November, at the playground\nLet's make our playground clean and bright again!\n\n7.30 a.m. Meet at the basketball court\n8.00 a.m. Pick up rubbish and sweep the paths\n9.30 a.m. Paint the swings and benches\n11.00 a.m. Free nasi lemak and drinks\n\nBring gloves and a hat. We will give you brushes, paint and rubbish bags. Children under ten need to come with an adult. For questions, call Mr Gopal at the residents' office.\n\nWhich child needs to come with an adult?",
+        "zh": "阅读短文，选出正确的答案。GOTONG-ROYONG AT TAMAN BUKIT JAYA\nSaturday, 22 November, at the playground\nLet's make our playground clean and bright again!\n\n7.30 a.m. Meet at the basketball court\n8.00 a.m. Pick up rubbish and sweep the paths\n9.30 a.m. Paint the swings and benches\n11.00 a.m. Free nasi lemak and drinks\n\nBring gloves and a hat. We will give you brushes, paint and rubbish bags. Children under ten need to come with an adult. For questions, call Mr Gopal at the residents' office.\n\nWhich child needs to come with an adult?"
+      },
+      "choices": [
+        "a child aged eight",
+        "a child aged ten",
+        "a child aged twelve",
+        "a child of any age"
+      ],
+      "answer": "a child aged eight",
+      "explain": {
+        "en": "The rule is for 'children under ten'. Eight is less than ten. A child who is ten or twelve is not under ten.",
+        "zh": "规定是 children under ten，也就是未满十岁；八岁小于十岁，十岁和十二岁都不算未满十岁。"
+      }
+    },
+    {
+      "id": "c5-115",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Monday, 3 March\nToday was strange. At seven in the evening, all the lights went out. There was no electricity in our whole street! I couldn't finish my Mathematics homework, and my brother couldn't play his computer game. Mum lit some candles, and Dad took out an old board game. We played for two hours and laughed a lot. Dad won twice, and I won once. The lights came back at nine, but nobody wanted to stop. I hope it happens again soon!\n\nWhy couldn't the writer finish the Mathematics homework?",
+        "zh": "阅读短文，选出正确的答案。Monday, 3 March\nToday was strange. At seven in the evening, all the lights went out. There was no electricity in our whole street! I couldn't finish my Mathematics homework, and my brother couldn't play his computer game. Mum lit some candles, and Dad took out an old board game. We played for two hours and laughed a lot. Dad won twice, and I won once. The lights came back at nine, but nobody wanted to stop. I hope it happens again soon!\n\nWhy couldn't the writer finish the Mathematics homework?"
+      },
+      "choices": [
+        "The homework was too difficult.",
+        "There was no light to work by.",
+        "The writer's brother was too noisy.",
+        "The book was still at school."
+      ],
+      "answer": "There was no light to work by.",
+      "explain": {
+        "en": "All the lights went out because there was no electricity. In the dark, the writer could not see the homework.",
+        "zh": "因为停电，所有的灯都熄了；在黑暗中看不见，所以没办法做完功课。"
+      }
+    },
+    {
+      "id": "c5-116",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Monday, 3 March\nToday was strange. At seven in the evening, all the lights went out. There was no electricity in our whole street! I couldn't finish my Mathematics homework, and my brother couldn't play his computer game. Mum lit some candles, and Dad took out an old board game. We played for two hours and laughed a lot. Dad won twice, and I won once. The lights came back at nine, but nobody wanted to stop. I hope it happens again soon!\n\nIn 'I hope it happens again soon', what does 'it' refer to?",
+        "zh": "阅读短文，选出正确的答案。Monday, 3 March\nToday was strange. At seven in the evening, all the lights went out. There was no electricity in our whole street! I couldn't finish my Mathematics homework, and my brother couldn't play his computer game. Mum lit some candles, and Dad took out an old board game. We played for two hours and laughed a lot. Dad won twice, and I won once. The lights came back at nine, but nobody wanted to stop. I hope it happens again soon!\n\nIn 'I hope it happens again soon', what does 'it' refer to?"
+      },
+      "choices": [
+        "an evening with no electricity",
+        "an evening of Mathematics homework",
+        "a win for Dad in the board game",
+        "a computer game with the writer's brother"
+      ],
+      "answer": "an evening with no electricity",
+      "explain": {
+        "en": "The diary is about the 'strange' evening when the lights went out and the family had fun. That is the thing the writer wants again.",
+        "zh": "整篇日记写的是停电的那个“奇怪”晚上，一家人玩得很开心；作者希望再发生的就是这样一个没有电的晚上。"
+      }
+    },
+    {
+      "id": "c5-117",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Monday, 3 March\nToday was strange. At seven in the evening, all the lights went out. There was no electricity in our whole street! I couldn't finish my Mathematics homework, and my brother couldn't play his computer game. Mum lit some candles, and Dad took out an old board game. We played for two hours and laughed a lot. Dad won twice, and I won once. The lights came back at nine, but nobody wanted to stop. I hope it happens again soon!\n\nHow did the family feel when the lights came back at nine?",
+        "zh": "阅读短文，选出正确的答案。Monday, 3 March\nToday was strange. At seven in the evening, all the lights went out. There was no electricity in our whole street! I couldn't finish my Mathematics homework, and my brother couldn't play his computer game. Mum lit some candles, and Dad took out an old board game. We played for two hours and laughed a lot. Dad won twice, and I won once. The lights came back at nine, but nobody wanted to stop. I hope it happens again soon!\n\nHow did the family feel when the lights came back at nine?"
+      },
+      "choices": [
+        "tired of the board game",
+        "angry about the dark street",
+        "worried about the homework",
+        "happy to go on playing"
+      ],
+      "answer": "happy to go on playing",
+      "explain": {
+        "en": "The diary says 'nobody wanted to stop'. They were enjoying the game so much that they wanted to continue.",
+        "zh": "日记说 nobody wanted to stop；大家玩得正高兴，都想继续玩下去。"
+      }
+    },
+    {
+      "id": "c5-118",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Arjun: What do you want to do on Saturday, Wei Han?\nWei Han: Let's go cycling at the lake.\nArjun: I can't. My bicycle has got a flat tyre. What about badminton?\nWei Han: Good idea, but the hall is always full in the morning.\nArjun: Then let's go at three in the afternoon. My sister can come too, so we need one more player for doubles.\nWei Han: I'll ask Hakim. He never says no to badminton!\nArjun: Great. See you at the hall.\n\nWhy can't Arjun go cycling?",
+        "zh": "阅读短文，选出正确的答案。Arjun: What do you want to do on Saturday, Wei Han?\nWei Han: Let's go cycling at the lake.\nArjun: I can't. My bicycle has got a flat tyre. What about badminton?\nWei Han: Good idea, but the hall is always full in the morning.\nArjun: Then let's go at three in the afternoon. My sister can come too, so we need one more player for doubles.\nWei Han: I'll ask Hakim. He never says no to badminton!\nArjun: Great. See you at the hall.\n\nWhy can't Arjun go cycling?"
+      },
+      "choices": [
+        "The lake is too far away.",
+        "Something is wrong with his bicycle.",
+        "His sister wants to play badminton.",
+        "The weather is too hot for cycling."
+      ],
+      "answer": "Something is wrong with his bicycle.",
+      "explain": {
+        "en": "Arjun says 'My bicycle has got a flat tyre'. He cannot ride a bicycle with no air in the tyre.",
+        "zh": "Arjun 说 My bicycle has got a flat tyre；轮胎没气，脚车就骑不了。"
+      }
+    },
+    {
+      "id": "c5-119",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Arjun: What do you want to do on Saturday, Wei Han?\nWei Han: Let's go cycling at the lake.\nArjun: I can't. My bicycle has got a flat tyre. What about badminton?\nWei Han: Good idea, but the hall is always full in the morning.\nArjun: Then let's go at three in the afternoon. My sister can come too, so we need one more player for doubles.\nWei Han: I'll ask Hakim. He never says no to badminton!\nArjun: Great. See you at the hall.\n\nHow many people are probably going to play badminton on Saturday?",
+        "zh": "阅读短文，选出正确的答案。Arjun: What do you want to do on Saturday, Wei Han?\nWei Han: Let's go cycling at the lake.\nArjun: I can't. My bicycle has got a flat tyre. What about badminton?\nWei Han: Good idea, but the hall is always full in the morning.\nArjun: Then let's go at three in the afternoon. My sister can come too, so we need one more player for doubles.\nWei Han: I'll ask Hakim. He never says no to badminton!\nArjun: Great. See you at the hall.\n\nHow many people are probably going to play badminton on Saturday?"
+      },
+      "choices": [
+        "two",
+        "three",
+        "four",
+        "five"
+      ],
+      "answer": "four",
+      "explain": {
+        "en": "Arjun, Wei Han and Arjun's sister make three. They need 'one more player', and Hakim never says no. 3 + 1 = 4.",
+        "zh": "Arjun、Wei Han 和 Arjun 的姐妹是三个人；他们还需要 one more player，而 Hakim 从不拒绝打羽毛球。3 + 1 = 4。"
+      }
+    },
+    {
+      "id": "c5-120",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Arjun: What do you want to do on Saturday, Wei Han?\nWei Han: Let's go cycling at the lake.\nArjun: I can't. My bicycle has got a flat tyre. What about badminton?\nWei Han: Good idea, but the hall is always full in the morning.\nArjun: Then let's go at three in the afternoon. My sister can come too, so we need one more player for doubles.\nWei Han: I'll ask Hakim. He never says no to badminton!\nArjun: Great. See you at the hall.\n\nWhy do the boys choose three o'clock?",
+        "zh": "阅读短文，选出正确的答案。Arjun: What do you want to do on Saturday, Wei Han?\nWei Han: Let's go cycling at the lake.\nArjun: I can't. My bicycle has got a flat tyre. What about badminton?\nWei Han: Good idea, but the hall is always full in the morning.\nArjun: Then let's go at three in the afternoon. My sister can come too, so we need one more player for doubles.\nWei Han: I'll ask Hakim. He never says no to badminton!\nArjun: Great. See you at the hall.\n\nWhy do the boys choose three o'clock?"
+      },
+      "choices": [
+        "The hall opens at three o'clock.",
+        "Hakim is busy in the morning.",
+        "Arjun's sister is free after lunch.",
+        "The hall is too crowded in the morning."
+      ],
+      "answer": "The hall is too crowded in the morning.",
+      "explain": {
+        "en": "Wei Han says the hall 'is always full in the morning', and Arjun answers 'Then let's go at three in the afternoon'.",
+        "zh": "Wei Han 说礼堂 is always full in the morning，Arjun 才回答 Then let's go at three in the afternoon，所以是为了避开早上的人潮。"
+      }
+    },
+    {
+      "id": "c5-121",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Siti and Mei Xuan spent two weekends building a model volcano for the school science fair. They shaped it from old newspaper and flour paste and painted it brown and red. At home, the 'lava' worked perfectly every time. They poured vinegar with a little red colouring onto baking soda, and pink foam rushed down the sides.\n\nOn the day of the fair, the judges stopped at their table. Siti poured in the vinegar. Nothing happened. Her face turned red. Then she remembered: the box of baking soda was still on her kitchen table. Mei Xuan did not blame her. Instead, she ran to the canteen and came back with a spoonful of baking soda from the cook. The volcano erupted at last, and the judges clapped. The girls did not win first prize, but they received a special prize for teamwork.\n\nWhy did nothing happen when Siti poured in the vinegar?",
+        "zh": "阅读短文，选出正确的答案。Siti and Mei Xuan spent two weekends building a model volcano for the school science fair. They shaped it from old newspaper and flour paste and painted it brown and red. At home, the 'lava' worked perfectly every time. They poured vinegar with a little red colouring onto baking soda, and pink foam rushed down the sides.\n\nOn the day of the fair, the judges stopped at their table. Siti poured in the vinegar. Nothing happened. Her face turned red. Then she remembered: the box of baking soda was still on her kitchen table. Mei Xuan did not blame her. Instead, she ran to the canteen and came back with a spoonful of baking soda from the cook. The volcano erupted at last, and the judges clapped. The girls did not win first prize, but they received a special prize for teamwork.\n\nWhy did nothing happen when Siti poured in the vinegar?"
+      },
+      "choices": [
+        "The vinegar was too old to make foam.",
+        "There was no baking soda in the volcano.",
+        "The judges were standing too close to it.",
+        "The paint on the volcano was still wet."
+      ],
+      "answer": "There was no baking soda in the volcano.",
+      "explain": {
+        "en": "The foam only comes when vinegar meets baking soda, and the box of baking soda was still at home on the kitchen table.",
+        "zh": "醋要碰到苏打粉才会起泡，而那盒苏打粉还留在 Siti 家的厨房桌上，火山里根本没有苏打粉。"
+      }
+    },
+    {
+      "id": "c5-122",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Siti and Mei Xuan spent two weekends building a model volcano for the school science fair. They shaped it from old newspaper and flour paste and painted it brown and red. At home, the 'lava' worked perfectly every time. They poured vinegar with a little red colouring onto baking soda, and pink foam rushed down the sides.\n\nOn the day of the fair, the judges stopped at their table. Siti poured in the vinegar. Nothing happened. Her face turned red. Then she remembered: the box of baking soda was still on her kitchen table. Mei Xuan did not blame her. Instead, she ran to the canteen and came back with a spoonful of baking soda from the cook. The volcano erupted at last, and the judges clapped. The girls did not win first prize, but they received a special prize for teamwork.\n\nWhat does Mei Xuan's action at the fair tell us about her?",
+        "zh": "阅读短文，选出正确的答案。Siti and Mei Xuan spent two weekends building a model volcano for the school science fair. They shaped it from old newspaper and flour paste and painted it brown and red. At home, the 'lava' worked perfectly every time. They poured vinegar with a little red colouring onto baking soda, and pink foam rushed down the sides.\n\nOn the day of the fair, the judges stopped at their table. Siti poured in the vinegar. Nothing happened. Her face turned red. Then she remembered: the box of baking soda was still on her kitchen table. Mei Xuan did not blame her. Instead, she ran to the canteen and came back with a spoonful of baking soda from the cook. The volcano erupted at last, and the judges clapped. The girls did not win first prize, but they received a special prize for teamwork.\n\nWhat does Mei Xuan's action at the fair tell us about her?"
+      },
+      "choices": [
+        "She likes to blame her friends.",
+        "She gives up when things go wrong.",
+        "She cares only about first prize.",
+        "She stays calm and finds a way out."
+      ],
+      "answer": "She stays calm and finds a way out.",
+      "explain": {
+        "en": "She did not blame Siti or panic. She thought of the canteen, ran there and brought back what they needed.",
+        "zh": "她没有责怪 Siti，也没有慌张，而是想到食堂有苏打粉，马上跑去拿回来，可见她冷静又会想办法。"
+      }
+    },
+    {
+      "id": "c5-123",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Siti and Mei Xuan spent two weekends building a model volcano for the school science fair. They shaped it from old newspaper and flour paste and painted it brown and red. At home, the 'lava' worked perfectly every time. They poured vinegar with a little red colouring onto baking soda, and pink foam rushed down the sides.\n\nOn the day of the fair, the judges stopped at their table. Siti poured in the vinegar. Nothing happened. Her face turned red. Then she remembered: the box of baking soda was still on her kitchen table. Mei Xuan did not blame her. Instead, she ran to the canteen and came back with a spoonful of baking soda from the cook. The volcano erupted at last, and the judges clapped. The girls did not win first prize, but they received a special prize for teamwork.\n\nWhat does 'erupted' mean in this story?",
+        "zh": "阅读短文，选出正确的答案。Siti and Mei Xuan spent two weekends building a model volcano for the school science fair. They shaped it from old newspaper and flour paste and painted it brown and red. At home, the 'lava' worked perfectly every time. They poured vinegar with a little red colouring onto baking soda, and pink foam rushed down the sides.\n\nOn the day of the fair, the judges stopped at their table. Siti poured in the vinegar. Nothing happened. Her face turned red. Then she remembered: the box of baking soda was still on her kitchen table. Mei Xuan did not blame her. Instead, she ran to the canteen and came back with a spoonful of baking soda from the cook. The volcano erupted at last, and the judges clapped. The girls did not win first prize, but they received a special prize for teamwork.\n\nWhat does 'erupted' mean in this story?"
+      },
+      "choices": [
+        "sent foam pouring out",
+        "broke into small pieces",
+        "changed to a new colour",
+        "stopped working again"
+      ],
+      "answer": "sent foam pouring out",
+      "explain": {
+        "en": "With the baking soda inside, the model worked as it did at home, where 'pink foam rushed down the sides'. The judges clapped because the 'lava' came out.",
+        "zh": "有了苏打粉，模型就像在家里试验时那样喷出粉红色的泡沫，评审才会鼓掌；erupted 在这里指火山“喷发”。"
+      }
+    },
+    {
+      "id": "c5-124",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mangrove forests grow along muddy coasts in hot countries, and Malaysia has got many of them. Most trees die in salt water, but mangrove trees are different. Their roots stand above the mud like long legs, and they can live in water that is salty. At high tide the sea covers the roots, and at low tide you can see them again.\n\nThese forests are very useful. The roots hold the mud together and break the force of big waves, so the villages behind them are safer in storms. Young fish, crabs and prawns hide between the roots until they are big enough to live in the open sea. That is why fishermen catch more where there are healthy mangroves. In some places, people are planting new mangrove trees to bring the forests back.\n\nHow are mangrove trees different from most trees?",
+        "zh": "阅读短文，选出正确的答案。Mangrove forests grow along muddy coasts in hot countries, and Malaysia has got many of them. Most trees die in salt water, but mangrove trees are different. Their roots stand above the mud like long legs, and they can live in water that is salty. At high tide the sea covers the roots, and at low tide you can see them again.\n\nThese forests are very useful. The roots hold the mud together and break the force of big waves, so the villages behind them are safer in storms. Young fish, crabs and prawns hide between the roots until they are big enough to live in the open sea. That is why fishermen catch more where there are healthy mangroves. In some places, people are planting new mangrove trees to bring the forests back.\n\nHow are mangrove trees different from most trees?"
+      },
+      "choices": [
+        "They have got no roots at all.",
+        "They grow only on dry hills.",
+        "They can live in salty water.",
+        "They die when the tide is high."
+      ],
+      "answer": "They can live in salty water.",
+      "explain": {
+        "en": "'Most trees die in salt water, but mangrove trees are different', and the text adds that they can live in water that is salty.",
+        "zh": "文中说大多数树木在咸水里会死，but 红树不一样，它们能在咸水中生长。"
+      }
+    },
+    {
+      "id": "c5-125",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mangrove forests grow along muddy coasts in hot countries, and Malaysia has got many of them. Most trees die in salt water, but mangrove trees are different. Their roots stand above the mud like long legs, and they can live in water that is salty. At high tide the sea covers the roots, and at low tide you can see them again.\n\nThese forests are very useful. The roots hold the mud together and break the force of big waves, so the villages behind them are safer in storms. Young fish, crabs and prawns hide between the roots until they are big enough to live in the open sea. That is why fishermen catch more where there are healthy mangroves. In some places, people are planting new mangrove trees to bring the forests back.\n\nWhy do fishermen catch more near healthy mangroves?",
+        "zh": "阅读短文，选出正确的答案。Mangrove forests grow along muddy coasts in hot countries, and Malaysia has got many of them. Most trees die in salt water, but mangrove trees are different. Their roots stand above the mud like long legs, and they can live in water that is salty. At high tide the sea covers the roots, and at low tide you can see them again.\n\nThese forests are very useful. The roots hold the mud together and break the force of big waves, so the villages behind them are safer in storms. Young fish, crabs and prawns hide between the roots until they are big enough to live in the open sea. That is why fishermen catch more where there are healthy mangroves. In some places, people are planting new mangrove trees to bring the forests back.\n\nWhy do fishermen catch more near healthy mangroves?"
+      },
+      "choices": [
+        "Young sea animals grow up safely among the roots.",
+        "Big waves push more fish towards the villages.",
+        "The salty mud is the best food for big fish.",
+        "The fishermen plant new trees to feed the fish."
+      ],
+      "answer": "Young sea animals grow up safely among the roots.",
+      "explain": {
+        "en": "'That is why' points back to the sentence before: young fish, crabs and prawns hide between the roots until they are big. More of them live to reach the sea.",
+        "zh": "That is why 指的是前一句：小鱼、小蟹和小虾躲在树根之间，长大后才游到大海；存活下来的多了，渔民捕到的也就多了。"
+      }
+    },
+    {
+      "id": "c5-126",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mangrove forests grow along muddy coasts in hot countries, and Malaysia has got many of them. Most trees die in salt water, but mangrove trees are different. Their roots stand above the mud like long legs, and they can live in water that is salty. At high tide the sea covers the roots, and at low tide you can see them again.\n\nThese forests are very useful. The roots hold the mud together and break the force of big waves, so the villages behind them are safer in storms. Young fish, crabs and prawns hide between the roots until they are big enough to live in the open sea. That is why fishermen catch more where there are healthy mangroves. In some places, people are planting new mangrove trees to bring the forests back.\n\nWhat is the second paragraph mainly about?",
+        "zh": "阅读短文，选出正确的答案。Mangrove forests grow along muddy coasts in hot countries, and Malaysia has got many of them. Most trees die in salt water, but mangrove trees are different. Their roots stand above the mud like long legs, and they can live in water that is salty. At high tide the sea covers the roots, and at low tide you can see them again.\n\nThese forests are very useful. The roots hold the mud together and break the force of big waves, so the villages behind them are safer in storms. Young fish, crabs and prawns hide between the roots until they are big enough to live in the open sea. That is why fishermen catch more where there are healthy mangroves. In some places, people are planting new mangrove trees to bring the forests back.\n\nWhat is the second paragraph mainly about?"
+      },
+      "choices": [
+        "how mangrove roots live in salty water",
+        "how fishermen catch crabs and prawns",
+        "how storms damage villages by the sea",
+        "how mangrove forests help living things"
+      ],
+      "answer": "how mangrove forests help living things",
+      "explain": {
+        "en": "The paragraph begins 'These forests are very useful' and then gives examples: safer villages, a home for young sea animals and more fish for fishermen.",
+        "zh": "这一段以 These forests are very useful 开头，接着举例：保护村庄、让幼小的海洋动物藏身、让渔民有更多渔获，所以主要讲红树林的用处。"
+      }
+    },
+    {
+      "id": "c5-127",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which is better, a printed book or an e-book?\n\nHui Min: I prefer printed books. I like turning real pages, and I remember a story better when I hold it in my hands. A book never runs out of battery, and my eyes don't get tired so quickly. I can also lend my books to friends when I finish them.\n\nDanial: E-books are better for me. My tablet holds more than a hundred books, and it is lighter than one dictionary. When I don't know a word, I just touch it and the meaning appears. E-books are often cheaper too, and nobody cuts down trees to make them. I agree that screens can tire your eyes, so I never read for more than half an hour at a time.\n\nWhat does Danial do when he does not know a word in an e-book?",
+        "zh": "阅读短文，选出正确的答案。Which is better, a printed book or an e-book?\n\nHui Min: I prefer printed books. I like turning real pages, and I remember a story better when I hold it in my hands. A book never runs out of battery, and my eyes don't get tired so quickly. I can also lend my books to friends when I finish them.\n\nDanial: E-books are better for me. My tablet holds more than a hundred books, and it is lighter than one dictionary. When I don't know a word, I just touch it and the meaning appears. E-books are often cheaper too, and nobody cuts down trees to make them. I agree that screens can tire your eyes, so I never read for more than half an hour at a time.\n\nWhat does Danial do when he does not know a word in an e-book?"
+      },
+      "choices": [
+        "He asks Hui Min to explain it.",
+        "He looks it up in a dictionary.",
+        "He skips it and reads on.",
+        "He touches it to see its meaning."
+      ],
+      "answer": "He touches it to see its meaning.",
+      "explain": {
+        "en": "Danial says 'I just touch it and the meaning appears'. He mentions a dictionary only to compare its weight with his tablet.",
+        "zh": "Danial 说 I just touch it and the meaning appears；他提到词典只是用来和平板电脑比重量。"
+      }
+    },
+    {
+      "id": "c5-128",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which is better, a printed book or an e-book?\n\nHui Min: I prefer printed books. I like turning real pages, and I remember a story better when I hold it in my hands. A book never runs out of battery, and my eyes don't get tired so quickly. I can also lend my books to friends when I finish them.\n\nDanial: E-books are better for me. My tablet holds more than a hundred books, and it is lighter than one dictionary. When I don't know a word, I just touch it and the meaning appears. E-books are often cheaper too, and nobody cuts down trees to make them. I agree that screens can tire your eyes, so I never read for more than half an hour at a time.\n\nOn which point does Danial agree with Hui Min?",
+        "zh": "阅读短文，选出正确的答案。Which is better, a printed book or an e-book?\n\nHui Min: I prefer printed books. I like turning real pages, and I remember a story better when I hold it in my hands. A book never runs out of battery, and my eyes don't get tired so quickly. I can also lend my books to friends when I finish them.\n\nDanial: E-books are better for me. My tablet holds more than a hundred books, and it is lighter than one dictionary. When I don't know a word, I just touch it and the meaning appears. E-books are often cheaper too, and nobody cuts down trees to make them. I agree that screens can tire your eyes, so I never read for more than half an hour at a time.\n\nOn which point does Danial agree with Hui Min?"
+      },
+      "choices": [
+        "Printed books are easier to remember.",
+        "Screens can make your eyes tired.",
+        "E-books cost more than printed books.",
+        "Friends enjoy borrowing printed books."
+      ],
+      "answer": "Screens can make your eyes tired.",
+      "explain": {
+        "en": "Hui Min says her eyes don't get tired so quickly with a book. Danial says 'I agree that screens can tire your eyes'.",
+        "zh": "Hui Min 说看纸本书眼睛没那么容易累；Danial 则说 I agree that screens can tire your eyes，这是两人看法相同的地方。"
+      }
+    },
+    {
+      "id": "c5-129",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which is better, a printed book or an e-book?\n\nHui Min: I prefer printed books. I like turning real pages, and I remember a story better when I hold it in my hands. A book never runs out of battery, and my eyes don't get tired so quickly. I can also lend my books to friends when I finish them.\n\nDanial: E-books are better for me. My tablet holds more than a hundred books, and it is lighter than one dictionary. When I don't know a word, I just touch it and the meaning appears. E-books are often cheaper too, and nobody cuts down trees to make them. I agree that screens can tire your eyes, so I never read for more than half an hour at a time.\n\nWhy does Danial say that his tablet 'is lighter than one dictionary'?",
+        "zh": "阅读短文，选出正确的答案。Which is better, a printed book or an e-book?\n\nHui Min: I prefer printed books. I like turning real pages, and I remember a story better when I hold it in my hands. A book never runs out of battery, and my eyes don't get tired so quickly. I can also lend my books to friends when I finish them.\n\nDanial: E-books are better for me. My tablet holds more than a hundred books, and it is lighter than one dictionary. When I don't know a word, I just touch it and the meaning appears. E-books are often cheaper too, and nobody cuts down trees to make them. I agree that screens can tire your eyes, so I never read for more than half an hour at a time.\n\nWhy does Danial say that his tablet 'is lighter than one dictionary'?"
+      },
+      "choices": [
+        "to show that many e-books are easy to carry",
+        "to show that dictionaries are not useful",
+        "to show that his tablet was very cheap",
+        "to show that he reads a hundred books a year"
+      ],
+      "answer": "to show that many e-books are easy to carry",
+      "explain": {
+        "en": "In the same sentence he says the tablet holds more than a hundred books. A hundred books that weigh less than one dictionary are easy to take anywhere.",
+        "zh": "他在同一句里说平板电脑装得下一百多本书；一百多本书比一本词典还轻，说明电子书方便携带。"
+      }
+    },
+    {
+      "id": "c5-130",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "TASIK BIRU PARK: BICYCLE HIRE\n\nOpen every day, 8.00 a.m. - 6.30 p.m. Last bicycles go out at 5.30 p.m.\n\nChild's bicycle: RM4 an hour\nAdult's bicycle: RM6 an hour\nBicycle for two riders: RM10 an hour\n\nYou pay for the first hour before you ride and for any extra time when you come back. Part of an hour counts as one full hour. Helmets are free, and every rider under 12 has to wear one. Leave RM20 with us for each bicycle. You will get this money back when you return the bicycle in good condition.\n\nThe path around the lake is 5 kilometres long. Please keep to the left and ride slowly near the playground. Do not ride on the grass or the jogging track.\n\nWhich rider is breaking a rule of the park?",
+        "zh": "阅读短文，选出正确的答案。TASIK BIRU PARK: BICYCLE HIRE\n\nOpen every day, 8.00 a.m. - 6.30 p.m. Last bicycles go out at 5.30 p.m.\n\nChild's bicycle: RM4 an hour\nAdult's bicycle: RM6 an hour\nBicycle for two riders: RM10 an hour\n\nYou pay for the first hour before you ride and for any extra time when you come back. Part of an hour counts as one full hour. Helmets are free, and every rider under 12 has to wear one. Leave RM20 with us for each bicycle. You will get this money back when you return the bicycle in good condition.\n\nThe path around the lake is 5 kilometres long. Please keep to the left and ride slowly near the playground. Do not ride on the grass or the jogging track.\n\nWhich rider is breaking a rule of the park?"
+      },
+      "choices": [
+        "a boy of ten riding without a helmet",
+        "a woman of thirty riding without a helmet",
+        "a girl riding slowly near the playground",
+        "a man keeping to the left of the path"
+      ],
+      "answer": "a boy of ten riding without a helmet",
+      "explain": {
+        "en": "'Every rider under 12 has to wear' a helmet, and ten is under 12. The rule does not cover adults, and the other two riders are doing what the notice asks.",
+        "zh": "通告规定未满 12 岁的骑车者都要戴头盔，十岁的男孩没戴就是违规；这条规定不包括成人，另外两人做的正是通告要求的事。"
+      }
+    },
+    {
+      "id": "c5-131",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "TASIK BIRU PARK: BICYCLE HIRE\n\nOpen every day, 8.00 a.m. - 6.30 p.m. Last bicycles go out at 5.30 p.m.\n\nChild's bicycle: RM4 an hour\nAdult's bicycle: RM6 an hour\nBicycle for two riders: RM10 an hour\n\nYou pay for the first hour before you ride and for any extra time when you come back. Part of an hour counts as one full hour. Helmets are free, and every rider under 12 has to wear one. Leave RM20 with us for each bicycle. You will get this money back when you return the bicycle in good condition.\n\nThe path around the lake is 5 kilometres long. Please keep to the left and ride slowly near the playground. Do not ride on the grass or the jogging track.\n\nArjun takes a child's bicycle at 9.00 a.m. and returns it at 10.20 a.m. How much is the hire for his ride?",
+        "zh": "阅读短文，选出正确的答案。TASIK BIRU PARK: BICYCLE HIRE\n\nOpen every day, 8.00 a.m. - 6.30 p.m. Last bicycles go out at 5.30 p.m.\n\nChild's bicycle: RM4 an hour\nAdult's bicycle: RM6 an hour\nBicycle for two riders: RM10 an hour\n\nYou pay for the first hour before you ride and for any extra time when you come back. Part of an hour counts as one full hour. Helmets are free, and every rider under 12 has to wear one. Leave RM20 with us for each bicycle. You will get this money back when you return the bicycle in good condition.\n\nThe path around the lake is 5 kilometres long. Please keep to the left and ride slowly near the playground. Do not ride on the grass or the jogging track.\n\nArjun takes a child's bicycle at 9.00 a.m. and returns it at 10.20 a.m. How much is the hire for his ride?"
+      },
+      "choices": [
+        "RM4",
+        "RM6",
+        "RM8",
+        "RM12"
+      ],
+      "answer": "RM8",
+      "explain": {
+        "en": "He rides for 1 hour 20 minutes. 'Part of an hour counts as one full hour', so he pays for 2 hours. 2 x RM4 = RM8.",
+        "zh": "他骑了 1 小时 20 分钟；不足一小时也算一小时，所以要付 2 小时的费用。2 x RM4 = RM8。"
+      }
+    },
+    {
+      "id": "c5-132",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "TASIK BIRU PARK: BICYCLE HIRE\n\nOpen every day, 8.00 a.m. - 6.30 p.m. Last bicycles go out at 5.30 p.m.\n\nChild's bicycle: RM4 an hour\nAdult's bicycle: RM6 an hour\nBicycle for two riders: RM10 an hour\n\nYou pay for the first hour before you ride and for any extra time when you come back. Part of an hour counts as one full hour. Helmets are free, and every rider under 12 has to wear one. Leave RM20 with us for each bicycle. You will get this money back when you return the bicycle in good condition.\n\nThe path around the lake is 5 kilometres long. Please keep to the left and ride slowly near the playground. Do not ride on the grass or the jogging track.\n\nYou get your RM20 back when the bicycle is 'in good condition'. What does this mean?",
+        "zh": "阅读短文，选出正确的答案。TASIK BIRU PARK: BICYCLE HIRE\n\nOpen every day, 8.00 a.m. - 6.30 p.m. Last bicycles go out at 5.30 p.m.\n\nChild's bicycle: RM4 an hour\nAdult's bicycle: RM6 an hour\nBicycle for two riders: RM10 an hour\n\nYou pay for the first hour before you ride and for any extra time when you come back. Part of an hour counts as one full hour. Helmets are free, and every rider under 12 has to wear one. Leave RM20 with us for each bicycle. You will get this money back when you return the bicycle in good condition.\n\nThe path around the lake is 5 kilometres long. Please keep to the left and ride slowly near the playground. Do not ride on the grass or the jogging track.\n\nYou get your RM20 back when the bicycle is 'in good condition'. What does this mean?"
+      },
+      "choices": [
+        "cleaned and newly painted",
+        "not damaged or broken",
+        "returned within one hour",
+        "locked beside the lake"
+      ],
+      "answer": "not damaged or broken",
+      "explain": {
+        "en": "The park keeps RM20 in case something happens to the bicycle. If you bring it back with nothing wrong, the money is yours again.",
+        "zh": "公园先收 RM20，是以防脚车出问题；归还时脚车完好无损，就能拿回这笔钱。in good condition 是“状况良好”的意思。"
+      }
+    },
+    {
+      "id": "c5-133",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Every Friday, Jia Hao's grandmother sells kuih at the night market. Last Friday, her helper was ill, so Jia Hao offered to help. 'It's easy,' he thought. 'I only need to put kuih in bags and take money.'\n\nIt was not easy at all. By seven o'clock there was a long queue, and everyone wanted something different. Jia Hao's hands were sticky, and his legs ached. Then a man paid for RM6 of kuih with a ten-ringgit note, and Jia Hao gave him RM6 back. The man was already walking away when he looked at his hand. He turned round, came back and returned two ringgit. 'You gave me too much, boy,' he said with a smile. Jia Hao's face felt hot. Grandmother only patted his shoulder. That night he understood why she always came home so tired, and he decided to help her every Friday.\n\nWhat was the correct change for the man's ten-ringgit note?",
+        "zh": "阅读短文，选出正确的答案。Every Friday, Jia Hao's grandmother sells kuih at the night market. Last Friday, her helper was ill, so Jia Hao offered to help. 'It's easy,' he thought. 'I only need to put kuih in bags and take money.'\n\nIt was not easy at all. By seven o'clock there was a long queue, and everyone wanted something different. Jia Hao's hands were sticky, and his legs ached. Then a man paid for RM6 of kuih with a ten-ringgit note, and Jia Hao gave him RM6 back. The man was already walking away when he looked at his hand. He turned round, came back and returned two ringgit. 'You gave me too much, boy,' he said with a smile. Jia Hao's face felt hot. Grandmother only patted his shoulder. That night he understood why she always came home so tired, and he decided to help her every Friday.\n\nWhat was the correct change for the man's ten-ringgit note?"
+      },
+      "choices": [
+        "RM2",
+        "RM4",
+        "RM6",
+        "RM10"
+      ],
+      "answer": "RM4",
+      "explain": {
+        "en": "The kuih cost RM6 and he paid RM10. RM10 - RM6 = RM4. Jia Hao gave RM6, which was RM2 too much.",
+        "zh": "糕点 RM6，他付了 RM10，RM10 - RM6 = RM4。Jia Hao 找了 RM6，多给了 RM2。"
+      }
+    },
+    {
+      "id": "c5-134",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Every Friday, Jia Hao's grandmother sells kuih at the night market. Last Friday, her helper was ill, so Jia Hao offered to help. 'It's easy,' he thought. 'I only need to put kuih in bags and take money.'\n\nIt was not easy at all. By seven o'clock there was a long queue, and everyone wanted something different. Jia Hao's hands were sticky, and his legs ached. Then a man paid for RM6 of kuih with a ten-ringgit note, and Jia Hao gave him RM6 back. The man was already walking away when he looked at his hand. He turned round, came back and returned two ringgit. 'You gave me too much, boy,' he said with a smile. Jia Hao's face felt hot. Grandmother only patted his shoulder. That night he understood why she always came home so tired, and he decided to help her every Friday.\n\nThe man came back and returned two ringgit. What does this show about him?",
+        "zh": "阅读短文，选出正确的答案。Every Friday, Jia Hao's grandmother sells kuih at the night market. Last Friday, her helper was ill, so Jia Hao offered to help. 'It's easy,' he thought. 'I only need to put kuih in bags and take money.'\n\nIt was not easy at all. By seven o'clock there was a long queue, and everyone wanted something different. Jia Hao's hands were sticky, and his legs ached. Then a man paid for RM6 of kuih with a ten-ringgit note, and Jia Hao gave him RM6 back. The man was already walking away when he looked at his hand. He turned round, came back and returned two ringgit. 'You gave me too much, boy,' he said with a smile. Jia Hao's face felt hot. Grandmother only patted his shoulder. That night he understood why she always came home so tired, and he decided to help her every Friday.\n\nThe man came back and returned two ringgit. What does this show about him?"
+      },
+      "choices": [
+        "He is honest.",
+        "He is forgetful.",
+        "He is impatient.",
+        "He is careless."
+      ],
+      "answer": "He is honest.",
+      "explain": {
+        "en": "He could keep the extra money and nobody would know, but he gave it back. A person who does not keep what is not his is honest.",
+        "zh": "他大可把多找的钱收下，没有人会知道，可是他却送了回来；不拿不属于自己的东西，就是诚实。"
+      }
+    },
+    {
+      "id": "c5-135",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Every Friday, Jia Hao's grandmother sells kuih at the night market. Last Friday, her helper was ill, so Jia Hao offered to help. 'It's easy,' he thought. 'I only need to put kuih in bags and take money.'\n\nIt was not easy at all. By seven o'clock there was a long queue, and everyone wanted something different. Jia Hao's hands were sticky, and his legs ached. Then a man paid for RM6 of kuih with a ten-ringgit note, and Jia Hao gave him RM6 back. The man was already walking away when he looked at his hand. He turned round, came back and returned two ringgit. 'You gave me too much, boy,' he said with a smile. Jia Hao's face felt hot. Grandmother only patted his shoulder. That night he understood why she always came home so tired, and he decided to help her every Friday.\n\nWhy did Jia Hao's face feel hot?",
+        "zh": "阅读短文，选出正确的答案。Every Friday, Jia Hao's grandmother sells kuih at the night market. Last Friday, her helper was ill, so Jia Hao offered to help. 'It's easy,' he thought. 'I only need to put kuih in bags and take money.'\n\nIt was not easy at all. By seven o'clock there was a long queue, and everyone wanted something different. Jia Hao's hands were sticky, and his legs ached. Then a man paid for RM6 of kuih with a ten-ringgit note, and Jia Hao gave him RM6 back. The man was already walking away when he looked at his hand. He turned round, came back and returned two ringgit. 'You gave me too much, boy,' he said with a smile. Jia Hao's face felt hot. Grandmother only patted his shoulder. That night he understood why she always came home so tired, and he decided to help her every Friday.\n\nWhy did Jia Hao's face feel hot?"
+      },
+      "choices": [
+        "He was angry with the customer.",
+        "He was standing near a hot stove.",
+        "He was ill like the helper.",
+        "He was embarrassed by his mistake."
+      ],
+      "answer": "He was embarrassed by his mistake.",
+      "explain": {
+        "en": "His face felt hot straight after the man told him about the wrong change. People often go red and warm when they feel embarrassed.",
+        "zh": "顾客刚指出他找错钱，他的脸就发热；人在难为情的时候，脸常常会发红发烫。"
+      }
+    },
+    {
+      "id": "c5-136",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "During a storm, we see a flash of lightning first and hear the thunder a few seconds later. In fact, the two happen at the same moment. Lightning is a giant spark of electricity in the sky. It heats the air around it so quickly that the air makes a loud sound. That sound is thunder.\n\nWe notice them at different times because light travels much faster than sound. The light reaches our eyes almost at once, but the sound needs about three seconds to travel one kilometre. So you can work out how far away a storm is. Count the seconds between the flash and the thunder, then divide the number by three. If the time gets shorter with each flash, the storm is coming closer, and it is time to go indoors.\n\nWhat makes the sound of thunder?",
+        "zh": "阅读短文，选出正确的答案。During a storm, we see a flash of lightning first and hear the thunder a few seconds later. In fact, the two happen at the same moment. Lightning is a giant spark of electricity in the sky. It heats the air around it so quickly that the air makes a loud sound. That sound is thunder.\n\nWe notice them at different times because light travels much faster than sound. The light reaches our eyes almost at once, but the sound needs about three seconds to travel one kilometre. So you can work out how far away a storm is. Count the seconds between the flash and the thunder, then divide the number by three. If the time gets shorter with each flash, the storm is coming closer, and it is time to go indoors.\n\nWhat makes the sound of thunder?"
+      },
+      "choices": [
+        "clouds that crash into each other",
+        "rain that falls on hot ground",
+        "light that travels across the sky",
+        "air that lightning heats very fast"
+      ],
+      "answer": "air that lightning heats very fast",
+      "explain": {
+        "en": "Lightning 'heats the air around it so quickly that the air makes a loud sound', and the text says that sound is thunder.",
+        "zh": "闪电使周围的空气急速变热，空气因此发出巨响；文中说这个声音就是雷声。"
+      }
+    },
+    {
+      "id": "c5-137",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "During a storm, we see a flash of lightning first and hear the thunder a few seconds later. In fact, the two happen at the same moment. Lightning is a giant spark of electricity in the sky. It heats the air around it so quickly that the air makes a loud sound. That sound is thunder.\n\nWe notice them at different times because light travels much faster than sound. The light reaches our eyes almost at once, but the sound needs about three seconds to travel one kilometre. So you can work out how far away a storm is. Count the seconds between the flash and the thunder, then divide the number by three. If the time gets shorter with each flash, the storm is coming closer, and it is time to go indoors.\n\nAiman sees a flash and counts nine seconds before he hears the thunder. How far away is the storm?",
+        "zh": "阅读短文，选出正确的答案。During a storm, we see a flash of lightning first and hear the thunder a few seconds later. In fact, the two happen at the same moment. Lightning is a giant spark of electricity in the sky. It heats the air around it so quickly that the air makes a loud sound. That sound is thunder.\n\nWe notice them at different times because light travels much faster than sound. The light reaches our eyes almost at once, but the sound needs about three seconds to travel one kilometre. So you can work out how far away a storm is. Count the seconds between the flash and the thunder, then divide the number by three. If the time gets shorter with each flash, the storm is coming closer, and it is time to go indoors.\n\nAiman sees a flash and counts nine seconds before he hears the thunder. How far away is the storm?"
+      },
+      "choices": [
+        "about 3 kilometres",
+        "about 6 kilometres",
+        "about 9 kilometres",
+        "about 27 kilometres"
+      ],
+      "answer": "about 3 kilometres",
+      "explain": {
+        "en": "The text says to divide the number of seconds by three. 9 divided by 3 is 3, so the storm is about 3 kilometres away.",
+        "zh": "文中说把秒数除以三：9 除以 3 等于 3，所以暴风雨大约在 3 公里外。"
+      }
+    },
+    {
+      "id": "c5-138",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "During a storm, we see a flash of lightning first and hear the thunder a few seconds later. In fact, the two happen at the same moment. Lightning is a giant spark of electricity in the sky. It heats the air around it so quickly that the air makes a loud sound. That sound is thunder.\n\nWe notice them at different times because light travels much faster than sound. The light reaches our eyes almost at once, but the sound needs about three seconds to travel one kilometre. So you can work out how far away a storm is. Count the seconds between the flash and the thunder, then divide the number by three. If the time gets shorter with each flash, the storm is coming closer, and it is time to go indoors.\n\nThe time between the flash and the thunder changes from ten seconds to four seconds. What does this tell you?",
+        "zh": "阅读短文，选出正确的答案。During a storm, we see a flash of lightning first and hear the thunder a few seconds later. In fact, the two happen at the same moment. Lightning is a giant spark of electricity in the sky. It heats the air around it so quickly that the air makes a loud sound. That sound is thunder.\n\nWe notice them at different times because light travels much faster than sound. The light reaches our eyes almost at once, but the sound needs about three seconds to travel one kilometre. So you can work out how far away a storm is. Count the seconds between the flash and the thunder, then divide the number by three. If the time gets shorter with each flash, the storm is coming closer, and it is time to go indoors.\n\nThe time between the flash and the thunder changes from ten seconds to four seconds. What does this tell you?"
+      },
+      "choices": [
+        "The storm is moving away from you.",
+        "The storm is moving towards you.",
+        "The storm is going to end soon.",
+        "The lightning is getting weaker."
+      ],
+      "answer": "The storm is moving towards you.",
+      "explain": {
+        "en": "Four seconds is shorter than ten. The last sentence says that if the time gets shorter, 'the storm is coming closer'.",
+        "zh": "四秒比十秒短；最后一句说时间越来越短，就表示 the storm is coming closer，暴风雨正在靠近。"
+      }
+    },
+    {
+      "id": "c5-139",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mount Kinabalu in Sabah is the highest mountain in Malaysia. Its top is 4,095 metres above the sea. The climb usually takes two days. On the first day, climbers walk for five or six hours through forest to a rest house high on the mountain. They go to bed early, because the second day begins at two in the morning.\n\nWhy so early? Climbers want to reach the top in time to watch the sunrise. They walk in the dark with torches on their heads and hold a thick rope on the steep rock. It is very cold at the top, sometimes close to zero degrees, so everyone needs a warm jacket and gloves. Only a limited number of climbers can go up each day, and every group needs a mountain guide. Many climbers say that the view above the clouds makes them forget their tired legs.\n\nWhich sentence about climbing Mount Kinabalu is true?",
+        "zh": "阅读短文，选出正确的答案。Mount Kinabalu in Sabah is the highest mountain in Malaysia. Its top is 4,095 metres above the sea. The climb usually takes two days. On the first day, climbers walk for five or six hours through forest to a rest house high on the mountain. They go to bed early, because the second day begins at two in the morning.\n\nWhy so early? Climbers want to reach the top in time to watch the sunrise. They walk in the dark with torches on their heads and hold a thick rope on the steep rock. It is very cold at the top, sometimes close to zero degrees, so everyone needs a warm jacket and gloves. Only a limited number of climbers can go up each day, and every group needs a mountain guide. Many climbers say that the view above the clouds makes them forget their tired legs.\n\nWhich sentence about climbing Mount Kinabalu is true?"
+      },
+      "choices": [
+        "Any number of climbers can go up each day.",
+        "The whole climb takes about six hours.",
+        "Each group goes up with a guide.",
+        "Climbers reach the top at sunset."
+      ],
+      "answer": "Each group goes up with a guide.",
+      "explain": {
+        "en": "The text says 'every group needs a mountain guide'. The number of climbers is limited, the climb takes two days, and they reach the top for sunrise.",
+        "zh": "文中说 every group needs a mountain guide。登山人数有限制，全程要两天，登顶是为了看日出，不是日落。"
+      }
+    },
+    {
+      "id": "c5-140",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mount Kinabalu in Sabah is the highest mountain in Malaysia. Its top is 4,095 metres above the sea. The climb usually takes two days. On the first day, climbers walk for five or six hours through forest to a rest house high on the mountain. They go to bed early, because the second day begins at two in the morning.\n\nWhy so early? Climbers want to reach the top in time to watch the sunrise. They walk in the dark with torches on their heads and hold a thick rope on the steep rock. It is very cold at the top, sometimes close to zero degrees, so everyone needs a warm jacket and gloves. Only a limited number of climbers can go up each day, and every group needs a mountain guide. Many climbers say that the view above the clouds makes them forget their tired legs.\n\nClimbers hold a rope on the 'steep' rock. What does 'steep' mean?",
+        "zh": "阅读短文，选出正确的答案。Mount Kinabalu in Sabah is the highest mountain in Malaysia. Its top is 4,095 metres above the sea. The climb usually takes two days. On the first day, climbers walk for five or six hours through forest to a rest house high on the mountain. They go to bed early, because the second day begins at two in the morning.\n\nWhy so early? Climbers want to reach the top in time to watch the sunrise. They walk in the dark with torches on their heads and hold a thick rope on the steep rock. It is very cold at the top, sometimes close to zero degrees, so everyone needs a warm jacket and gloves. Only a limited number of climbers can go up each day, and every group needs a mountain guide. Many climbers say that the view above the clouds makes them forget their tired legs.\n\nClimbers hold a rope on the 'steep' rock. What does 'steep' mean?"
+      },
+      "choices": [
+        "covered in grass",
+        "rising sharply",
+        "flat and wide",
+        "warm and dry"
+      ],
+      "answer": "rising sharply",
+      "explain": {
+        "en": "Climbers need a rope to hold there, near the top of a very high mountain. A rope is needed where the ground goes up sharply, not where it is flat.",
+        "zh": "登山者在靠近山顶的岩石上要抓住绳子；只有很陡的地方才需要绳子，steep 的意思是“陡峭”。"
+      }
+    },
+    {
+      "id": "c5-141",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mount Kinabalu in Sabah is the highest mountain in Malaysia. Its top is 4,095 metres above the sea. The climb usually takes two days. On the first day, climbers walk for five or six hours through forest to a rest house high on the mountain. They go to bed early, because the second day begins at two in the morning.\n\nWhy so early? Climbers want to reach the top in time to watch the sunrise. They walk in the dark with torches on their heads and hold a thick rope on the steep rock. It is very cold at the top, sometimes close to zero degrees, so everyone needs a warm jacket and gloves. Only a limited number of climbers can go up each day, and every group needs a mountain guide. Many climbers say that the view above the clouds makes them forget their tired legs.\n\nWhy do climbers start walking at two in the morning on the second day?",
+        "zh": "阅读短文，选出正确的答案。Mount Kinabalu in Sabah is the highest mountain in Malaysia. Its top is 4,095 metres above the sea. The climb usually takes two days. On the first day, climbers walk for five or six hours through forest to a rest house high on the mountain. They go to bed early, because the second day begins at two in the morning.\n\nWhy so early? Climbers want to reach the top in time to watch the sunrise. They walk in the dark with torches on their heads and hold a thick rope on the steep rock. It is very cold at the top, sometimes close to zero degrees, so everyone needs a warm jacket and gloves. Only a limited number of climbers can go up each day, and every group needs a mountain guide. Many climbers say that the view above the clouds makes them forget their tired legs.\n\nWhy do climbers start walking at two in the morning on the second day?"
+      },
+      "choices": [
+        "to avoid the cold at the top",
+        "to walk without their torches",
+        "to finish before the guides rest",
+        "to see the sunrise from the top"
+      ],
+      "answer": "to see the sunrise from the top",
+      "explain": {
+        "en": "The second paragraph asks 'Why so early?' and answers: climbers 'want to reach the top in time to watch the sunrise'.",
+        "zh": "第二段问 Why so early?，接着回答：登山者想及时到达山顶看日出。"
+      }
+    },
+    {
+      "id": "c5-142",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Kavitha is writing for the school magazine. She interviews Mr Lim, a school bus driver.\n\nKavitha: When did you start driving a school bus?\nMr Lim: Twenty-two years ago. Some of my first passengers are parents now, and their children ride with me!\nKavitha: What time does your day begin?\nMr Lim: I get up at 4.45 a.m. I check the tyres, lights and brakes every morning before I pick up the first child at six.\nKavitha: What is the hardest part of the job?\nMr Lim: Not the traffic. It's waiting for pupils who are late. When one child is five minutes late, forty children reach school late.\nKavitha: And the best part?\nMr Lim: The noise! In the holidays the bus is quiet, and I miss the singing and the silly jokes.\nKavitha: Have you got a message for our readers?\nMr Lim: Yes. Be at your gate on time, and say good morning to your driver.\n\nWhat does Mr Lim find hardest about his job?",
+        "zh": "阅读短文，选出正确的答案。Kavitha is writing for the school magazine. She interviews Mr Lim, a school bus driver.\n\nKavitha: When did you start driving a school bus?\nMr Lim: Twenty-two years ago. Some of my first passengers are parents now, and their children ride with me!\nKavitha: What time does your day begin?\nMr Lim: I get up at 4.45 a.m. I check the tyres, lights and brakes every morning before I pick up the first child at six.\nKavitha: What is the hardest part of the job?\nMr Lim: Not the traffic. It's waiting for pupils who are late. When one child is five minutes late, forty children reach school late.\nKavitha: And the best part?\nMr Lim: The noise! In the holidays the bus is quiet, and I miss the singing and the silly jokes.\nKavitha: Have you got a message for our readers?\nMr Lim: Yes. Be at your gate on time, and say good morning to your driver.\n\nWhat does Mr Lim find hardest about his job?"
+      },
+      "choices": [
+        "waiting for pupils who are late",
+        "driving in heavy traffic",
+        "getting up before five o'clock",
+        "checking the bus every morning"
+      ],
+      "answer": "waiting for pupils who are late",
+      "explain": {
+        "en": "Asked about the hardest part, he says 'Not the traffic. It's waiting for pupils who are late.'",
+        "zh": "被问到最辛苦的部分时，他说 Not the traffic. It's waiting for pupils who are late，最难的是等迟到的学生，不是塞车。"
+      }
+    },
+    {
+      "id": "c5-143",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Kavitha is writing for the school magazine. She interviews Mr Lim, a school bus driver.\n\nKavitha: When did you start driving a school bus?\nMr Lim: Twenty-two years ago. Some of my first passengers are parents now, and their children ride with me!\nKavitha: What time does your day begin?\nMr Lim: I get up at 4.45 a.m. I check the tyres, lights and brakes every morning before I pick up the first child at six.\nKavitha: What is the hardest part of the job?\nMr Lim: Not the traffic. It's waiting for pupils who are late. When one child is five minutes late, forty children reach school late.\nKavitha: And the best part?\nMr Lim: The noise! In the holidays the bus is quiet, and I miss the singing and the silly jokes.\nKavitha: Have you got a message for our readers?\nMr Lim: Yes. Be at your gate on time, and say good morning to your driver.\n\nMr Lim says, 'Some of my first passengers are parents now.' What does this show?",
+        "zh": "阅读短文，选出正确的答案。Kavitha is writing for the school magazine. She interviews Mr Lim, a school bus driver.\n\nKavitha: When did you start driving a school bus?\nMr Lim: Twenty-two years ago. Some of my first passengers are parents now, and their children ride with me!\nKavitha: What time does your day begin?\nMr Lim: I get up at 4.45 a.m. I check the tyres, lights and brakes every morning before I pick up the first child at six.\nKavitha: What is the hardest part of the job?\nMr Lim: Not the traffic. It's waiting for pupils who are late. When one child is five minutes late, forty children reach school late.\nKavitha: And the best part?\nMr Lim: The noise! In the holidays the bus is quiet, and I miss the singing and the silly jokes.\nKavitha: Have you got a message for our readers?\nMr Lim: Yes. Be at your gate on time, and say good morning to your driver.\n\nMr Lim says, 'Some of my first passengers are parents now.' What does this show?"
+      },
+      "choices": [
+        "He only drives adults these days.",
+        "He knows all the teachers well.",
+        "He started this job a long time ago.",
+        "He was a pupil at the same school."
+      ],
+      "answer": "He started this job a long time ago.",
+      "explain": {
+        "en": "The children he first drove are grown up with children of their own. That takes many years: he started twenty-two years ago.",
+        "zh": "他最早载的那批学生已经长大，自己也有了孩子；这需要很多年，他是二十二年前开始开校车的。"
+      }
+    },
+    {
+      "id": "c5-144",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Kavitha is writing for the school magazine. She interviews Mr Lim, a school bus driver.\n\nKavitha: When did you start driving a school bus?\nMr Lim: Twenty-two years ago. Some of my first passengers are parents now, and their children ride with me!\nKavitha: What time does your day begin?\nMr Lim: I get up at 4.45 a.m. I check the tyres, lights and brakes every morning before I pick up the first child at six.\nKavitha: What is the hardest part of the job?\nMr Lim: Not the traffic. It's waiting for pupils who are late. When one child is five minutes late, forty children reach school late.\nKavitha: And the best part?\nMr Lim: The noise! In the holidays the bus is quiet, and I miss the singing and the silly jokes.\nKavitha: Have you got a message for our readers?\nMr Lim: Yes. Be at your gate on time, and say good morning to your driver.\n\nWhy does Mr Lim miss the noise in the holidays?",
+        "zh": "阅读短文，选出正确的答案。Kavitha is writing for the school magazine. She interviews Mr Lim, a school bus driver.\n\nKavitha: When did you start driving a school bus?\nMr Lim: Twenty-two years ago. Some of my first passengers are parents now, and their children ride with me!\nKavitha: What time does your day begin?\nMr Lim: I get up at 4.45 a.m. I check the tyres, lights and brakes every morning before I pick up the first child at six.\nKavitha: What is the hardest part of the job?\nMr Lim: Not the traffic. It's waiting for pupils who are late. When one child is five minutes late, forty children reach school late.\nKavitha: And the best part?\nMr Lim: The noise! In the holidays the bus is quiet, and I miss the singing and the silly jokes.\nKavitha: Have you got a message for our readers?\nMr Lim: Yes. Be at your gate on time, and say good morning to your driver.\n\nWhy does Mr Lim miss the noise in the holidays?"
+      },
+      "choices": [
+        "He cannot drive well when it is quiet.",
+        "He enjoys the lively children on his bus.",
+        "He likes singing songs by himself.",
+        "He gets no pay during the holidays."
+      ],
+      "answer": "He enjoys the lively children on his bus.",
+      "explain": {
+        "en": "He calls the noise 'the best part' of his job and misses 'the singing and the silly jokes'. The noise comes from the children, so he likes having them around.",
+        "zh": "他说吵闹声是工作中 the best part，还想念孩子们的歌声和笑话；吵闹声来自孩子，可见他喜欢车上有这些活泼的孩子。"
+      }
+    },
+    {
+      "id": "c5-145",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "'MY MALAYSIA' ART COMPETITION\nFor all primary school pupils in Taman Angsana\n\nGroup A: Years 1-3, crayons or colour pencils\nGroup B: Years 4-6, watercolours or poster colours\n\nDraw something that you love about Malaysia, such as a place, a food or a festival. Use A3 drawing paper. Write your name, school and year on the back, not on the front. Each pupil can send only one picture, and it has to be your own work.\n\nHand in your picture at the Taman Angsana Residents' Club before 5.00 p.m. on Friday, 15 August. The judges will choose three winners from each group. Prizes: first RM100, second RM60 and third RM40 in book vouchers. All winning pictures will hang in the club hall for the whole of September, and every pupil who takes part gets a certificate.\n\nRavi is in Year 5. What can he use for his picture?",
+        "zh": "阅读短文，选出正确的答案。'MY MALAYSIA' ART COMPETITION\nFor all primary school pupils in Taman Angsana\n\nGroup A: Years 1-3, crayons or colour pencils\nGroup B: Years 4-6, watercolours or poster colours\n\nDraw something that you love about Malaysia, such as a place, a food or a festival. Use A3 drawing paper. Write your name, school and year on the back, not on the front. Each pupil can send only one picture, and it has to be your own work.\n\nHand in your picture at the Taman Angsana Residents' Club before 5.00 p.m. on Friday, 15 August. The judges will choose three winners from each group. Prizes: first RM100, second RM60 and third RM40 in book vouchers. All winning pictures will hang in the club hall for the whole of September, and every pupil who takes part gets a certificate.\n\nRavi is in Year 5. What can he use for his picture?"
+      },
+      "choices": [
+        "crayons",
+        "colour pencils",
+        "watercolours",
+        "marker pens"
+      ],
+      "answer": "watercolours",
+      "explain": {
+        "en": "Year 5 is in Group B (Years 4-6), and Group B uses watercolours or poster colours. Crayons and colour pencils are for Group A.",
+        "zh": "五年级属于 B 组（四至六年级），B 组用水彩或广告彩；蜡笔和颜色笔是 A 组用的。"
+      }
+    },
+    {
+      "id": "c5-146",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "'MY MALAYSIA' ART COMPETITION\nFor all primary school pupils in Taman Angsana\n\nGroup A: Years 1-3, crayons or colour pencils\nGroup B: Years 4-6, watercolours or poster colours\n\nDraw something that you love about Malaysia, such as a place, a food or a festival. Use A3 drawing paper. Write your name, school and year on the back, not on the front. Each pupil can send only one picture, and it has to be your own work.\n\nHand in your picture at the Taman Angsana Residents' Club before 5.00 p.m. on Friday, 15 August. The judges will choose three winners from each group. Prizes: first RM100, second RM60 and third RM40 in book vouchers. All winning pictures will hang in the club hall for the whole of September, and every pupil who takes part gets a certificate.\n\nHow many pupils will win a prize altogether?",
+        "zh": "阅读短文，选出正确的答案。'MY MALAYSIA' ART COMPETITION\nFor all primary school pupils in Taman Angsana\n\nGroup A: Years 1-3, crayons or colour pencils\nGroup B: Years 4-6, watercolours or poster colours\n\nDraw something that you love about Malaysia, such as a place, a food or a festival. Use A3 drawing paper. Write your name, school and year on the back, not on the front. Each pupil can send only one picture, and it has to be your own work.\n\nHand in your picture at the Taman Angsana Residents' Club before 5.00 p.m. on Friday, 15 August. The judges will choose three winners from each group. Prizes: first RM100, second RM60 and third RM40 in book vouchers. All winning pictures will hang in the club hall for the whole of September, and every pupil who takes part gets a certificate.\n\nHow many pupils will win a prize altogether?"
+      },
+      "choices": [
+        "three",
+        "six",
+        "nine",
+        "twelve"
+      ],
+      "answer": "six",
+      "explain": {
+        "en": "The judges choose 'three winners from each group', and there are two groups. 3 x 2 = 6.",
+        "zh": "评审从每一组选出三名优胜者，一共有两组。3 x 2 = 6。"
+      }
+    },
+    {
+      "id": "c5-147",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "'MY MALAYSIA' ART COMPETITION\nFor all primary school pupils in Taman Angsana\n\nGroup A: Years 1-3, crayons or colour pencils\nGroup B: Years 4-6, watercolours or poster colours\n\nDraw something that you love about Malaysia, such as a place, a food or a festival. Use A3 drawing paper. Write your name, school and year on the back, not on the front. Each pupil can send only one picture, and it has to be your own work.\n\nHand in your picture at the Taman Angsana Residents' Club before 5.00 p.m. on Friday, 15 August. The judges will choose three winners from each group. Prizes: first RM100, second RM60 and third RM40 in book vouchers. All winning pictures will hang in the club hall for the whole of September, and every pupil who takes part gets a certificate.\n\nWhich pupil is following all the rules?",
+        "zh": "阅读短文，选出正确的答案。'MY MALAYSIA' ART COMPETITION\nFor all primary school pupils in Taman Angsana\n\nGroup A: Years 1-3, crayons or colour pencils\nGroup B: Years 4-6, watercolours or poster colours\n\nDraw something that you love about Malaysia, such as a place, a food or a festival. Use A3 drawing paper. Write your name, school and year on the back, not on the front. Each pupil can send only one picture, and it has to be your own work.\n\nHand in your picture at the Taman Angsana Residents' Club before 5.00 p.m. on Friday, 15 August. The judges will choose three winners from each group. Prizes: first RM100, second RM60 and third RM40 in book vouchers. All winning pictures will hang in the club hall for the whole of September, and every pupil who takes part gets a certificate.\n\nWhich pupil is following all the rules?"
+      },
+      "choices": [
+        "Hafiz, Year 6, sends two poster-colour pictures.",
+        "Devi, Year 4, hands in her picture on 16 August.",
+        "Jun, Year 3, asks his big sister to draw for him.",
+        "Mei Yee, Year 2, sends in one crayon picture."
+      ],
+      "answer": "Mei Yee, Year 2, sends in one crayon picture.",
+      "explain": {
+        "en": "Year 2 is in Group A, which uses crayons, and she sends only one picture. Two pictures, a picture after 15 August and a picture by someone else all break a rule.",
+        "zh": "二年级属于 A 组，可以用蜡笔，而且她只交一幅作品。交两幅、8 月 15 日之后才交、请别人代画，都违反了规则。"
+      }
+    },
+    {
+      "id": "c5-148",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Last year, Daniel dropped the baton in the 4 x 100 metres relay, and his team finished last. Nobody blamed him, but he could not forget it. This year, he and Faiz stayed back after school three times a week. They practised one thing only: passing the baton from hand to hand without slowing down.\n\nOn Sports Day, the Blue House team was in third place when Faiz came round the bend. Daniel held his hand back and did not look behind him. He felt the baton hit his palm, closed his fingers and ran. He passed one runner, then another. The crowd was a blur of colour. He crossed the line half a step in front of the Red House runner. Faiz reached him first and shouted, 'You didn't drop it!' Daniel laughed. Somehow those words mattered more to him than the gold medal.\n\nWhat did Daniel and Faiz practise after school?",
+        "zh": "阅读短文，选出正确的答案。Last year, Daniel dropped the baton in the 4 x 100 metres relay, and his team finished last. Nobody blamed him, but he could not forget it. This year, he and Faiz stayed back after school three times a week. They practised one thing only: passing the baton from hand to hand without slowing down.\n\nOn Sports Day, the Blue House team was in third place when Faiz came round the bend. Daniel held his hand back and did not look behind him. He felt the baton hit his palm, closed his fingers and ran. He passed one runner, then another. The crowd was a blur of colour. He crossed the line half a step in front of the Red House runner. Faiz reached him first and shouted, 'You didn't drop it!' Daniel laughed. Somehow those words mattered more to him than the gold medal.\n\nWhat did Daniel and Faiz practise after school?"
+      },
+      "choices": [
+        "running 100 metres faster",
+        "starting quickly at the whistle",
+        "jumping over low hurdles",
+        "passing the baton smoothly"
+      ],
+      "answer": "passing the baton smoothly",
+      "explain": {
+        "en": "They practised 'one thing only: passing the baton from hand to hand without slowing down'.",
+        "zh": "他们只练一件事：passing the baton from hand to hand without slowing down，也就是不减速地顺利交接接力棒。"
+      }
+    },
+    {
+      "id": "c5-149",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Last year, Daniel dropped the baton in the 4 x 100 metres relay, and his team finished last. Nobody blamed him, but he could not forget it. This year, he and Faiz stayed back after school three times a week. They practised one thing only: passing the baton from hand to hand without slowing down.\n\nOn Sports Day, the Blue House team was in third place when Faiz came round the bend. Daniel held his hand back and did not look behind him. He felt the baton hit his palm, closed his fingers and ran. He passed one runner, then another. The crowd was a blur of colour. He crossed the line half a step in front of the Red House runner. Faiz reached him first and shouted, 'You didn't drop it!' Daniel laughed. Somehow those words mattered more to him than the gold medal.\n\nIn which place did the Blue House team finish?",
+        "zh": "阅读短文，选出正确的答案。Last year, Daniel dropped the baton in the 4 x 100 metres relay, and his team finished last. Nobody blamed him, but he could not forget it. This year, he and Faiz stayed back after school three times a week. They practised one thing only: passing the baton from hand to hand without slowing down.\n\nOn Sports Day, the Blue House team was in third place when Faiz came round the bend. Daniel held his hand back and did not look behind him. He felt the baton hit his palm, closed his fingers and ran. He passed one runner, then another. The crowd was a blur of colour. He crossed the line half a step in front of the Red House runner. Faiz reached him first and shouted, 'You didn't drop it!' Daniel laughed. Somehow those words mattered more to him than the gold medal.\n\nIn which place did the Blue House team finish?"
+      },
+      "choices": [
+        "first",
+        "second",
+        "third",
+        "last"
+      ],
+      "answer": "first",
+      "explain": {
+        "en": "The team was third when Daniel got the baton. He passed two runners, crossed the line in front of the Red House runner and won a gold medal.",
+        "zh": "Daniel 接棒时队伍排第三；他超过了两名选手，抢在红队选手之前冲线，还得到金牌，所以是第一名。"
+      }
+    },
+    {
+      "id": "c5-150",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Last year, Daniel dropped the baton in the 4 x 100 metres relay, and his team finished last. Nobody blamed him, but he could not forget it. This year, he and Faiz stayed back after school three times a week. They practised one thing only: passing the baton from hand to hand without slowing down.\n\nOn Sports Day, the Blue House team was in third place when Faiz came round the bend. Daniel held his hand back and did not look behind him. He felt the baton hit his palm, closed his fingers and ran. He passed one runner, then another. The crowd was a blur of colour. He crossed the line half a step in front of the Red House runner. Faiz reached him first and shouted, 'You didn't drop it!' Daniel laughed. Somehow those words mattered more to him than the gold medal.\n\nWhat made Daniel happiest at the end of the race?",
+        "zh": "阅读短文，选出正确的答案。Last year, Daniel dropped the baton in the 4 x 100 metres relay, and his team finished last. Nobody blamed him, but he could not forget it. This year, he and Faiz stayed back after school three times a week. They practised one thing only: passing the baton from hand to hand without slowing down.\n\nOn Sports Day, the Blue House team was in third place when Faiz came round the bend. Daniel held his hand back and did not look behind him. He felt the baton hit his palm, closed his fingers and ran. He passed one runner, then another. The crowd was a blur of colour. He crossed the line half a step in front of the Red House runner. Faiz reached him first and shouted, 'You didn't drop it!' Daniel laughed. Somehow those words mattered more to him than the gold medal.\n\nWhat made Daniel happiest at the end of the race?"
+      },
+      "choices": [
+        "He ran faster than Faiz did.",
+        "He received a gold medal.",
+        "He kept hold of the baton.",
+        "He heard the crowd cheering."
+      ],
+      "answer": "He kept hold of the baton.",
+      "explain": {
+        "en": "Faiz shouted 'You didn't drop it!', and those words mattered more to Daniel than the gold medal. After last year's mistake, not dropping the baton was what he wanted most.",
+        "zh": "Faiz 喊 You didn't drop it!，这句话对 Daniel 来说比金牌更重要；去年掉过棒，今年没掉棒才是他最在意的事。"
+      }
+    }
+  ]
+}

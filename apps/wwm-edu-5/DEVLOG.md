@@ -1,5 +1,16 @@
 # WWM Edu Standard 5 — DEVLOG
 
+## v1.1.0 — 2026-12-06 — a second pack for every language topic
+Model and effort: Claude Fable 5.2 (lead, review) with eight Fable 5.2 writers, one per pack;
+DeepSeek (chat, two blind passes; v4-pro on the disputed ones) as an outside reader.
+- English: grammar, vocabulary, sentences and comprehension each gain 60 questions (now 150 each).
+- Chinese: 字词运用, 句子与标点, 阅读理解 and 习作基础 each gain 60 questions (now 120 each).
+- Language bank total: 1,080 questions (was 600), half standard and half advanced.
+- New packs are `*-2.json` beside the first ones; the first packs are unchanged.
+- No new question depends on letter-layout conventions, which readers disputed last time.
+- Outside audit of the 480 new questions: 473 agreed in both passes; the stronger model then
+  agreed with the key on all 7 disputed ones, so no key was changed.
+
 ## v1.0.2 — 2026-12-06 — outside audit fixes
 Model and effort: Claude Fable 5.2, with DeepSeek (chat, two blind passes; v4-pro on the disputed
 ones) as an outside reader over all 600 language questions and 520 sampled maths questions.

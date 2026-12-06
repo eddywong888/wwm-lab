@@ -189,7 +189,7 @@ export function checkContentIntegrity() {
     }
   }
   const chineseQuestions = REPO_PACKS.filter((pack) => pack.subject === 'chinese').flatMap((pack) => pack.questions);
-  assert.equal(chineseQuestions.length, 240, 'Expected all 240 Chinese bank questions in the editorial audit');
+  assert.equal(chineseQuestions.length, 480, 'Expected all 480 Chinese bank questions in the editorial audit');
   for (const question of chineseQuestions) {
     assert.equal(question.prompt.en, question.prompt.zh, `${question.id}: assessed Chinese must remain unchanged across interface languages`);
     assert.equal(question.explain?.en, question.explain?.zh, `${question.id}: Chinese explanation must remain unchanged across interface languages`);

@@ -1,0 +1,1152 @@
+{
+  "id": "s5-english-sentences-2",
+  "subject": "english",
+  "topic": "sentences",
+  "title": {
+    "en": "Sentences",
+    "zh": "句子"
+  },
+  "version": 1,
+  "questions": [
+    {
+      "id": "s5-091",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Put the words in the correct order.\noften / my / plays / grandfather / chess / in / evening / the",
+        "zh": "选出正确的答案。Put the words in the correct order.\noften / my / plays / grandfather / chess / in / evening / the"
+      },
+      "choices": [
+        "My grandfather plays often chess in the evening.",
+        "My grandfather often plays chess in the evening.",
+        "Often my grandfather chess plays in the evening.",
+        "My grandfather often chess plays in the evening."
+      ],
+      "answer": "My grandfather often plays chess in the evening.",
+      "explain": {
+        "en": "'Often' goes before the main verb 'plays'. The object 'chess' follows the verb, and the time comes last.",
+        "zh": "频率副词 often 放在主要动词 plays 的前面；宾语 chess 紧跟动词，时间 in the evening 放在最后。"
+      }
+    },
+    {
+      "id": "s5-092",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Put the words in the correct order.\nare / some / there / the / on / oranges / table",
+        "zh": "选出正确的答案。Put the words in the correct order.\nare / some / there / the / on / oranges / table"
+      },
+      "choices": [
+        "There are oranges some on the table.",
+        "Some there are oranges on the table.",
+        "There some are oranges on the table.",
+        "There are some oranges on the table."
+      ],
+      "answer": "There are some oranges on the table.",
+      "explain": {
+        "en": "The sentence starts with 'There are'. 'Some' goes just before the noun 'oranges', and the place comes last.",
+        "zh": "句子以 There are 开头，some 要放在名词 oranges 的前面，地点 on the table 放在最后。"
+      }
+    },
+    {
+      "id": "s5-093",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Put the words in the correct order.\nis / this / more / than / suitcase / expensive / that / rucksack",
+        "zh": "选出正确的答案。Put the words in the correct order.\nis / this / more / than / suitcase / expensive / that / rucksack"
+      },
+      "choices": [
+        "This suitcase is more expensive than that rucksack.",
+        "This suitcase is expensive more than that rucksack.",
+        "This suitcase more expensive is than that rucksack.",
+        "This suitcase is more than expensive that rucksack."
+      ],
+      "answer": "This suitcase is more expensive than that rucksack.",
+      "explain": {
+        "en": "With a long adjective we compare like this: noun + is + more + adjective + than + noun.",
+        "zh": "较长的形容词比较级句型是：名词 + is + more + 形容词 + than + 名词，more expensive than 的顺序不能调换。"
+      }
+    },
+    {
+      "id": "s5-094",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Put the words in the correct order to make a question.\ndid / where / your / leave / sister / umbrella / her",
+        "zh": "选出正确的答案。Put the words in the correct order to make a question.\ndid / where / your / leave / sister / umbrella / her"
+      },
+      "choices": [
+        "Where your sister did leave her umbrella?",
+        "Where did leave your sister her umbrella?",
+        "Where did your sister leave her umbrella?",
+        "Where did your sister her umbrella leave?"
+      ],
+      "answer": "Where did your sister leave her umbrella?",
+      "explain": {
+        "en": "In a past simple question, 'did' comes after 'Where' and before the subject 'your sister'. The verb 'leave' comes next, then the object.",
+        "zh": "一般过去时的疑问句里，did 放在疑问词 Where 之后、主语 your sister 之前；接着是动词 leave，然后才是宾语 her umbrella。"
+      }
+    },
+    {
+      "id": "s5-095",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the correct way to write this sentence.\npuan salmah bought two pineapples in ipoh on sunday",
+        "zh": "选出正确的答案。Choose the correct way to write this sentence.\npuan salmah bought two pineapples in ipoh on sunday"
+      },
+      "choices": [
+        "Puan salmah bought two pineapples in Ipoh on Sunday.",
+        "Puan Salmah bought two pineapples in ipoh on Sunday.",
+        "Puan Salmah bought two pineapples in Ipoh on Sunday.",
+        "Puan Salmah bought two Pineapples in Ipoh on sunday."
+      ],
+      "answer": "Puan Salmah bought two pineapples in Ipoh on Sunday.",
+      "explain": {
+        "en": "Every part of a person's name, the name of a town and the name of a day need capital letters. 'Pineapples' is an ordinary noun.",
+        "zh": "人名的每一部分 (Puan Salmah)、地名 (Ipoh) 和星期名称 (Sunday) 都要大写；pineapples 是普通名词，不必大写。"
+      }
+    },
+    {
+      "id": "s5-096",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the correct way to write this sentence.\nmy aunt grows chillies tomatoes spinach and pumpkins",
+        "zh": "选出正确的答案。Choose the correct way to write this sentence.\nmy aunt grows chillies tomatoes spinach and pumpkins"
+      },
+      "choices": [
+        "My aunt grows chillies, tomatoes, spinach and pumpkins.",
+        "My aunt grows chillies tomatoes, spinach and pumpkins.",
+        "My aunt grows, chillies, tomatoes, spinach and pumpkins.",
+        "My aunt grows chillies, tomatoes, spinach and, pumpkins."
+      ],
+      "answer": "My aunt grows chillies, tomatoes, spinach and pumpkins.",
+      "explain": {
+        "en": "Commas separate the things in a list. We do not put a comma after the verb 'grows' or after 'and'.",
+        "zh": "列举东西时用逗号把每一项隔开；动词 grows 后面不加逗号，and 的后面也不加逗号。"
+      }
+    },
+    {
+      "id": "s5-097",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the correct way to write this sentence.\nhow many pupils are there in your class",
+        "zh": "选出正确的答案。Choose the correct way to write this sentence.\nhow many pupils are there in your class"
+      },
+      "choices": [
+        "How many pupils are there in your class.",
+        "how many pupils are there in your class?",
+        "How many pupils are there in your Class?",
+        "How many pupils are there in your class?"
+      ],
+      "answer": "How many pupils are there in your class?",
+      "explain": {
+        "en": "'How many' asks something, so the sentence ends with a question mark. Only the first word needs a capital letter; 'class' is an ordinary noun.",
+        "zh": "How many 是在发问，所以结尾用问号。只有句子的第一个字要大写；class 是普通名词，不必大写。"
+      }
+    },
+    {
+      "id": "s5-098",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the correct way to write this sentence.\nthey werent at home so we didnt see them",
+        "zh": "选出正确的答案。Choose the correct way to write this sentence.\nthey werent at home so we didnt see them"
+      },
+      "choices": [
+        "They were'nt at home so we did'nt see them.",
+        "They weren't at home so we didn't see them.",
+        "They werent at home so we didnt see them.",
+        "They weren't at home so we didnt see them."
+      ],
+      "answer": "They weren't at home so we didn't see them.",
+      "explain": {
+        "en": "'Weren't' and 'didn't' are short for 'were not' and 'did not'. The apostrophe goes between n and t, where the letter 'o' is missing.",
+        "zh": "weren't 和 didn't 是 were not 和 did not 的缩写；撇号写在 n 和 t 之间，代替被省略的字母 o，两个缩写都要加。"
+      }
+    },
+    {
+      "id": "s5-099",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the correct way to write this sentence.\nis your birthday in march or in april",
+        "zh": "选出正确的答案。Choose the correct way to write this sentence.\nis your birthday in march or in april"
+      },
+      "choices": [
+        "Is your birthday in march or in april?",
+        "Is your birthday in March or in April.",
+        "Is your Birthday in March or in April?",
+        "Is your birthday in March or in April?"
+      ],
+      "answer": "Is your birthday in March or in April?",
+      "explain": {
+        "en": "Names of months begin with capital letters, and a question ends with a question mark. 'Birthday' is an ordinary noun.",
+        "zh": "月份名称 (March, April) 要大写，疑问句用问号结尾；birthday 是普通名词，不必大写。"
+      }
+    },
+    {
+      "id": "s5-100",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the correct question for this answer.\nAnswer: 'He plays the drums.'",
+        "zh": "选出正确的答案。Choose the correct question for this answer.\nAnswer: 'He plays the drums.'"
+      },
+      "choices": [
+        "Which instrument do your brother play?",
+        "Which instrument does your brother play?",
+        "Which instrument does your brother plays?",
+        "Which instrument your brother plays?"
+      ],
+      "answer": "Which instrument does your brother play?",
+      "explain": {
+        "en": "'Your brother' is one person, so we use 'does'. After 'does', the verb has no -s: 'play', not 'plays'.",
+        "zh": "your brother 是第三人称单数，所以用 does；does 后面的动词用原形 play，不能再加 -s。"
+      }
+    },
+    {
+      "id": "s5-101",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the correct question for this answer.\nAnswer: 'No, she didn't. She walked.'",
+        "zh": "选出正确的答案。Choose the correct question for this answer.\nAnswer: 'No, she didn't. She walked.'"
+      },
+      "choices": [
+        "Did Mei Ling cycled to the market?",
+        "Does Mei Ling cycle to the market?",
+        "Did Mei Ling cycle to the market?",
+        "Was Mei Ling cycle to the market?"
+      ],
+      "answer": "Did Mei Ling cycle to the market?",
+      "explain": {
+        "en": "The answer 'No, she didn't' shows that the question begins with 'Did'. After 'Did', the verb stays in its base form: 'cycle'.",
+        "zh": "回答是 No, she didn't，所以问句要用 Did 开头；Did 后面的动词用原形 cycle，不用 cycled。"
+      }
+    },
+    {
+      "id": "s5-102",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the correct question for this answer.\nAnswer: 'There were six.'",
+        "zh": "选出正确的答案。Choose the correct question for this answer.\nAnswer: 'There were six.'"
+      },
+      "choices": [
+        "How many boats were there on the lake?",
+        "How many boats was there on the lake?",
+        "How much boats were there on the lake?",
+        "How many boats there were on the lake?"
+      ],
+      "answer": "How many boats were there on the lake?",
+      "explain": {
+        "en": "Boats can be counted, so we ask 'How many'. 'Boats' is plural, so the verb is 'were', and it comes before 'there' in a question.",
+        "zh": "boats 是可数名词，用 How many 发问；boats 是复数，所以用 were，而且疑问句里 were 要放在 there 的前面。"
+      }
+    },
+    {
+      "id": "s5-103",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the correct question for this answer.\nAnswer: 'Yes, I am. I'm going to sleep in a tent.'",
+        "zh": "选出正确的答案。Choose the correct question for this answer.\nAnswer: 'Yes, I am. I'm going to sleep in a tent.'"
+      },
+      "choices": [
+        "Are you going to camp this weekend?",
+        "Do you going to camp this weekend?",
+        "Are you go to camp this weekend?",
+        "Is you going to camp this weekend?"
+      ],
+      "answer": "Are you going to camp this weekend?",
+      "explain": {
+        "en": "The answer 'Yes, I am' matches a question with 'Are you'. A plan uses 'are' + 'going to' + base verb.",
+        "zh": "回答 Yes, I am 对应 Are you 的问句；表示计划要用 are + going to + 动词原形。"
+      }
+    },
+    {
+      "id": "s5-104",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the best word to complete the sentence.\nIt was very hot in the classroom, ______ the teacher switched on all the fans.",
+        "zh": "选出正确的答案。Choose the best word to complete the sentence.\nIt was very hot in the classroom, ______ the teacher switched on all the fans."
+      },
+      "choices": [
+        "but",
+        "or",
+        "so",
+        "because"
+      ],
+      "answer": "so",
+      "explain": {
+        "en": "Switching on the fans is the result of the heat. We use 'so' before a result.",
+        "zh": "开风扇是课室很热的结果，表示结果要用 so。"
+      }
+    },
+    {
+      "id": "s5-105",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the best word to complete the sentence.\nThe kuih looked delicious, ______ it tasted too salty.",
+        "zh": "选出正确的答案。Choose the best word to complete the sentence.\nThe kuih looked delicious, ______ it tasted too salty."
+      },
+      "choices": [
+        "so",
+        "but",
+        "or",
+        "because"
+      ],
+      "answer": "but",
+      "explain": {
+        "en": "Looking delicious is good and tasting too salty is bad. 'But' joins two ideas that go against each other.",
+        "zh": "看起来好吃和味道太咸是相反的情况，表示转折要用 but。"
+      }
+    },
+    {
+      "id": "s5-106",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the best word to complete the sentence.\nThe match stopped ______ it started to rain heavily.",
+        "zh": "选出正确的答案。Choose the best word to complete the sentence.\nThe match stopped ______ it started to rain heavily."
+      },
+      "choices": [
+        "so",
+        "but",
+        "or",
+        "because"
+      ],
+      "answer": "because",
+      "explain": {
+        "en": "The heavy rain is the reason why the match stopped. 'Because' comes before a reason.",
+        "zh": "下大雨是比赛停止的原因，原因前面用 because。"
+      }
+    },
+    {
+      "id": "s5-107",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the best word to complete the sentence.\nIs your new teacher a man ______ a woman?",
+        "zh": "选出正确的答案。Choose the best word to complete the sentence.\nIs your new teacher a man ______ a woman?"
+      },
+      "choices": [
+        "so",
+        "but",
+        "because",
+        "or"
+      ],
+      "answer": "or",
+      "explain": {
+        "en": "The question offers two possible answers. 'Or' joins two choices.",
+        "zh": "问句提出两个可能的答案让对方选，表示选择要用 or。"
+      }
+    },
+    {
+      "id": "s5-108",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the sentence that best completes the message.\n\nHi Arjun,\nI left my Science book on my desk at school. ______ I want to finish the homework tonight.\nWei Jie",
+        "zh": "选出正确的答案。Choose the sentence that best completes the message.\n\nHi Arjun,\nI left my Science book on my desk at school. ______ I want to finish the homework tonight.\nWei Jie"
+      },
+      "choices": [
+        "Please lend me yours this evening.",
+        "Science is my favourite subject.",
+        "My desk is next to the window.",
+        "I finished the homework yesterday."
+      ],
+      "answer": "Please lend me yours this evening.",
+      "explain": {
+        "en": "Wei Jie has no book but wants to do the homework tonight, so he needs to ask for his friend's book.",
+        "zh": "Wei Jie 的书留在学校，可是今晚想做功课，所以他需要向朋友借书。"
+      }
+    },
+    {
+      "id": "s5-109",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the sentence that best completes the notice.\n\nThe school library is closed this week. ______ It opens again next Monday.",
+        "zh": "选出正确的答案。Choose the sentence that best completes the notice.\n\nThe school library is closed this week. ______ It opens again next Monday."
+      },
+      "choices": [
+        "The library has got many comics.",
+        "You can borrow three books today.",
+        "Workers are painting the walls.",
+        "The canteen sells cold drinks."
+      ],
+      "answer": "Workers are painting the walls.",
+      "explain": {
+        "en": "After 'closed this week', the reader expects a reason. Painting the walls explains why nobody can use the library.",
+        "zh": "说了 closed this week 之后，应该说明原因；工人在粉刷墙壁正好解释了图书馆为什么关闭。"
+      }
+    },
+    {
+      "id": "s5-110",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the sentence that best completes Daniel's reply.\n\nMum: Would you like some more soup?\nDaniel: ______ I'm really full.",
+        "zh": "选出正确的答案。Choose the sentence that best completes Daniel's reply.\n\nMum: Would you like some more soup?\nDaniel: ______ I'm really full."
+      },
+      "choices": [
+        "Yes, please.",
+        "No, thank you.",
+        "I'll have two bowls.",
+        "Yes, I'm very hungry."
+      ],
+      "answer": "No, thank you.",
+      "explain": {
+        "en": "Daniel says he is really full, so he does not want more soup. Only one reply politely says no.",
+        "zh": "Daniel 说自己很饱，表示他不要再喝汤，所以要选有礼貌地拒绝的回答。"
+      }
+    },
+    {
+      "id": "s5-111",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the best word for the blank.\n\nFirst, draw a circle on the card. ______, cut it out carefully. After that, colour it yellow. Finally, stick it on the poster.",
+        "zh": "选出正确的答案。Choose the best word for the blank.\n\nFirst, draw a circle on the card. ______, cut it out carefully. After that, colour it yellow. Finally, stick it on the poster."
+      },
+      "choices": [
+        "Finally",
+        "Next",
+        "First",
+        "Last year"
+      ],
+      "answer": "Next",
+      "explain": {
+        "en": "Cutting out the circle is the second step. 'Next' shows the step that follows the first one.",
+        "zh": "剪下圆形是第二个步骤，用 Next 表示接下来；First 用在开头，Finally 用在最后。"
+      }
+    },
+    {
+      "id": "s5-112",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Put the sentences in the correct order.\n(1) After that, he dried the clean car with a cloth.\n(2) Finally, he put the bucket and the cloth away.\n(3) First, Uncle Lim filled a bucket with soapy water.\n(4) Next, he washed the dirty car with the soapy water.",
+        "zh": "选出正确的答案。Put the sentences in the correct order.\n(1) After that, he dried the clean car with a cloth.\n(2) Finally, he put the bucket and the cloth away.\n(3) First, Uncle Lim filled a bucket with soapy water.\n(4) Next, he washed the dirty car with the soapy water."
+      },
+      "choices": [
+        "3, 1, 4, 2",
+        "4, 3, 1, 2",
+        "2, 3, 4, 1",
+        "3, 4, 1, 2"
+      ],
+      "answer": "3, 4, 1, 2",
+      "explain": {
+        "en": "'First' begins and 'Finally' ends. He washes the dirty car (4) before he can dry the clean car (1).",
+        "zh": "First 是第一步，Finally 是最后一步；要先洗肮脏的车 (4)，才能把干净的车抹干 (1)。"
+      }
+    },
+    {
+      "id": "s5-113",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the best word for the blank.\n\n______, we bought our tickets at the counter. Next, we found our seats in the hall. After that, the lights went off. Finally, the film started.",
+        "zh": "选出正确的答案。Choose the best word for the blank.\n\n______, we bought our tickets at the counter. Next, we found our seats in the hall. After that, the lights went off. Finally, the film started."
+      },
+      "choices": [
+        "First",
+        "Next",
+        "Finally",
+        "After that"
+      ],
+      "answer": "First",
+      "explain": {
+        "en": "Buying the tickets is the step that begins the visit, so we use 'First'.",
+        "zh": "买票是最开始做的事，所以用 First。"
+      }
+    },
+    {
+      "id": "s5-114",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Read the sentences.\n\nEncik Farid has got two goats. He feeds them every morning before work.\n\nWhat does 'them' refer to?",
+        "zh": "选出正确的答案。Read the sentences.\n\nEncik Farid has got two goats. He feeds them every morning before work.\n\nWhat does 'them' refer to?"
+      },
+      "choices": [
+        "Encik Farid",
+        "the mornings",
+        "the goats",
+        "the farmers"
+      ],
+      "answer": "the goats",
+      "explain": {
+        "en": "'Them' stands for the animals that Encik Farid feeds. The first sentence tells us he has got two goats.",
+        "zh": "them 代替 Encik Farid 喂的动物；第一句已经说明他养了两只羊。"
+      }
+    },
+    {
+      "id": "s5-115",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Read the sentences.\n\nKavitha's grandmother lives in Penang. Kavitha phones her every Sunday evening.\n\nWho does 'her' refer to?",
+        "zh": "选出正确的答案。Read the sentences.\n\nKavitha's grandmother lives in Penang. Kavitha phones her every Sunday evening.\n\nWho does 'her' refer to?"
+      },
+      "choices": [
+        "Kavitha",
+        "Kavitha's mother",
+        "Kavitha's grandmother",
+        "Kavitha's teacher"
+      ],
+      "answer": "Kavitha's grandmother",
+      "explain": {
+        "en": "Kavitha is the one who makes the call, so 'her' is the person she phones: her grandmother in Penang.",
+        "zh": "打电话的人是 Kavitha，所以 her 指接电话的人，也就是住在槟城的祖母。"
+      }
+    },
+    {
+      "id": "s5-116",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Read the sentences.\n\nThe pupils found a wallet on the field. They gave it to the headmaster.\n\nWhat does 'it' refer to?",
+        "zh": "选出正确的答案。Read the sentences.\n\nThe pupils found a wallet on the field. They gave it to the headmaster.\n\nWhat does 'it' refer to?"
+      },
+      "choices": [
+        "the field",
+        "the wallet",
+        "the headmaster",
+        "the pupils"
+      ],
+      "answer": "the wallet",
+      "explain": {
+        "en": "'It' stands for the thing that the pupils gave to the headmaster. That thing is the wallet they found.",
+        "zh": "it 指学生交给校长的东西，也就是他们捡到的钱包。"
+      }
+    },
+    {
+      "id": "s5-117",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Your friend says, 'I've got a toothache.' Choose the best advice.",
+        "zh": "选出正确的答案。Your friend says, 'I've got a toothache.' Choose the best advice."
+      },
+      "choices": [
+        "Why don't you eat more sweets?",
+        "Why don't you seeing a dentist?",
+        "Why you don't see a dentist?",
+        "Why don't you see a dentist?"
+      ],
+      "answer": "Why don't you see a dentist?",
+      "explain": {
+        "en": "We give advice with 'Why don't you' + base verb. A dentist can help with a toothache; sweets make it worse.",
+        "zh": "提出劝告用 Why don't you + 动词原形。牙痛应该去看牙医，多吃糖果只会更糟。"
+      }
+    },
+    {
+      "id": "s5-118",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the best word to complete the suggestion.\nLet's ______ a sandcastle on the beach.",
+        "zh": "选出正确的答案。Choose the best word to complete the suggestion.\nLet's ______ a sandcastle on the beach."
+      },
+      "choices": [
+        "build",
+        "building",
+        "to build",
+        "built"
+      ],
+      "answer": "build",
+      "explain": {
+        "en": "After 'Let's' we use the base form of the verb, with no 'to', no -ing and no past form.",
+        "zh": "Let's 后面用动词原形，不加 to，不用 -ing，也不用过去式。"
+      }
+    },
+    {
+      "id": "s5-119",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the words that complete the text.\n\nEvery Saturday my father ______ the car, but last Saturday I ______ it for him.",
+        "zh": "选出正确的答案。Choose the words that complete the text.\n\nEvery Saturday my father ______ the car, but last Saturday I ______ it for him."
+      },
+      "choices": [
+        "washes / washed",
+        "wash / washed",
+        "washes / wash",
+        "washed / washes"
+      ],
+      "answer": "washes / washed",
+      "explain": {
+        "en": "'Every Saturday' needs the present simple with -es for 'my father'. 'Last Saturday' needs the past simple.",
+        "zh": "Every Saturday 用一般现在时，主语 my father 是单数，动词加 -es；last Saturday 用一般过去时 washed。"
+      }
+    },
+    {
+      "id": "s5-120",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the words that complete the text.\n\nLook! Arjun ______ a kite now. He ______ kites every evening.",
+        "zh": "选出正确的答案。Choose the words that complete the text.\n\nLook! Arjun ______ a kite now. He ______ kites every evening."
+      },
+      "choices": [
+        "flies / is flying",
+        "is flying / fly",
+        "flying / flies",
+        "is flying / flies"
+      ],
+      "answer": "is flying / flies",
+      "explain": {
+        "en": "'Look!' and 'now' show an action happening at this moment: 'is flying'. 'Every evening' is a routine, so we use 'flies'.",
+        "zh": "Look! 和 now 表示动作正在进行，用 is flying；every evening 是习惯，用一般现在时 flies。"
+      }
+    },
+    {
+      "id": "s5-121",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the best topic sentence to begin this paragraph.\n\n______ He collects stamps from different countries and keeps them in a big album. Every Saturday he goes cycling with his cousins, and he also plays the guitar.",
+        "zh": "选出正确的答案。Choose the best topic sentence to begin this paragraph.\n\n______ He collects stamps from different countries and keeps them in a big album. Every Saturday he goes cycling with his cousins, and he also plays the guitar."
+      },
+      "choices": [
+        "Arjun has got many stamps.",
+        "Arjun's cousins like cycling.",
+        "Arjun has got several hobbies.",
+        "Arjun plays the guitar well."
+      ],
+      "answer": "Arjun has got several hobbies.",
+      "explain": {
+        "en": "Stamps, cycling and the guitar are three different hobbies. The topic sentence needs to cover all of them, not only one.",
+        "zh": "集邮、骑脚车、弹吉他是三种不同的爱好；主题句要概括全部，不能只讲其中一种。"
+      }
+    },
+    {
+      "id": "s5-122",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the best topic sentence to begin this paragraph.\n\n______ There are tall trees that are hundreds of years old. Visitors can walk on a bridge high above the ground, and they can see monkeys and colourful birds.",
+        "zh": "选出正确的答案。Choose the best topic sentence to begin this paragraph.\n\n______ There are tall trees that are hundreds of years old. Visitors can walk on a bridge high above the ground, and they can see monkeys and colourful birds."
+      },
+      "choices": [
+        "The forest park is a wonderful place to visit.",
+        "The forest park has got some very old trees.",
+        "Monkeys are much cleverer than birds.",
+        "My family went to a forest park last year."
+      ],
+      "answer": "The forest park is a wonderful place to visit.",
+      "explain": {
+        "en": "The old trees, the high bridge and the animals are all reasons to visit the park. The other sentences give one detail or a different subject.",
+        "zh": "古树、高空吊桥和动物都是值得去参观的理由；其他选项只讲一个细节，或者离题。"
+      }
+    },
+    {
+      "id": "s5-123",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the best topic sentence to begin this paragraph.\n\n______ It makes your heart and legs strong. It doesn't cost much because you only need a pair of shoes. You can also do it almost anywhere.",
+        "zh": "选出正确的答案。Choose the best topic sentence to begin this paragraph.\n\n______ It makes your heart and legs strong. It doesn't cost much because you only need a pair of shoes. You can also do it almost anywhere."
+      },
+      "choices": [
+        "Running shoes are not expensive.",
+        "Running is harder than swimming.",
+        "Many people run in the park.",
+        "Running is a good way to keep fit."
+      ],
+      "answer": "Running is a good way to keep fit.",
+      "explain": {
+        "en": "Each sentence gives a reason why running is good for you. The topic sentence needs to say that running is a good activity.",
+        "zh": "每一句都在说明跑步的好处，所以主题句要指出跑步是保持健康的好方法。"
+      }
+    },
+    {
+      "id": "s5-124",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the best topic sentence to begin this paragraph.\n\n______ In the morning, her team won the relay race. At lunchtime, her teacher gave her a prize for the best poster. When she got home, there was a new puppy in the living room.",
+        "zh": "选出正确的答案。Choose the best topic sentence to begin this paragraph.\n\n______ In the morning, her team won the relay race. At lunchtime, her teacher gave her a prize for the best poster. When she got home, there was a new puppy in the living room."
+      },
+      "choices": [
+        "Siti is the fastest runner in her school.",
+        "Last Friday was a wonderful day for Siti.",
+        "Siti got a new puppy last Friday.",
+        "Siti likes drawing posters at school."
+      ],
+      "answer": "Last Friday was a wonderful day for Siti.",
+      "explain": {
+        "en": "The paragraph tells three happy things that happened on the same day. 'A wonderful day' covers all three, but the puppy is only one of them.",
+        "zh": "段落讲了同一天发生的三件开心事，a wonderful day 能概括全部；小狗只是其中一件。"
+      }
+    },
+    {
+      "id": "s5-125",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the best closing sentence to end this paragraph.\n\nMy grandmother's kitchen is my favourite room. It always smells of curry and fresh bread. There is a big wooden table where we all sit and talk. ______",
+        "zh": "选出正确的答案。Choose the best closing sentence to end this paragraph.\n\nMy grandmother's kitchen is my favourite room. It always smells of curry and fresh bread. There is a big wooden table where we all sit and talk. ______"
+      },
+      "choices": [
+        "It always smells of curry and bread.",
+        "I feel happy every time I walk into it.",
+        "My bedroom has got two big windows.",
+        "Curry is usually spicier than soup."
+      ],
+      "answer": "I feel happy every time I walk into it.",
+      "explain": {
+        "en": "A closing sentence ends with a final feeling about the topic, the kitchen. It does not repeat a detail or bring in a new subject.",
+        "zh": "结尾句要用对厨房的感受来收尾，不应该重复细节，也不应该引入新的话题。"
+      }
+    },
+    {
+      "id": "s5-126",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the best closing sentence to end this paragraph.\n\nIt is easy to save water at home. Turn off the tap when you brush your teeth. Take shorter showers. Use a pail, not a hose, to wash the car. ______",
+        "zh": "选出正确的答案。Choose the best closing sentence to end this paragraph.\n\nIt is easy to save water at home. Turn off the tap when you brush your teeth. Take shorter showers. Use a pail, not a hose, to wash the car. ______"
+      },
+      "choices": [
+        "Turn off the tap when you brush your teeth.",
+        "A hose is much longer than a pail.",
+        "My father washes his car on Sundays.",
+        "These small actions can save a lot of water."
+      ],
+      "answer": "These small actions can save a lot of water.",
+      "explain": {
+        "en": "The ending sums up all three tips ('these small actions') and says what they do. It does not repeat only one tip.",
+        "zh": "结尾用 these small actions 概括三个建议，并说明它们的作用；它不应该只重复其中一个建议。"
+      }
+    },
+    {
+      "id": "s5-127",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the best closing sentence to end this paragraph.\n\nDaniel was nervous before the school concert. His hands were cold and his legs were shaking. Then he started to sing, and everyone listened quietly. ______",
+        "zh": "选出正确的答案。Choose the best closing sentence to end this paragraph.\n\nDaniel was nervous before the school concert. His hands were cold and his legs were shaking. Then he started to sing, and everyone listened quietly. ______"
+      },
+      "choices": [
+        "At the end, the whole hall clapped loudly for him.",
+        "His hands were very cold before the concert.",
+        "The school hall has got five hundred chairs.",
+        "Singing is easier than dancing for most people."
+      ],
+      "answer": "At the end, the whole hall clapped loudly for him.",
+      "explain": {
+        "en": "The story moves from his fear to his singing. The ending tells how the concert finished for Daniel.",
+        "zh": "故事从紧张写到开口唱歌，结尾应该交代 Daniel 这次表演的结果。"
+      }
+    },
+    {
+      "id": "s5-128",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which sentence does not belong in this paragraph?\n\nFireflies are interesting insects. (1) They make light with their bodies. (2) They come out after the sun goes down. (3) Mosquito bites can be very itchy. (4) Some of them flash their lights at the same time.",
+        "zh": "选出正确的答案。Which sentence does not belong in this paragraph?\n\nFireflies are interesting insects. (1) They make light with their bodies. (2) They come out after the sun goes down. (3) Mosquito bites can be very itchy. (4) Some of them flash their lights at the same time."
+      },
+      "choices": [
+        "Sentence 1",
+        "Sentence 2",
+        "Sentence 3",
+        "Sentence 4"
+      ],
+      "answer": "Sentence 3",
+      "explain": {
+        "en": "The paragraph is about fireflies and what they do. Mosquito bites are about a different insect.",
+        "zh": "这段讲的是萤火虫和它的习性；蚊子叮咬讲的是另一种昆虫。"
+      }
+    },
+    {
+      "id": "s5-129",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which sentence does not belong in this paragraph?\n\nMy sister Aina is very good at art. (1) She draws animals that look real. (2) She won a painting competition last year. (3) Her pictures are on the walls of our school. (4) She usually walks to school with me.",
+        "zh": "选出正确的答案。Which sentence does not belong in this paragraph?\n\nMy sister Aina is very good at art. (1) She draws animals that look real. (2) She won a painting competition last year. (3) Her pictures are on the walls of our school. (4) She usually walks to school with me."
+      },
+      "choices": [
+        "Sentence 1",
+        "Sentence 2",
+        "Sentence 3",
+        "Sentence 4"
+      ],
+      "answer": "Sentence 4",
+      "explain": {
+        "en": "The other sentences show how good Aina is at art. Walking to school together says nothing about her art.",
+        "zh": "其他句子都在说明 Aina 的美术很好；一起走路上学跟美术无关。"
+      }
+    },
+    {
+      "id": "s5-130",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which sentence does not belong in this paragraph?\n\nIt is easy to make a glass of lime juice. (1) First, cut two limes in half. (2) Limes grow on small trees. (3) Next, squeeze the juice into a glass. (4) Finally, add cold water and some sugar.",
+        "zh": "选出正确的答案。Which sentence does not belong in this paragraph?\n\nIt is easy to make a glass of lime juice. (1) First, cut two limes in half. (2) Limes grow on small trees. (3) Next, squeeze the juice into a glass. (4) Finally, add cold water and some sugar."
+      },
+      "choices": [
+        "Sentence 1",
+        "Sentence 2",
+        "Sentence 3",
+        "Sentence 4"
+      ],
+      "answer": "Sentence 2",
+      "explain": {
+        "en": "The paragraph gives the steps for making lime juice. Where limes grow is not one of the steps.",
+        "zh": "这段讲的是做酸柑汁的步骤；酸柑长在哪里并不是其中一个步骤。"
+      }
+    },
+    {
+      "id": "s5-131",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which sentence does not belong in this paragraph?\n\nThe bus station in my town is very noisy. (1) My uncle drives a taxi in another town. (2) Bus engines roar all day. (3) Drivers call out the names of towns. (4) Sellers shout to the people who are waiting.",
+        "zh": "选出正确的答案。Which sentence does not belong in this paragraph?\n\nThe bus station in my town is very noisy. (1) My uncle drives a taxi in another town. (2) Bus engines roar all day. (3) Drivers call out the names of towns. (4) Sellers shout to the people who are waiting."
+      },
+      "choices": [
+        "Sentence 1",
+        "Sentence 2",
+        "Sentence 3",
+        "Sentence 4"
+      ],
+      "answer": "Sentence 1",
+      "explain": {
+        "en": "The other sentences describe sounds at the bus station. The uncle's taxi is in a different town and is not about noise.",
+        "zh": "其他句子都在描写巴士站里的声音；叔叔在别的城镇开德士，跟巴士站的吵闹无关。"
+      }
+    },
+    {
+      "id": "s5-132",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence that correctly combines the three ideas.\n\nThe kitten is small. The kitten is white. It has got blue eyes.",
+        "zh": "选出正确的答案。Choose the sentence that correctly combines the three ideas.\n\nThe kitten is small. The kitten is white. It has got blue eyes."
+      },
+      "choices": [
+        "The kitten is small and white, and it have got blue eyes.",
+        "The kitten is small, white, it has got blue eyes.",
+        "The kitten is small or white, so it has got blue eyes.",
+        "The kitten is small and white, and it has got blue eyes."
+      ],
+      "answer": "The kitten is small and white, and it has got blue eyes.",
+      "explain": {
+        "en": "'And' joins the two adjectives and then adds the third idea. With 'it' we write 'has got', and a comma alone cannot join two sentences.",
+        "zh": "and 先连接两个形容词，再加上第三个意思；主语是 it，要用 has got；只用逗号不能连接句子。"
+      }
+    },
+    {
+      "id": "s5-133",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence that correctly combines the three ideas.\n\nIt rained heavily. The field was wet. We played badminton in the hall.",
+        "zh": "选出正确的答案。Choose the sentence that correctly combines the three ideas.\n\nIt rained heavily. The field was wet. We played badminton in the hall."
+      },
+      "choices": [
+        "It rained heavily but the field was wet, so we played badminton in the hall.",
+        "It rained heavily and the field was wet, so we played badminton in the hall.",
+        "It rained heavily and the field was wet, because we played badminton in the hall.",
+        "It rained heavily, the field was wet, we played badminton in the hall."
+      ],
+      "answer": "It rained heavily and the field was wet, so we played badminton in the hall.",
+      "explain": {
+        "en": "Rain and a wet field belong together, so 'and' joins them. Playing in the hall is the result, so we use 'so'.",
+        "zh": "下大雨和草场湿是同一类情况，用 and 连接；改在礼堂打球是结果，用 so。只用逗号连接三个句子是错的。"
+      }
+    },
+    {
+      "id": "s5-134",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence that correctly combines the three ideas.\n\nAiman can swim. Aiman can ride a bicycle. He can't skate.",
+        "zh": "选出正确的答案。Choose the sentence that correctly combines the three ideas.\n\nAiman can swim. Aiman can ride a bicycle. He can't skate."
+      },
+      "choices": [
+        "Aiman can swim and ride a bicycle, so he can't skate.",
+        "Aiman can swim or ride a bicycle, and he can't skates.",
+        "Aiman can swim and ride a bicycle, but he can't skate.",
+        "Aiman can swim, ride a bicycle, but he can't skating."
+      ],
+      "answer": "Aiman can swim and ride a bicycle, but he can't skate.",
+      "explain": {
+        "en": "'And' joins the two things he can do. 'But' brings in the thing he cannot do. After 'can't' the verb stays in its base form.",
+        "zh": "and 连接他会做的两件事，but 引出他不会做的事；can't 后面要用动词原形 skate。"
+      }
+    },
+    {
+      "id": "s5-135",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence that correctly combines the three ideas.\n\nMei Ling felt sleepy. She did not go to bed. She wanted to finish her project.",
+        "zh": "选出正确的答案。Choose the sentence that correctly combines the three ideas.\n\nMei Ling felt sleepy. She did not go to bed. She wanted to finish her project."
+      },
+      "choices": [
+        "Mei Ling felt sleepy, but she did not go to bed because she wanted to finish her project.",
+        "Mei Ling felt sleepy, so she did not go to bed but she wanted to finish her project.",
+        "Mei Ling felt sleepy, because she did not go to bed or she wanted to finish her project.",
+        "Mei Ling felt sleepy, and she did not go to bed so she wanted to finish her project."
+      ],
+      "answer": "Mei Ling felt sleepy, but she did not go to bed because she wanted to finish her project.",
+      "explain": {
+        "en": "A sleepy person usually goes to bed, so not going is a surprise ('but'). The project is the reason ('because').",
+        "zh": "困了通常会去睡，她却没去睡，是转折，用 but；想完成作业是原因，用 because。"
+      }
+    },
+    {
+      "id": "s5-136",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence that correctly combines the three ideas.\n\nKavitha was thirsty. She opened the fridge. There was no juice in it.",
+        "zh": "选出正确的答案。Choose the sentence that correctly combines the three ideas.\n\nKavitha was thirsty. She opened the fridge. There was no juice in it."
+      },
+      "choices": [
+        "Kavitha was thirsty, but she opened the fridge, so there was no juice in it.",
+        "Kavitha was thirsty, because she opened the fridge, and there was no juice in it.",
+        "Kavitha was thirsty, so she opened the fridge, but there was no juice in it.",
+        "Kavitha was thirsty, or she opened the fridge, so there was no juice in it."
+      ],
+      "answer": "Kavitha was thirsty, so she opened the fridge, but there was no juice in it.",
+      "explain": {
+        "en": "Opening the fridge is what she did because she was thirsty ('so'). Finding no juice is the problem that follows ('but').",
+        "zh": "因为口渴才去开冰箱，是结果，用 so；冰箱里却没有果汁，是转折，用 but。"
+      }
+    },
+    {
+      "id": "s5-137",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence with the correct punctuation.\n(Uncle Ravi tells the children about the weather.)",
+        "zh": "选出正确的答案。Choose the sentence with the correct punctuation.\n(Uncle Ravi tells the children about the weather.)"
+      },
+      "choices": [
+        "Uncle Ravi said, \"It will rain this afternoon.\"",
+        "Uncle Ravi said, \"it will rain this afternoon.\"",
+        "Uncle Ravi said, \"It will rain this afternoon.",
+        "\"Uncle Ravi said, It will rain this afternoon.\""
+      ],
+      "answer": "Uncle Ravi said, \"It will rain this afternoon.\"",
+      "explain": {
+        "en": "Speech marks go around the spoken words only, and they come in pairs. The spoken sentence begins with a capital letter.",
+        "zh": "引号只包住说出来的话，而且要成对使用；引号里的句子以大写字母开头。"
+      }
+    },
+    {
+      "id": "s5-138",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence with the correct punctuation.\n(Mei Ling finds something under a desk.)",
+        "zh": "选出正确的答案。Choose the sentence with the correct punctuation.\n(Mei Ling finds something under a desk.)"
+      },
+      "choices": [
+        "\"Is this your pencil case\"? asked Mei Ling.",
+        "\"Is this your pencil case?\" Asked Mei Ling.",
+        "\"Is this your pencil case? asked Mei Ling.\"",
+        "\"Is this your pencil case?\" asked Mei Ling."
+      ],
+      "answer": "\"Is this your pencil case?\" asked Mei Ling.",
+      "explain": {
+        "en": "The question mark belongs to the spoken words, so it goes inside the speech marks. 'asked' does not start a new sentence, so it has a small letter.",
+        "zh": "问号属于说出来的话，要放在引号里面；asked 不是新句子的开头，所以用小写；asked Mei Ling 在引号外面。"
+      }
+    },
+    {
+      "id": "s5-139",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence with the correct punctuation.\n(Aiman's team scores the last goal.)",
+        "zh": "选出正确的答案。Choose the sentence with the correct punctuation.\n(Aiman's team scores the last goal.)"
+      },
+      "choices": [
+        "Aiman shouted, \"we won the match!\"",
+        "Aiman shouted, \"We won the match!\"",
+        "Aiman shouted, \"We won the match\"!",
+        "Aiman \"shouted, We won the match!\""
+      ],
+      "answer": "Aiman shouted, \"We won the match!\"",
+      "explain": {
+        "en": "Only the words Aiman shouted go inside the speech marks. They begin with a capital letter, and the exclamation mark stays inside with them.",
+        "zh": "引号只包住 Aiman 喊的话；这句话以大写字母开头，感叹号是话的一部分，要放在引号里面。"
+      }
+    },
+    {
+      "id": "s5-140",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence with the correct punctuation.\n(Puan Devi speaks to her pupils before a test.)",
+        "zh": "选出正确的答案。Choose the sentence with the correct punctuation.\n(Puan Devi speaks to her pupils before a test.)"
+      },
+      "choices": [
+        "\"Read every question carefully, said Puan Devi, and check your answers.\"",
+        "\"Read every question carefully,\" said Puan Devi, \"And check your answers\".",
+        "\"Read every question carefully,\" said Puan Devi, \"and check your answers.\"",
+        "\"Read every question carefully\" said Puan Devi \"and check your answers."
+      ],
+      "answer": "\"Read every question carefully,\" said Puan Devi, \"and check your answers.\"",
+      "explain": {
+        "en": "Each part of the speech has its own pair of speech marks. The second part continues the same sentence, so 'and' has a small letter.",
+        "zh": "被 said Puan Devi 分开的两部分话各自要有一对引号；第二部分是同一句话的延续，所以 and 用小写。"
+      }
+    },
+    {
+      "id": "s5-141",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Put the words in the correct order.\ndidn't / we / any / see / at the zoo / pandas / yesterday",
+        "zh": "选出正确的答案。Put the words in the correct order.\ndidn't / we / any / see / at the zoo / pandas / yesterday"
+      },
+      "choices": [
+        "We didn't see any pandas at the zoo yesterday.",
+        "We didn't any see pandas at the zoo yesterday.",
+        "We didn't see pandas any at the zoo yesterday.",
+        "We see didn't any pandas at the zoo yesterday."
+      ],
+      "answer": "We didn't see any pandas at the zoo yesterday.",
+      "explain": {
+        "en": "The main verb 'see' follows 'didn't'. 'Any' goes directly before the noun 'pandas', then the place and the time.",
+        "zh": "主要动词 see 紧跟在 didn't 后面；any 要直接放在名词 pandas 的前面，然后才是地点和时间。"
+      }
+    },
+    {
+      "id": "s5-142",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Put the words in the correct order.\nis / this / the / in / most / beach / beautiful / Malaysia",
+        "zh": "选出正确的答案。Put the words in the correct order.\nis / this / the / in / most / beach / beautiful / Malaysia"
+      },
+      "choices": [
+        "This is the beach most beautiful in Malaysia.",
+        "This is most the beautiful beach in Malaysia.",
+        "This is the most beautiful beach in Malaysia.",
+        "This is the most beach beautiful in Malaysia."
+      ],
+      "answer": "This is the most beautiful beach in Malaysia.",
+      "explain": {
+        "en": "The pattern is: the + most + adjective + noun. So 'the most beautiful beach' stays together.",
+        "zh": "较长形容词的最高级顺序是 the + most + 形容词 + 名词，所以 the most beautiful beach 要连在一起。"
+      }
+    },
+    {
+      "id": "s5-143",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Put the words in the correct order to make a question.\nwill / do / it / think / you / tomorrow / rain",
+        "zh": "选出正确的答案。Put the words in the correct order to make a question.\nwill / do / it / think / you / tomorrow / rain"
+      },
+      "choices": [
+        "Do you think will it rain tomorrow?",
+        "Will you think it do rain tomorrow?",
+        "Do you think it rain will tomorrow?",
+        "Do you think it will rain tomorrow?"
+      ],
+      "answer": "Do you think it will rain tomorrow?",
+      "explain": {
+        "en": "The question part is 'Do you think'. After it, the words keep the order of a statement: 'it will rain'.",
+        "zh": "发问的部分是 Do you think；它后面的部分保持陈述句的顺序 it will rain，will 不能移到 it 的前面。"
+      }
+    },
+    {
+      "id": "s5-144",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Read the sentences.\n\nThe children carried the boxes into the hall. They were too heavy for the children, so Encik Lim helped to lift them.\n\nWhat does 'They' refer to?",
+        "zh": "选出正确的答案。Read the sentences.\n\nThe children carried the boxes into the hall. They were too heavy for the children, so Encik Lim helped to lift them.\n\nWhat does 'They' refer to?"
+      },
+      "choices": [
+        "the children",
+        "the boxes",
+        "the school halls",
+        "Encik Lim's helpers"
+      ],
+      "answer": "the boxes",
+      "explain": {
+        "en": "'They' were too heavy for the children, so 'They' cannot be the children. The heavy things that Encik Lim helped to lift are the boxes.",
+        "zh": "They 对孩子们来说太重，所以 They 不可能是孩子们；Encik Lim 帮忙抬的重物是箱子。"
+      }
+    },
+    {
+      "id": "s5-145",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Read the sentences.\n\nAiman forgot to water the plants for a whole week. This made his mother unhappy.\n\nWhat does 'This' refer to?",
+        "zh": "选出正确的答案。Read the sentences.\n\nAiman forgot to water the plants for a whole week. This made his mother unhappy.\n\nWhat does 'This' refer to?"
+      },
+      "choices": [
+        "the plants in Aiman's garden",
+        "the end of the whole week",
+        "Aiman's unhappy mother",
+        "forgetting to water the plants"
+      ],
+      "answer": "forgetting to water the plants",
+      "explain": {
+        "en": "'This' points back to the whole event in the first sentence. What made his mother unhappy was that Aiman forgot to water the plants.",
+        "zh": "This 指的是第一句所说的整件事；让妈妈不高兴的是 Aiman 忘了浇花这件事。"
+      }
+    },
+    {
+      "id": "s5-146",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Read the sentences.\n\nThe teacher gave the monitors some posters. She asked them to put them on the classroom wall.\n\nIn 'put them on the classroom wall', what does 'them' refer to?",
+        "zh": "选出正确的答案。Read the sentences.\n\nThe teacher gave the monitors some posters. She asked them to put them on the classroom wall.\n\nIn 'put them on the classroom wall', what does 'them' refer to?"
+      },
+      "choices": [
+        "the posters",
+        "the monitors",
+        "the teachers",
+        "the classroom walls"
+      ],
+      "answer": "the posters",
+      "explain": {
+        "en": "The first 'them' is the monitors, who get the instruction. The second 'them' is what they put on the wall: the posters.",
+        "zh": "第一个 them 指接到吩咐的班长；第二个 them 指要贴在墙上的东西，也就是海报。"
+      }
+    },
+    {
+      "id": "s5-147",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the question that asks about the words in CAPITAL LETTERS.\nSiti's father works AT THE AIRPORT.",
+        "zh": "选出正确的答案。Choose the question that asks about the words in CAPITAL LETTERS.\nSiti's father works AT THE AIRPORT."
+      },
+      "choices": [
+        "Where does Siti's father works?",
+        "Where do Siti's father work?",
+        "Where does Siti's father work?",
+        "Who works at the airport?"
+      ],
+      "answer": "Where does Siti's father work?",
+      "explain": {
+        "en": "'At the airport' is a place, so the question word is 'Where'. 'Siti's father' takes 'does', and then the verb is 'work'.",
+        "zh": "AT THE AIRPORT 是地点，所以用 Where 发问；Siti's father 是单数，用 does，后面的动词用原形 work。"
+      }
+    },
+    {
+      "id": "s5-148",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the question that asks about the words in CAPITAL LETTERS.\nThe pupils went to the museum BY TRAIN.",
+        "zh": "选出正确的答案。Choose the question that asks about the words in CAPITAL LETTERS.\nThe pupils went to the museum BY TRAIN."
+      },
+      "choices": [
+        "How did the pupils went to the museum?",
+        "How did the pupils go to the museum?",
+        "Where did the pupils go by train?",
+        "How the pupils went to the museum?"
+      ],
+      "answer": "How did the pupils go to the museum?",
+      "explain": {
+        "en": "'By train' tells us the way they travelled, so we ask 'How'. After 'did', the verb is 'go', not 'went'.",
+        "zh": "BY TRAIN 说明交通方式，所以用 How 发问；did 后面的动词用原形 go，不能用 went。"
+      }
+    },
+    {
+      "id": "s5-149",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence with the same meaning.\n\nWe stayed indoors because the haze was thick.",
+        "zh": "选出正确的答案。Choose the sentence with the same meaning.\n\nWe stayed indoors because the haze was thick."
+      },
+      "choices": [
+        "The haze was thick, so we stayed indoors.",
+        "We stayed indoors, so the haze was thick.",
+        "The haze was thick because we stayed indoors.",
+        "The haze was thick, but we stayed indoors."
+      ],
+      "answer": "The haze was thick, so we stayed indoors.",
+      "explain": {
+        "en": "'Because' comes before the reason and 'so' comes before the result. The thick haze is the reason; staying indoors is the result.",
+        "zh": "because 后面接原因，so 后面接结果；烟霾浓是原因，留在室内是结果。"
+      }
+    },
+    {
+      "id": "s5-150",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Read the text.\n\nMei Ling read a comic after she finished her homework. She did her homework after lunch. Before she had lunch, she watered the plants.\n\nWhich of these did Mei Ling do first?",
+        "zh": "选出正确的答案。Read the text.\n\nMei Ling read a comic after she finished her homework. She did her homework after lunch. Before she had lunch, she watered the plants.\n\nWhich of these did Mei Ling do first?"
+      },
+      "choices": [
+        "She read a comic.",
+        "She did her homework.",
+        "She watered the plants.",
+        "She had lunch."
+      ],
+      "answer": "She watered the plants.",
+      "explain": {
+        "en": "She watered the plants before lunch, did her homework after lunch and read the comic after her homework. So watering came first, even though it is named last.",
+        "zh": "她在午餐前浇花，午餐后做功课，做完功课才看漫画；所以浇花是最先做的事，虽然它在文中最后才出现。"
+      }
+    }
+  ]
+}

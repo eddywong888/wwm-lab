@@ -1,0 +1,1152 @@
+{
+  "id": "s5-english-vocabulary-2",
+  "subject": "english",
+  "topic": "vocabulary",
+  "title": {
+    "en": "Vocabulary",
+    "zh": "词汇"
+  },
+  "version": 1,
+  "questions": [
+    {
+      "id": "v5-091",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Mr Tan has a thick black ___ above his top lip.",
+        "zh": "选出正确的答案。Mr Tan has a thick black ___ above his top lip."
+      },
+      "choices": [
+        "beard",
+        "eyebrow",
+        "moustache",
+        "fringe"
+      ],
+      "answer": "moustache",
+      "explain": {
+        "en": "A moustache is the hair that grows between the nose and the top lip. A beard grows on the chin.",
+        "zh": "moustache 是长在鼻子和上唇之间的胡子；beard 是长在下巴的胡须。"
+      }
+    },
+    {
+      "id": "v5-092",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "An ___ lives in the sea and has eight long arms.",
+        "zh": "选出正确的答案。An ___ lives in the sea and has eight long arms."
+      },
+      "choices": [
+        "octopus",
+        "eagle",
+        "ostrich",
+        "ant"
+      ],
+      "answer": "octopus",
+      "explain": {
+        "en": "The octopus is the sea animal with eight arms. The other three live on land or in the air.",
+        "zh": "octopus（章鱼）生活在海里，有八条长腕；其他三种动物都不住在海里。"
+      }
+    },
+    {
+      "id": "v5-093",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The ___ dropped to 16 degrees Celsius in Cameron Highlands last night.",
+        "zh": "选出正确的答案。The ___ dropped to 16 degrees Celsius in Cameron Highlands last night."
+      },
+      "choices": [
+        "population",
+        "height",
+        "competition",
+        "temperature"
+      ],
+      "answer": "temperature",
+      "explain": {
+        "en": "Degrees Celsius measure how hot or cold a place is, and that is its temperature.",
+        "zh": "摄氏度量的是冷热程度，也就是 temperature（气温）。"
+      }
+    },
+    {
+      "id": "v5-094",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Twelve schools took part in the spelling ___, and our school came second.",
+        "zh": "选出正确的答案。Twelve schools took part in the spelling ___, and our school came second."
+      },
+      "choices": [
+        "stadium",
+        "competition",
+        "subject",
+        "timetable"
+      ],
+      "answer": "competition",
+      "explain": {
+        "en": "When many schools try to do better than one another and are placed first or second, it is a competition.",
+        "zh": "多所学校参加并排出名次的活动就是 competition（比赛）。"
+      }
+    },
+    {
+      "id": "v5-095",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "We read the ___ to find out which museums to visit in Ipoh.",
+        "zh": "选出正确的答案。We read the ___ to find out which museums to visit in Ipoh."
+      },
+      "choices": [
+        "suitcase",
+        "guidebook",
+        "rucksack",
+        "passport"
+      ],
+      "answer": "guidebook",
+      "explain": {
+        "en": "A guidebook gives visitors information about the places to see in a town. The other things cannot tell you about museums.",
+        "zh": "guidebook 是旅游指南，介绍一个地方值得参观的景点；其他三样东西不会介绍博物馆。"
+      }
+    },
+    {
+      "id": "v5-096",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Stamp collecting is my favourite ___. I do it every weekend for fun.",
+        "zh": "选出正确的答案。Stamp collecting is my favourite ___. I do it every weekend for fun."
+      },
+      "choices": [
+        "subject",
+        "lesson",
+        "job",
+        "hobby"
+      ],
+      "answer": "hobby",
+      "explain": {
+        "en": "Something you do for fun in your free time is a hobby. Subjects and lessons are at school, and a job is work.",
+        "zh": "空闲时为了乐趣而做的事叫 hobby（爱好）；subject 和 lesson 是学校的，job 是工作。"
+      }
+    },
+    {
+      "id": "v5-097",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "This watch is too ___ for me. It costs RM200 and I only have RM20.",
+        "zh": "选出正确的答案。This watch is too ___ for me. It costs RM200 and I only have RM20."
+      },
+      "choices": [
+        "expensive",
+        "cheap",
+        "heavy",
+        "popular"
+      ],
+      "answer": "expensive",
+      "explain": {
+        "en": "The price is much more than the money the speaker has, so the watch costs too much.",
+        "zh": "手表的价钱远远超过说话人有的钱，所以是 expensive（昂贵）。"
+      }
+    },
+    {
+      "id": "v5-098",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "\"The view from the top of Penang Hill was beautiful.\" Which word is closest in meaning to beautiful?",
+        "zh": "选出正确的答案。\"The view from the top of Penang Hill was beautiful.\" Which word is closest in meaning to beautiful?"
+      },
+      "choices": [
+        "ugly",
+        "cloudy",
+        "lovely",
+        "plain"
+      ],
+      "answer": "lovely",
+      "explain": {
+        "en": "Beautiful and lovely both describe something that is very pleasant to look at.",
+        "zh": "beautiful 和 lovely 都形容看起来很美、很好看。"
+      }
+    },
+    {
+      "id": "v5-099",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "\"The concert will begin at eight o'clock.\" Which word is closest in meaning to begin?",
+        "zh": "选出正确的答案。\"The concert will begin at eight o'clock.\" Which word is closest in meaning to begin?"
+      },
+      "choices": [
+        "start",
+        "end",
+        "pause",
+        "continue"
+      ],
+      "answer": "start",
+      "explain": {
+        "en": "To begin is to do the first part of something, which is also what start means.",
+        "zh": "begin 表示开始，和 start 同义；end 是结束。"
+      }
+    },
+    {
+      "id": "v5-100",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "\"Mr Wong is a wealthy man with three big houses.\" Which word is closest in meaning to wealthy?",
+        "zh": "选出正确的答案。\"Mr Wong is a wealthy man with three big houses.\" Which word is closest in meaning to wealthy?"
+      },
+      "choices": [
+        "poor",
+        "kind",
+        "rich",
+        "famous"
+      ],
+      "answer": "rich",
+      "explain": {
+        "en": "A wealthy person has a lot of money or property, so the word means rich.",
+        "zh": "wealthy 表示拥有很多钱财，和 rich（富有）同义。"
+      }
+    },
+    {
+      "id": "v5-101",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "\"The first question was simple, so everyone got it right.\" Which word is closest in meaning to simple?",
+        "zh": "选出正确的答案。\"The first question was simple, so everyone got it right.\" Which word is closest in meaning to simple?"
+      },
+      "choices": [
+        "hard",
+        "easy",
+        "long",
+        "strange"
+      ],
+      "answer": "easy",
+      "explain": {
+        "en": "Everyone answered correctly because the question was not difficult. Simple and easy share this meaning.",
+        "zh": "人人都答对，说明题目不难；simple 和 easy 都表示容易。"
+      }
+    },
+    {
+      "id": "v5-102",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "\"This box is too heavy for me to carry.\" What is the opposite of heavy?",
+        "zh": "选出正确的答案。\"This box is too heavy for me to carry.\" What is the opposite of heavy?"
+      },
+      "choices": [
+        "small",
+        "weak",
+        "thin",
+        "light"
+      ],
+      "answer": "light",
+      "explain": {
+        "en": "Heavy is about weight, so its opposite is light. Small and thin are about size.",
+        "zh": "heavy 说的是重量，反义词是 light（轻）；small 和 thin 说的是大小、粗细。"
+      }
+    },
+    {
+      "id": "v5-103",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "\"The bus was early this morning.\" What is the opposite of early?",
+        "zh": "选出正确的答案。\"The bus was early this morning.\" What is the opposite of early?"
+      },
+      "choices": [
+        "slow",
+        "quick",
+        "soon",
+        "late"
+      ],
+      "answer": "late",
+      "explain": {
+        "en": "Early means before the usual time. Late means after it.",
+        "zh": "early 是比平时早；late 是比平时晚，意思相反。"
+      }
+    },
+    {
+      "id": "v5-104",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "\"He is a polite boy who always says please and thank you.\" What is the opposite of polite?",
+        "zh": "选出正确的答案。\"He is a polite boy who always says please and thank you.\" What is the opposite of polite?"
+      },
+      "choices": [
+        "shy",
+        "rude",
+        "quiet",
+        "kind"
+      ],
+      "answer": "rude",
+      "explain": {
+        "en": "A polite person has good manners. A rude person has bad manners.",
+        "zh": "polite 是有礼貌；rude 是没礼貌、粗鲁。"
+      }
+    },
+    {
+      "id": "v5-105",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "\"The road outside our school is wide.\" What is the opposite of wide?",
+        "zh": "选出正确的答案。\"The road outside our school is wide.\" What is the opposite of wide?"
+      },
+      "choices": [
+        "short",
+        "low",
+        "narrow",
+        "straight"
+      ],
+      "answer": "narrow",
+      "explain": {
+        "en": "Wide means a long way from one side to the other. Narrow means the two sides are close together.",
+        "zh": "wide 是宽，两边距离大；narrow 是窄，两边距离小。"
+      }
+    },
+    {
+      "id": "v5-106",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Which word is NOT a part of the face?",
+        "zh": "选出正确的答案。Which word is NOT a part of the face?"
+      },
+      "choices": [
+        "elbow",
+        "chin",
+        "forehead",
+        "cheek"
+      ],
+      "answer": "elbow",
+      "explain": {
+        "en": "The elbow is the joint in the middle of the arm. The other three are on the face.",
+        "zh": "elbow 是手肘，在手臂上；其他三个都是脸上的部位。"
+      }
+    },
+    {
+      "id": "v5-107",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Three of these words name jobs. Which word does not?",
+        "zh": "选出正确的答案。Three of these words name jobs. Which word does not?"
+      },
+      "choices": [
+        "nurse",
+        "hospital",
+        "engineer",
+        "mechanic"
+      ],
+      "answer": "hospital",
+      "explain": {
+        "en": "A hospital is a building. A nurse, an engineer and a mechanic are people who do a kind of work.",
+        "zh": "hospital 是医院，是地方；nurse、engineer、mechanic 都是职业。"
+      }
+    },
+    {
+      "id": "v5-108",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Which word is NOT a musical instrument?",
+        "zh": "选出正确的答案。Which word is NOT a musical instrument?"
+      },
+      "choices": [
+        "drum",
+        "flute",
+        "stage",
+        "guitar"
+      ],
+      "answer": "stage",
+      "explain": {
+        "en": "A stage is the raised floor where people perform. You cannot play music on it as an instrument.",
+        "zh": "stage 是表演用的舞台，不是乐器；其他三个都是乐器。"
+      }
+    },
+    {
+      "id": "v5-109",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Three of these words name insects. Which word does not?",
+        "zh": "选出正确的答案。Three of these words name insects. Which word does not?"
+      },
+      "choices": [
+        "lizard",
+        "beetle",
+        "butterfly",
+        "mosquito"
+      ],
+      "answer": "lizard",
+      "explain": {
+        "en": "A lizard is a reptile with four legs and a tail. Insects have six legs.",
+        "zh": "lizard（蜥蜴）是四只脚的爬行动物；昆虫有六只脚。"
+      }
+    },
+    {
+      "id": "v5-110",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Arjun ___ badminton with his father every evening.",
+        "zh": "选出正确的答案。Arjun ___ badminton with his father every evening."
+      },
+      "choices": [
+        "does",
+        "goes",
+        "makes",
+        "plays"
+      ],
+      "answer": "plays",
+      "explain": {
+        "en": "We use play with games that have a ball or a shuttlecock and a winner, such as badminton, tennis and football.",
+        "zh": "羽毛球、网球、足球等有球、分胜负的运动搭配 play。"
+      }
+    },
+    {
+      "id": "v5-111",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My grandfather and I ___ fishing at the lake every school holiday.",
+        "zh": "选出正确的答案。My grandfather and I ___ fishing at the lake every school holiday."
+      },
+      "choices": [
+        "go",
+        "do",
+        "play",
+        "make"
+      ],
+      "answer": "go",
+      "explain": {
+        "en": "Fishing is an -ing activity, and these take go: go fishing, go camping, go jogging.",
+        "zh": "fishing 是以 -ing 结尾的活动，搭配 go，如 go fishing、go camping。"
+      }
+    },
+    {
+      "id": "v5-112",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "I always ___ my homework before dinner.",
+        "zh": "选出正确的答案。I always ___ my homework before dinner."
+      },
+      "choices": [
+        "make",
+        "play",
+        "go",
+        "do"
+      ],
+      "answer": "do",
+      "explain": {
+        "en": "The fixed phrase is do homework. Make is for things you build or produce.",
+        "zh": "固定搭配是 do homework；make 用于制作出来的东西。"
+      }
+    },
+    {
+      "id": "v5-113",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Let's ___ a break. We have been working for two hours.",
+        "zh": "选出正确的答案。Let's ___ a break. We have been working for two hours."
+      },
+      "choices": [
+        "do",
+        "make",
+        "take",
+        "go"
+      ],
+      "answer": "take",
+      "explain": {
+        "en": "The fixed phrase for stopping to rest is take a break.",
+        "zh": "“休息一下”的固定搭配是 take a break。"
+      }
+    },
+    {
+      "id": "v5-114",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Mei Ling ___ her bed every morning before she goes to school.",
+        "zh": "选出正确的答案。Mei Ling ___ her bed every morning before she goes to school."
+      },
+      "choices": [
+        "does",
+        "makes",
+        "puts",
+        "builds"
+      ],
+      "answer": "makes",
+      "explain": {
+        "en": "To make the bed is the fixed phrase for tidying the sheets and pillows after you get up.",
+        "zh": "起床后整理床铺的固定说法是 make the bed。"
+      }
+    },
+    {
+      "id": "v5-115",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Please ___ attention to the road signs when you ride your bicycle.",
+        "zh": "选出正确的答案。Please ___ attention to the road signs when you ride your bicycle."
+      },
+      "choices": [
+        "do",
+        "make",
+        "pay",
+        "put"
+      ],
+      "answer": "pay",
+      "explain": {
+        "en": "The fixed phrase is pay attention, which means to look and listen carefully.",
+        "zh": "固定搭配是 pay attention（注意、留心）。"
+      }
+    },
+    {
+      "id": "v5-116",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The children played ___ in the park all afternoon.",
+        "zh": "选出正确的答案。The children played ___ in the park all afternoon."
+      },
+      "choices": [
+        "happy",
+        "happily",
+        "happiness",
+        "happier"
+      ],
+      "answer": "happily",
+      "explain": {
+        "en": "The word tells us how they played, so we need an adverb. Happy changes y to i and adds -ly.",
+        "zh": "这个词说明他们玩得怎样，要用副词；happy 把 y 改成 i 再加 -ly。"
+      }
+    },
+    {
+      "id": "v5-117",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My uncle is a taxi ___. He takes people around the city.",
+        "zh": "选出正确的答案。My uncle is a taxi ___. He takes people around the city."
+      },
+      "choices": [
+        "drive",
+        "driving",
+        "drove",
+        "driver"
+      ],
+      "answer": "driver",
+      "explain": {
+        "en": "After \"a taxi\" we need a noun for a person. Adding -r to drive gives the person who drives.",
+        "zh": "a taxi 后面要用表示人的名词；drive 加 -r 表示开车的人。"
+      }
+    },
+    {
+      "id": "v5-118",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "It was a ___ day, so we flew our kites on the beach.",
+        "zh": "选出正确的答案。It was a ___ day, so we flew our kites on the beach."
+      },
+      "choices": [
+        "windy",
+        "wind",
+        "winds",
+        "winding"
+      ],
+      "answer": "windy",
+      "explain": {
+        "en": "Before the noun day we need an adjective. Adding -y to wind makes the adjective for weather.",
+        "zh": "名词 day 前面要用形容词；wind 加 -y 变成形容天气的 windy。"
+      }
+    },
+    {
+      "id": "v5-119",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Thank you for your ___. You are always so good to me.",
+        "zh": "选出正确的答案。Thank you for your ___. You are always so good to me."
+      },
+      "choices": [
+        "kind",
+        "kindly",
+        "kinder",
+        "kindness"
+      ],
+      "answer": "kindness",
+      "explain": {
+        "en": "After \"your\" we need a noun. Adding -ness to the adjective kind makes the noun.",
+        "zh": "your 后面要用名词；形容词 kind 加 -ness 变成名词 kindness。"
+      }
+    },
+    {
+      "id": "v5-120",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The kites at the festival were very ___: red, yellow, green and blue.",
+        "zh": "选出正确的答案。The kites at the festival were very ___: red, yellow, green and blue."
+      },
+      "choices": [
+        "colourful",
+        "colour",
+        "colours",
+        "colourfully"
+      ],
+      "answer": "colourful",
+      "explain": {
+        "en": "After \"were very\" we need an adjective. The ending -ful means full of, so the word means full of colour.",
+        "zh": "were very 后面要用形容词；后缀 -ful 表示“充满”，colourful 就是色彩丰富。"
+      }
+    },
+    {
+      "id": "v5-121",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"The glass vase is fragile, so Mum wrapped it in thick cloth before she put it in the box.\" What does fragile mean?",
+        "zh": "选出最合适的答案。\"The glass vase is fragile, so Mum wrapped it in thick cloth before she put it in the box.\" What does fragile mean?"
+      },
+      "choices": [
+        "very heavy",
+        "easily broken",
+        "quite dirty",
+        "too large"
+      ],
+      "answer": "easily broken",
+      "explain": {
+        "en": "Thick cloth protects something from knocks, and glass can crack, so the word is about breaking easily.",
+        "zh": "用厚布包住是为了防止碰撞，玻璃又容易裂，所以 fragile 是易碎的意思。"
+      }
+    },
+    {
+      "id": "v5-122",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"We forgot our umbrellas and got drenched. Water was dripping from our hair and clothes.\" What does drenched mean?",
+        "zh": "选出最合适的答案。\"We forgot our umbrellas and got drenched. Water was dripping from our hair and clothes.\" What does drenched mean?"
+      },
+      "choices": [
+        "very cold",
+        "very late",
+        "very wet",
+        "very dirty"
+      ],
+      "answer": "very wet",
+      "explain": {
+        "en": "The second sentence gives the clue: water was dripping from them.",
+        "zh": "第二句是线索：头发和衣服都在滴水，说明全身湿透。"
+      }
+    },
+    {
+      "id": "v5-123",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"Kavitha was elated when she heard the news. She jumped up and down and hugged everyone in the room.\" What does elated mean?",
+        "zh": "选出最合适的答案。\"Kavitha was elated when she heard the news. She jumped up and down and hugged everyone in the room.\" What does elated mean?"
+      },
+      "choices": [
+        "very happy",
+        "very angry",
+        "very worried",
+        "very sleepy"
+      ],
+      "answer": "very happy",
+      "explain": {
+        "en": "Jumping up and down and hugging people are things we do when we feel great joy.",
+        "zh": "又跳又抱大家，是非常高兴时才会有的表现。"
+      }
+    },
+    {
+      "id": "v5-124",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"The puppy was mischievous. It chewed Dad's slippers, hid the keys and pulled the washing off the line.\" What does mischievous mean?",
+        "zh": "选出最合适的答案。\"The puppy was mischievous. It chewed Dad's slippers, hid the keys and pulled the washing off the line.\" What does mischievous mean?"
+      },
+      "choices": [
+        "quiet and gentle",
+        "sleepy and weak",
+        "clever and helpful",
+        "playful and naughty"
+      ],
+      "answer": "playful and naughty",
+      "explain": {
+        "en": "The list shows the puppy causing small trouble for fun, which is naughty, playful behaviour.",
+        "zh": "咬拖鞋、藏钥匙、扯下衣服，都是贪玩又调皮的行为。"
+      }
+    },
+    {
+      "id": "v5-125",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"The old hut was dilapidated. The roof had holes, the windows were broken and the door hung from one hinge.\" What does dilapidated mean?",
+        "zh": "选出最合适的答案。\"The old hut was dilapidated. The roof had holes, the windows were broken and the door hung from one hinge.\" What does dilapidated mean?"
+      },
+      "choices": [
+        "newly painted",
+        "very far away",
+        "falling apart",
+        "full of people"
+      ],
+      "answer": "falling apart",
+      "explain": {
+        "en": "Holes, broken windows and a loose door show a building in very bad condition.",
+        "zh": "屋顶有洞、窗户破了、门快掉了，说明小屋破旧不堪。"
+      }
+    },
+    {
+      "id": "v5-126",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"Farmers in Cameron Highlands cultivate tea, cabbages and strawberries on the cool hillsides. They water the young plants every morning.\" What does cultivate mean?",
+        "zh": "选出最合适的答案。\"Farmers in Cameron Highlands cultivate tea, cabbages and strawberries on the cool hillsides. They water the young plants every morning.\" What does cultivate mean?"
+      },
+      "choices": [
+        "grow",
+        "sell",
+        "cook",
+        "eat"
+      ],
+      "answer": "grow",
+      "explain": {
+        "en": "Watering young plants on the hillsides is part of looking after crops while they grow.",
+        "zh": "在山坡上每天给幼苗浇水，是种植农作物的工作，所以 cultivate 是种植。"
+      }
+    },
+    {
+      "id": "v5-127",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"Aiman is very punctual. He reaches school at 7.15 every morning and has never been late.\" What does punctual mean?",
+        "zh": "选出最合适的答案。\"Aiman is very punctual. He reaches school at 7.15 every morning and has never been late.\" What does punctual mean?"
+      },
+      "choices": [
+        "always polite",
+        "always on time",
+        "always tidy",
+        "always busy"
+      ],
+      "answer": "always on time",
+      "explain": {
+        "en": "Arriving at the same early time every day and never being late is about time, not manners or neatness.",
+        "zh": "每天准时到校、从不迟到，说的是守时，和礼貌、整洁无关。"
+      }
+    },
+    {
+      "id": "v5-128",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"Mr Lim is a generous man. He often gives food, books and money to people who need them.\" What does generous mean?",
+        "zh": "选出最合适的答案。\"Mr Lim is a generous man. He often gives food, books and money to people who need them.\" What does generous mean?"
+      },
+      "choices": [
+        "careful with money",
+        "busy with his work",
+        "strict about rules",
+        "willing to give"
+      ],
+      "answer": "willing to give",
+      "explain": {
+        "en": "The second sentence shows him giving his own things to others again and again.",
+        "zh": "第二句说他常常把食物、书和钱送给有需要的人，说明他慷慨、乐于分享。"
+      }
+    },
+    {
+      "id": "v5-129",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Please ___ me to buy bread on the way home, or I will forget.",
+        "zh": "选出最合适的答案。Please ___ me to buy bread on the way home, or I will forget."
+      },
+      "choices": [
+        "remember",
+        "memorise",
+        "remind",
+        "recall"
+      ],
+      "answer": "remind",
+      "explain": {
+        "en": "You remind another person so that he or she does not forget. Remember is what you do yourself, and it cannot be followed by \"me to\".",
+        "zh": "提醒别人用 remind；remember 是自己记得，后面不能接 me to。"
+      }
+    },
+    {
+      "id": "v5-130",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "My cousin can ___ three languages: Malay, Mandarin and English.",
+        "zh": "选出最合适的答案。My cousin can ___ three languages: Malay, Mandarin and English."
+      },
+      "choices": [
+        "talk",
+        "speak",
+        "say",
+        "tell"
+      ],
+      "answer": "speak",
+      "explain": {
+        "en": "We speak a language. Talk needs \"to\" or \"about\", say is for words, and tell needs a listener.",
+        "zh": "“会说某种语言”用 speak；talk 要接 to 或 about，say 接说的话，tell 接听话的人。"
+      }
+    },
+    {
+      "id": "v5-131",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "My sister ___ RM10 an hour at the bookshop where she works.",
+        "zh": "选出最合适的答案。My sister ___ RM10 an hour at the bookshop where she works."
+      },
+      "choices": [
+        "wins",
+        "gains",
+        "beats",
+        "earns"
+      ],
+      "answer": "earns",
+      "explain": {
+        "en": "Money you get for working is earned. Money or prizes from a contest are won.",
+        "zh": "工作得到的报酬用 earn；比赛或抽奖得到的才用 win。"
+      }
+    },
+    {
+      "id": "v5-132",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "This storybook ___ RM15, so I need to save for two more weeks.",
+        "zh": "选出最合适的答案。This storybook ___ RM15, so I need to save for two more weeks."
+      },
+      "choices": [
+        "costs",
+        "pays",
+        "spends",
+        "buys"
+      ],
+      "answer": "costs",
+      "explain": {
+        "en": "A thing costs an amount of money. People pay, spend and buy, but a book cannot do those actions.",
+        "zh": "东西“值多少钱”用 cost；pay、spend、buy 的主语是人，不是书。"
+      }
+    },
+    {
+      "id": "v5-133",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Please ___ your hand if you know the answer.",
+        "zh": "选出最合适的答案。Please ___ your hand if you know the answer."
+      },
+      "choices": [
+        "rise",
+        "raise",
+        "grow",
+        "climb"
+      ],
+      "answer": "raise",
+      "explain": {
+        "en": "Raise takes an object: you raise something. Rise has no object: the sun rises by itself.",
+        "zh": "raise 后面接宾语（举起某物）；rise 不接宾语，是自己升起。"
+      }
+    },
+    {
+      "id": "v5-134",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Please be ___ in the library. People are reading.",
+        "zh": "选出最合适的答案。Please be ___ in the library. People are reading."
+      },
+      "choices": [
+        "quite",
+        "quit",
+        "quiet",
+        "quietly"
+      ],
+      "answer": "quiet",
+      "explain": {
+        "en": "After be we need the adjective quiet. Quite means fairly, quit means stop, and quietly is an adverb.",
+        "zh": "be 后面用形容词 quiet（安静）；quite 是“相当”，quit 是“停止”，quietly 是副词。"
+      }
+    },
+    {
+      "id": "v5-135",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Jia Hao studied ___ for the test and scored full marks.",
+        "zh": "选出最合适的答案。Jia Hao studied ___ for the test and scored full marks."
+      },
+      "choices": [
+        "hard",
+        "hardly",
+        "difficult",
+        "strong"
+      ],
+      "answer": "hard",
+      "explain": {
+        "en": "Hard is also the adverb, meaning with a lot of effort. Hardly means almost not, which does not fit full marks.",
+        "zh": "hard 本身可作副词，表示努力；hardly 是“几乎不”，和考满分不合。"
+      }
+    },
+    {
+      "id": "v5-136",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"The museum is free on Sundays.\" Which sentence means the same?",
+        "zh": "选出最合适的答案。\"The museum is free on Sundays.\" Which sentence means the same?"
+      },
+      "choices": [
+        "Nobody goes there then.",
+        "It is closed all day.",
+        "You do not need to pay.",
+        "It is not very busy."
+      ],
+      "answer": "You do not need to pay.",
+      "explain": {
+        "en": "When a place is free, visitors can enter without buying a ticket.",
+        "zh": "这里的 free 是免费，参观的人不必买票。"
+      }
+    },
+    {
+      "id": "v5-137",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"Arjun practised his speech many times, so he felt confident on stage.\" What is the opposite of confident?",
+        "zh": "选出最合适的答案。\"Arjun practised his speech many times, so he felt confident on stage.\" What is the opposite of confident?"
+      },
+      "choices": [
+        "proud",
+        "brave",
+        "cheerful",
+        "nervous"
+      ],
+      "answer": "nervous",
+      "explain": {
+        "en": "A confident person feels sure he can do well. A nervous person is worried that he cannot.",
+        "zh": "confident 是有信心；nervous 是紧张、担心做不好，意思相反。"
+      }
+    },
+    {
+      "id": "v5-138",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"Siti decided to accept the invitation to the party.\" What is the opposite of accept?",
+        "zh": "选出最合适的答案。\"Siti decided to accept the invitation to the party.\" What is the opposite of accept?"
+      },
+      "choices": [
+        "receive",
+        "refuse",
+        "reply",
+        "invite"
+      ],
+      "answer": "refuse",
+      "explain": {
+        "en": "To accept is to say yes to something offered. To refuse is to say no to it.",
+        "zh": "accept 是接受、答应；refuse 是拒绝，意思相反。"
+      }
+    },
+    {
+      "id": "v5-139",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"The magician pulled a rabbit out of an empty hat and amazed the audience.\" Which word is closest in meaning to amazed?",
+        "zh": "选出最合适的答案。\"The magician pulled a rabbit out of an empty hat and amazed the audience.\" Which word is closest in meaning to amazed?"
+      },
+      "choices": [
+        "bored",
+        "worried",
+        "annoyed",
+        "surprised"
+      ],
+      "answer": "surprised",
+      "explain": {
+        "en": "Seeing something that seems impossible fills people with great surprise and wonder.",
+        "zh": "看到好像不可能的事，观众会非常惊讶；amazed 和 surprised 意思最接近。"
+      }
+    },
+    {
+      "id": "v5-140",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which word is the odd one out, and why? beard, moustache, eyebrow, height",
+        "zh": "选出最合适的答案。Which word is the odd one out, and why? beard, moustache, eyebrow, height"
+      },
+      "choices": [
+        "eyebrow - it is not found on the face",
+        "height - it is a measurement, not hair",
+        "beard - it is a colour, not hair",
+        "moustache - it is a shape, not hair"
+      ],
+      "answer": "height - it is a measurement, not hair",
+      "explain": {
+        "en": "A beard, a moustache and an eyebrow are all hair on the face, but height tells how tall a person is.",
+        "zh": "beard、moustache、eyebrow 都是脸上的毛发；height 是身高，是一种度量。"
+      }
+    },
+    {
+      "id": "v5-141",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Three of these words tell us when. Which word tells us where instead?",
+        "zh": "选出最合适的答案。Three of these words tell us when. Which word tells us where instead?"
+      },
+      "choices": [
+        "nearby",
+        "yesterday",
+        "tonight",
+        "soon"
+      ],
+      "answer": "nearby",
+      "explain": {
+        "en": "Nearby means not far away, so it is about place. The other three are about time.",
+        "zh": "nearby 表示在附近，说的是地点；其他三个说的是时间。"
+      }
+    },
+    {
+      "id": "v5-142",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Three of these words describe feelings. Which word describes the weather instead?",
+        "zh": "选出最合适的答案。Three of these words describe feelings. Which word describes the weather instead?"
+      },
+      "choices": [
+        "nervous",
+        "proud",
+        "humid",
+        "lonely"
+      ],
+      "answer": "humid",
+      "explain": {
+        "en": "Humid air is warm and damp. People feel nervous, proud or lonely.",
+        "zh": "humid 形容空气又热又潮湿；nervous、proud、lonely 都是人的感受。"
+      }
+    },
+    {
+      "id": "v5-143",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Aiman ___ the washing-up after dinner, and then he ___ a shower.",
+        "zh": "选出最合适的答案。Aiman ___ the washing-up after dinner, and then he ___ a shower."
+      },
+      "choices": [
+        "made; had",
+        "did; had",
+        "did; made",
+        "made; did"
+      ],
+      "answer": "did; had",
+      "explain": {
+        "en": "The fixed phrases are do the washing-up and have a shower.",
+        "zh": "固定搭配是 do the washing-up（洗碗）和 have a shower（洗澡）。"
+      }
+    },
+    {
+      "id": "v5-144",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "At the campsite we ___ a fire and ___ turns to cook.",
+        "zh": "选出最合适的答案。At the campsite we ___ a fire and ___ turns to cook."
+      },
+      "choices": [
+        "made; took",
+        "did; took",
+        "made; did",
+        "did; made"
+      ],
+      "answer": "made; took",
+      "explain": {
+        "en": "The fixed phrases are make a fire and take turns.",
+        "zh": "固定搭配是 make a fire（生火）和 take turns（轮流）。"
+      }
+    },
+    {
+      "id": "v5-145",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Kavitha ___ gymnastics on Mondays and ___ jogging on Fridays.",
+        "zh": "选出最合适的答案。Kavitha ___ gymnastics on Mondays and ___ jogging on Fridays."
+      },
+      "choices": [
+        "plays; goes",
+        "does; plays",
+        "does; goes",
+        "goes; does"
+      ],
+      "answer": "does; goes",
+      "explain": {
+        "en": "Gymnastics is exercise without a ball, so it takes do. Jogging ends in -ing and takes go.",
+        "zh": "gymnastics 是不用球的运动，搭配 do；jogging 以 -ing 结尾，搭配 go。"
+      }
+    },
+    {
+      "id": "v5-146",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "The pupils listened ___ because the story was very ___.",
+        "zh": "选出最合适的答案。The pupils listened ___ because the story was very ___."
+      },
+      "choices": [
+        "quiet; interest",
+        "quietly; interested",
+        "quiet; interesting",
+        "quietly; interesting"
+      ],
+      "answer": "quietly; interesting",
+      "explain": {
+        "en": "An adverb tells how they listened. A thing that holds your attention is interesting; the person who feels it is interested.",
+        "zh": "说明怎样听要用副词 quietly；事物吸引人用 interesting，人感到有兴趣才用 interested。"
+      }
+    },
+    {
+      "id": "v5-147",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "It is ___ to talk with your mouth full of food.",
+        "zh": "选出最合适的答案。It is ___ to talk with your mouth full of food."
+      },
+      "choices": [
+        "impolite",
+        "unpolite",
+        "dispolite",
+        "nonpolite"
+      ],
+      "answer": "impolite",
+      "explain": {
+        "en": "Talking with a full mouth is bad manners. The prefix that makes the opposite of polite is im-.",
+        "zh": "嘴里塞满食物说话没有礼貌；polite 的反义词要加前缀 im-。"
+      }
+    },
+    {
+      "id": "v5-148",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Their ___ began in Year 1, and they are still best friends today.",
+        "zh": "选出最合适的答案。Their ___ began in Year 1, and they are still best friends today."
+      },
+      "choices": [
+        "friend",
+        "friendly",
+        "friendship",
+        "friendless"
+      ],
+      "answer": "friendship",
+      "explain": {
+        "en": "After \"their\" we need a noun for the bond between them. Adding -ship to friend names that bond; friend names one person.",
+        "zh": "their 后面要用名词；friend 加 -ship 表示朋友之间的情谊，friend 只是一个人。"
+      }
+    },
+    {
+      "id": "v5-149",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"A bat flew out of the cave at sunset.\" Which sentence uses bat with the same meaning?",
+        "zh": "选出最合适的答案。\"A bat flew out of the cave at sunset.\" Which sentence uses bat with the same meaning?"
+      },
+      "choices": [
+        "He hit the ball hard with his bat.",
+        "It is your turn to bat after Arjun.",
+        "She bought a new bat for cricket.",
+        "A bat sleeps upside down in the day."
+      ],
+      "answer": "A bat sleeps upside down in the day.",
+      "explain": {
+        "en": "In both sentences a bat is the small flying animal. In the others it is the stick for hitting a ball, or the action of hitting.",
+        "zh": "两句里的 bat 都是会飞的蝙蝠；其他句子里是球棒或击球的动作。"
+      }
+    },
+    {
+      "id": "v5-150",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"Mei Ling is a bright pupil who learns new things quickly.\" What does bright mean here?",
+        "zh": "选出最合适的答案。\"Mei Ling is a bright pupil who learns new things quickly.\" What does bright mean here?"
+      },
+      "choices": [
+        "full of light",
+        "quick to learn",
+        "strong in colour",
+        "sunny and clear"
+      ],
+      "answer": "quick to learn",
+      "explain": {
+        "en": "The sentence describes a person who learns fast, so the word is about being clever, not about light or colour.",
+        "zh": "句子说她学东西很快，所以 bright 指聪明，不是明亮或颜色鲜艳。"
+      }
+    }
+  ]
+}
