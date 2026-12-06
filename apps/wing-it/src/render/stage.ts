@@ -192,7 +192,7 @@ export class Stage {
     c.setTransform(k, 0, 0, k, 0, 0)
     this.scene.drawBack(c, f.camX, vw, f.day, time)
     // The weather lies behind the gates, birds and pickups, so it never hides what matters.
-    if (f.weather) drawWeather(c, f.weather, f.camX, vw, time, this.calm)
+    if (f.weather) drawWeather(c, f.weather, f.camX, vw, time, this.calm, f.day)
 
     c.save()
     c.translate(-f.camX, 0)

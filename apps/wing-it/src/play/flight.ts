@@ -129,7 +129,7 @@ export class Flight implements Driver {
   constructor(opts: FlightOpts) {
     this.o = opts
     this.course = new Course(opts.seed, opts.gates, opts.theme, opts.items, opts.mode === 'race')
-    this.weather = weatherFor(opts.seed)
+    this.weather = weatherFor(opts.seed, opts.theme, opts.mode === 'solo')
     this.remote = opts.roster.map(() => [])
     this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3, opts.same ? PLAIN : opts.roster[opts.meIndex].kind) : null
     if (this.bird && opts.saveKey) this.restore(this.bird, opts.saveKey)

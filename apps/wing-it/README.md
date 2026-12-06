@@ -60,7 +60,7 @@ The build's simulation also flies every bird through every theme, and fails if a
 
 ## Weather and vibration
 
-Half of all races are a clear morning; the rest are rain, dusk or mist (`src/render/weather.ts`), chosen from the course seed so every device sees the same sky. It is looks only, and is drawn behind the gates, birds and pickups. On phones that can vibrate (Android; not iPhones), a flap, a crash, a pickup and the finish each give a short buzz, which the in-flight menu can turn off.
+Each course theme has its own sky (`src/render/weather.ts`): Classic is a clear morning, Tight squeeze is rain, Roller coaster is dusk and Long glide is snow. Rain and snow start light and are heavy by the end of the race. A solo run takes any of the four, from its seed. It is looks only, and is drawn behind the gates, birds and pickups. On phones that can vibrate (Android; not iPhones), a flap, a crash, a pickup and the finish each give a short buzz, which the in-flight menu can turn off.
 
 ## Gate kinds
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BOT_SKILL_NAMES } from '../game/bot.ts'
 import { GATE_CHOICES, MAX_PLAYERS, MIN_PLAYERS, SERIES_CHOICES } from '../game/types.ts'
 import { SURPRISE, THEMES } from '../game/course.ts'
+import { WEATHER } from '../render/weather.ts'
 import type { RoomView } from '../game/types.ts'
 import { BIRDS } from '../render/birds.ts'
 import { sfx } from '../sound.ts'
@@ -9,6 +10,9 @@ import BirdIcon from './BirdIcon.tsx'
 import BirdPicker from './BirdPicker.tsx'
 import HowTo from './HowTo.tsx'
 import QrCode from './QrCode.tsx'
+
+/** What the sky does over each course, in a few words. */
+const SKY = { clear: 'A clear morning.', rain: 'Light rain that turns heavy.', dusk: 'Dusk, with fireflies.', snow: 'Light snow that turns heavy.' }
 
 export interface HostControls {
   addBot: () => void
@@ -165,7 +169,7 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
             value={view.theme}
             options={[...THEMES.map((t, i): [number, string] => [i, t.name]), [SURPRISE, 'Surprise']]}
             onPick={host.setTheme}
-            note={view.theme === SURPRISE ? 'A different course each race.' : THEMES[view.theme]?.blurb}
+            note={view.theme === SURPRISE ? 'A different course and sky each race.' : `${THEMES[view.theme]?.blurb} ${SKY[WEATHER[view.theme % WEATHER.length]]}`}
           />
           <Choice label="Birds fly" value={view.same ? 1 : 0} options={[[0, 'Each its own way'], [1, 'Same for all']]} onPick={(v) => host.setSame(v === 1)} />
           <Choice
