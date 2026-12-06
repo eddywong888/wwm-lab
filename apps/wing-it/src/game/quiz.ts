@@ -30,11 +30,24 @@ export interface Topic {
   options?: string[]
   /** Each question: the text with ___ for the blank, the right answer, and wrong answers when the topic has no fixed options. */
   items: [text: string, answer: string, ...wrong: string[]][]
-  /** Questions worked out rather than written down (sums). */
-  made?: Item[]
+  /** Questions worked out rather than written down (sums), one list for each level, with a line about each. */
+  levels?: Item[][]
+  about?: string[]
 }
 
 const fixed = (answer: string, texts: string[]): [string, string][] => texts.map((t) => [t, answer])
+
+/** The same sum can come up twice by chance; keep one of each. */
+const once = (list: Item[]): Item[] => list.filter((q, i) => list.findIndex((o) => o.text === q.text) === i)
+const between = (rand: () => number, lo: number, hi: number): number => lo + Math.floor(rand() * (hi - lo + 1))
+/** A number of tenths that is not a whole number, so it really has a decimal place. */
+const tenth = (v: number): number => (v % 10 === 0 ? v + 1 : v)
+const dp = (v: number): string => (v / 10).toFixed(1)
+/** The usual slips in adding and taking away: ten out, or one out. */
+const tenOrOne = (rand: () => number): number[] => (rand() < 0.5 ? [10, -1] : [-10, 1])
+
+/** The times tables a beginner starts with. */
+const EASY_TABLES = [2, 3, 4, 5, 10]
 
 export const TOPICS: Topic[] = [
   {
@@ -277,48 +290,98 @@ export const TOPICS: Topic[] = [
       ['The opposite of true is ___', 'false', 'last', 'bad'],
     ],
   },
-  { name: 'Times tables', subject: 1, blurb: 'From 2 × 2 up to 12 × 12.', items: [], made: timesTables() },
-  { name: 'Add and take away', subject: 1, blurb: 'Sums and differences up to 100.', items: [], made: addAndSubtract() },
-  { name: 'Division', subject: 1, blurb: 'Sharing equally, from the times tables.', items: [], made: division() },
+  { name: 'Addition', subject: 1, blurb: '', items: [], levels: [addition(0), addition(1), addition(2)], about: ['One-digit numbers, such as 7 + 8.', 'Two-digit numbers, such as 47 + 35.', 'Decimals, such as 12.4 + 3.8.'] },
+  { name: 'Subtraction', subject: 1, blurb: '', items: [], levels: [subtraction(0), subtraction(1), subtraction(2)], about: ['Within 20, such as 15 − 7.', 'Two-digit numbers, such as 82 − 37.', 'Decimals, such as 12.4 − 3.8.'] },
+  { name: 'Multiplication', subject: 1, blurb: '', items: [], levels: [times(0), times(1), times(2)], about: ['The 2, 3, 4, 5 and 10 times tables.', 'Every times table up to 12 × 12.', 'Two digits by one digit, such as 34 × 6.'] },
+  { name: 'Division', subject: 1, blurb: '', items: [], levels: [division(0), division(1), division(2)], about: ['Dividing by 2, 3, 4, 5 and 10.', 'From every times table up to 12.', 'Bigger numbers by one digit, such as 96 ÷ 4.'] },
 ]
 
-/** Three answers for a sum: the right one and two near misses, none of them below zero or the same. */
-function sum(text: string, spoken: string, right: number, slips: number[]): Item {
+/**
+ * A sum with its three answers: the right one and two near misses, none below zero and no two
+ * alike. With `tenths` the numbers are counted in tenths and written with one decimal place.
+ */
+function sum(text: string, spoken: string, right: number, slips: number[], tenths = false): Item {
+  const show = (v: number) => (tenths ? (v / 10).toFixed(1) : String(v))
   const wrong: string[] = []
   for (const d of [...slips, 1, -1, 2, -2, 10]) {
     const v = right + d
-    if (v >= 0 && v !== right && !wrong.includes(String(v))) wrong.push(String(v))
+    if (v >= 0 && v !== right && !wrong.includes(show(v))) wrong.push(show(v))
     if (wrong.length === 2) break
   }
-  return { text: `${text} = ___`, answer: String(right), wrong, spoken: `${spoken} is ${right}` }
+  return { text: `${text} = ___`, answer: show(right), wrong, spoken: `${spoken} is ${show(right)}` }
 }
 
-function timesTables(): Item[] {
+function addition(level: number): Item[] {
+  const out: Item[] = []
+  const rand = seeded(0xadd0 + level)
+  if (level === 0) {
+    for (let a = 2; a <= 9; a++) for (let b = 2; b <= 9; b++) out.push(sum(`${a} + ${b}`, `${a} plus ${b}`, a + b, (a + b) % 2 ? [1, -2] : [-1, 2]))
+    return out
+  }
+  for (let i = 0; i < 90; i++) {
+    if (level === 1) {
+      const a = between(rand, 11, 89)
+      const b = between(rand, 11, 89)
+      out.push(sum(`${a} + ${b}`, `${a} plus ${b}`, a + b, tenOrOne(rand)))
+    } else {
+      // In tenths: 1.1 to 19.9. A slip is a whole one out, or a tenth.
+      const a = tenth(between(rand, 11, 199))
+      const b = tenth(between(rand, 11, 99))
+      out.push(sum(`${dp(a)} + ${dp(b)}`, `${dp(a)} plus ${dp(b)}`, a + b, tenOrOne(rand), true))
+    }
+  }
+  return once(out)
+}
+
+function subtraction(level: number): Item[] {
+  const out: Item[] = []
+  const rand = seeded(0x5b70 + level)
+  for (let i = 0; i < 90; i++) {
+    if (level === 0) {
+      const a = between(rand, 6, 20)
+      const b = between(rand, 2, a - 2)
+      out.push(sum(`${a} − ${b}`, `${a} take away ${b}`, a - b, rand() < 0.5 ? [1, -2] : [-1, 2]))
+    } else if (level === 1) {
+      const b = between(rand, 11, 78)
+      const a = between(rand, b + 3, 99)
+      out.push(sum(`${a} − ${b}`, `${a} take away ${b}`, a - b, tenOrOne(rand)))
+    } else {
+      const b = tenth(between(rand, 11, 99))
+      const a = tenth(between(rand, b + 12, 198))
+      out.push(sum(`${dp(a)} − ${dp(b)}`, `${dp(a)} take away ${dp(b)}`, a - b, tenOrOne(rand), true))
+    }
+  }
+  return once(out)
+}
+
+function times(level: number): Item[] {
   const out: Item[] = []
   // The slips a learner makes: one row or column out, alternately above and below.
-  for (let a = 2; a <= 12; a++) for (let b = 2; b <= 12; b++) out.push(sum(`${a} × ${b}`, `${a} times ${b}`, a * b, (a + b) % 2 ? [a, -b] : [-a, b]))
-  return out
-}
-
-function addAndSubtract(): Item[] {
-  const out: Item[] = []
-  const rand = seeded(0x5ad5)
-  for (let i = 0; i < 70; i++) {
-    const a = 6 + Math.floor(rand() * 60)
-    const b = 3 + Math.floor(rand() * 34)
-    // A slip of ten, or of one, is the usual mistake.
-    const slips = rand() < 0.5 ? [10, -1] : [-10, 1]
-    if (i % 2 === 0) out.push(sum(`${a} + ${b}`, `${a} plus ${b}`, a + b, slips))
-    else out.push(sum(`${a + b} − ${b}`, `${a + b} take away ${b}`, a, slips))
+  const one = (a: number, b: number) => out.push(sum(`${a} × ${b}`, `${a} times ${b}`, a * b, (a + b) % 2 ? [a, -b] : [-a, b]))
+  if (level === 0) for (const a of EASY_TABLES) for (let b = 2; b <= 10; b++) one(a, b)
+  else if (level === 1) for (let a = 2; a <= 12; a++) for (let b = 2; b <= 12; b++) one(a, b)
+  else {
+    const rand = seeded(0x71e5)
+    for (let i = 0; i < 100; i++) {
+      const a = between(rand, 12, 99)
+      const b = between(rand, 2, 9)
+      // One too many or too few of the small number, or ten out.
+      out.push(sum(`${a} × ${b}`, `${a} times ${b}`, a * b, rand() < 0.5 ? [b, -10] : [-b, 10]))
+    }
   }
-  // The same sum can come up twice by chance; keep one of each.
-  return out.filter((q, i) => out.findIndex((o) => o.text === q.text) === i)
+  return once(out)
 }
 
-function division(): Item[] {
+function division(level: number): Item[] {
   const out: Item[] = []
-  for (let a = 2; a <= 12; a++) for (let b = 2; b <= 10; b++) out.push(sum(`${a * b} ÷ ${b}`, `${a * b} divided by ${b}`, a, (a + b) % 2 ? [1, -1] : [-1, 2]))
-  return out
+  const one = (q: number, d: number, slips: number[]) => out.push(sum(`${q * d} ÷ ${d}`, `${q * d} divided by ${d}`, q, slips))
+  if (level === 0) for (const d of EASY_TABLES) for (let q = 2; q <= 10; q++) one(q, d, (q + d) % 2 ? [1, -1] : [-1, 2])
+  else if (level === 1) for (let q = 2; q <= 12; q++) for (let d = 2; d <= 12; d++) one(q, d, (q + d) % 2 ? [1, -1] : [-1, 2])
+  else {
+    const rand = seeded(0xd1f1)
+    for (let i = 0; i < 100; i++) one(between(rand, 11, 49), between(rand, 2, 9), rand() < 0.5 ? [1, -10] : [-1, 10])
+  }
+  return once(out)
 }
 
 /** After the topics come two choices that draw on every topic of one subject. */
@@ -328,8 +391,32 @@ export const TOPIC_NAMES = [...TOPICS.map((t) => t.name), 'Mixed English', 'Mixe
 /** The highest number that names a topic or a mix. */
 export const LAST_TOPIC = MIXED_MATHS
 
-/** Which subject a topic, or a mix, belongs to. */
-export function subjectOf(topic: number): number {
+/**
+ * A room's choice of quiz is one number: the topic (or mix), plus LEVEL_STEP for each level above
+ * the first. Only maths has levels. The functions below all take that number.
+ */
+export const LEVEL_STEP = 32
+export const LEVELS = ['Level 1', 'Level 2', 'Level 3'] as const
+export const topicOf = (quiz: number): number => quiz % LEVEL_STEP
+export const levelOf = (quiz: number): number => Math.floor(quiz / LEVEL_STEP)
+export const withLevel = (quiz: number, level: number): number => topicOf(quiz) + LEVEL_STEP * level
+
+/** Whether a number names a quiz there is. */
+export function isQuiz(quiz: number): boolean {
+  if (!Number.isInteger(quiz) || quiz < 0 || topicOf(quiz) > LAST_TOPIC) return false
+  return levelOf(quiz) === 0 || (levelOf(quiz) < LEVELS.length && subjectOf(quiz) === 1)
+}
+
+/** Every quiz there is, for the build's checks. */
+export function allQuizzes(): number[] {
+  const out: number[] = []
+  for (let t = 0; t <= LAST_TOPIC; t++) for (let l = 0; l < LEVELS.length; l++) if (isQuiz(withLevel(t, l))) out.push(withLevel(t, l))
+  return out
+}
+
+/** Which subject a quiz belongs to. */
+export function subjectOf(quiz: number): number {
+  const topic = topicOf(quiz)
   return topic === MIXED_MATHS ? 1 : topic === MIXED ? 0 : (TOPICS[topic]?.subject ?? 0)
 }
 
@@ -338,14 +425,24 @@ export function topicsOf(subject: number): number[] {
   return [...TOPICS.map((t, i) => (t.subject === subject ? i : -1)).filter((i) => i >= 0), subject === 1 ? MIXED_MATHS : MIXED]
 }
 
-export function blurbOf(topic: number): string {
-  return topic >= MIXED ? `Questions from every ${SUBJECTS[subjectOf(topic)]} topic.` : (TOPICS[topic]?.blurb ?? '')
+/** A quiz by name, such as "Past tense" or "Addition, level 2". */
+export function nameOf(quiz: number): string {
+  const name = TOPIC_NAMES[topicOf(quiz)] ?? TOPIC_NAMES[0]
+  return subjectOf(quiz) === 1 ? `${name}, ${LEVELS[levelOf(quiz)]?.toLowerCase() ?? 'level 1'}` : name
 }
 
-/** Every question of a topic, or of a mix, as written. */
-export function itemsOf(topic: number): Item[] {
-  const from = topic >= MIXED || !TOPICS[topic] ? TOPICS.filter((t) => t.subject === subjectOf(topic)) : [TOPICS[topic]]
-  return from.flatMap((t) => [...t.items.map(([text, answer, ...wrong]) => ({ text, answer, wrong: t.options ? t.options.filter((o) => o !== answer) : wrong })), ...(t.made ?? [])])
+export function blurbOf(quiz: number): string {
+  const topic = topicOf(quiz)
+  if (topic >= MIXED) return `Questions from every ${SUBJECTS[subjectOf(quiz)]} topic${subjectOf(quiz) === 1 ? ' at this level' : ''}.`
+  return TOPICS[topic]?.about?.[levelOf(quiz)] ?? TOPICS[topic]?.blurb ?? ''
+}
+
+/** Every question of a quiz, as written. */
+export function itemsOf(quiz: number): Item[] {
+  const topic = topicOf(quiz)
+  const level = levelOf(quiz)
+  const from = topic >= MIXED || !TOPICS[topic] ? TOPICS.filter((t) => t.subject === subjectOf(quiz)) : [TOPICS[topic]]
+  return from.flatMap((t) => [...t.items.map(([text, answer, ...wrong]) => ({ text, answer, wrong: t.options ? t.options.filter((o) => o !== answer) : wrong })), ...(t.levels?.[level] ?? t.levels?.[0] ?? [])])
 }
 
 export interface Question {

@@ -1,7 +1,7 @@
 import Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
 import { Course, START_X, SURPRISE, THEMES } from '../game/course.ts'
-import { LAST_TOPIC } from '../game/quiz.ts'
+import { isQuiz } from '../game/quiz.ts'
 import { flightType, newBird, minFinishMs, startY, step, PLAIN, SPEED, STEP, TOP_SPEED, WIND_SPEED } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
 import { botFlaps, newBrain } from '../game/bot.ts'
@@ -343,7 +343,7 @@ export class HostRoom implements RoomLink {
 
   /** A grammar topic for the next race, or -1 for an ordinary race of gates. */
   setQuiz(quiz: number): void {
-    if (this.state.phase === 'race' || !Number.isInteger(quiz) || quiz < -1 || quiz > LAST_TOPIC) return
+    if (this.state.phase === 'race' || (quiz !== -1 && !isQuiz(quiz))) return
     this.setState({ ...this.state, quiz })
   }
 

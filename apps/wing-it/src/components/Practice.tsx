@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { THEMES } from '../game/course.ts'
 import { formatTime } from '../game/race.ts'
-import { blurbOf, subjectOf, SUBJECTS, TOPIC_NAMES, topicsOf } from '../game/quiz.ts'
+import { blurbOf, levelOf, LEVELS, nameOf, subjectOf, SUBJECTS, TOPIC_NAMES, topicOf, topicsOf, withLevel } from '../game/quiz.ts'
 import { randomSeed } from '../game/rng.ts'
 import { Flight } from '../play/flight.ts'
 import { bindFlap } from '../play/input.ts'
@@ -123,13 +123,26 @@ export default function Practice({ stage, bird, onExit }: Props) {
                 <span className="opt__label">Topic</span>
                 <div className="opt__row">
                   {topicsOf(subject).map((i) => (
-                    <button key={i} type="button" className="chip" aria-pressed={topic === i} onClick={() => setTopic(i)}>
+                    <button key={i} type="button" className="chip" aria-pressed={topicOf(topic) === i} onClick={() => setTopic(withLevel(i, levelOf(topic)))}>
                       {TOPIC_NAMES[i]}
                     </button>
                   ))}
                 </div>
-                <p className="hint">{blurbOf(topic)}</p>
+                {subject !== 1 && <p className="hint">{blurbOf(topic)}</p>}
               </div>
+              {subject === 1 && (
+                <div className="opt" role="group" aria-label="Level">
+                  <span className="opt__label">Level</span>
+                  <div className="opt__row">
+                    {LEVELS.map((name, l) => (
+                      <button key={name} type="button" className="chip" aria-pressed={levelOf(topic) === l} onClick={() => setTopic(withLevel(topic, l))}>
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="hint">{blurbOf(topic)}</p>
+                </div>
+              )}
               <div className="opt" role="group" aria-label="Length">
                 <span className="opt__label">Length</span>
                 <div className="opt__row">
@@ -164,7 +177,7 @@ export default function Practice({ stage, bird, onExit }: Props) {
           <p className="solo-end__n">{result.score}</p>
           <h1 className="h h--big">right out of {result.of}</h1>
           <p className="hint">
-            {topic === MISSED ? 'Your misses' : TOPIC_NAMES[topic]}, home in {formatTime(result.ms)}.{' '}
+            {topic === MISSED ? 'Your misses' : nameOf(topic)}, home in {formatTime(result.ms)}.{' '}
             {topic === MISSED ? `${rememberedMisses().length} still to go over.` : result.record ? 'That is your best on this device.' : `Your best is ${loadQuizBest(topic, length)}.`}
           </p>
           <Misses list={result.misses} reached />

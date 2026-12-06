@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BOT_SKILL_NAMES } from '../game/bot.ts'
 import { GATE_CHOICES, MAX_PLAYERS, MIN_PLAYERS, SERIES_CHOICES } from '../game/types.ts'
 import { SURPRISE, THEMES } from '../game/course.ts'
-import { blurbOf, subjectOf, SUBJECTS, TOPIC_NAMES, topicsOf } from '../game/quiz.ts'
+import { blurbOf, levelOf, LEVELS, nameOf, subjectOf, SUBJECTS, TOPIC_NAMES, topicOf, topicsOf, withLevel } from '../game/quiz.ts'
 import { WEATHER } from '../render/weather.ts'
 import type { RoomView } from '../game/types.ts'
 import { BIRDS } from '../render/birds.ts'
@@ -191,7 +191,16 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
                   if (v !== subjectOf(view.quiz)) host.setQuiz(topicsOf(v)[0])
                 }}
               />
-              <Choice label="Topic" value={view.quiz} options={topicsOf(subjectOf(view.quiz)).map((i): [number, string] => [i, TOPIC_NAMES[i]])} onPick={host.setQuiz} note={blurbOf(view.quiz)} />
+              <Choice
+                label="Topic"
+                value={topicOf(view.quiz)}
+                options={topicsOf(subjectOf(view.quiz)).map((i): [number, string] => [i, TOPIC_NAMES[i]])}
+                onPick={(t) => host.setQuiz(withLevel(t, levelOf(view.quiz)))}
+                note={subjectOf(view.quiz) === 1 ? undefined : blurbOf(view.quiz)}
+              />
+              {subjectOf(view.quiz) === 1 && (
+                <Choice label="Level" value={levelOf(view.quiz)} options={LEVELS.map((name, i): [number, string] => [i, name])} onPick={(l) => host.setQuiz(withLevel(view.quiz, l))} note={blurbOf(view.quiz)} />
+              )}
             </>
           )}
           <Choice label="Length" value={view.gates} options={GATE_CHOICES.map((n) => [n, view.quiz >= 0 ? `${n} questions` : `${n} gates`])} onPick={host.setGates} />
@@ -225,7 +234,7 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
         </div>
       ) : (
         <ul className="hint opts-list">
-          {view.quiz >= 0 && <li>Quiz race: {TOPIC_NAMES[view.quiz] ?? TOPIC_NAMES[0]}. Fly through the right answer, then the gate after it. The most right answers wins.</li>}
+          {view.quiz >= 0 && <li>Quiz race: {nameOf(view.quiz)}. Fly through the right answer, then the gate after it. The most right answers wins.</li>}
           <li>
             {view.gates} {view.quiz >= 0 ? 'questions' : 'gates'}, {view.series === 1 ? 'single race' : `best of ${view.series}`}.
           </li>

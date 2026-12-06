@@ -10,7 +10,7 @@ import { FLIGHT_TYPES, flightType, newBird, step, STEP, minFinishMs, SPEED, TOP_
 import type { Bird, FlightEvent } from '../src/game/physics.ts'
 import { botFlaps, newBrain } from '../src/game/bot.ts'
 import type { BotSkill } from '../src/game/bot.ts'
-import { itemsOf, LAST_TOPIC, TOPICS, makeQuestions } from '../src/game/quiz.ts'
+import { allQuizzes, itemsOf, TOPICS, makeQuestions } from '../src/game/quiz.ts'
 import { seeded } from '../src/game/rng.ts'
 import { rank } from '../src/game/race.ts'
 import { GATE_CHOICES } from '../src/game/types.ts'
@@ -40,6 +40,17 @@ function fly(course: Course, skill: BotSkill, seed: number, solo: boolean, maxSe
 }
 
 const crashes = [0, 0, 0]
+const QUIZZES = allQuizzes()
+// Every written question of every quiz, not only the ones a race happens to draw.
+let written = 0
+for (const quiz of QUIZZES) {
+  for (const q of itemsOf(quiz)) {
+    written += 1
+    const all = [q.answer, ...q.wrong]
+    if (all.length < 2 || all.length > 3 || new Set(all).size !== all.length || all.some((o) => !o) || !q.text) fail(`quiz ${quiz}: bad question "${q.text}"`)
+  }
+  if (itemsOf(quiz).length < 20) fail(`quiz ${quiz} has only ${itemsOf(quiz).length} questions`)
+}
 let quizShare = 0
 let quizCrashes = 0
 /** Seconds per gate and crashes per gate for a normal bot, without and with the catch-up wind. */
@@ -92,7 +103,7 @@ for (let i = 0; i < runs; i++) {
   }
   // A grammar race: every question has exactly one right answer among distinct options, and a
   // flawless flyer who knows them all gets through every gate from whatever lane the answer was in.
-  const topic = i % (LAST_TOPIC + 1)
+  const topic = QUIZZES[i % QUIZZES.length]
   const asked = makeQuestions(topic, seed, total)
   for (const q of asked) {
     if (q.answer < 0 || q.answer >= q.options.length || new Set(q.options).size !== q.options.length || q.options.length < 2 || q.options.length > 3 || !q.phrase || q.options.some((o) => !o)) fail(`seed ${seed}: bad question "${q.text}"`)
@@ -148,7 +159,7 @@ themePace.forEach((row, t) => {
 })
 console.log(`Catch-up wind (normal bot): ${(windTime[0] / runs).toFixed(3)} s a gate without, ${(windTime[1] / runs).toFixed(3)} with; crashes per 30 gates ${((windCrashes[0] / runs) * 30).toFixed(1)} without, ${((windCrashes[1] / runs) * 30).toFixed(1)} with.`)
 if (windTime[1] >= windTime[0]) fail('the catch-up wind does not make a bot faster')
-console.log(`Quiz race: ${TOPICS.reduce((n, _t, k) => n + itemsOf(k).length, 0)} questions in ${TOPICS.length} topics; a normal bot gets ${((quizShare / runs) * 100).toFixed(0)}% right and hits ${((quizCrashes / runs) * 30).toFixed(1)} gates in 30.`)
+console.log(`Quiz race: ${written} questions checked across ${QUIZZES.length} choices of topic and level (${TOPICS.length} topics); a normal bot gets ${((quizShare / runs) * 100).toFixed(0)}% right and hits ${((quizCrashes / runs) * 30).toFixed(1)} gates in 30.`)
 const per30 = crashes.map((c) => ((c / runs) * 30).toFixed(1))
 console.log(`${runs} courses. Bot crashes per 30 gates: easy ${per30[0]}, normal ${per30[1]}, sharp ${per30[2]}.`)
 if (failures > 0) {
