@@ -81,9 +81,3 @@ Words of praise flash on the screen with a short sound (`gateCheer` in `src/play
 ## Bird facts and photographs
 
 The bird picker shows a few facts about the real bird (`src/birdFacts.ts`) and a photograph of it. The photographs in `src/assets/birds/` are from Wikimedia Commons under Creative Commons licences, cropped to 4:3 and shrunk to 640 by 480; each one's author, licence and source page are in `birdFacts.ts` and are shown as a credit under the picture, which the licences require. The rest of the game's art is drawn in code.
-
-## The birds' drawings
-
-Each bird is drawn in code (`src/render/birds.ts`) from the photograph of the real one: a body and head inked as one silhouette, markings painted inside, a wing with a feathered trailing edge hinged at the shoulder, and a tail hinged where it meets the body. A bird is painted once in seven wing positions, eyes open and shut, so drawing it in a race is still one image per bird. The wing sweeps smoothly through its beat, the tail tips the other way, and birds blink now and then (and screw their eyes shut in a crash).
-
-To check the drawings, open the page with `?artlab` (for example `/apps/wing-it/?artlab`): every bird large, in every wing position, beside its photograph and at flying size on each kind of sky. Change a bird there first, then look at it in a race.

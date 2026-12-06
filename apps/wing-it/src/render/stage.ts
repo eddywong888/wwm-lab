@@ -7,7 +7,7 @@ import type { Item } from '../game/course.ts'
 import { flightType } from '../game/physics.ts'
 import { GROUND_Y, WORLD_H } from '../game/course.ts'
 import type { Course } from '../game/course.ts'
-import { BIRDS, bakeBirds, blinking, drawBird, LEVEL_FRAME, wingFrame } from './birds.ts'
+import { BIRDS, bakeBirds, drawBird, wingFrame } from './birds.ts'
 import type { BirdSprites } from './birds.ts'
 import { bakeGates, drawFinish, drawGate } from './gates.ts'
 import type { GateSprites } from './gates.ts'
@@ -252,7 +252,7 @@ export class Stage {
     } else if (b.state === 4) {
       alpha = 0.4
       angle = 0
-      frame = LEVEL_FRAME
+      frame = 1
     }
     if (b.wind) {
       // Three streaks of air streaming off behind the bird.
@@ -272,8 +272,7 @@ export class Stage {
     }
     if (b.shield && Math.floor(time * 9) % 2 === 0) alpha *= 0.4
     c.globalAlpha = alpha
-    // A crashed bird screws its eyes shut; the rest blink now and then.
-    drawBird(c, this.birds, b.kind, frame, b.x, y, angle, b.plain ? 1 : bodyScale(b.kind), b.state === 2 || (!this.calm && blinking(time, seed)))
+    drawBird(c, this.birds, b.kind, frame, b.x, y, angle, b.plain ? 1 : bodyScale(b.kind))
     c.globalAlpha = 1
     if (b.shield) {
       c.strokeStyle = 'rgba(255,255,255,0.7)'
@@ -424,7 +423,7 @@ export class Stage {
           c.stroke()
         }
         c.globalAlpha = m.me ? 1 : 0.92
-        drawBird(c, this.birds, m.kind, LEVEL_FRAME, mx, y, 0, m.me ? 0.44 : 0.36)
+        drawBird(c, this.birds, m.kind, 1, mx, y, 0, m.me ? 0.44 : 0.36)
         c.globalAlpha = 1
       }
     }
