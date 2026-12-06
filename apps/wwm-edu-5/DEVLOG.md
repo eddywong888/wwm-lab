@@ -1,5 +1,11 @@
 # WWM Edu Standard 5 — DEVLOG
 
+## v1.0.1 — 2026-12-06 — marking colours
+Model and effort: Claude Fable 5.2. Owner feedback from a screenshot.
+- Correct answers are now marked in green (tick, "Correct" note and its explanation, margin tick,
+  contents-page ticks); wrong answers stay red. Shape still differs too, so colour is not the only cue.
+- The 田字格 grid on the Chinese paper is about half as strong, so it sits behind the text.
+
 ## v1.0.0 — 2026-12-06 — first release
 Model and effort: Claude Fable 5.2 (lead: structure, maths generators, interface, checks), with
 subagents for curriculum research, the eight question packs, the studio drafts and two independent

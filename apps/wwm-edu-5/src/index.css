@@ -1,9 +1,10 @@
 /*
  * 练习簿: the app is a school exercise book.
- * The child writes in pencil. The app marks in teacher's red ink.
+ * The child writes in pencil. The app marks like a teacher: a green tick for
+ * right, a red cross and red notes for wrong.
  * Each subject has its own paper: squared for maths, ruled for English,
  * 田字格 for Chinese. Colour never carries meaning alone: a tick and a cross
- * are different shapes in the same red.
+ * are also different shapes.
  */
 :root {
   color-scheme: light;
@@ -19,6 +20,7 @@
   --pencil: #4a4a52;
   --red: #d8283a;
   --red-wash: #fdeef0;
+  --green: #1b7f45;
   --stamp: #5b3fa8;
 
   /* Subject covers and their paper lines */
@@ -26,7 +28,7 @@
   --english: #f2b91e;
   --chinese: #2e9c6a;
   --line-blue: rgb(30 111 184 / 0.24);
-  --line-green: rgb(46 156 106 / 0.22);
+  --line-green: rgb(46 156 106 / 0.12);
   --line-margin: #e86a8e;
 
   /* Sticker tiers */
@@ -98,8 +100,8 @@ button:disabled { cursor: default; }
   background-image:
     linear-gradient(var(--line-green) 1.5px, transparent 1.5px),
     linear-gradient(90deg, var(--line-green) 1.5px, transparent 1.5px),
-    linear-gradient(rgb(46 156 106 / 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(46 156 106 / 0.09) 1px, transparent 1px);
+    linear-gradient(rgb(46 156 106 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(46 156 106 / 0.05) 1px, transparent 1px);
   background-size: var(--cell) var(--cell), var(--cell) var(--cell), calc(var(--cell) / 2) calc(var(--cell) / 2), calc(var(--cell) / 2) calc(var(--cell) / 2);
 }
 
@@ -137,10 +139,12 @@ button:disabled { cursor: default; }
 .pencil { font-family: var(--font-hand); font-weight: 400; color: var(--pencil); }
 .red-note { font-family: var(--font-hand); font-weight: 400; color: var(--red); }
 .red-note strong, .pencil strong { font-weight: 400; }
+.red-note--right { color: var(--green); }
 
 /* ---------- Teacher's marks ---------- */
 .mark { display: inline-block; width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.12em; overflow: visible; }
 .mark path { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.mark--tick path { stroke: var(--green); }
 .mark--empty path { stroke: var(--paper-edge); stroke-width: 2; }
 .mark--draw path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: mark-draw 0.42s ease-out forwards; }
 .mark--draw path + path { animation-delay: 0.2s; }

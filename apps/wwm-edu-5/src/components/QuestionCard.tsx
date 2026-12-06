@@ -154,7 +154,7 @@ export default function QuestionCard({ question, lang, onAnswer, onNext, nextLab
 
       {marked && (
         <div className="question__marking" role="status" aria-live="polite">
-          <div className="red-note question__note">
+          <div className={`red-note question__note ${feedback === 'correct' ? 'red-note--right' : ''}`}>
             <p className="question__verdict">{t(feedback === 'correct' ? UI_STRINGS.correct : UI_STRINGS.incorrect, lang)}</p>
             {feedback === 'wrong' && <p>{t(UI_STRINGS.correctAnswerWas, lang)} <strong lang={answerLang}>{question.answer}</strong></p>}
             {question.explain && <p lang={promptLang}>{t(question.explain, lang)}</p>}
