@@ -21,6 +21,27 @@ export function saveBird(bird: number): void {
   safeStorageSet(BIRD_KEY, String(bird))
 }
 
+const QUIZ_KEY = 'wwmlab-wingit-quiz-best'
+
+function quizBests(): Record<string, number> {
+  try {
+    const v = JSON.parse(safeStorageGet(QUIZ_KEY) ?? '{}') as unknown
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, number>) : {}
+  } catch {
+    return {}
+  }
+}
+
+/** Most right answers in one grammar practice of this topic and length on this device. */
+export function loadQuizBest(topic: number, length: number): number {
+  const n = quizBests()[`${topic}:${length}`]
+  return Number.isInteger(n) && n > 0 ? Math.min(n, length) : 0
+}
+
+export function saveQuizBest(topic: number, length: number, score: number): void {
+  safeStorageSet(QUIZ_KEY, JSON.stringify({ ...quizBests(), [`${topic}:${length}`]: score }))
+}
+
 /** Most gates cleared in one solo run on this device. */
 export function loadBest(): number {
   const n = Number(safeStorageGet(BEST_KEY) ?? '0')

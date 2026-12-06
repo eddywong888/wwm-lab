@@ -13,9 +13,10 @@ import { trackPlay } from './track.ts'
 import Home from './components/Home.tsx'
 import Room from './components/Room.tsx'
 import SoloRun from './components/SoloRun.tsx'
+import Practice from './components/Practice.tsx'
 import './App.css'
 
-type Session = { kind: 'host'; room: HostRoom } | { kind: 'guest'; room: GuestRoom } | { kind: 'solo' } | null
+type Session = { kind: 'host'; room: HostRoom } | { kind: 'guest'; room: GuestRoom } | { kind: 'solo' } | { kind: 'practice' } | null
 
 function HostSession({ room, stage, onLeave }: { room: HostRoom; stage: Stage; onLeave: () => void }) {
   const snap = useSyncExternalStore(room.subscribe, room.getSnapshot)
@@ -226,6 +227,10 @@ export default function App() {
     trackPlay()
     setSession({ kind: 'solo' })
   }
+  const practice = () => {
+    trackPlay()
+    setSession({ kind: 'practice' })
+  }
   const leave = () => {
     if (session?.kind === 'guest') session.room.leave()
     else if (session?.kind === 'host') session.room.destroy()
@@ -268,6 +273,7 @@ export default function App() {
             onCreate={create}
             onJoin={join}
             onSolo={solo}
+            onPractice={practice}
             onResume={resume}
             onDiscardSaved={() => {
               HostRoom.clearSaved()
@@ -276,6 +282,8 @@ export default function App() {
           />
         ) : session.kind === 'solo' ? (
           <SoloRun stage={stage} bird={bird} onExit={() => setSession(null)} />
+        ) : session.kind === 'practice' ? (
+          <Practice stage={stage} bird={bird} onExit={() => setSession(null)} />
         ) : session.kind === 'host' ? (
           <HostSession room={session.room} stage={stage} onLeave={leave} />
         ) : (

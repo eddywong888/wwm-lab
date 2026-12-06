@@ -6,7 +6,8 @@ import { Course, GROUND_Y, START_X } from '../game/course.ts'
 import type { Item } from '../game/course.ts'
 import { flightType, newBird, PLAIN, SPEED, startY, step, STEP } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
-import { filled } from '../game/quiz.ts'
+import { filled, laneAt } from '../game/quiz.ts'
+import { noteMiss } from './misses.ts'
 import type { BirdRow, RoomLink } from '../game/types.ts'
 import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../net/protocol.ts'
 import { BIRDS } from '../render/birds.ts'
@@ -60,6 +61,8 @@ export interface FlightOpts {
   quiz?: number
   /** Identifies this race across a page reload, or null to keep nothing. */
   saveKey: string | null
+  /** What wrong answers are kept under, where there is no `saveKey`. */
+  missKey?: string
   roster: RosterEntry[]
   /** This device's place in the roster, or -1 when only watching. */
   meIndex: number
@@ -167,6 +170,11 @@ export class Flight implements Driver {
   }
 
   /** For automated tests: where this device's bird is. */
+  /** Right answers so far in a grammar race. */
+  get score(): number {
+    return this.bird?.score ?? 0
+  }
+
   get debugBird(): Bird | null {
     return this.bird
   }
@@ -286,6 +294,9 @@ export class Flight implements Driver {
             felt('cheer')
             o.fx.sparkle(b.x - 20, b.y)
           } else {
+            // Kept to go over when the race is done. The bird has not moved since it crossed, so its height is still its answer.
+            const key = o.saveKey ?? o.missKey
+            if (q && key) noteMiss(key, { text: q.text, chose: q.options[laneAt(b.y, q.options.length)], phrase })
             // A wrong answer knocks the bird down, like hitting a gate.
             felt('crash')
             o.fx.feathers(b.x, b.y, BIRDS[o.roster[o.meIndex].kind % BIRDS.length].feathers)

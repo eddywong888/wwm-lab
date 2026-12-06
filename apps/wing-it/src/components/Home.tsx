@@ -18,11 +18,12 @@ interface Props {
   onCreate: (name: string) => void
   onJoin: (code: string, name: string) => void
   onSolo: () => void
+  onPractice: () => void
   onResume: (saved: SavedHost, name: string) => void
   onDiscardSaved: () => void
 }
 
-export default function Home({ initialName, initialCode, bird, onBird, saved, lastRoom, onForgetLast, onCreate, onJoin, onSolo, onResume, onDiscardSaved }: Props) {
+export default function Home({ initialName, initialCode, bird, onBird, saved, lastRoom, onForgetLast, onCreate, onJoin, onSolo, onPractice, onResume, onDiscardSaved }: Props) {
   const [name, setName] = useState(initialName)
   const [code, setCode] = useState(initialCode)
   const [help, setHelp] = useState(false)
@@ -140,6 +141,10 @@ export default function Home({ initialName, initialCode, bird, onBird, saved, la
             Fly solo
           </button>
           <p className="hint">{best > 0 ? `Your best solo run: ${best} ${best === 1 ? 'gate' : 'gates'}.` : 'No room needed. See how many gates you can clear.'}</p>
+          <button type="button" className="btn btn--wide" onClick={onPractice}>
+            Practise grammar
+          </button>
+          <p className="hint">On your own: fly through the right answer to each question, then go over the ones you missed.</p>
         </div>
 
         <div className="foot">

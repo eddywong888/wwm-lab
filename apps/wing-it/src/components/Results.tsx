@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { THEMES } from '../game/course.ts'
 import { TOPIC_NAMES } from '../game/quiz.ts'
+import { missesFor } from '../play/misses.ts'
+import Misses from './Misses.tsx'
 import { formatTime } from '../game/race.ts'
 import { MIN_PLAYERS } from '../game/types.ts'
 import type { RoomView } from '../game/types.ts'
@@ -131,6 +133,8 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
           ))}
         </ul>
       )}
+
+      {quiz && results.some((s) => s.id === view.youId) && <Misses list={missesFor(`${view.roomCode}:${view.race?.id}`)} reached />}
 
       <ReactionBar onReact={onReact} />
       <ReactionFeedList reactions={reactions} players={view.players} />
