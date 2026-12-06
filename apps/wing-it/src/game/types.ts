@@ -36,6 +36,8 @@ export interface RaceSetup {
   items: boolean
   /** Whether the bird in last place gets a tailwind. */
   wind: boolean
+  /** The grammar topic of this race (an index into TOPICS, or MIXED), or -1 for an ordinary race of gates. */
+  quiz: number
   /** Player ids flying in this race, in a fixed order. Positions on the wire refer to this order. */
   roster: string[]
 }
@@ -62,6 +64,8 @@ export interface Standing {
   bird?: number
   /** The worst place it held during the race. */
   worst?: number
+  /** Right answers, in a grammar race. */
+  score?: number
 }
 
 export interface RoomView {
@@ -81,6 +85,8 @@ export interface RoomView {
   items: boolean
   /** Catch-up wind for the bird in last place. */
   wind: boolean
+  /** The host's choice of race: a grammar topic, or -1 for gates. */
+  quiz: number
   /** The series being played, or null between single races. */
   match: Match | null
   race: RaceSetup | null
@@ -100,6 +106,8 @@ export interface PosReport {
   finishMs: number
   /** Milliseconds since take-off when this was sent, so the host can allow for the journey. */
   at: number
+  /** Right answers so far, in a grammar race. */
+  score: number
 }
 
 /** One bird in the host's relay: [roster index, x, y, vy, gates, state, flags]. Flags: 1 shielded, 2 has the catch-up wind, and from the third bit up its place in the race (0 for none). */

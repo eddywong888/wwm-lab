@@ -4,6 +4,8 @@
  */
 import { FRUIT_R, gapAt, GATE_W, GROUND_Y, vineAt } from '../game/course.ts'
 import type { Gate } from '../game/course.ts'
+import { laneY, LANES_BOTTOM, LANES_TOP } from '../game/quiz.ts'
+import type { Question } from '../game/quiz.ts'
 import { seeded } from '../game/rng.ts'
 
 type C = CanvasRenderingContext2D
@@ -212,7 +214,66 @@ function snowCap(c: C, x: number, y: number, k: number): void {
 }
 
 /** `snow` runs from 0 to 1 when it is snowing: how much has settled on the posts. */
-export function drawGate(c: C, sprites: GateSprites, g: Gate, clock: number, snow = 0): void {
+/** The colours of the answer boards. A word keeps its colour wherever it hangs, so it gives nothing away. */
+const BOARDS = ['#c9302c', '#2f55c8', '#1c8a6e', '#b3602a', '#7a3fa8']
+
+function boardColor(word: string): string {
+  let h = 0
+  for (const ch of word.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return BOARDS[h % BOARDS.length]
+}
+
+/** A row of answers in a grammar race: boards hung one above the other, with faint lines marking the lanes. */
+function drawAnswers(c: C, g: Gate, q: Question): void {
+  const x = g.x + g.w / 2
+  const n = q.options.length
+  c.strokeStyle = 'rgba(255,255,255,0.55)'
+  c.lineWidth = 2
+  c.setLineDash([10, 9])
+  for (let k = 1; k < n; k++) {
+    const y = LANES_TOP + (k / n) * (LANES_BOTTOM - LANES_TOP)
+    c.beginPath()
+    c.moveTo(x - 190, y)
+    c.lineTo(x + 70, y)
+    c.stroke()
+  }
+  c.setLineDash([])
+  // The cord the boards hang on.
+  c.strokeStyle = OUT
+  c.lineWidth = 3
+  c.beginPath()
+  c.moveTo(x, 0)
+  c.lineTo(x, laneY(n - 1, n))
+  c.stroke()
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  for (let k = 0; k < n; k++) {
+    const word = q.options[k]
+    const y = laneY(k, n)
+    let size = 30
+    c.font = `800 ${size}px 'Figtree', system-ui, sans-serif`
+    const wide = c.measureText(word).width
+    if (wide > 150) size = (size * 150) / wide
+    c.font = `800 ${size}px 'Figtree', system-ui, sans-serif`
+    const w = Math.max(84, Math.min(wide, 150) + 34)
+    c.beginPath()
+    c.roundRect(x - w / 2, y - 27, w, 54, 16)
+    c.fillStyle = boardColor(word)
+    c.fill()
+    c.strokeStyle = OUT
+    c.lineWidth = 3
+    c.stroke()
+    c.fillStyle = '#ffffff'
+    c.fillText(word, x, y + 1)
+  }
+  c.textBaseline = 'alphabetic'
+}
+
+export function drawGate(c: C, sprites: GateSprites, g: Gate, clock: number, snow = 0, q: Question | null = null): void {
+  if (g.kind === 6) {
+    if (q) drawAnswers(c, g, q)
+    return
+  }
   const mid = gapAt(g, clock)
   const top = mid - g.gapH / 2
   const bottom = mid + g.gapH / 2

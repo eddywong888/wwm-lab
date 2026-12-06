@@ -1,6 +1,7 @@
 import Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
 import { Course, START_X, SURPRISE, THEMES } from '../game/course.ts'
+import { MIXED } from '../game/quiz.ts'
 import { flightType, newBird, minFinishMs, startY, step, PLAIN, SPEED, STEP, TOP_SPEED, WIND_SPEED } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
 import { botFlaps, newBrain } from '../game/bot.ts'
@@ -64,6 +65,7 @@ interface HostState {
   theme?: number
   items?: boolean
   wind?: boolean
+  quiz?: number
   match?: Match | null
   race: RaceSetup | null
   startAt: number
@@ -125,6 +127,8 @@ interface Track {
   place?: number
   /** When it last reported, on the host's clock. */
   at?: number
+  /** Right answers so far, in a grammar race. */
+  score?: number
   /** The race time that report was sent at, by the sender's reckoning. */
   sent?: number
 }
@@ -239,7 +243,7 @@ export class HostRoom implements RoomLink {
 
   private restoreRace(live: SavedRace): void {
     const race = this.state.race as RaceSetup
-    this.course = new Course(race.seed, race.gates, race.theme, race.items)
+    this.course = new Course(race.seed, race.gates, race.theme, race.items, true, race.quiz ?? -1)
     for (const [id, t] of live.tracks) this.tracks.set(id, { ...t, n: -1 })
     for (const [id, b] of live.bots) {
       const p = this.state.players.find((x) => x.id === id)
@@ -334,6 +338,12 @@ export class HostRoom implements RoomLink {
     this.setState({ ...this.state, wind })
   }
 
+  /** A grammar topic for the next race, or -1 for an ordinary race of gates. */
+  setQuiz(quiz: number): void {
+    if (this.state.phase === 'race' || !Number.isInteger(quiz) || quiz < -1 || quiz > MIXED) return
+    this.setState({ ...this.state, quiz })
+  }
+
   setBird(bird: number): void {
     this.birdFor(this.hostPlayerId, bird)
   }
@@ -356,17 +366,20 @@ export class HostRoom implements RoomLink {
       do theme = Math.floor(Math.random() * THEMES.length)
       while (theme === last)
     }
+    const quiz = s.quiz ?? -1
     const race: RaceSetup = {
       id: (this.state.race?.id ?? 0) + 1,
       seed: randomSeed(),
       gates: this.state.gates,
-      same: this.state.same === true,
+      // A grammar race is about the answers: every bird flies alike, with nothing to pick up and no wind.
+      same: this.state.same === true || quiz >= 0,
       theme,
-      items: this.state.items !== false,
-      wind: this.state.wind !== false,
+      items: this.state.items !== false && quiz < 0,
+      wind: this.state.wind !== false && quiz < 0,
+      quiz,
       roster: players.map((p) => p.id),
     }
-    this.course = new Course(race.seed, race.gates, race.theme, race.items)
+    this.course = new Course(race.seed, race.gates, race.theme, race.items, true, race.quiz)
     this.tracks.clear()
     this.bots.clear()
     this.gone.clear()
@@ -438,6 +451,7 @@ export class HostRoom implements RoomLink {
       theme: s.theme ?? 0,
       items: s.items !== false,
       wind: s.wind !== false,
+      quiz: s.quiz ?? -1,
       match: s.match ? { ...s.match, names: s.match.names ?? {} } : null,
       race: s.race,
       results: s.results,
@@ -560,6 +574,8 @@ export class HostRoom implements RoomLink {
     t.vy = Math.max(-2000, Math.min(p.vy, 2000))
     t.gates = Math.max(t.gates, gates)
     t.crashes = Math.max(t.crashes, Math.min(Math.floor(p.crashes), 9999))
+    // A score can never be more than the questions passed.
+    if (course.quiz >= 0) t.score = Math.max(t.score ?? 0, Math.min(Math.floor(p.score) || 0, t.gates))
     t.state = p.state === 0 || p.state === 2 ? p.state : 1
     t.shield = false
     if (p.state === 3 && t.gates >= race.gates && x >= finishX - 2) {
@@ -599,6 +615,7 @@ export class HostRoom implements RoomLink {
       t.vy = b.vy
       t.gates = b.gates
       t.crashes = b.crashes
+      t.score = b.score
       t.shield = b.shield > 0
       t.state = b.state === 'crash' ? 2 : b.state === 'done' ? 3 : 1
     }
@@ -629,7 +646,13 @@ export class HostRoom implements RoomLink {
     })
     const ahead = (e: (typeof birds)[number], margin: number, known: boolean) =>
       birds.filter((o) => o !== e && (!known || o.done || o.fresh) && (o.done || o.x > e.x + margin)).length
+    const quiz = race.quiz >= 0
     for (const e of birds) {
+      if (quiz) {
+        // In a grammar race everyone flies level: the place is by right answers.
+        e.t.place = !e.done && elapsed > PLACES_FROM_MS ? birds.filter((o) => (o.t.score ?? 0) > (e.t.score ?? 0)).length + 1 : 0
+        continue
+      }
       e.t.place = !e.done && elapsed > PLACES_FROM_MS ? ahead(e, LEVEL, false) + 1 : 0
       if (!e.done && e.fresh && elapsed > SETTLE_MS) e.t.worst = Math.max(e.t.worst ?? 0, ahead(e, LEAD, true) + 1)
     }
@@ -712,7 +735,15 @@ export class HostRoom implements RoomLink {
       r.bird = p?.bird
       r.worst = this.tracks.get(r.id)?.worst
     }
-    const winner = results[0]?.timeMs != null ? results[0].id : null
+    let winner = results[0]?.timeMs != null ? results[0].id : null
+    if (race.quiz >= 0) {
+      // A grammar race goes to the most right answers, however the birds came home. A tie at the top has no winner.
+      for (const r of results) r.score = this.tracks.get(r.id)?.score ?? 0
+      results.sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+      results.forEach((r, i) => (r.place = i + 1))
+      const top = results[0]?.score ?? 0
+      winner = top > 0 && top > (results[1]?.score ?? -1) ? results[0].id : null
+    }
     const players = this.state.players
       .filter((p) => !this.gone.has(p.id))
       .map((p) => (p.id === winner ? { ...p, wins: p.wins + 1 } : p))
@@ -832,7 +863,7 @@ export class HostRoom implements RoomLink {
   }
 
   private onPos(pid: string, raceId: number, n: number, p: number[]): void {
-    this.report(pid, raceId, n, { x: p[0], y: p[1], vy: p[2], gates: p[3], state: p[4], crashes: p[5], finishMs: p[6], at: p[7] })
+    this.report(pid, raceId, n, { x: p[0], y: p[1], vy: p[2], gates: p[3], state: p[4], crashes: p[5], finishMs: p[6], at: p[7], score: p[8] })
   }
 
   private onData(conn: DataConnection, raw: unknown): void {

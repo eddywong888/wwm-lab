@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BOT_SKILL_NAMES } from '../game/bot.ts'
 import { GATE_CHOICES, MAX_PLAYERS, MIN_PLAYERS, SERIES_CHOICES } from '../game/types.ts'
 import { SURPRISE, THEMES } from '../game/course.ts'
+import { MIXED, TOPIC_NAMES, TOPICS } from '../game/quiz.ts'
 import { WEATHER } from '../render/weather.ts'
 import type { RoomView } from '../game/types.ts'
 import { BIRDS } from '../render/birds.ts'
@@ -29,6 +30,7 @@ export interface HostControls {
   setTheme: (theme: number) => void
   setItems: (items: boolean) => void
   setWind: (wind: boolean) => void
+  setQuiz: (quiz: number) => void
   start: () => void
   backToLobby: () => void
 }
@@ -154,7 +156,7 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
       </ul>
 
       <h2 className="h">Your bird</h2>
-      <BirdPicker value={me?.bird ?? 0} taken={taken} onChange={onBird} same={view.same} />
+      <BirdPicker value={me?.bird ?? 0} taken={taken} onChange={onBird} same={view.same || view.quiz >= 0} />
 
       <h2 className="h">
         Race settings {!host && <span className="h__note">set by the host</span>}
@@ -167,7 +169,23 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
       )}
       {host ? (
         <div className="opts">
-          <Choice label="Length" value={view.gates} options={GATE_CHOICES.map((n) => [n, `${n} gates`])} onPick={host.setGates} />
+          <Choice
+            label="Race"
+            value={view.quiz >= 0 ? 1 : 0}
+            options={[[0, 'Gates'], [1, 'Grammar']]}
+            onPick={(v) => host.setQuiz(v === 1 ? 0 : -1)}
+            note={view.quiz >= 0 ? 'Each stretch asks a question. Fly through the right answer. The most right answers wins, and nothing can knock you down.' : undefined}
+          />
+          {view.quiz >= 0 && (
+            <Choice
+              label="Topic"
+              value={view.quiz}
+              options={TOPIC_NAMES.map((name, i): [number, string] => [i, name])}
+              onPick={host.setQuiz}
+              note={view.quiz === MIXED ? 'Questions from every topic.' : TOPICS[view.quiz]?.blurb}
+            />
+          )}
+          <Choice label="Length" value={view.gates} options={GATE_CHOICES.map((n) => [n, view.quiz >= 0 ? `${n} questions` : `${n} gates`])} onPick={host.setGates} />
           <Choice label="Series" value={view.series} options={SERIES_CHOICES.map((n) => [n, n === 1 ? 'Single race' : `Best of ${n}`])} onPick={host.setSeries} />
           <Choice
             label="Course"
@@ -176,6 +194,8 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
             onPick={host.setTheme}
             note={view.theme === SURPRISE ? 'A different course and place each race.' : `${THEMES[view.theme]?.blurb} ${SKY[WEATHER[view.theme % WEATHER.length]]}`}
           />
+          {view.quiz < 0 && (
+            <>
           <Choice label="Birds fly" value={view.same ? 1 : 0} options={[[0, 'Each its own way'], [1, 'Same for all']]} onPick={(v) => host.setSame(v === 1)} />
           <Choice
             label="Feathers and seeds"
@@ -191,16 +211,23 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
             onPick={(v) => host.setWind(v === 1)}
             note={view.wind ? 'The bird in last place gets a light tailwind until it is back in touch.' : undefined}
           />
+            </>
+          )}
         </div>
       ) : (
         <ul className="hint opts-list">
+          {view.quiz >= 0 && <li>Grammar race: {TOPIC_NAMES[view.quiz] ?? TOPIC_NAMES[0]}. Fly through the right answer; the most right answers wins.</li>}
           <li>
-            {view.gates} gates, {view.series === 1 ? 'single race' : `best of ${view.series}`}.
+            {view.gates} {view.quiz >= 0 ? 'questions' : 'gates'}, {view.series === 1 ? 'single race' : `best of ${view.series}`}.
           </li>
           <li>Course: {view.theme === SURPRISE ? 'a surprise each race' : THEMES[view.theme]?.name ?? THEMES[0].name}.</li>
-          <li>{view.same ? 'Every bird flies the same way.' : 'Each bird flies its own way.'}</li>
-          <li>Feathers and seeds are {view.items ? 'on' : 'off'}.</li>
-          <li>Catch-up wind is {view.wind ? 'on' : 'off'}.</li>
+          {view.quiz < 0 && (
+            <>
+              <li>{view.same ? 'Every bird flies the same way.' : 'Each bird flies its own way.'}</li>
+              <li>Feathers and seeds are {view.items ? 'on' : 'off'}.</li>
+              <li>Catch-up wind is {view.wind ? 'on' : 'off'}.</li>
+            </>
+          )}
         </ul>
       )}
 

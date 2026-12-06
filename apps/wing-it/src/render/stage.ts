@@ -47,6 +47,10 @@ export interface Hud {
   gates: number
   total: number | null
   best: number | null
+  /** The question coming up in a grammar race, with ___ for the blank. */
+  ask?: string | null
+  /** Right answers so far in a grammar race. */
+  score?: number | null
   strip: StripMark[] | null
   /** Big text in the middle of the screen: the countdown. */
   call: string | null
@@ -212,9 +216,9 @@ export class Stage {
       for (; ; i++) {
         const g = f.course.gate(i)
         // A fruit on a vine swings out well in front of its post.
-        if (!g || g.x - 150 > f.camX + vw) break
+        if (!g || g.x - 200 > f.camX + vw) break
         if (g.x + g.w + 20 < f.camX) continue
-        drawGate(c, this.gates, g, f.clock, f.weather === 3 ? f.day : 0)
+        drawGate(c, this.gates, g, f.clock, f.weather === 3 ? f.day : 0, f.course.question(i))
       }
       const finish = f.course.finishX
       if (finish !== null && total !== null && finish - 100 < f.camX + vw && finish + 100 > f.camX) drawFinish(c, finish, time)
@@ -434,11 +438,33 @@ export class Stage {
       c.lineWidth = 4
       this.outlined(c, hud.place, (80 + cssW - 118) / 2, top + 58)
     }
+    if (hud.score != null) {
+      c.textAlign = 'right'
+      c.font = `700 17px ${TEXT}`
+      c.lineWidth = 4
+      this.outlined(c, `${hud.score} right`, cssW - 16, top + 62)
+    }
+    if (hud.ask && !hud.call) {
+      // The question, as large as the screen allows on one line. It sits over the bank, below
+      // everything a bird can fly through, so it never hides an answer.
+      c.textAlign = 'center'
+      let size = 30
+      c.font = `${size}px ${DISPLAY}`
+      const wide = c.measureText(hud.ask).width
+      if (wide > cssW - 28) size = Math.max(18, (size * (cssW - 28)) / wide)
+      c.font = `${size}px ${DISPLAY}`
+      c.lineWidth = size * 0.2
+      this.outlined(c, hud.ask, cssW / 2, cssH - 16)
+    }
     if (hud.flash && !hud.call) {
       c.textAlign = 'center'
-      c.font = `30px ${DISPLAY}`
-      c.lineWidth = 6
-      this.outlined(c, hud.flash, cssW / 2, top + 104)
+      let size = hud.score != null ? 22 : 30
+      c.font = `${size}px ${DISPLAY}`
+      const wide = c.measureText(hud.flash).width
+      if (wide > cssW - 28) size = Math.max(16, (size * (cssW - 28)) / wide)
+      c.font = `${size}px ${DISPLAY}`
+      c.lineWidth = size * 0.2
+      this.outlined(c, hud.flash, cssW / 2, hud.score != null ? cssH - 52 : top + 104)
     }
 
     if (hud.call) {

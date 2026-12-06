@@ -9,11 +9,11 @@ export const PEER_PREFIX = 'wwmlab-wingit-'
  * Raised whenever a change means two versions of the page would fly different races (a new course
  * shape, a new rule). A guest and a host on different numbers are kept apart.
  */
-export const PROTO = 6
+export const PROTO = 7
 
 export type RejectReason = 'full' | 'bad-request' | 'version'
 
-/** A device's report about its own bird: [x, y, vy, gates, state, crashes, finishMs, sent at]. */
+/** A device's report about its own bird: [x, y, vy, gates, state, crashes, finishMs, sent at, score]. */
 export type PosTuple = number[]
 
 export type GuestMessage =
@@ -93,7 +93,7 @@ function numbers(x: unknown, len: number): x is number[] {
 /** Validates an untrusted guest->host message. Returns null for anything malformed. */
 export function parseGuestMessage(x: unknown): GuestMessage | null {
   if (!isRecord(x) || typeof x.t !== 'string') return null
-  if (x.t === 'pos') return int(x.r, 0, 1e9) && int(x.n, 0, 1e9) && numbers(x.p, 8) ? { t: 'pos', r: x.r, n: x.n, p: x.p } : null
+  if (x.t === 'pos') return int(x.r, 0, 1e9) && int(x.n, 0, 1e9) && numbers(x.p, 9) ? { t: 'pos', r: x.r, n: x.n, p: x.p } : null
   if (x.t === 'ping') return { t: 'ping', c: num(x.c) ? x.c : 0 }
   if (x.t === 'leave') return { t: 'leave' }
   if (x.t === 'react') return isReaction(x.emoji) ? { t: 'react', emoji: x.emoji } : null
@@ -148,7 +148,7 @@ function parseView(x: unknown): RoomView | null {
     const r = x.race
     if (!int(r.id, 0, 1e9) || !int(r.seed, 0, 0xffffffff) || !int(r.gates, 1, 200) || !Array.isArray(r.roster)) return null
     if (r.roster.length > MAX_PLAYERS || !r.roster.every((id) => typeof id === 'string' && id.length <= 40)) return null
-    race = { id: r.id, seed: r.seed, gates: r.gates, same: r.same === true, theme: int(r.theme, 0, 20) ? r.theme : 0, items: r.items === true, wind: r.wind === true, roster: r.roster as string[] }
+    race = { id: r.id, seed: r.seed, gates: r.gates, same: r.same === true, theme: int(r.theme, 0, 20) ? r.theme : 0, items: r.items === true, wind: r.wind === true, quiz: int(r.quiz, 0, 20) ? r.quiz : -1, roster: r.roster as string[] }
   }
   if (phase === 'race' && !race) return null
   let results: Standing[] | null = null
@@ -165,6 +165,7 @@ function parseView(x: unknown): RoomView | null {
         name: sanitizeName(s.name) ?? undefined,
         bird: isBird(s.bird) ? s.bird : undefined,
         worst: int(s.worst, 1, MAX_PLAYERS) ? s.worst : undefined,
+        score: int(s.score, 0, 200) ? s.score : undefined,
       })
     }
   }
@@ -180,6 +181,7 @@ function parseView(x: unknown): RoomView | null {
     theme: int(x.theme, 0, 20) ? x.theme : 0,
     items: x.items === true,
     wind: x.wind === true,
+    quiz: int(x.quiz, 0, 20) ? x.quiz : -1,
     match: parseMatch(x.match),
     race,
     results,

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { THEMES } from '../game/course.ts'
+import { TOPIC_NAMES } from '../game/quiz.ts'
 import { formatTime } from '../game/race.ts'
 import { MIN_PLAYERS } from '../game/types.ts'
 import type { RoomView } from '../game/types.ts'
@@ -26,7 +27,12 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
   const total = view.race?.gates ?? view.gates
   const first = results[0]?.timeMs != null ? results[0] : undefined
   const nameOf = (id: string, kept?: string) => view.players.find((p) => p.id === id)?.name ?? kept ?? 'A bird that left'
-  const winner = first ? { id: first.id, name: nameOf(first.id, first.name) } : undefined
+  // A grammar race goes to the most right answers; a tie at the top has no winner.
+  const quiz = (view.race?.quiz ?? -1) >= 0
+  const topScore = results[0]?.score ?? 0
+  const tied = quiz ? results.filter((s) => (s.score ?? 0) === topScore) : []
+  const lead = quiz ? (tied.length === 1 && topScore > 0 ? results[0] : undefined) : first
+  const winner = lead ? { id: lead.id, name: nameOf(lead.id, lead.name) } : undefined
   const match = view.match
   const champId = match?.over ? Object.keys(match.wins).find((id) => match.wins[id] > match.of / 2) : undefined
   const champion = match && champId ? { id: champId, name: nameOf(champId, match.names[champId]) } : undefined
@@ -37,10 +43,10 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
   const taken = new Map(view.players.filter((p) => p.id !== view.youId).map((p) => [p.bird, p.name]))
   // A close finish, and a line each for what stood out in the race.
   const second = results[1]
-  const gap = first && second?.timeMs != null && first.timeMs != null ? second.timeMs - first.timeMs : null
+  const gap = !quiz && first && second?.timeMs != null && first.timeMs != null ? second.timeMs - first.timeMs : null
   const who = (s: { id: string; name?: string }, start = true) => (s.id === view.youId ? (start ? 'You' : 'you') : nameOf(s.id, s.name))
   const awards: string[] = []
-  if (results.length >= 2) {
+  if (results.length >= 2 && !quiz) {
     const home = results.filter((s) => s.timeMs !== null)
     const least = Math.min(...home.map((s) => s.crashes))
     const most = Math.max(...results.map((s) => s.crashes))
@@ -67,9 +73,17 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
             : `${champion.name} won the best of ${match?.of}`
           : winner
             ? winner.id === view.youId
-              ? 'You won the race'
-              : `${winner.name} won the race`
-            : 'Nobody reached the garland'}
+              ? quiz
+                ? `You won with ${topScore} right`
+                : 'You won the race'
+              : quiz
+                ? `${winner.name} won with ${topScore} right`
+                : `${winner.name} won the race`
+            : quiz
+              ? topScore > 0
+                ? `A tie on ${topScore} right: ${tied.map((s) => (s.id === view.youId ? 'you' : nameOf(s.id, s.name))).join(' and ')}`
+                : 'Nobody got one right'
+              : 'Nobody reached the garland'}
       </h1>
       {match && (
         <p className="series" role="status">
@@ -78,7 +92,7 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
           {!match.over && ` First to ${Math.floor(match.of / 2) + 1} wins.`}
         </p>
       )}
-      <p className="hint">Course: {THEMES[view.race?.theme ?? 0]?.name ?? THEMES[0].name}.</p>
+      <p className="hint">{quiz ? `Grammar: ${TOPIC_NAMES[view.race?.quiz ?? 0] ?? TOPIC_NAMES[0]}.` : `Course: ${THEMES[view.race?.theme ?? 0]?.name ?? THEMES[0].name}.`}</p>
       {first && second && gap !== null && gap < 500 && (
         <p className="series" role="status">
           {gap < 5 ? (
@@ -102,11 +116,11 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
               <span className="places__name">
                 {p?.name ?? s.name ?? 'Left the room'}
                 <small>
-                  {s.crashes === 0 ? 'No crashes' : `${s.crashes} ${s.crashes === 1 ? 'crash' : 'crashes'}`}
+                  {quiz ? `${total - (s.score ?? 0)} wrong` : s.crashes === 0 ? 'No crashes' : `${s.crashes} ${s.crashes === 1 ? 'crash' : 'crashes'}`}
                   {p && p.wins > 0 ? `, ${p.wins} ${p.wins === 1 ? 'win' : 'wins'} so far` : ''}
                 </small>
               </span>
-              <span className="places__time">{s.timeMs !== null ? formatTime(s.timeMs) : `Gate ${s.gates} of ${total}`}</span>
+              <span className="places__time">{quiz ? `${s.score ?? 0} of ${total}` : s.timeMs !== null ? formatTime(s.timeMs) : `Gate ${s.gates} of ${total}`}</span>
             </li>
           )
         })}
@@ -125,7 +139,7 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
       {me && (!match || !match.over) && (
         <details className="swap">
           <summary>Change your bird for the next race</summary>
-          <BirdPicker value={me.bird} taken={taken} onChange={onBird} same={view.same} />
+          <BirdPicker value={me.bird} taken={taken} onChange={onBird} same={view.same || view.quiz >= 0} />
         </details>
       )}
 

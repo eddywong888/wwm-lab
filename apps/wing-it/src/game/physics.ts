@@ -1,6 +1,7 @@
 import type { Course } from './course.ts'
 import { FRUIT_R, gapAt, GATE_W, GROUND_Y, ITEM_R, START_X, vineAt } from './course.ts'
 import type { Gate } from './course.ts'
+import { laneAt } from './quiz.ts'
 
 /** The simulation always advances in steps of this size, whatever the screen's refresh rate. */
 export const STEP = 1 / 60
@@ -112,9 +113,11 @@ export interface Bird {
   wind: boolean
   /** Whether the wind was behind it on the step before. */
   blown: boolean
+  /** Right answers so far in a grammar race. */
+  score: number
 }
 
-export type FlightEvent = 'flap' | 'gate' | 'crash' | 'respawn' | 'finish' | 'feather' | 'seed' | 'saved' | 'burst'
+export type FlightEvent = 'flap' | 'gate' | 'crash' | 'respawn' | 'finish' | 'feather' | 'seed' | 'saved' | 'burst' | 'right' | 'wrong'
 
 /** Birds line up one above the other at the start, by their place in the room, so they do not hide each other. */
 export function startY(place: number): number {
@@ -123,7 +126,7 @@ export function startY(place: number): number {
 
 export function newBird(place = 3, kind = PLAIN): Bird {
   const feather = flightType(kind).special === 'feather'
-  return { clock: 0, took: -1, wind: false, blown: false, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
+  return { clock: 0, took: -1, wind: false, blown: false, score: 0, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
 }
 
 /** Whether the bird touches a swinging vine or the fruit on the end of it. */
@@ -143,7 +146,7 @@ function hitsVine(b: Bird, g: Gate, r: number): boolean {
 
 function hitsGate(b: Bird, course: Course, BIRD_R: number): boolean {
   const g = course.gate(b.gates)
-  if (!g) return false
+  if (!g || g.kind === 6) return false
   if (g.kind === 5 && hitsVine(b, g, BIRD_R)) return true
   const nearX = Math.max(g.x, Math.min(b.x, g.x + (g.kind === 5 ? GATE_W : g.w)))
   const dx = b.x - nearX
@@ -226,7 +229,9 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
   }
 
   const grounded = b.y + BIRD_R >= GROUND_Y
-  const hit = b.shield <= 0 && ((grounded && type.special !== 'skim') || hitsGate(b, course, BIRD_R))
+  // In a grammar race nothing knocks a bird down: the bank only bounces it.
+  const quiz = course.quiz >= 0
+  const hit = !quiz && b.shield <= 0 && ((grounded && type.special !== 'skim') || hitsGate(b, course, BIRD_R))
   if (hit && b.feather) {
     // The feather takes the knock: the bird flies on, safe for a moment.
     b.feather = false
@@ -234,7 +239,7 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
     b.shield = Math.max(1, clearTime(b, course))
     out.push('saved')
   }
-  if (b.shield > 0 || (grounded && type.special === 'skim' && !hit)) {
+  if (b.shield > 0 || quiz || (grounded && type.special === 'skim' && !hit)) {
     if (grounded) {
       b.y = GROUND_Y - BIRD_R
       b.vy = -type.flap * 0.6
@@ -254,6 +259,19 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
 
   let g = course.gate(b.gates)
   while (g && b.x - BIRD_R > g.x + g.w) {
+    if (quiz) {
+      // The lane the bird is in as it passes is its answer.
+      const q = course.question(b.gates)
+      const right = !!q && laneAt(b.y, q.options.length) === q.answer
+      b.gates += 1
+      if (right) {
+        b.score += 1
+        b.clean += 1
+      } else b.clean = 0
+      out.push(right ? 'right' : 'wrong')
+      g = course.gate(b.gates)
+      continue
+    }
     b.gates += 1
     b.clean += 1
     out.push('gate')

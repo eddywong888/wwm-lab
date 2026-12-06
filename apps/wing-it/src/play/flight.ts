@@ -6,6 +6,7 @@ import { Course, GROUND_Y, START_X } from '../game/course.ts'
 import type { Item } from '../game/course.ts'
 import { flightType, newBird, PLAIN, SPEED, startY, step, STEP } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
+import { filled } from '../game/quiz.ts'
 import type { BirdRow, RoomLink } from '../game/types.ts'
 import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../net/protocol.ts'
 import { BIRDS } from '../render/birds.ts'
@@ -24,6 +25,8 @@ const WIND_HOLD_MS = 600
 /** A change of place has to last this long before it is shown, so two birds side by side do not flicker. */
 const PLACE_SETTLE_MS = 350
 const PLACE_FLASH_MS = 1700
+/** How long the answer to a grammar question stays up. */
+const ANSWER_FLASH_MS = 2100
 /** The quieter words of praise wait this long after the last one. */
 const CHEER_GAP_MS = 5000
 /** A word on how the race stands comes only after this long with nothing else said, and not in the opening seconds. */
@@ -53,6 +56,8 @@ export interface FlightOpts {
   theme: number
   /** Whether feathers and seeds hang between the gates. */
   items: boolean
+  /** The grammar topic, or -1 for a race of gates. */
+  quiz?: number
   /** Identifies this race across a page reload, or null to keep nothing. */
   saveKey: string | null
   roster: RosterEntry[]
@@ -84,6 +89,7 @@ interface SavedRun {
   finishMs: number
   feather?: boolean
   seed?: boolean
+  score?: number
 }
 
 /** A finger held down this long is a hold, not a tap. */
@@ -128,7 +134,7 @@ export class Flight implements Driver {
 
   constructor(opts: FlightOpts) {
     this.o = opts
-    this.course = new Course(opts.seed, opts.gates, opts.theme, opts.items, opts.mode === 'race')
+    this.course = new Course(opts.seed, opts.gates, opts.theme, opts.items, opts.mode === 'race', opts.mode === 'race' ? (opts.quiz ?? -1) : -1)
     this.weather = weatherFor(opts.seed, opts.theme, opts.mode === 'solo')
     this.remote = opts.roster.map(() => [])
     this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3, opts.same ? PLAIN : opts.roster[opts.meIndex].kind) : null
@@ -176,6 +182,7 @@ export class Flight implements Driver {
       b.x = v.x
       b.gates = Math.max(0, Math.min(Math.floor(v.gates), this.o.gates ?? 0))
       b.crashes = Math.max(0, Math.floor(v.crashes) || 0)
+      b.score = Math.max(0, Math.min(Math.floor(v.score ?? 0) || 0, b.gates))
       b.feather = v.feather === true
       b.seed = v.seed === true
       // What it had already flown past stays behind it.
@@ -199,7 +206,7 @@ export class Flight implements Driver {
 
   private save(b: Bird): void {
     if (!this.o.saveKey) return
-    const v: SavedRun = { key: this.o.saveKey, x: b.x, gates: b.gates, crashes: b.crashes, finishMs: this.finishMs, feather: b.feather, seed: b.seed }
+    const v: SavedRun = { key: this.o.saveKey, x: b.x, gates: b.gates, crashes: b.crashes, finishMs: this.finishMs, feather: b.feather, seed: b.seed, score: b.score }
     safeStorageSet(RUN_KEY, JSON.stringify(v), 'session')
   }
 
@@ -264,7 +271,17 @@ export class Flight implements Driver {
       this.flapQueued = false
       for (const e of this.events) {
         if (e === 'flap') felt('flap')
-        else if (e === 'gate') {
+        else if (e === 'right' || e === 'wrong') {
+          // The answer is shown and read out either way, so a wrong lane still teaches the right one.
+          const q = this.course.question(b.gates - 1)
+          const phrase = q ? filled(q) : ''
+          this.flash = e === 'right' ? `Yes! ${phrase}` : `It is: ${phrase}`
+          this.flashUntil = now + ANSWER_FLASH_MS
+          this.cheerAt = now
+          say(phrase)
+          felt(e === 'right' ? 'cheer' : 'back')
+          if (e === 'right') o.fx.sparkle(b.x - 20, b.y)
+        } else if (e === 'gate') {
           // A gate that also earns a feather plays the feather's sound alone, and praise has its own.
           if (!this.gateCheer(b, now) && !this.events.includes('feather')) felt('gate')
           o.fx.sparkle(b.x - 20, b.y)
@@ -304,7 +321,7 @@ export class Flight implements Driver {
     }
     if (o.link && now - this.lastSend >= SEND_MS) {
       this.lastSend = now
-      o.link.sendPos(o.raceId, { x: b.x, y: b.y, vy: b.vy, gates: b.gates, state: stateCode(b), crashes: b.crashes, finishMs: this.finishMs, at: now - o.startAt })
+      o.link.sendPos(o.raceId, { x: b.x, y: b.y, vy: b.vy, gates: b.gates, state: stateCode(b), crashes: b.crashes, finishMs: this.finishMs, at: now - o.startAt, score: b.score })
     }
     if (o.saveKey && now - this.lastSave >= SAVE_MS) {
       this.lastSave = now
@@ -376,7 +393,7 @@ export class Flight implements Driver {
       this.seemingSince = now
     }
     if (seen === this.place || (this.place && now - this.seemingSince < PLACE_SETTLE_MS)) return
-    if (this.place && b.state === 'fly') {
+    if (this.place && b.state === 'fly' && this.course.quiz < 0) {
       if (seen === 1) this.cheer("You're in front!", now)
       else {
         this.flash = `${seen < this.place ? 'Up' : 'Down'} to ${ORDINALS[seen - 1] ?? seen}`
@@ -462,6 +479,8 @@ export class Flight implements Driver {
       hud: {
         gates,
         total: o.gates,
+        ask: this.course.question(gates)?.text ?? null,
+        score: this.course.quiz >= 0 && b ? b.score : null,
         best: o.mode === 'solo' ? o.best : null,
         strip,
         call,

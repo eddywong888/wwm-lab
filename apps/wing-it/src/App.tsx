@@ -41,6 +41,7 @@ function HostSession({ room, stage, onLeave }: { room: HostRoom; stage: Stage; o
           setTheme: (n) => room.setTheme(n),
           setItems: (v) => room.setItems(v),
           setWind: (v) => room.setWind(v),
+          setQuiz: (v) => room.setQuiz(v),
           start: () => room.start(),
           backToLobby: () => room.backToLobby(),
         }}

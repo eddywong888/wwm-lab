@@ -81,3 +81,9 @@ Words of praise flash on the screen with a short sound (`gateCheer` in `src/play
 ## Bird facts and photographs
 
 The bird picker shows a few facts about the real bird (`src/birdFacts.ts`) and a photograph of it. The photographs in `src/assets/birds/` are from Wikimedia Commons under Creative Commons licences, cropped to 4:3 and shrunk to 640 by 480; each one's author, licence and source page are in `birdFacts.ts` and are shown as a credit under the picture, which the licences require. The rest of the game's art is drawn in code.
+
+## Grammar race
+
+The host can switch a room from a race of gates to a grammar race (`src/game/quiz.ts`). Each stretch asks a question with a blank, and its answers hang as boards in lanes one above the other (gate kind 6); the lane a bird is in as it passes is its answer. Nothing can knock a bird down, every bird flies alike, and there are no pickups or wind, so all birds reach the garland together and the race goes to the most right answers. A tie at the top has no winner. The answer is shown and read aloud after every question, right or wrong.
+
+Topics: In, on, at (from the owner's chart, less the phrases that can take more than one of the three), A or an, Is, am, are, Much or many, Do or does, Past tense, and Mixed. The questions of a race are shuffled from the course seed, so every device asks the same ones in the same lanes. To add a topic, add an entry to `TOPICS`; the build checks that every question has one right answer among distinct options. Each device counts its own score and the host caps it at the number of questions passed.

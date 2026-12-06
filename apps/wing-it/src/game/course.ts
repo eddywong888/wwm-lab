@@ -1,3 +1,5 @@
+import { makeQuestions } from './quiz.ts'
+import type { Question } from './quiz.ts'
 import { seeded } from './rng.ts'
 
 /** The world is 720 units tall on every screen; the width shown depends on the screen's shape. */
@@ -46,9 +48,10 @@ export const ITEM_R = 16
 
 /**
  * 0 a plain gate, 1 a gap that slides up and down, 2 a long tunnel, 3 one of a pair set close together,
- * 4 a low bough with only the riverbank under it, 5 a post with a fruit swinging on a vine above it.
+ * 4 a low bough with only the riverbank under it, 5 a post with a fruit swinging on a vine above it,
+ * 6 a row of answers in a grammar race, which nothing can crash into.
  */
-export type GateKind = 0 | 1 | 2 | 3 | 4 | 5
+export type GateKind = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 export interface Gate {
   x: number
@@ -79,6 +82,9 @@ const NARROW_STEP = 0.55
 /** A sliding gap goes up and down once in about four seconds. */
 const SLIDE_RATE = 1.5
 const BOUGH_W = 190
+/** In a grammar race the answers come this far apart, which leaves time to read the next question. */
+const QUIZ_SPACING = 540
+const QUIZ_W = 26
 /** The fruit on a swinging vine, and how its swing is shaped. */
 export const FRUIT_R = 26
 const VINE_TOP = -30
@@ -99,15 +105,25 @@ export class Course {
   private readonly seeds: boolean
   private readonly rand: () => number
   private readonly gates: Gate[] = []
+  /** The grammar topic of this course, or -1 for an ordinary race of gates. */
+  readonly quiz: number
+  private readonly questions: Question[]
 
   /** `seeds` off leaves only feathers: in a solo run a crash ends the flight, so a seed would do nothing. */
-  constructor(seed: number, total: number | null, theme = 0, items = false, seeds = true) {
+  constructor(seed: number, total: number | null, theme = 0, items = false, seeds = true, quiz = -1) {
     this.seed = seed
     this.total = total
     this.theme = THEMES[theme] ?? THEMES[0]
     this.items = items
     this.seeds = seeds
     this.rand = seeded(seed)
+    this.quiz = total !== null ? quiz : -1
+    this.questions = this.quiz >= 0 ? makeQuestions(this.quiz, seed, total as number) : []
+  }
+
+  /** The question asked at gate `i` of a grammar race, or null. */
+  question(i: number): Question | null {
+    return this.questions[i] ?? null
   }
 
   /**
@@ -120,7 +136,7 @@ export class Course {
     if (!a || !b) return null
     const x = (a.x + a.w + b.x) / 2
     // Nothing hangs in the short stretch inside a pair.
-    if (!this.items || b.x - a.x - a.w < 200) return { x, y: 0, kind: 0 }
+    if (!this.items || this.quiz >= 0 || b.x - a.x - a.w < 200) return { x, y: 0, kind: 0 }
     const r = seeded((this.seed ^ Math.imul(i + 1, 0x9e3779b1)) >>> 0)
     const roll = r()
     const kind: ItemKind = roll < 0.13 ? 1 : roll < 0.32 && this.seeds ? 2 : 0
@@ -142,6 +158,10 @@ export class Course {
   }
 
   private build(i: number): Gate {
+    if (this.quiz >= 0) {
+      const x = i === 0 ? FIRST_GATE_X + 160 : this.gates[i - 1].x + QUIZ_SPACING
+      return { x, gapY: 320, gapH: 600, w: QUIZ_W, kind: 6, amp: 0, phase: 0, second: false, narrow: false }
+    }
     // Gaps narrow and gates draw closer as the course goes on, and the last two fifths bite harder.
     const p = this.total !== null ? (this.total > 1 ? i / (this.total - 1) : 0) : Math.min(0.85, i / 45)
     const late = Math.max(0, (p - 0.6) / 0.4)

@@ -48,6 +48,7 @@ export default function RaceScreen({ view, startAt, link, stage, reactions, onRe
       same: setup.race.same,
       theme: setup.race.theme,
       items: setup.race.items,
+      quiz: setup.race.quiz,
       saveKey: `${setup.code}:${setup.race.id}`,
       roster: setup.roster,
       meIndex: setup.meIndex,
@@ -79,7 +80,7 @@ export default function RaceScreen({ view, startAt, link, stage, reactions, onRe
       {finishMs !== null && (
         <div className="race__note" role="status">
           <p>
-            Home in {formatTime(finishMs)}. Waiting for the other birds.
+            {setup.race.quiz >= 0 ? 'All answered.' : `Home in ${formatTime(finishMs)}.`} Waiting for the other birds.
           </p>
           <ReactionBar onReact={onReact} />
         </div>

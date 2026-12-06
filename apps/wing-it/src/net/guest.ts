@@ -173,7 +173,7 @@ export class GuestRoom implements RoomLink {
   }
 
   sendPos(raceId: number, p: PosReport): void {
-    const msg = { t: 'pos', r: raceId, n: this.posCount++, p: [Math.round(p.x * 10) / 10, Math.round(p.y), Math.round(p.vy), p.gates, p.state, p.crashes, Math.round(p.finishMs), Math.round(p.at)] }
+    const msg = { t: 'pos', r: raceId, n: this.posCount++, p: [Math.round(p.x * 10) / 10, Math.round(p.y), Math.round(p.vy), p.gates, p.state, p.crashes, Math.round(p.finishMs), Math.round(p.at), Math.round(p.score)] }
     try {
       if (this.posConn?.open) this.posConn.send(msg)
       else if (this.conn?.open) this.conn.send(msg)
