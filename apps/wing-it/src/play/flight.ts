@@ -26,6 +26,11 @@ const PLACE_SETTLE_MS = 350
 const PLACE_FLASH_MS = 1700
 /** The quieter words of praise wait this long after the last one. */
 const CHEER_GAP_MS = 5000
+/** A word on how the race stands comes only after this long with nothing else said, and not in the opening seconds. */
+const STANDING_GAP_MS = 8000
+const STANDING_FROM_MS = 7000
+/** Another bird this close, ahead or behind, is neck and neck. */
+const LEVEL = 45
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th']
 
 export interface RosterEntry {
@@ -308,11 +313,30 @@ export class Flight implements Driver {
   }
 
   /** Puts a word of praise on the screen, with its sound unless the moment already has one. */
-  private cheer(text: string, now: number, sound = true): void {
+  private cheer(text: string, now: number, sound: boolean | 'soft' = true): void {
     this.flash = text
     this.flashUntil = now + PLACE_FLASH_MS
     this.cheerAt = now
-    if (sound) felt('cheer')
+    if (sound === 'soft') sfx('back')
+    else if (sound) felt('cheer')
+  }
+
+  /** How the race stands for this bird, in a few words: level with another, out in front, or behind. */
+  private standing(b: Bird): [string, boolean] | null {
+    if (this.o.mode !== 'race' || !this.place) return null
+    const at = performance.now()
+    let level = false
+    let flying = 0
+    this.remote.forEach((list, i) => {
+      if (i === this.o.meIndex) return
+      const s = this.remoteAt(list, at)
+      if (!s || s.state !== 1) return
+      flying += 1
+      if (Math.abs(s.x - b.x) < LEVEL) level = true
+    })
+    if (level) return ['Neck and neck!', true]
+    if (this.place === 1) return flying > 0 ? ['Out in front!', true] : null
+    return this.place === this.o.roster.length ? ["Don't give up!", false] : ['Catch them up!', false]
   }
 
   /** Praise for the gate just passed, if it earned any. Returns whether it did. */
@@ -325,6 +349,13 @@ export class Flight implements Driver {
     else if (b.clean === 5) text = 'Keep it up!'
     else if (o.gates !== null && b.gates === Math.floor(o.gates / 2)) text = 'Halfway!'
     else if (this.course.gate(b.gates - 1)?.narrow && now - this.cheerAt > CHEER_GAP_MS) text = 'Threaded it!'
+    else if (now - this.cheerAt > STANDING_GAP_MS && now - o.startAt > STANDING_FROM_MS) {
+      // Nothing else to say for a while: how the race stands.
+      const s = this.standing(b)
+      if (!s) return false
+      this.cheer(s[0], now, s[1] || 'soft')
+      return s[1]
+    }
     if (!text) return false
     this.cheer(text, now)
     return true
@@ -345,8 +376,11 @@ export class Flight implements Driver {
     }
     if (seen === this.place || (this.place && now - this.seemingSince < PLACE_SETTLE_MS)) return
     if (this.place && b.state === 'fly') {
-      this.flash = `${seen < this.place ? 'Up' : 'Down'} to ${ORDINALS[seen - 1] ?? seen}`
-      this.flashUntil = now + PLACE_FLASH_MS
+      if (seen === 1) this.cheer("You're in front!", now)
+      else {
+        this.flash = `${seen < this.place ? 'Up' : 'Down'} to ${ORDINALS[seen - 1] ?? seen}`
+        this.flashUntil = now + PLACE_FLASH_MS
+      }
     }
     this.place = seen
   }
