@@ -1,0 +1,1722 @@
+{
+  "id": "s5-english-comprehension-1",
+  "subject": "english",
+  "topic": "comprehension",
+  "title": {
+    "en": "Comprehension",
+    "zh": "阅读理解"
+  },
+  "version": 1,
+  "questions": [
+    {
+      "id": "c5-001",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Dear Aunt Susan,\nThank you for the watch. It arrived on Tuesday, two days before my birthday. I wear it to school every day, so I am never late now. Yesterday my friend Kavitha asked me where I got it. I told her it came from my favourite aunt in Penang! We are going to visit you in the June holidays. I can't wait.\nLove,\nMei Ling\n\nWhen did the watch arrive?",
+        "zh": "阅读短文，选出正确的答案。Dear Aunt Susan,\nThank you for the watch. It arrived on Tuesday, two days before my birthday. I wear it to school every day, so I am never late now. Yesterday my friend Kavitha asked me where I got it. I told her it came from my favourite aunt in Penang! We are going to visit you in the June holidays. I can't wait.\nLove,\nMei Ling\n\nWhen did the watch arrive?"
+      },
+      "choices": [
+        "two days before Mei Ling's birthday",
+        "on the day of Mei Ling's birthday",
+        "two days after Mei Ling's birthday",
+        "at the start of the June holidays"
+      ],
+      "answer": "two days before Mei Ling's birthday",
+      "explain": {
+        "en": "Mei Ling writes that it arrived on Tuesday, 'two days before my birthday'. The June holidays are when she plans to visit.",
+        "zh": "信里说手表星期二送到，是在生日的两天前 (two days before my birthday)；六月假期是她打算去探望姑姑的时间。"
+      }
+    },
+    {
+      "id": "c5-002",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Dear Aunt Susan,\nThank you for the watch. It arrived on Tuesday, two days before my birthday. I wear it to school every day, so I am never late now. Yesterday my friend Kavitha asked me where I got it. I told her it came from my favourite aunt in Penang! We are going to visit you in the June holidays. I can't wait.\nLove,\nMei Ling\n\nWhy is Mei Ling never late now?",
+        "zh": "阅读短文，选出正确的答案。Dear Aunt Susan,\nThank you for the watch. It arrived on Tuesday, two days before my birthday. I wear it to school every day, so I am never late now. Yesterday my friend Kavitha asked me where I got it. I told her it came from my favourite aunt in Penang! We are going to visit you in the June holidays. I can't wait.\nLove,\nMei Ling\n\nWhy is Mei Ling never late now?"
+      },
+      "choices": [
+        "Her aunt takes her to school.",
+        "She walks to school with Kavitha.",
+        "She can check the time on her wrist.",
+        "Her school starts later now."
+      ],
+      "answer": "She can check the time on her wrist.",
+      "explain": {
+        "en": "She says she wears the watch every day, 'so' she is never late. A watch lets her see the time.",
+        "zh": "她说每天戴着手表，“so” 就不再迟到；有了手表就能随时看时间。"
+      }
+    },
+    {
+      "id": "c5-003",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Dear Aunt Susan,\nThank you for the watch. It arrived on Tuesday, two days before my birthday. I wear it to school every day, so I am never late now. Yesterday my friend Kavitha asked me where I got it. I told her it came from my favourite aunt in Penang! We are going to visit you in the June holidays. I can't wait.\nLove,\nMei Ling\n\nIn 'I told her it came from my favourite aunt', what does 'it' refer to?",
+        "zh": "阅读短文，选出正确的答案。Dear Aunt Susan,\nThank you for the watch. It arrived on Tuesday, two days before my birthday. I wear it to school every day, so I am never late now. Yesterday my friend Kavitha asked me where I got it. I told her it came from my favourite aunt in Penang! We are going to visit you in the June holidays. I can't wait.\nLove,\nMei Ling\n\nIn 'I told her it came from my favourite aunt', what does 'it' refer to?"
+      },
+      "choices": [
+        "the birthday card",
+        "the watch",
+        "the school bag",
+        "the email"
+      ],
+      "answer": "the watch",
+      "explain": {
+        "en": "Kavitha asked where Mei Ling got 'it', and the only present in the email is the watch.",
+        "zh": "Kavitha 问的是那件东西从哪里来，而信里提到的礼物只有手表。"
+      }
+    },
+    {
+      "id": "c5-004",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "BOOK FAIR\nPlace: School hall, Taman Indah Primary School\nDate: Monday 4 August to Friday 8 August\nTime: 9.30 a.m. to 2.00 p.m.\n\nStorybooks: RM5 each\nComics: RM3 each\nDictionaries: RM12 each\n\nBuy three storybooks and get one comic free! Pupils can visit the fair during recess or after their last lesson. Please bring your own bag. On Friday, teachers are going to choose the best class poster about reading.\n\nHow much do two comics and one storybook cost?",
+        "zh": "阅读短文，选出正确的答案。BOOK FAIR\nPlace: School hall, Taman Indah Primary School\nDate: Monday 4 August to Friday 8 August\nTime: 9.30 a.m. to 2.00 p.m.\n\nStorybooks: RM5 each\nComics: RM3 each\nDictionaries: RM12 each\n\nBuy three storybooks and get one comic free! Pupils can visit the fair during recess or after their last lesson. Please bring your own bag. On Friday, teachers are going to choose the best class poster about reading.\n\nHow much do two comics and one storybook cost?"
+      },
+      "choices": [
+        "RM8",
+        "RM10",
+        "RM11",
+        "RM13"
+      ],
+      "answer": "RM11",
+      "explain": {
+        "en": "Each comic is RM3, so two comics cost RM6. One storybook is RM5. RM6 + RM5 = RM11.",
+        "zh": "漫画每本 RM3，两本是 RM6；故事书一本 RM5。RM6 + RM5 = RM11。"
+      }
+    },
+    {
+      "id": "c5-005",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "BOOK FAIR\nPlace: School hall, Taman Indah Primary School\nDate: Monday 4 August to Friday 8 August\nTime: 9.30 a.m. to 2.00 p.m.\n\nStorybooks: RM5 each\nComics: RM3 each\nDictionaries: RM12 each\n\nBuy three storybooks and get one comic free! Pupils can visit the fair during recess or after their last lesson. Please bring your own bag. On Friday, teachers are going to choose the best class poster about reading.\n\nWhen is it NOT possible to visit the book fair?",
+        "zh": "阅读短文，选出正确的答案。BOOK FAIR\nPlace: School hall, Taman Indah Primary School\nDate: Monday 4 August to Friday 8 August\nTime: 9.30 a.m. to 2.00 p.m.\n\nStorybooks: RM5 each\nComics: RM3 each\nDictionaries: RM12 each\n\nBuy three storybooks and get one comic free! Pupils can visit the fair during recess or after their last lesson. Please bring your own bag. On Friday, teachers are going to choose the best class poster about reading.\n\nWhen is it NOT possible to visit the book fair?"
+      },
+      "choices": [
+        "on Monday at 9.30 a.m.",
+        "on Wednesday at 10.00 a.m.",
+        "on Friday at 1.30 p.m.",
+        "on Thursday at 2.30 p.m."
+      ],
+      "answer": "on Thursday at 2.30 p.m.",
+      "explain": {
+        "en": "The fair closes at 2.00 p.m. every day, so 2.30 p.m. is too late. The other times are all inside the opening hours.",
+        "zh": "书展每天下午 2.00 结束，所以 2.30 已经关了；其他三个时间都在开放时间内。"
+      }
+    },
+    {
+      "id": "c5-006",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "BOOK FAIR\nPlace: School hall, Taman Indah Primary School\nDate: Monday 4 August to Friday 8 August\nTime: 9.30 a.m. to 2.00 p.m.\n\nStorybooks: RM5 each\nComics: RM3 each\nDictionaries: RM12 each\n\nBuy three storybooks and get one comic free! Pupils can visit the fair during recess or after their last lesson. Please bring your own bag. On Friday, teachers are going to choose the best class poster about reading.\n\nIn this notice, what does 'free' mean?",
+        "zh": "阅读短文，选出正确的答案。BOOK FAIR\nPlace: School hall, Taman Indah Primary School\nDate: Monday 4 August to Friday 8 August\nTime: 9.30 a.m. to 2.00 p.m.\n\nStorybooks: RM5 each\nComics: RM3 each\nDictionaries: RM12 each\n\nBuy three storybooks and get one comic free! Pupils can visit the fair during recess or after their last lesson. Please bring your own bag. On Friday, teachers are going to choose the best class poster about reading.\n\nIn this notice, what does 'free' mean?"
+      },
+      "choices": [
+        "You can borrow it.",
+        "It is very cheap.",
+        "It is not busy.",
+        "You do not pay for it."
+      ],
+      "answer": "You do not pay for it.",
+      "explain": {
+        "en": "The notice says 'buy three storybooks and get one comic free'. The comic is an extra gift, so it costs nothing.",
+        "zh": "通告说买三本故事书就送一本漫画；漫画是赠品，不必付钱。"
+      }
+    },
+    {
+      "id": "c5-007",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Hi Arjun,\nAre you free on Saturday? My father is going to take me to the new swimming pool in town. It opens at ten, so we want to leave my house at half past nine. Tickets are RM4 for children. Don't forget your swimming cap, because the guards are strict about it. We can have lunch at the noodle shop after that. Ask your mum and tell me tonight.\nAiman\n\nWhat time do Aiman and his father want to leave the house?",
+        "zh": "阅读短文，选出正确的答案。Hi Arjun,\nAre you free on Saturday? My father is going to take me to the new swimming pool in town. It opens at ten, so we want to leave my house at half past nine. Tickets are RM4 for children. Don't forget your swimming cap, because the guards are strict about it. We can have lunch at the noodle shop after that. Ask your mum and tell me tonight.\nAiman\n\nWhat time do Aiman and his father want to leave the house?"
+      },
+      "choices": [
+        "at 9.00 a.m.",
+        "at 9.30 a.m.",
+        "at 10.00 a.m.",
+        "at 10.30 a.m."
+      ],
+      "answer": "at 9.30 a.m.",
+      "explain": {
+        "en": "Aiman writes 'at half past nine'. Ten o'clock is when the pool opens, not when they leave.",
+        "zh": "Aiman 写的是 half past nine，也就是 9.30；十点是泳池开放的时间，不是出门的时间。"
+      }
+    },
+    {
+      "id": "c5-008",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Hi Arjun,\nAre you free on Saturday? My father is going to take me to the new swimming pool in town. It opens at ten, so we want to leave my house at half past nine. Tickets are RM4 for children. Don't forget your swimming cap, because the guards are strict about it. We can have lunch at the noodle shop after that. Ask your mum and tell me tonight.\nAiman\n\nWhy does Arjun need to bring his swimming cap?",
+        "zh": "阅读短文，选出正确的答案。Hi Arjun,\nAre you free on Saturday? My father is going to take me to the new swimming pool in town. It opens at ten, so we want to leave my house at half past nine. Tickets are RM4 for children. Don't forget your swimming cap, because the guards are strict about it. We can have lunch at the noodle shop after that. Ask your mum and tell me tonight.\nAiman\n\nWhy does Arjun need to bring his swimming cap?"
+      },
+      "choices": [
+        "He can't swim in the pool without one.",
+        "The pool sells caps for RM4 each.",
+        "The water in the pool is very cold.",
+        "His mum wants him to wear one."
+      ],
+      "answer": "He can't swim in the pool without one.",
+      "explain": {
+        "en": "The guards are strict about caps, which means they do not let people swim without one.",
+        "zh": "救生员对泳帽的规定很严格，意思是没有泳帽就不能下水。"
+      }
+    },
+    {
+      "id": "c5-009",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Hi Arjun,\nAre you free on Saturday? My father is going to take me to the new swimming pool in town. It opens at ten, so we want to leave my house at half past nine. Tickets are RM4 for children. Don't forget your swimming cap, because the guards are strict about it. We can have lunch at the noodle shop after that. Ask your mum and tell me tonight.\nAiman\n\nThe guards are 'strict' about swimming caps. What does this tell us about the guards?",
+        "zh": "阅读短文，选出正确的答案。Hi Arjun,\nAre you free on Saturday? My father is going to take me to the new swimming pool in town. It opens at ten, so we want to leave my house at half past nine. Tickets are RM4 for children. Don't forget your swimming cap, because the guards are strict about it. We can have lunch at the noodle shop after that. Ask your mum and tell me tonight.\nAiman\n\nThe guards are 'strict' about swimming caps. What does this tell us about the guards?"
+      },
+      "choices": [
+        "They are friendly to all children.",
+        "They often forget about the rule.",
+        "They make everyone follow the rule.",
+        "They sell things to the swimmers."
+      ],
+      "answer": "They make everyone follow the rule.",
+      "explain": {
+        "en": "Aiman warns Arjun not to forget the cap because of the guards. So the guards always check, and nobody can break the rule.",
+        "zh": "Aiman 因为救生员而特地提醒 Arjun 别忘了泳帽，可见救生员一定会检查，人人都要遵守规定。"
+      }
+    },
+    {
+      "id": "c5-010",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Last Sunday, Siti's family went to a fruit farm in Bentong. First, a farmer showed them the durian trees. He told them that the fruit falls at night when it is ripe. Next, they walked to the rambutan trees and picked two baskets of fruit. Siti's little brother ate so many rambutans that he got a stomach ache! Before they left, Siti's mother bought some mangosteens for the neighbours. Everyone was tired but happy on the way home.\n\nWhat did the family pick at the farm?",
+        "zh": "阅读短文，选出正确的答案。Last Sunday, Siti's family went to a fruit farm in Bentong. First, a farmer showed them the durian trees. He told them that the fruit falls at night when it is ripe. Next, they walked to the rambutan trees and picked two baskets of fruit. Siti's little brother ate so many rambutans that he got a stomach ache! Before they left, Siti's mother bought some mangosteens for the neighbours. Everyone was tired but happy on the way home.\n\nWhat did the family pick at the farm?"
+      },
+      "choices": [
+        "two baskets of durians",
+        "two baskets of rambutans",
+        "a basket of mangosteens",
+        "two bags of mangoes"
+      ],
+      "answer": "two baskets of rambutans",
+      "explain": {
+        "en": "They only looked at the durian trees. They picked fruit at the rambutan trees, and the mangosteens were bought, not picked.",
+        "zh": "他们只是参观榴梿树；在红毛丹树那里才采了两篮水果，山竹是买的，不是采的。"
+      }
+    },
+    {
+      "id": "c5-011",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Last Sunday, Siti's family went to a fruit farm in Bentong. First, a farmer showed them the durian trees. He told them that the fruit falls at night when it is ripe. Next, they walked to the rambutan trees and picked two baskets of fruit. Siti's little brother ate so many rambutans that he got a stomach ache! Before they left, Siti's mother bought some mangosteens for the neighbours. Everyone was tired but happy on the way home.\n\nWhy did Siti's little brother get a stomach ache?",
+        "zh": "阅读短文，选出正确的答案。Last Sunday, Siti's family went to a fruit farm in Bentong. First, a farmer showed them the durian trees. He told them that the fruit falls at night when it is ripe. Next, they walked to the rambutan trees and picked two baskets of fruit. Siti's little brother ate so many rambutans that he got a stomach ache! Before they left, Siti's mother bought some mangosteens for the neighbours. Everyone was tired but happy on the way home.\n\nWhy did Siti's little brother get a stomach ache?"
+      },
+      "choices": [
+        "He ate a ripe durian.",
+        "He ate too much fruit.",
+        "He walked too far.",
+        "He was very tired."
+      ],
+      "answer": "He ate too much fruit.",
+      "explain": {
+        "en": "The text says he ate 'so many rambutans that' he got a stomach ache. Eating a very large amount was the cause.",
+        "zh": "文中说他吃了 so many rambutans that 肚子痛，原因是吃得太多。"
+      }
+    },
+    {
+      "id": "c5-012",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Last Sunday, Siti's family went to a fruit farm in Bentong. First, a farmer showed them the durian trees. He told them that the fruit falls at night when it is ripe. Next, they walked to the rambutan trees and picked two baskets of fruit. Siti's little brother ate so many rambutans that he got a stomach ache! Before they left, Siti's mother bought some mangosteens for the neighbours. Everyone was tired but happy on the way home.\n\nDurians fall when they are 'ripe'. What does 'ripe' mean?",
+        "zh": "阅读短文，选出正确的答案。Last Sunday, Siti's family went to a fruit farm in Bentong. First, a farmer showed them the durian trees. He told them that the fruit falls at night when it is ripe. Next, they walked to the rambutan trees and picked two baskets of fruit. Siti's little brother ate so many rambutans that he got a stomach ache! Before they left, Siti's mother bought some mangosteens for the neighbours. Everyone was tired but happy on the way home.\n\nDurians fall when they are 'ripe'. What does 'ripe' mean?"
+      },
+      "choices": [
+        "very heavy",
+        "too old",
+        "still small",
+        "ready to eat"
+      ],
+      "answer": "ready to eat",
+      "explain": {
+        "en": "Fruit drops from the tree when it has finished growing and is good to eat. That is what 'ripe' means.",
+        "zh": "水果长熟、可以吃的时候才会从树上掉下来，ripe 就是“成熟”的意思。"
+      }
+    },
+    {
+      "id": "c5-013",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My town, Kuala Selera, is small but interesting. There is an old clock tower in the centre, and there are two markets. The morning market sells fish and vegetables. The night market is noisier and more crowded, but the food there is better. There isn't a cinema, so people go to the next town to watch films. My favourite place is the river park. It is the quietest place in town, and I often read there in the evening.\n\nWhat can't people do in Kuala Selera?",
+        "zh": "阅读短文，选出正确的答案。My town, Kuala Selera, is small but interesting. There is an old clock tower in the centre, and there are two markets. The morning market sells fish and vegetables. The night market is noisier and more crowded, but the food there is better. There isn't a cinema, so people go to the next town to watch films. My favourite place is the river park. It is the quietest place in town, and I often read there in the evening.\n\nWhat can't people do in Kuala Selera?"
+      },
+      "choices": [
+        "watch a film at a cinema",
+        "buy fresh fish in the morning",
+        "read in a park by the river",
+        "eat at a market at night"
+      ],
+      "answer": "watch a film at a cinema",
+      "explain": {
+        "en": "The writer says 'There isn't a cinema', so people travel to the next town for films. The other three things are possible in the town.",
+        "zh": "作者说 There isn't a cinema，所以人们要到邻镇看电影；其他三件事在镇上都可以做。"
+      }
+    },
+    {
+      "id": "c5-014",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My town, Kuala Selera, is small but interesting. There is an old clock tower in the centre, and there are two markets. The morning market sells fish and vegetables. The night market is noisier and more crowded, but the food there is better. There isn't a cinema, so people go to the next town to watch films. My favourite place is the river park. It is the quietest place in town, and I often read there in the evening.\n\nWhich sentence about the two markets is true?",
+        "zh": "阅读短文，选出正确的答案。My town, Kuala Selera, is small but interesting. There is an old clock tower in the centre, and there are two markets. The morning market sells fish and vegetables. The night market is noisier and more crowded, but the food there is better. There isn't a cinema, so people go to the next town to watch films. My favourite place is the river park. It is the quietest place in town, and I often read there in the evening.\n\nWhich sentence about the two markets is true?"
+      },
+      "choices": [
+        "The morning market has got the better food.",
+        "The night market sells only fish and vegetables.",
+        "The morning market is quieter than the night market.",
+        "The night market is less crowded than the other."
+      ],
+      "answer": "The morning market is quieter than the night market.",
+      "explain": {
+        "en": "The night market is 'noisier and more crowded'. If the night market is noisier, the morning market is the quieter one.",
+        "zh": "夜市 noisier and more crowded，既然夜市比较吵，那么早市就比较安静。"
+      }
+    },
+    {
+      "id": "c5-015",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My town, Kuala Selera, is small but interesting. There is an old clock tower in the centre, and there are two markets. The morning market sells fish and vegetables. The night market is noisier and more crowded, but the food there is better. There isn't a cinema, so people go to the next town to watch films. My favourite place is the river park. It is the quietest place in town, and I often read there in the evening.\n\nIn 'I often read there in the evening', where is 'there'?",
+        "zh": "阅读短文，选出正确的答案。My town, Kuala Selera, is small but interesting. There is an old clock tower in the centre, and there are two markets. The morning market sells fish and vegetables. The night market is noisier and more crowded, but the food there is better. There isn't a cinema, so people go to the next town to watch films. My favourite place is the river park. It is the quietest place in town, and I often read there in the evening.\n\nIn 'I often read there in the evening', where is 'there'?"
+      },
+      "choices": [
+        "at the clock tower",
+        "in the next town",
+        "at the river park",
+        "at the night market"
+      ],
+      "answer": "at the river park",
+      "explain": {
+        "en": "'There' points back to the place in the sentence before it: the writer's favourite place, the river park.",
+        "zh": "there 指的是前一句提到的地方，也就是作者最喜欢的河畔公园。"
+      }
+    },
+    {
+      "id": "c5-016",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The Malayan tapir is one of the most unusual animals in our forests. Its body is black at the front and white at the back, so it is hard to see in the moonlight. A baby tapir looks different. It is brown with white stripes and spots, like a watermelon. Tapirs can't see well, but they have got a very good sense of smell. They are good swimmers too. They sleep during the day and look for leaves and fruit at night.\n\nWhat does a baby tapir look like?",
+        "zh": "阅读短文，选出正确的答案。The Malayan tapir is one of the most unusual animals in our forests. Its body is black at the front and white at the back, so it is hard to see in the moonlight. A baby tapir looks different. It is brown with white stripes and spots, like a watermelon. Tapirs can't see well, but they have got a very good sense of smell. They are good swimmers too. They sleep during the day and look for leaves and fruit at night.\n\nWhat does a baby tapir look like?"
+      },
+      "choices": [
+        "black at the front and white at the back",
+        "brown with white stripes and spots",
+        "black with brown stripes and spots",
+        "white with a black back and legs"
+      ],
+      "answer": "brown with white stripes and spots",
+      "explain": {
+        "en": "The text says a baby 'looks different' from the adult: it is brown with white stripes and spots. Black and white is the adult's colour.",
+        "zh": "文中说小貘和成年貘不一样：它是褐色的，有白色条纹和斑点；黑白两色是成年貘的颜色。"
+      }
+    },
+    {
+      "id": "c5-017",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The Malayan tapir is one of the most unusual animals in our forests. Its body is black at the front and white at the back, so it is hard to see in the moonlight. A baby tapir looks different. It is brown with white stripes and spots, like a watermelon. Tapirs can't see well, but they have got a very good sense of smell. They are good swimmers too. They sleep during the day and look for leaves and fruit at night.\n\nHow does a tapir most probably find its food at night?",
+        "zh": "阅读短文，选出正确的答案。The Malayan tapir is one of the most unusual animals in our forests. Its body is black at the front and white at the back, so it is hard to see in the moonlight. A baby tapir looks different. It is brown with white stripes and spots, like a watermelon. Tapirs can't see well, but they have got a very good sense of smell. They are good swimmers too. They sleep during the day and look for leaves and fruit at night.\n\nHow does a tapir most probably find its food at night?"
+      },
+      "choices": [
+        "by seeing it from far away",
+        "by swimming after it",
+        "by following the moonlight",
+        "by smelling it"
+      ],
+      "answer": "by smelling it",
+      "explain": {
+        "en": "Tapirs cannot see well, but their sense of smell is very good. So they use their nose to find leaves and fruit in the dark.",
+        "zh": "貘的视力不好，嗅觉却很灵敏，所以它们在夜里多半靠鼻子找叶子和水果。"
+      }
+    },
+    {
+      "id": "c5-018",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The Malayan tapir is one of the most unusual animals in our forests. Its body is black at the front and white at the back, so it is hard to see in the moonlight. A baby tapir looks different. It is brown with white stripes and spots, like a watermelon. Tapirs can't see well, but they have got a very good sense of smell. They are good swimmers too. They sleep during the day and look for leaves and fruit at night.\n\nThe tapir is one of the most 'unusual' animals. What does 'unusual' mean?",
+        "zh": "阅读短文，选出正确的答案。The Malayan tapir is one of the most unusual animals in our forests. Its body is black at the front and white at the back, so it is hard to see in the moonlight. A baby tapir looks different. It is brown with white stripes and spots, like a watermelon. Tapirs can't see well, but they have got a very good sense of smell. They are good swimmers too. They sleep during the day and look for leaves and fruit at night.\n\nThe tapir is one of the most 'unusual' animals. What does 'unusual' mean?"
+      },
+      "choices": [
+        "different from most others",
+        "dangerous to most people",
+        "easy to find anywhere",
+        "smaller than most others"
+      ],
+      "answer": "different from most others",
+      "explain": {
+        "en": "The writer goes on to describe its strange two-colour body. 'Unusual' means not like what we normally see.",
+        "zh": "作者接着描写它奇特的黑白身体；unusual 的意思是与众不同、不常见。"
+      }
+    },
+    {
+      "id": "c5-019",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "HOW TO GROW BEAN SPROUTS\nYou need: a handful of green beans, a jar, a piece of thin cloth and water.\n\nFirst, wash the beans and put them in the jar. Cover them with water and leave them for one night. Next morning, pour the water away. After that, cover the jar with the cloth and keep it in a dark cupboard. Wet the beans twice a day, but don't leave water in the jar. Finally, after four days, your bean sprouts are ready to eat.\n\nWhere do you keep the jar while the beans are growing?",
+        "zh": "阅读短文，选出正确的答案。HOW TO GROW BEAN SPROUTS\nYou need: a handful of green beans, a jar, a piece of thin cloth and water.\n\nFirst, wash the beans and put them in the jar. Cover them with water and leave them for one night. Next morning, pour the water away. After that, cover the jar with the cloth and keep it in a dark cupboard. Wet the beans twice a day, but don't leave water in the jar. Finally, after four days, your bean sprouts are ready to eat.\n\nWhere do you keep the jar while the beans are growing?"
+      },
+      "choices": [
+        "in a dark cupboard",
+        "near a sunny window",
+        "in a bowl of water",
+        "under a thick cloth"
+      ],
+      "answer": "in a dark cupboard",
+      "explain": {
+        "en": "The instructions say to cover the jar with the cloth and 'keep it in a dark cupboard'. The cloth is thin, and it only covers the top.",
+        "zh": "步骤说用布盖住瓶口，然后 keep it in a dark cupboard；布是薄的，只是用来盖瓶口。"
+      }
+    },
+    {
+      "id": "c5-020",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "HOW TO GROW BEAN SPROUTS\nYou need: a handful of green beans, a jar, a piece of thin cloth and water.\n\nFirst, wash the beans and put them in the jar. Cover them with water and leave them for one night. Next morning, pour the water away. After that, cover the jar with the cloth and keep it in a dark cupboard. Wet the beans twice a day, but don't leave water in the jar. Finally, after four days, your bean sprouts are ready to eat.\n\nWhat do you do straight after the beans sit in water for one night?",
+        "zh": "阅读短文，选出正确的答案。HOW TO GROW BEAN SPROUTS\nYou need: a handful of green beans, a jar, a piece of thin cloth and water.\n\nFirst, wash the beans and put them in the jar. Cover them with water and leave them for one night. Next morning, pour the water away. After that, cover the jar with the cloth and keep it in a dark cupboard. Wet the beans twice a day, but don't leave water in the jar. Finally, after four days, your bean sprouts are ready to eat.\n\nWhat do you do straight after the beans sit in water for one night?"
+      },
+      "choices": [
+        "wash the beans again",
+        "cover the jar with cloth",
+        "pour the water away",
+        "put the jar in a cupboard"
+      ],
+      "answer": "pour the water away",
+      "explain": {
+        "en": "'Next morning, pour the water away' is the step that follows the night in water. Covering the jar comes 'after that'.",
+        "zh": "泡了一夜之后的下一步是 Next morning, pour the water away；盖布是再下一步 (After that)。"
+      }
+    },
+    {
+      "id": "c5-021",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "HOW TO GROW BEAN SPROUTS\nYou need: a handful of green beans, a jar, a piece of thin cloth and water.\n\nFirst, wash the beans and put them in the jar. Cover them with water and leave them for one night. Next morning, pour the water away. After that, cover the jar with the cloth and keep it in a dark cupboard. Wet the beans twice a day, but don't leave water in the jar. Finally, after four days, your bean sprouts are ready to eat.\n\nYou need 'a handful' of green beans. How many beans is that?",
+        "zh": "阅读短文，选出正确的答案。HOW TO GROW BEAN SPROUTS\nYou need: a handful of green beans, a jar, a piece of thin cloth and water.\n\nFirst, wash the beans and put them in the jar. Cover them with water and leave them for one night. Next morning, pour the water away. After that, cover the jar with the cloth and keep it in a dark cupboard. Wet the beans twice a day, but don't leave water in the jar. Finally, after four days, your bean sprouts are ready to eat.\n\nYou need 'a handful' of green beans. How many beans is that?"
+      },
+      "choices": [
+        "as many as the jar can hold",
+        "as many as your hand can hold",
+        "exactly one hundred beans",
+        "only one or two beans"
+      ],
+      "answer": "as many as your hand can hold",
+      "explain": {
+        "en": "'Hand' + 'ful' means the amount that fills one hand, like 'a spoonful' fills a spoon.",
+        "zh": "handful 由 hand 和 ful 组成，意思是一只手能抓起的分量，就像 a spoonful 是一汤匙的分量。"
+      }
+    },
+    {
+      "id": "c5-022",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "FAMILY FUN RUN\nSunday, 14 September, Taman Tasik Permai\nCome and run 3 kilometres around the lake!\n\n7.00 a.m. Collect your number\n7.30 a.m. Warm-up exercises\n8.00 a.m. Run starts\n9.30 a.m. Prizes and breakfast\n\nFee: RM10 for adults, RM5 for children under 12. Children under 7 run free with a parent.\nWear sports shoes and bring a water bottle. Every runner gets a medal. Sign up at the school office by 5 September.\n\nKavitha is eleven. She joins the run with her mother. How much do they pay altogether?",
+        "zh": "阅读短文，选出正确的答案。FAMILY FUN RUN\nSunday, 14 September, Taman Tasik Permai\nCome and run 3 kilometres around the lake!\n\n7.00 a.m. Collect your number\n7.30 a.m. Warm-up exercises\n8.00 a.m. Run starts\n9.30 a.m. Prizes and breakfast\n\nFee: RM10 for adults, RM5 for children under 12. Children under 7 run free with a parent.\nWear sports shoes and bring a water bottle. Every runner gets a medal. Sign up at the school office by 5 September.\n\nKavitha is eleven. She joins the run with her mother. How much do they pay altogether?"
+      },
+      "choices": [
+        "RM5",
+        "RM10",
+        "RM15",
+        "RM20"
+      ],
+      "answer": "RM15",
+      "explain": {
+        "en": "Kavitha is under 12 but not under 7, so she pays RM5. Her mother pays the adult fee of RM10. RM5 + RM10 = RM15.",
+        "zh": "Kavitha 十一岁，未满 12 岁但已超过 7 岁，要付 RM5；妈妈付成人收费 RM10。RM5 + RM10 = RM15。"
+      }
+    },
+    {
+      "id": "c5-023",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "FAMILY FUN RUN\nSunday, 14 September, Taman Tasik Permai\nCome and run 3 kilometres around the lake!\n\n7.00 a.m. Collect your number\n7.30 a.m. Warm-up exercises\n8.00 a.m. Run starts\n9.30 a.m. Prizes and breakfast\n\nFee: RM10 for adults, RM5 for children under 12. Children under 7 run free with a parent.\nWear sports shoes and bring a water bottle. Every runner gets a medal. Sign up at the school office by 5 September.\n\nWhy did someone make this poster?",
+        "zh": "阅读短文，选出正确的答案。FAMILY FUN RUN\nSunday, 14 September, Taman Tasik Permai\nCome and run 3 kilometres around the lake!\n\n7.00 a.m. Collect your number\n7.30 a.m. Warm-up exercises\n8.00 a.m. Run starts\n9.30 a.m. Prizes and breakfast\n\nFee: RM10 for adults, RM5 for children under 12. Children under 7 run free with a parent.\nWear sports shoes and bring a water bottle. Every runner gets a medal. Sign up at the school office by 5 September.\n\nWhy did someone make this poster?"
+      },
+      "choices": [
+        "to tell runners who won the prizes",
+        "to teach people warm-up exercises",
+        "to sell sports shoes and bottles",
+        "to invite families to join a run"
+      ],
+      "answer": "to invite families to join a run",
+      "explain": {
+        "en": "The poster gives the date, place, fee and how to sign up, and says 'Come and run'. It wants people to take part.",
+        "zh": "海报列出日期、地点、收费和报名方法，还写着 Come and run，目的是邀请大家参加。"
+      }
+    },
+    {
+      "id": "c5-024",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "FAMILY FUN RUN\nSunday, 14 September, Taman Tasik Permai\nCome and run 3 kilometres around the lake!\n\n7.00 a.m. Collect your number\n7.30 a.m. Warm-up exercises\n8.00 a.m. Run starts\n9.30 a.m. Prizes and breakfast\n\nFee: RM10 for adults, RM5 for children under 12. Children under 7 run free with a parent.\nWear sports shoes and bring a water bottle. Every runner gets a medal. Sign up at the school office by 5 September.\n\nWhat does 'Sign up' mean in this poster?",
+        "zh": "阅读短文，选出正确的答案。FAMILY FUN RUN\nSunday, 14 September, Taman Tasik Permai\nCome and run 3 kilometres around the lake!\n\n7.00 a.m. Collect your number\n7.30 a.m. Warm-up exercises\n8.00 a.m. Run starts\n9.30 a.m. Prizes and breakfast\n\nFee: RM10 for adults, RM5 for children under 12. Children under 7 run free with a parent.\nWear sports shoes and bring a water bottle. Every runner gets a medal. Sign up at the school office by 5 September.\n\nWhat does 'Sign up' mean in this poster?"
+      },
+      "choices": [
+        "pay for your medal at the lake",
+        "collect your number for the run",
+        "write a letter to the school",
+        "put your name down to join"
+      ],
+      "answer": "put your name down to join",
+      "explain": {
+        "en": "People sign up at the office before the day of the run. They are giving their names so that they can take part.",
+        "zh": "大家要在活动前到办公室 sign up，也就是登记名字报名参加。"
+      }
+    },
+    {
+      "id": "c5-025",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My grandfather is seventy, but he is fitter than my father! He always gets up at five and walks to the park near our flat. He usually does tai chi there with his friends for an hour. After that, they have breakfast at the coffee shop, and he often brings home roti canai for me. He never watches television in the afternoon. He prefers working in his small garden. He says that moving every day keeps him young.\n\nHow long does Grandfather usually do tai chi?",
+        "zh": "阅读短文，选出正确的答案。My grandfather is seventy, but he is fitter than my father! He always gets up at five and walks to the park near our flat. He usually does tai chi there with his friends for an hour. After that, they have breakfast at the coffee shop, and he often brings home roti canai for me. He never watches television in the afternoon. He prefers working in his small garden. He says that moving every day keeps him young.\n\nHow long does Grandfather usually do tai chi?"
+      },
+      "choices": [
+        "for half an hour",
+        "for an hour",
+        "for five hours",
+        "for the whole morning"
+      ],
+      "answer": "for an hour",
+      "explain": {
+        "en": "The text says he does tai chi with his friends 'for an hour'. Five is the time he gets up, not the number of hours.",
+        "zh": "文中说他和朋友打太极 for an hour；five 是他起床的时间，不是时数。"
+      }
+    },
+    {
+      "id": "c5-026",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My grandfather is seventy, but he is fitter than my father! He always gets up at five and walks to the park near our flat. He usually does tai chi there with his friends for an hour. After that, they have breakfast at the coffee shop, and he often brings home roti canai for me. He never watches television in the afternoon. He prefers working in his small garden. He says that moving every day keeps him young.\n\nWhy is Grandfather probably fitter than the writer's father?",
+        "zh": "阅读短文，选出正确的答案。My grandfather is seventy, but he is fitter than my father! He always gets up at five and walks to the park near our flat. He usually does tai chi there with his friends for an hour. After that, they have breakfast at the coffee shop, and he often brings home roti canai for me. He never watches television in the afternoon. He prefers working in his small garden. He says that moving every day keeps him young.\n\nWhy is Grandfather probably fitter than the writer's father?"
+      },
+      "choices": [
+        "He keeps his body active every day.",
+        "He eats roti canai every morning.",
+        "He watches television every afternoon.",
+        "He is younger than the writer's father."
+      ],
+      "answer": "He keeps his body active every day.",
+      "explain": {
+        "en": "He walks, does tai chi and works in his garden, and he says 'moving every day keeps him young'.",
+        "zh": "他每天走路、打太极、在花园里干活，还说 moving every day keeps him young，可见他是靠每天活动保持健康。"
+      }
+    },
+    {
+      "id": "c5-027",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My grandfather is seventy, but he is fitter than my father! He always gets up at five and walks to the park near our flat. He usually does tai chi there with his friends for an hour. After that, they have breakfast at the coffee shop, and he often brings home roti canai for me. He never watches television in the afternoon. He prefers working in his small garden. He says that moving every day keeps him young.\n\nIn 'they have breakfast at the coffee shop', who are 'they'?",
+        "zh": "阅读短文，选出正确的答案。My grandfather is seventy, but he is fitter than my father! He always gets up at five and walks to the park near our flat. He usually does tai chi there with his friends for an hour. After that, they have breakfast at the coffee shop, and he often brings home roti canai for me. He never watches television in the afternoon. He prefers working in his small garden. He says that moving every day keeps him young.\n\nIn 'they have breakfast at the coffee shop', who are 'they'?"
+      },
+      "choices": [
+        "the writer and his father",
+        "the writer and Grandfather",
+        "Grandfather and his friends",
+        "the workers at the coffee shop"
+      ],
+      "answer": "Grandfather and his friends",
+      "explain": {
+        "en": "The sentence before says Grandfather does tai chi 'with his friends'. 'After that, they' means the same group of people.",
+        "zh": "前一句说祖父 with his friends 打太极，After that, they 指的就是同一群人。"
+      }
+    },
+    {
+      "id": "c5-028",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Our school's football team played in the district final last Friday. In the first half, the other team scored twice, and we were worried. At half-time, our coach, Mr Ravi, told us to pass the ball more and stop shouting at each other. It worked. Daniel scored a goal, and then Aiman scored two more. We won 3-2! Mr Ravi was so pleased that he bought ice cream for the whole team.\n\nHow many goals did Aiman score?",
+        "zh": "阅读短文，选出正确的答案。Our school's football team played in the district final last Friday. In the first half, the other team scored twice, and we were worried. At half-time, our coach, Mr Ravi, told us to pass the ball more and stop shouting at each other. It worked. Daniel scored a goal, and then Aiman scored two more. We won 3-2! Mr Ravi was so pleased that he bought ice cream for the whole team.\n\nHow many goals did Aiman score?"
+      },
+      "choices": [
+        "two",
+        "three",
+        "four",
+        "five"
+      ],
+      "answer": "two",
+      "explain": {
+        "en": "Daniel scored one goal, 'and then Aiman scored two more'. Three is the total for the whole team.",
+        "zh": "Daniel 进了一球，and then Aiman scored two more；三球是全队的总数。"
+      }
+    },
+    {
+      "id": "c5-029",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Our school's football team played in the district final last Friday. In the first half, the other team scored twice, and we were worried. At half-time, our coach, Mr Ravi, told us to pass the ball more and stop shouting at each other. It worked. Daniel scored a goal, and then Aiman scored two more. We won 3-2! Mr Ravi was so pleased that he bought ice cream for the whole team.\n\nWhat changed in the second half of the match?",
+        "zh": "阅读短文，选出正确的答案。Our school's football team played in the district final last Friday. In the first half, the other team scored twice, and we were worried. At half-time, our coach, Mr Ravi, told us to pass the ball more and stop shouting at each other. It worked. Daniel scored a goal, and then Aiman scored two more. We won 3-2! Mr Ravi was so pleased that he bought ice cream for the whole team.\n\nWhat changed in the second half of the match?"
+      },
+      "choices": [
+        "The other team stopped trying.",
+        "The players worked together better.",
+        "The coach joined in the game.",
+        "The players shouted more loudly."
+      ],
+      "answer": "The players worked together better.",
+      "explain": {
+        "en": "The coach told them to pass more and stop shouting at each other, and 'it worked'. Passing and not quarrelling means playing as a team.",
+        "zh": "教练叫他们多传球、不要互相叫骂，结果奏效了；多传球、不争吵就是更好地合作。"
+      }
+    },
+    {
+      "id": "c5-030",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Our school's football team played in the district final last Friday. In the first half, the other team scored twice, and we were worried. At half-time, our coach, Mr Ravi, told us to pass the ball more and stop shouting at each other. It worked. Daniel scored a goal, and then Aiman scored two more. We won 3-2! Mr Ravi was so pleased that he bought ice cream for the whole team.\n\nWhat does 'It' refer to in 'It worked'?",
+        "zh": "阅读短文，选出正确的答案。Our school's football team played in the district final last Friday. In the first half, the other team scored twice, and we were worried. At half-time, our coach, Mr Ravi, told us to pass the ball more and stop shouting at each other. It worked. Daniel scored a goal, and then Aiman scored two more. We won 3-2! Mr Ravi was so pleased that he bought ice cream for the whole team.\n\nWhat does 'It' refer to in 'It worked'?"
+      },
+      "choices": [
+        "the first half",
+        "the coach's advice",
+        "the other team's goal",
+        "the ice cream"
+      ],
+      "answer": "the coach's advice",
+      "explain": {
+        "en": "'It worked' comes straight after what Mr Ravi told the team to do, and then the team began to score.",
+        "zh": "It worked 紧接在 Mr Ravi 的吩咐之后，接着球队就开始进球，所以 It 指教练的建议。"
+      }
+    },
+    {
+      "id": "c5-031",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Jia Hao,\nI'm going to the clinic with Grandma, and we won't be back until about five. Your lunch is in the blue container in the fridge. Warm it up for two minutes. There are some bananas too, but leave the cake alone. It's for Grandpa's birthday tonight! Please take the clothes in before it rains. Don't open the door to anyone. Call me if you need anything.\nLove,\nMum\n\nWhat can Jia Hao eat while his mother is out?",
+        "zh": "阅读短文，选出正确的答案。Jia Hao,\nI'm going to the clinic with Grandma, and we won't be back until about five. Your lunch is in the blue container in the fridge. Warm it up for two minutes. There are some bananas too, but leave the cake alone. It's for Grandpa's birthday tonight! Please take the clothes in before it rains. Don't open the door to anyone. Call me if you need anything.\nLove,\nMum\n\nWhat can Jia Hao eat while his mother is out?"
+      },
+      "choices": [
+        "his lunch and some cake",
+        "some bananas and some cake",
+        "only the food in the container",
+        "his lunch and some bananas"
+      ],
+      "answer": "his lunch and some bananas",
+      "explain": {
+        "en": "Mum says his lunch is in the fridge and 'there are some bananas too'. She tells him to leave the cake alone.",
+        "zh": "妈妈说午餐在冰箱里，还有香蕉 (there are some bananas too)，但是蛋糕不可以碰。"
+      }
+    },
+    {
+      "id": "c5-032",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Jia Hao,\nI'm going to the clinic with Grandma, and we won't be back until about five. Your lunch is in the blue container in the fridge. Warm it up for two minutes. There are some bananas too, but leave the cake alone. It's for Grandpa's birthday tonight! Please take the clothes in before it rains. Don't open the door to anyone. Call me if you need anything.\nLove,\nMum\n\nWhy must Jia Hao not touch the cake?",
+        "zh": "阅读短文，选出正确的答案。Jia Hao,\nI'm going to the clinic with Grandma, and we won't be back until about five. Your lunch is in the blue container in the fridge. Warm it up for two minutes. There are some bananas too, but leave the cake alone. It's for Grandpa's birthday tonight! Please take the clothes in before it rains. Don't open the door to anyone. Call me if you need anything.\nLove,\nMum\n\nWhy must Jia Hao not touch the cake?"
+      },
+      "choices": [
+        "The family needs it for a party later.",
+        "Mum wants to take it to the clinic.",
+        "It is too old for anyone to eat.",
+        "Grandma bought it for herself."
+      ],
+      "answer": "The family needs it for a party later.",
+      "explain": {
+        "en": "Mum explains that the cake is 'for Grandpa's birthday tonight'. They are going to use it to celebrate in the evening.",
+        "zh": "妈妈解释蛋糕是 for Grandpa's birthday tonight，今晚庆祝生日时要用。"
+      }
+    },
+    {
+      "id": "c5-033",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Jia Hao,\nI'm going to the clinic with Grandma, and we won't be back until about five. Your lunch is in the blue container in the fridge. Warm it up for two minutes. There are some bananas too, but leave the cake alone. It's for Grandpa's birthday tonight! Please take the clothes in before it rains. Don't open the door to anyone. Call me if you need anything.\nLove,\nMum\n\nWhat does Mum mean by 'take the clothes in'?",
+        "zh": "阅读短文，选出正确的答案。Jia Hao,\nI'm going to the clinic with Grandma, and we won't be back until about five. Your lunch is in the blue container in the fridge. Warm it up for two minutes. There are some bananas too, but leave the cake alone. It's for Grandpa's birthday tonight! Please take the clothes in before it rains. Don't open the door to anyone. Call me if you need anything.\nLove,\nMum\n\nWhat does Mum mean by 'take the clothes in'?"
+      },
+      "choices": [
+        "fold the clothes very neatly",
+        "wash the clothes once more",
+        "bring the clothes into the house",
+        "put on some warmer clothes"
+      ],
+      "answer": "bring the clothes into the house",
+      "explain": {
+        "en": "She wants this done 'before it rains'. Clothes drying outside get wet in the rain, so he needs to carry them inside.",
+        "zh": "妈妈要他在下雨之前做这件事；晾在外面的衣服会被淋湿，所以要把衣服收进屋里。"
+      }
+    },
+    {
+      "id": "c5-034",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Every evening, visitors come to a village near Kuala Selangor to see the fireflies. These small insects live in the trees beside the river. When the sky is dark, thousands of them start to flash their tiny lights together. The trees look like they are covered in stars. Visitors sit in small boats, and the boatmen row slowly and quietly. You must not use a camera flash, because bright light frightens the fireflies and they stop shining.\n\nHow do visitors get close to the fireflies?",
+        "zh": "阅读短文，选出正确的答案。Every evening, visitors come to a village near Kuala Selangor to see the fireflies. These small insects live in the trees beside the river. When the sky is dark, thousands of them start to flash their tiny lights together. The trees look like they are covered in stars. Visitors sit in small boats, and the boatmen row slowly and quietly. You must not use a camera flash, because bright light frightens the fireflies and they stop shining.\n\nHow do visitors get close to the fireflies?"
+      },
+      "choices": [
+        "They climb the trees beside the river.",
+        "They walk quietly through the village.",
+        "They ride in small boats on the river.",
+        "They wait in the houses near the trees."
+      ],
+      "answer": "They ride in small boats on the river.",
+      "explain": {
+        "en": "The fireflies live in trees beside the river, and the text says visitors 'sit in small boats' while boatmen row them.",
+        "zh": "萤火虫住在河边的树上，文中说游客 sit in small boats，由船夫划船带他们去看。"
+      }
+    },
+    {
+      "id": "c5-035",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Every evening, visitors come to a village near Kuala Selangor to see the fireflies. These small insects live in the trees beside the river. When the sky is dark, thousands of them start to flash their tiny lights together. The trees look like they are covered in stars. Visitors sit in small boats, and the boatmen row slowly and quietly. You must not use a camera flash, because bright light frightens the fireflies and they stop shining.\n\nWhen is the best time to see the fireflies' lights?",
+        "zh": "阅读短文，选出正确的答案。Every evening, visitors come to a village near Kuala Selangor to see the fireflies. These small insects live in the trees beside the river. When the sky is dark, thousands of them start to flash their tiny lights together. The trees look like they are covered in stars. Visitors sit in small boats, and the boatmen row slowly and quietly. You must not use a camera flash, because bright light frightens the fireflies and they stop shining.\n\nWhen is the best time to see the fireflies' lights?"
+      },
+      "choices": [
+        "at sunrise",
+        "on a dark night",
+        "at noon",
+        "on a bright afternoon"
+      ],
+      "answer": "on a dark night",
+      "explain": {
+        "en": "They start to flash 'when the sky is dark', and bright light makes them stop shining.",
+        "zh": "天黑了 (when the sky is dark) 它们才开始发光，而且强光会让它们停止发光。"
+      }
+    },
+    {
+      "id": "c5-036",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Every evening, visitors come to a village near Kuala Selangor to see the fireflies. These small insects live in the trees beside the river. When the sky is dark, thousands of them start to flash their tiny lights together. The trees look like they are covered in stars. Visitors sit in small boats, and the boatmen row slowly and quietly. You must not use a camera flash, because bright light frightens the fireflies and they stop shining.\n\nIn 'thousands of them start to flash', what does 'them' refer to?",
+        "zh": "阅读短文，选出正确的答案。Every evening, visitors come to a village near Kuala Selangor to see the fireflies. These small insects live in the trees beside the river. When the sky is dark, thousands of them start to flash their tiny lights together. The trees look like they are covered in stars. Visitors sit in small boats, and the boatmen row slowly and quietly. You must not use a camera flash, because bright light frightens the fireflies and they stop shining.\n\nIn 'thousands of them start to flash', what does 'them' refer to?"
+      },
+      "choices": [
+        "the visitors",
+        "the trees",
+        "the stars",
+        "the fireflies"
+      ],
+      "answer": "the fireflies",
+      "explain": {
+        "en": "'Them' points back to 'these small insects' in the sentence before. Only the fireflies have tiny lights to flash.",
+        "zh": "them 指前一句的 these small insects；只有萤火虫会闪动小小的亮光。"
+      }
+    },
+    {
+      "id": "c5-037",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Hi Daniel,\nHow is your new school in Johor? Things are busy here. We are practising for Sports Day this week, so there are no lessons after recess. I'm in the yellow team, and we are learning a dance for the opening. I'm not good at dancing, so I stand at the back! Our class has got a new teacher called Miss Tan. She gives a lot of homework, but her lessons are fun. Write soon.\nWei Jie\n\nWhat does Wei Jie say about Miss Tan?",
+        "zh": "阅读短文，选出正确的答案。Hi Daniel,\nHow is your new school in Johor? Things are busy here. We are practising for Sports Day this week, so there are no lessons after recess. I'm in the yellow team, and we are learning a dance for the opening. I'm not good at dancing, so I stand at the back! Our class has got a new teacher called Miss Tan. She gives a lot of homework, but her lessons are fun. Write soon.\nWei Jie\n\nWhat does Wei Jie say about Miss Tan?"
+      },
+      "choices": [
+        "Her lessons are enjoyable.",
+        "She gives very little homework.",
+        "She teaches the yellow team to dance.",
+        "She moved to a school in Johor."
+      ],
+      "answer": "Her lessons are enjoyable.",
+      "explain": {
+        "en": "He writes that 'her lessons are fun'. He also says she gives a lot of homework, not a little.",
+        "zh": "他写道 her lessons are fun；他也说老师给很多功课，不是很少。"
+      }
+    },
+    {
+      "id": "c5-038",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Hi Daniel,\nHow is your new school in Johor? Things are busy here. We are practising for Sports Day this week, so there are no lessons after recess. I'm in the yellow team, and we are learning a dance for the opening. I'm not good at dancing, so I stand at the back! Our class has got a new teacher called Miss Tan. She gives a lot of homework, but her lessons are fun. Write soon.\nWei Jie\n\nWhy does Wei Jie stand at the back for the dance?",
+        "zh": "阅读短文，选出正确的答案。Hi Daniel,\nHow is your new school in Johor? Things are busy here. We are practising for Sports Day this week, so there are no lessons after recess. I'm in the yellow team, and we are learning a dance for the opening. I'm not good at dancing, so I stand at the back! Our class has got a new teacher called Miss Tan. She gives a lot of homework, but her lessons are fun. Write soon.\nWei Jie\n\nWhy does Wei Jie stand at the back for the dance?"
+      },
+      "choices": [
+        "He doesn't want people to notice his dancing.",
+        "He is the tallest pupil in the team.",
+        "Miss Tan told him to stand there.",
+        "He is the leader of the yellow team."
+      ],
+      "answer": "He doesn't want people to notice his dancing.",
+      "explain": {
+        "en": "He says 'I'm not good at dancing, so I stand at the back'. At the back, fewer people can see his mistakes.",
+        "zh": "他说自己不会跳舞，so 站在后面；站在后排，别人就不容易看到他跳错。"
+      }
+    },
+    {
+      "id": "c5-039",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Hi Daniel,\nHow is your new school in Johor? Things are busy here. We are practising for Sports Day this week, so there are no lessons after recess. I'm in the yellow team, and we are learning a dance for the opening. I'm not good at dancing, so I stand at the back! Our class has got a new teacher called Miss Tan. She gives a lot of homework, but her lessons are fun. Write soon.\nWei Jie\n\nIn 'Things are busy here', where is 'here'?",
+        "zh": "阅读短文，选出正确的答案。Hi Daniel,\nHow is your new school in Johor? Things are busy here. We are practising for Sports Day this week, so there are no lessons after recess. I'm in the yellow team, and we are learning a dance for the opening. I'm not good at dancing, so I stand at the back! Our class has got a new teacher called Miss Tan. She gives a lot of homework, but her lessons are fun. Write soon.\nWei Jie\n\nIn 'Things are busy here', where is 'here'?"
+      },
+      "choices": [
+        "at Daniel's school in Johor",
+        "at the Sports Day stadium",
+        "at Wei Jie's school",
+        "at Miss Tan's house"
+      ],
+      "answer": "at Wei Jie's school",
+      "explain": {
+        "en": "Wei Jie first asks about Daniel's school, then tells about his own. 'Here' is the place where the writer is.",
+        "zh": "Wei Jie 先问 Daniel 的新学校，再讲自己这边的情况；here 指写信人所在的地方，也就是他自己的学校。"
+      }
+    },
+    {
+      "id": "c5-040",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "CANTEEN NEWS\nFrom next Monday, the canteen is going to sell more healthy food. There won't be any fizzy drinks or sweets. You can buy fresh fruit for RM1 a cup and brown rice meals for RM3.50. Soup of the day costs RM2. We are also going to stop using plastic straws, so please bring your own bottle. Pupils with the best ideas for new healthy snacks can win a free lunch. Put your ideas in the red box by Friday.\n\nKavitha buys a cup of fruit and a bowl of soup. How much does she pay?",
+        "zh": "阅读短文，选出正确的答案。CANTEEN NEWS\nFrom next Monday, the canteen is going to sell more healthy food. There won't be any fizzy drinks or sweets. You can buy fresh fruit for RM1 a cup and brown rice meals for RM3.50. Soup of the day costs RM2. We are also going to stop using plastic straws, so please bring your own bottle. Pupils with the best ideas for new healthy snacks can win a free lunch. Put your ideas in the red box by Friday.\n\nKavitha buys a cup of fruit and a bowl of soup. How much does she pay?"
+      },
+      "choices": [
+        "RM2",
+        "RM3",
+        "RM4.50",
+        "RM5.50"
+      ],
+      "answer": "RM3",
+      "explain": {
+        "en": "A cup of fruit is RM1 and the soup of the day is RM2. RM1 + RM2 = RM3.",
+        "zh": "一杯水果 RM1，例汤 RM2。RM1 + RM2 = RM3。"
+      }
+    },
+    {
+      "id": "c5-041",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "CANTEEN NEWS\nFrom next Monday, the canteen is going to sell more healthy food. There won't be any fizzy drinks or sweets. You can buy fresh fruit for RM1 a cup and brown rice meals for RM3.50. Soup of the day costs RM2. We are also going to stop using plastic straws, so please bring your own bottle. Pupils with the best ideas for new healthy snacks can win a free lunch. Put your ideas in the red box by Friday.\n\nWhat is this notice mainly about?",
+        "zh": "阅读短文，选出正确的答案。CANTEEN NEWS\nFrom next Monday, the canteen is going to sell more healthy food. There won't be any fizzy drinks or sweets. You can buy fresh fruit for RM1 a cup and brown rice meals for RM3.50. Soup of the day costs RM2. We are also going to stop using plastic straws, so please bring your own bottle. Pupils with the best ideas for new healthy snacks can win a free lunch. Put your ideas in the red box by Friday.\n\nWhat is this notice mainly about?"
+      },
+      "choices": [
+        "a contest to cook a healthy lunch",
+        "changes to what the canteen sells",
+        "the new price of plastic straws",
+        "a plan to build a bigger canteen"
+      ],
+      "answer": "changes to what the canteen sells",
+      "explain": {
+        "en": "Most of the notice explains what the canteen is going to sell and stop selling from Monday. The contest is only one small part.",
+        "zh": "通告大部分内容在说明食堂从星期一开始卖什么、不卖什么；比赛只是其中一小部分。"
+      }
+    },
+    {
+      "id": "c5-042",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "CANTEEN NEWS\nFrom next Monday, the canteen is going to sell more healthy food. There won't be any fizzy drinks or sweets. You can buy fresh fruit for RM1 a cup and brown rice meals for RM3.50. Soup of the day costs RM2. We are also going to stop using plastic straws, so please bring your own bottle. Pupils with the best ideas for new healthy snacks can win a free lunch. Put your ideas in the red box by Friday.\n\nThe notice asks for ideas for new healthy 'snacks'. What are snacks?",
+        "zh": "阅读短文，选出正确的答案。CANTEEN NEWS\nFrom next Monday, the canteen is going to sell more healthy food. There won't be any fizzy drinks or sweets. You can buy fresh fruit for RM1 a cup and brown rice meals for RM3.50. Soup of the day costs RM2. We are also going to stop using plastic straws, so please bring your own bottle. Pupils with the best ideas for new healthy snacks can win a free lunch. Put your ideas in the red box by Friday.\n\nThe notice asks for ideas for new healthy 'snacks'. What are snacks?"
+      },
+      "choices": [
+        "big meals with rice and soup",
+        "cold drinks without any sugar",
+        "boxes for carrying your lunch",
+        "small things to eat between meals"
+      ],
+      "answer": "small things to eat between meals",
+      "explain": {
+        "en": "Snacks are something to eat, and the prize is 'a free lunch', which is a meal. So a snack is a smaller bite, not a full meal.",
+        "zh": "snacks 是吃的东西，而奖品 a free lunch 才是一顿正餐，可见 snack 是正餐之间吃的小点心。"
+      }
+    },
+    {
+      "id": "c5-043",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My aunt Rani is a vet. She grew up in a small village in Perak, and there were always animals around her. At the age of nine, she found a bird with a broken wing and looked after it for a month. When it flew away, she cried, but she was proud too. That was when she decided on her job. She studied hard for many years. Now she works at an animal clinic in Ipoh, and she still talks about that little bird.\n\nHow long did Rani look after the bird?",
+        "zh": "阅读短文，选出正确的答案。My aunt Rani is a vet. She grew up in a small village in Perak, and there were always animals around her. At the age of nine, she found a bird with a broken wing and looked after it for a month. When it flew away, she cried, but she was proud too. That was when she decided on her job. She studied hard for many years. Now she works at an animal clinic in Ipoh, and she still talks about that little bird.\n\nHow long did Rani look after the bird?"
+      },
+      "choices": [
+        "for a month",
+        "for nine weeks",
+        "for nine months",
+        "for many years"
+      ],
+      "answer": "for a month",
+      "explain": {
+        "en": "The text says she 'looked after it for a month'. Nine is how old she was at the time.",
+        "zh": "文中说她 looked after it for a month；nine 是她当时的年龄。"
+      }
+    },
+    {
+      "id": "c5-044",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My aunt Rani is a vet. She grew up in a small village in Perak, and there were always animals around her. At the age of nine, she found a bird with a broken wing and looked after it for a month. When it flew away, she cried, but she was proud too. That was when she decided on her job. She studied hard for many years. Now she works at an animal clinic in Ipoh, and she still talks about that little bird.\n\nWhy did Rani feel proud when the bird flew away?",
+        "zh": "阅读短文，选出正确的答案。My aunt Rani is a vet. She grew up in a small village in Perak, and there were always animals around her. At the age of nine, she found a bird with a broken wing and looked after it for a month. When it flew away, she cried, but she was proud too. That was when she decided on her job. She studied hard for many years. Now she works at an animal clinic in Ipoh, and she still talks about that little bird.\n\nWhy did Rani feel proud when the bird flew away?"
+      },
+      "choices": [
+        "She did not have to feed it any more.",
+        "Her parents let her keep the bird.",
+        "She caught the bird all by herself.",
+        "Her care made the bird well again."
+      ],
+      "answer": "Her care made the bird well again.",
+      "explain": {
+        "en": "The bird had a broken wing, and after a month with Rani it could fly. It could only fly away because she helped it to get better.",
+        "zh": "小鸟原本翅膀受伤，经过她一个月的照顾后能飞了；它能飞走，正是因为她把它照顾好了。"
+      }
+    },
+    {
+      "id": "c5-045",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My aunt Rani is a vet. She grew up in a small village in Perak, and there were always animals around her. At the age of nine, she found a bird with a broken wing and looked after it for a month. When it flew away, she cried, but she was proud too. That was when she decided on her job. She studied hard for many years. Now she works at an animal clinic in Ipoh, and she still talks about that little bird.\n\nAunt Rani is a 'vet'. What is a vet?",
+        "zh": "阅读短文，选出正确的答案。My aunt Rani is a vet. She grew up in a small village in Perak, and there were always animals around her. At the age of nine, she found a bird with a broken wing and looked after it for a month. When it flew away, she cried, but she was proud too. That was when she decided on her job. She studied hard for many years. Now she works at an animal clinic in Ipoh, and she still talks about that little bird.\n\nAunt Rani is a 'vet'. What is a vet?"
+      },
+      "choices": [
+        "a doctor for animals",
+        "a seller of pet birds",
+        "a teacher in a village",
+        "a keeper at a bird park"
+      ],
+      "answer": "a doctor for animals",
+      "explain": {
+        "en": "She loved caring for a hurt bird, studied for many years, and now works at an animal clinic. A clinic is where a doctor works.",
+        "zh": "她喜欢照顾受伤的小鸟，读了很多年书，现在在动物诊所工作；诊所是医生工作的地方，所以 vet 是兽医。"
+      }
+    },
+    {
+      "id": "c5-046",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "On Saturday morning, Kavitha found a brown purse on a bench outside the wet market. Inside it were three fifty-ringgit notes and a library card with the name 'Lim Siew Lan'. Kavitha looked around, but the bench was empty and nobody seemed to be searching for anything. She thought about the art set she wanted. Then she thought about how the owner must feel.\n\nShe walked to the library two streets away and showed the card to the librarian. The librarian knew Madam Lim well and phoned her at once. Ten minutes later, an old lady hurried in, out of breath. She wanted to give Kavitha fifty ringgit, but Kavitha shook her head. In the end, Madam Lim bought her a cold drink instead, and the two of them chatted until lunchtime.\n\nHow much money was in the purse?",
+        "zh": "阅读短文，选出正确的答案。On Saturday morning, Kavitha found a brown purse on a bench outside the wet market. Inside it were three fifty-ringgit notes and a library card with the name 'Lim Siew Lan'. Kavitha looked around, but the bench was empty and nobody seemed to be searching for anything. She thought about the art set she wanted. Then she thought about how the owner must feel.\n\nShe walked to the library two streets away and showed the card to the librarian. The librarian knew Madam Lim well and phoned her at once. Ten minutes later, an old lady hurried in, out of breath. She wanted to give Kavitha fifty ringgit, but Kavitha shook her head. In the end, Madam Lim bought her a cold drink instead, and the two of them chatted until lunchtime.\n\nHow much money was in the purse?"
+      },
+      "choices": [
+        "RM50",
+        "RM53",
+        "RM100",
+        "RM150"
+      ],
+      "answer": "RM150",
+      "explain": {
+        "en": "There were three fifty-ringgit notes. 3 x RM50 = RM150.",
+        "zh": "钱包里有三张五十令吉的钞票，3 x RM50 = RM150。"
+      }
+    },
+    {
+      "id": "c5-047",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "On Saturday morning, Kavitha found a brown purse on a bench outside the wet market. Inside it were three fifty-ringgit notes and a library card with the name 'Lim Siew Lan'. Kavitha looked around, but the bench was empty and nobody seemed to be searching for anything. She thought about the art set she wanted. Then she thought about how the owner must feel.\n\nShe walked to the library two streets away and showed the card to the librarian. The librarian knew Madam Lim well and phoned her at once. Ten minutes later, an old lady hurried in, out of breath. She wanted to give Kavitha fifty ringgit, but Kavitha shook her head. In the end, Madam Lim bought her a cold drink instead, and the two of them chatted until lunchtime.\n\nWhy did Kavitha take the purse to the library?",
+        "zh": "阅读短文，选出正确的答案。On Saturday morning, Kavitha found a brown purse on a bench outside the wet market. Inside it were three fifty-ringgit notes and a library card with the name 'Lim Siew Lan'. Kavitha looked around, but the bench was empty and nobody seemed to be searching for anything. She thought about the art set she wanted. Then she thought about how the owner must feel.\n\nShe walked to the library two streets away and showed the card to the librarian. The librarian knew Madam Lim well and phoned her at once. Ten minutes later, an old lady hurried in, out of breath. She wanted to give Kavitha fifty ringgit, but Kavitha shook her head. In the end, Madam Lim bought her a cold drink instead, and the two of them chatted until lunchtime.\n\nWhy did Kavitha take the purse to the library?"
+      },
+      "choices": [
+        "She wanted to borrow a book about art.",
+        "She saw the owner walking towards it.",
+        "The card inside could lead her to the owner.",
+        "The librarian was a friend of her mother."
+      ],
+      "answer": "The card inside could lead her to the owner.",
+      "explain": {
+        "en": "The only clue to the owner was a library card with a name on it. The library is the place that knows who holds that card.",
+        "zh": "钱包里唯一的线索是一张写着名字的图书馆证，而图书馆知道持证人是谁，所以她去那里找失主。"
+      }
+    },
+    {
+      "id": "c5-048",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "On Saturday morning, Kavitha found a brown purse on a bench outside the wet market. Inside it were three fifty-ringgit notes and a library card with the name 'Lim Siew Lan'. Kavitha looked around, but the bench was empty and nobody seemed to be searching for anything. She thought about the art set she wanted. Then she thought about how the owner must feel.\n\nShe walked to the library two streets away and showed the card to the librarian. The librarian knew Madam Lim well and phoned her at once. Ten minutes later, an old lady hurried in, out of breath. She wanted to give Kavitha fifty ringgit, but Kavitha shook her head. In the end, Madam Lim bought her a cold drink instead, and the two of them chatted until lunchtime.\n\nKavitha 'shook her head' when Madam Lim offered her fifty ringgit. What does this show?",
+        "zh": "阅读短文，选出正确的答案。On Saturday morning, Kavitha found a brown purse on a bench outside the wet market. Inside it were three fifty-ringgit notes and a library card with the name 'Lim Siew Lan'. Kavitha looked around, but the bench was empty and nobody seemed to be searching for anything. She thought about the art set she wanted. Then she thought about how the owner must feel.\n\nShe walked to the library two streets away and showed the card to the librarian. The librarian knew Madam Lim well and phoned her at once. Ten minutes later, an old lady hurried in, out of breath. She wanted to give Kavitha fifty ringgit, but Kavitha shook her head. In the end, Madam Lim bought her a cold drink instead, and the two of them chatted until lunchtime.\n\nKavitha 'shook her head' when Madam Lim offered her fifty ringgit. What does this show?"
+      },
+      "choices": [
+        "She did not know the old lady.",
+        "She did not want to take the money.",
+        "She wanted a bigger reward.",
+        "She did not hear Madam Lim."
+      ],
+      "answer": "She did not want to take the money.",
+      "explain": {
+        "en": "Shaking your head means 'no'. The word 'instead' shows that Madam Lim then gave a drink in place of the money.",
+        "zh": "摇头表示“不”；后面的 instead 说明林女士改为请她喝饮料，代替那笔钱。"
+      }
+    },
+    {
+      "id": "c5-049",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "The rafflesia is the largest flower in the world, and it grows in the rainforests of Malaysia. One flower can be a metre wide and weigh as much as a small child. It has got no leaves, no stem and no roots of its own. Instead, it lives on a jungle vine and takes food and water from it.\n\nThe rafflesia is also famous for its smell, which is like rotten meat. People hate the smell, but flies love it. They visit the flower and carry its pollen to other rafflesias. The bud needs about nine months to open, and then the flower lasts for less than a week. That is why visitors who want to see one need a good guide and a lot of luck.\n\nHow does the rafflesia get its food?",
+        "zh": "阅读短文，选出正确的答案。The rafflesia is the largest flower in the world, and it grows in the rainforests of Malaysia. One flower can be a metre wide and weigh as much as a small child. It has got no leaves, no stem and no roots of its own. Instead, it lives on a jungle vine and takes food and water from it.\n\nThe rafflesia is also famous for its smell, which is like rotten meat. People hate the smell, but flies love it. They visit the flower and carry its pollen to other rafflesias. The bud needs about nine months to open, and then the flower lasts for less than a week. That is why visitors who want to see one need a good guide and a lot of luck.\n\nHow does the rafflesia get its food?"
+      },
+      "choices": [
+        "It makes food in its very large leaves.",
+        "It takes food from the vine it lives on.",
+        "It pulls food up through its own roots.",
+        "It catches the flies that visit the flower."
+      ],
+      "answer": "It takes food from the vine it lives on.",
+      "explain": {
+        "en": "The flower has no leaves or roots of its own. The text says it 'lives on a jungle vine and takes food and water from it'.",
+        "zh": "莱佛士花没有自己的叶子和根；文中说它寄生在藤上，从藤那里吸取养分和水分。"
+      }
+    },
+    {
+      "id": "c5-050",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "The rafflesia is the largest flower in the world, and it grows in the rainforests of Malaysia. One flower can be a metre wide and weigh as much as a small child. It has got no leaves, no stem and no roots of its own. Instead, it lives on a jungle vine and takes food and water from it.\n\nThe rafflesia is also famous for its smell, which is like rotten meat. People hate the smell, but flies love it. They visit the flower and carry its pollen to other rafflesias. The bud needs about nine months to open, and then the flower lasts for less than a week. That is why visitors who want to see one need a good guide and a lot of luck.\n\nWhy do visitors need 'a lot of luck' to see a rafflesia?",
+        "zh": "阅读短文，选出正确的答案。The rafflesia is the largest flower in the world, and it grows in the rainforests of Malaysia. One flower can be a metre wide and weigh as much as a small child. It has got no leaves, no stem and no roots of its own. Instead, it lives on a jungle vine and takes food and water from it.\n\nThe rafflesia is also famous for its smell, which is like rotten meat. People hate the smell, but flies love it. They visit the flower and carry its pollen to other rafflesias. The bud needs about nine months to open, and then the flower lasts for less than a week. That is why visitors who want to see one need a good guide and a lot of luck.\n\nWhy do visitors need 'a lot of luck' to see a rafflesia?"
+      },
+      "choices": [
+        "The flower is too small to find easily.",
+        "The flies cover the flower all day long.",
+        "The guides do not like the bad smell.",
+        "The flower stays open for only a few days."
+      ],
+      "answer": "The flower stays open for only a few days.",
+      "explain": {
+        "en": "The bud takes nine months to open, but the flower lasts less than a week. A visitor has to arrive in exactly those few days.",
+        "zh": "花蕾要九个月才开，开花却不到一星期；游客必须刚好在那几天到来才看得到。"
+      }
+    },
+    {
+      "id": "c5-051",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "The rafflesia is the largest flower in the world, and it grows in the rainforests of Malaysia. One flower can be a metre wide and weigh as much as a small child. It has got no leaves, no stem and no roots of its own. Instead, it lives on a jungle vine and takes food and water from it.\n\nThe rafflesia is also famous for its smell, which is like rotten meat. People hate the smell, but flies love it. They visit the flower and carry its pollen to other rafflesias. The bud needs about nine months to open, and then the flower lasts for less than a week. That is why visitors who want to see one need a good guide and a lot of luck.\n\nIn 'People hate the smell, but flies love it', what does 'it' refer to?",
+        "zh": "阅读短文，选出正确的答案。The rafflesia is the largest flower in the world, and it grows in the rainforests of Malaysia. One flower can be a metre wide and weigh as much as a small child. It has got no leaves, no stem and no roots of its own. Instead, it lives on a jungle vine and takes food and water from it.\n\nThe rafflesia is also famous for its smell, which is like rotten meat. People hate the smell, but flies love it. They visit the flower and carry its pollen to other rafflesias. The bud needs about nine months to open, and then the flower lasts for less than a week. That is why visitors who want to see one need a good guide and a lot of luck.\n\nIn 'People hate the smell, but flies love it', what does 'it' refer to?"
+      },
+      "choices": [
+        "the smell of the flower",
+        "a piece of rotten meat",
+        "the jungle vine",
+        "the pollen"
+      ],
+      "answer": "the smell of the flower",
+      "explain": {
+        "en": "'It' stands for the same thing that people hate: the flower's smell. The meat is only what the smell is compared to.",
+        "zh": "it 指的就是人们讨厌的东西，也就是花的气味；腐肉只是用来比喻那种气味。"
+      }
+    },
+    {
+      "id": "c5-052",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Should pupils get homework in the school holidays?\n\nAina: I think a little holiday homework is useful. Two weeks is a long time, and I forget things quickly. Last year I did no Mathematics in the holidays, and my first test in January was terrible. Twenty minutes a day is enough. After that, I still have plenty of time to play.\n\nJun Wei: I don't agree. Holidays are for resting and for learning different things. Last December I learnt to cook with my grandmother and helped at my uncle's farm. I did not open a single book, but I learnt a lot. Pupils work hard all year, so they need a real break. Teachers can give more practice when school starts again.\n\nWhat happened to Aina last January?",
+        "zh": "阅读短文，选出正确的答案。Should pupils get homework in the school holidays?\n\nAina: I think a little holiday homework is useful. Two weeks is a long time, and I forget things quickly. Last year I did no Mathematics in the holidays, and my first test in January was terrible. Twenty minutes a day is enough. After that, I still have plenty of time to play.\n\nJun Wei: I don't agree. Holidays are for resting and for learning different things. Last December I learnt to cook with my grandmother and helped at my uncle's farm. I did not open a single book, but I learnt a lot. Pupils work hard all year, so they need a real break. Teachers can give more practice when school starts again.\n\nWhat happened to Aina last January?"
+      },
+      "choices": [
+        "She learnt to cook with her grandmother.",
+        "She got too much holiday homework.",
+        "She did badly in a Mathematics test.",
+        "She forgot to go back to school."
+      ],
+      "answer": "She did badly in a Mathematics test.",
+      "explain": {
+        "en": "Aina says her first test in January 'was terrible' after a holiday with no Mathematics. Cooking with a grandmother is Jun Wei's story.",
+        "zh": "Aina 说假期没做数学，结果一月的第一次测验很糟糕；和祖母学烹饪是 Jun Wei 的经历。"
+      }
+    },
+    {
+      "id": "c5-053",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Should pupils get homework in the school holidays?\n\nAina: I think a little holiday homework is useful. Two weeks is a long time, and I forget things quickly. Last year I did no Mathematics in the holidays, and my first test in January was terrible. Twenty minutes a day is enough. After that, I still have plenty of time to play.\n\nJun Wei: I don't agree. Holidays are for resting and for learning different things. Last December I learnt to cook with my grandmother and helped at my uncle's farm. I did not open a single book, but I learnt a lot. Pupils work hard all year, so they need a real break. Teachers can give more practice when school starts again.\n\nWhich idea do Aina and Jun Wei share?",
+        "zh": "阅读短文，选出正确的答案。Should pupils get homework in the school holidays?\n\nAina: I think a little holiday homework is useful. Two weeks is a long time, and I forget things quickly. Last year I did no Mathematics in the holidays, and my first test in January was terrible. Twenty minutes a day is enough. After that, I still have plenty of time to play.\n\nJun Wei: I don't agree. Holidays are for resting and for learning different things. Last December I learnt to cook with my grandmother and helped at my uncle's farm. I did not open a single book, but I learnt a lot. Pupils work hard all year, so they need a real break. Teachers can give more practice when school starts again.\n\nWhich idea do Aina and Jun Wei share?"
+      },
+      "choices": [
+        "Pupils need homework on every holiday.",
+        "School holidays are far too long.",
+        "Holidays can be a time to learn something.",
+        "Teachers give too much practice."
+      ],
+      "answer": "Holidays can be a time to learn something.",
+      "explain": {
+        "en": "Aina wants pupils to keep learning with a little homework. Jun Wei says holidays are for 'learning different things'. They only disagree about how.",
+        "zh": "Aina 认为假期做一点功课可以继续学习；Jun Wei 说假期是 learning different things 的时候。两人都认为假期可以学习，只是方式不同。"
+      }
+    },
+    {
+      "id": "c5-054",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Should pupils get homework in the school holidays?\n\nAina: I think a little holiday homework is useful. Two weeks is a long time, and I forget things quickly. Last year I did no Mathematics in the holidays, and my first test in January was terrible. Twenty minutes a day is enough. After that, I still have plenty of time to play.\n\nJun Wei: I don't agree. Holidays are for resting and for learning different things. Last December I learnt to cook with my grandmother and helped at my uncle's farm. I did not open a single book, but I learnt a lot. Pupils work hard all year, so they need a real break. Teachers can give more practice when school starts again.\n\nJun Wei says pupils need 'a real break'. What does he mean?",
+        "zh": "阅读短文，选出正确的答案。Should pupils get homework in the school holidays?\n\nAina: I think a little holiday homework is useful. Two weeks is a long time, and I forget things quickly. Last year I did no Mathematics in the holidays, and my first test in January was terrible. Twenty minutes a day is enough. After that, I still have plenty of time to play.\n\nJun Wei: I don't agree. Holidays are for resting and for learning different things. Last December I learnt to cook with my grandmother and helped at my uncle's farm. I did not open a single book, but I learnt a lot. Pupils work hard all year, so they need a real break. Teachers can give more practice when school starts again.\n\nJun Wei says pupils need 'a real break'. What does he mean?"
+      },
+      "choices": [
+        "a shorter recess every day",
+        "a proper rest from school work",
+        "a holiday in another country",
+        "a new and bigger classroom"
+      ],
+      "answer": "a proper rest from school work",
+      "explain": {
+        "en": "He says pupils 'work hard all year' and that holidays are for resting. A break is a stop from work.",
+        "zh": "他说学生 work hard all year，假期是用来休息的；break 就是暂时放下功课好好休息。"
+      }
+    },
+    {
+      "id": "c5-055",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "HOLIDAY CLASSES AT TAMAN MELATI COMMUNITY CENTRE (1-12 December)\n\nArt: Monday and Wednesday, 9.00-10.30 a.m., RM40\nSwimming: Tuesday and Thursday, 8.00-9.00 a.m., RM60\nCoding: Monday and Wednesday, 10.00-11.30 a.m., RM80\nCooking: Friday, 2.00-4.00 p.m., RM50 (age 10 and above)\n\nEach price is for the full two weeks. Pay for two classes and get RM10 off the total. Swimming pupils need to bring their own goggles. The cooking class has got only twelve places, so sign up early at the office. The centre is closed on Saturdays and Sundays.\n\nSiti is eleven and her brother Amir is eight. Their mother works on Mondays and Wednesdays, so she can only bring them to the centre on the other days.\n\nSiti joins Swimming and Cooking. How much does her mother pay for her?",
+        "zh": "阅读短文，选出正确的答案。HOLIDAY CLASSES AT TAMAN MELATI COMMUNITY CENTRE (1-12 December)\n\nArt: Monday and Wednesday, 9.00-10.30 a.m., RM40\nSwimming: Tuesday and Thursday, 8.00-9.00 a.m., RM60\nCoding: Monday and Wednesday, 10.00-11.30 a.m., RM80\nCooking: Friday, 2.00-4.00 p.m., RM50 (age 10 and above)\n\nEach price is for the full two weeks. Pay for two classes and get RM10 off the total. Swimming pupils need to bring their own goggles. The cooking class has got only twelve places, so sign up early at the office. The centre is closed on Saturdays and Sundays.\n\nSiti is eleven and her brother Amir is eight. Their mother works on Mondays and Wednesdays, so she can only bring them to the centre on the other days.\n\nSiti joins Swimming and Cooking. How much does her mother pay for her?"
+      },
+      "choices": [
+        "RM90",
+        "RM100",
+        "RM110",
+        "RM120"
+      ],
+      "answer": "RM100",
+      "explain": {
+        "en": "Swimming is RM60 and Cooking is RM50, which makes RM110. Paying for two classes takes RM10 off, so the total is RM100.",
+        "zh": "游泳 RM60，烹饪 RM50，共 RM110；报两个班可减 RM10，所以是 RM100。"
+      }
+    },
+    {
+      "id": "c5-056",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "HOLIDAY CLASSES AT TAMAN MELATI COMMUNITY CENTRE (1-12 December)\n\nArt: Monday and Wednesday, 9.00-10.30 a.m., RM40\nSwimming: Tuesday and Thursday, 8.00-9.00 a.m., RM60\nCoding: Monday and Wednesday, 10.00-11.30 a.m., RM80\nCooking: Friday, 2.00-4.00 p.m., RM50 (age 10 and above)\n\nEach price is for the full two weeks. Pay for two classes and get RM10 off the total. Swimming pupils need to bring their own goggles. The cooking class has got only twelve places, so sign up early at the office. The centre is closed on Saturdays and Sundays.\n\nSiti is eleven and her brother Amir is eight. Their mother works on Mondays and Wednesdays, so she can only bring them to the centre on the other days.\n\nWhich classes can Amir join?",
+        "zh": "阅读短文，选出正确的答案。HOLIDAY CLASSES AT TAMAN MELATI COMMUNITY CENTRE (1-12 December)\n\nArt: Monday and Wednesday, 9.00-10.30 a.m., RM40\nSwimming: Tuesday and Thursday, 8.00-9.00 a.m., RM60\nCoding: Monday and Wednesday, 10.00-11.30 a.m., RM80\nCooking: Friday, 2.00-4.00 p.m., RM50 (age 10 and above)\n\nEach price is for the full two weeks. Pay for two classes and get RM10 off the total. Swimming pupils need to bring their own goggles. The cooking class has got only twelve places, so sign up early at the office. The centre is closed on Saturdays and Sundays.\n\nSiti is eleven and her brother Amir is eight. Their mother works on Mondays and Wednesdays, so she can only bring them to the centre on the other days.\n\nWhich classes can Amir join?"
+      },
+      "choices": [
+        "Swimming and Cooking",
+        "Art and Swimming",
+        "Cooking only",
+        "Swimming only"
+      ],
+      "answer": "Swimming only",
+      "explain": {
+        "en": "His mother can't bring him on Mondays and Wednesdays, so Art and Coding are out. Cooking is for age 10 and above, and Amir is eight.",
+        "zh": "妈妈星期一和星期三不能送他，所以美术和编程都不行；烹饪班要 10 岁以上，Amir 只有八岁，所以只能参加游泳。"
+      }
+    },
+    {
+      "id": "c5-057",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "HOLIDAY CLASSES AT TAMAN MELATI COMMUNITY CENTRE (1-12 December)\n\nArt: Monday and Wednesday, 9.00-10.30 a.m., RM40\nSwimming: Tuesday and Thursday, 8.00-9.00 a.m., RM60\nCoding: Monday and Wednesday, 10.00-11.30 a.m., RM80\nCooking: Friday, 2.00-4.00 p.m., RM50 (age 10 and above)\n\nEach price is for the full two weeks. Pay for two classes and get RM10 off the total. Swimming pupils need to bring their own goggles. The cooking class has got only twelve places, so sign up early at the office. The centre is closed on Saturdays and Sundays.\n\nSiti is eleven and her brother Amir is eight. Their mother works on Mondays and Wednesdays, so she can only bring them to the centre on the other days.\n\nThe cooking class has got only twelve 'places'. What does 'places' mean here?",
+        "zh": "阅读短文，选出正确的答案。HOLIDAY CLASSES AT TAMAN MELATI COMMUNITY CENTRE (1-12 December)\n\nArt: Monday and Wednesday, 9.00-10.30 a.m., RM40\nSwimming: Tuesday and Thursday, 8.00-9.00 a.m., RM60\nCoding: Monday and Wednesday, 10.00-11.30 a.m., RM80\nCooking: Friday, 2.00-4.00 p.m., RM50 (age 10 and above)\n\nEach price is for the full two weeks. Pay for two classes and get RM10 off the total. Swimming pupils need to bring their own goggles. The cooking class has got only twelve places, so sign up early at the office. The centre is closed on Saturdays and Sundays.\n\nSiti is eleven and her brother Amir is eight. Their mother works on Mondays and Wednesdays, so she can only bring them to the centre on the other days.\n\nThe cooking class has got only twelve 'places'. What does 'places' mean here?"
+      },
+      "choices": [
+        "spaces for pupils to join",
+        "rooms inside the centre",
+        "towns near the centre",
+        "prizes for the best cooks"
+      ],
+      "answer": "spaces for pupils to join",
+      "explain": {
+        "en": "The notice tells people to 'sign up early' because of this. That means only twelve pupils can be in the class.",
+        "zh": "通告因此提醒大家 sign up early，可见 places 是指名额：这个班只收十二个学生。"
+      }
+    },
+    {
+      "id": "c5-058",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Arjun's scout group went camping near a waterfall in Pahang last month. They put up their tents on flat ground and collected dry wood before dark. Arjun was in charge of the fire, and he felt very important. After dinner, the scouts sang songs and looked at the stars. The weather forecast promised a dry night.\n\nThe forecast was wrong. At two in the morning, heavy rain woke everyone up. Water ran under the tents, and Arjun's sleeping bag was soon as wet as a sponge. The leader moved all the boys into the big cooking shelter. Nobody slept much, but they told jokes and drank hot chocolate until the sun came up. On the bus home, Arjun said it was the worst night and the best trip of his life.\n\nWhat was Arjun's job at the camp?",
+        "zh": "阅读短文，选出正确的答案。Arjun's scout group went camping near a waterfall in Pahang last month. They put up their tents on flat ground and collected dry wood before dark. Arjun was in charge of the fire, and he felt very important. After dinner, the scouts sang songs and looked at the stars. The weather forecast promised a dry night.\n\nThe forecast was wrong. At two in the morning, heavy rain woke everyone up. Water ran under the tents, and Arjun's sleeping bag was soon as wet as a sponge. The leader moved all the boys into the big cooking shelter. Nobody slept much, but they told jokes and drank hot chocolate until the sun came up. On the bus home, Arjun said it was the worst night and the best trip of his life.\n\nWhat was Arjun's job at the camp?"
+      },
+      "choices": [
+        "looking after the fire",
+        "putting up all the tents",
+        "cooking dinner for the group",
+        "leading the songs after dinner"
+      ],
+      "answer": "looking after the fire",
+      "explain": {
+        "en": "The text says 'Arjun was in charge of the fire'. To be in charge of something means it is your job to look after it.",
+        "zh": "文中说 Arjun was in charge of the fire；in charge of 就是负责看管的意思。"
+      }
+    },
+    {
+      "id": "c5-059",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Arjun's scout group went camping near a waterfall in Pahang last month. They put up their tents on flat ground and collected dry wood before dark. Arjun was in charge of the fire, and he felt very important. After dinner, the scouts sang songs and looked at the stars. The weather forecast promised a dry night.\n\nThe forecast was wrong. At two in the morning, heavy rain woke everyone up. Water ran under the tents, and Arjun's sleeping bag was soon as wet as a sponge. The leader moved all the boys into the big cooking shelter. Nobody slept much, but they told jokes and drank hot chocolate until the sun came up. On the bus home, Arjun said it was the worst night and the best trip of his life.\n\nWhy did Arjun call it 'the best trip of his life'?",
+        "zh": "阅读短文，选出正确的答案。Arjun's scout group went camping near a waterfall in Pahang last month. They put up their tents on flat ground and collected dry wood before dark. Arjun was in charge of the fire, and he felt very important. After dinner, the scouts sang songs and looked at the stars. The weather forecast promised a dry night.\n\nThe forecast was wrong. At two in the morning, heavy rain woke everyone up. Water ran under the tents, and Arjun's sleeping bag was soon as wet as a sponge. The leader moved all the boys into the big cooking shelter. Nobody slept much, but they told jokes and drank hot chocolate until the sun came up. On the bus home, Arjun said it was the worst night and the best trip of his life.\n\nWhy did Arjun call it 'the best trip of his life'?"
+      },
+      "choices": [
+        "He slept very well in his new sleeping bag.",
+        "The weather stayed dry for the whole night.",
+        "He enjoyed the fun with his friends in the shelter.",
+        "He liked the long bus ride back to his home."
+      ],
+      "answer": "He enjoyed the fun with his friends in the shelter.",
+      "explain": {
+        "en": "The night was the 'worst' because of the rain, but the boys told jokes and drank hot chocolate together until morning. That shared fun made the trip the best.",
+        "zh": "那一晚因为下雨而“最糟”，但大家在棚里讲笑话、喝热巧克力直到天亮；这份一起度过的乐趣让旅程变成“最棒”。"
+      }
+    },
+    {
+      "id": "c5-060",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Arjun's scout group went camping near a waterfall in Pahang last month. They put up their tents on flat ground and collected dry wood before dark. Arjun was in charge of the fire, and he felt very important. After dinner, the scouts sang songs and looked at the stars. The weather forecast promised a dry night.\n\nThe forecast was wrong. At two in the morning, heavy rain woke everyone up. Water ran under the tents, and Arjun's sleeping bag was soon as wet as a sponge. The leader moved all the boys into the big cooking shelter. Nobody slept much, but they told jokes and drank hot chocolate until the sun came up. On the bus home, Arjun said it was the worst night and the best trip of his life.\n\nArjun's sleeping bag was 'as wet as a sponge'. What does this mean?",
+        "zh": "阅读短文，选出正确的答案。Arjun's scout group went camping near a waterfall in Pahang last month. They put up their tents on flat ground and collected dry wood before dark. Arjun was in charge of the fire, and he felt very important. After dinner, the scouts sang songs and looked at the stars. The weather forecast promised a dry night.\n\nThe forecast was wrong. At two in the morning, heavy rain woke everyone up. Water ran under the tents, and Arjun's sleeping bag was soon as wet as a sponge. The leader moved all the boys into the big cooking shelter. Nobody slept much, but they told jokes and drank hot chocolate until the sun came up. On the bus home, Arjun said it was the worst night and the best trip of his life.\n\nArjun's sleeping bag was 'as wet as a sponge'. What does this mean?"
+      },
+      "choices": [
+        "It was only a little damp.",
+        "It was completely soaked.",
+        "It was soft and very warm.",
+        "It was heavy with dirt."
+      ],
+      "answer": "It was completely soaked.",
+      "explain": {
+        "en": "A sponge holds a lot of water. Water ran under the tents, so the sleeping bag was full of water like a sponge.",
+        "zh": "海绵能吸很多水；雨水流进帐篷底下，睡袋像海绵一样吸满了水，也就是湿透了。"
+      }
+    },
+    {
+      "id": "c5-061",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Children between six and twelve need nine to twelve hours of sleep every night. While you sleep, your body is busy. It repairs tired muscles and helps you to grow. Your brain is busy too. It sorts the things you learnt during the day and stores the important ones, so sleep is a part of studying.\n\nMany pupils do not get enough sleep because of screens. The light from a phone or tablet tells the brain that it is still daytime, so it is harder to fall asleep. Doctors tell children to switch off all screens an hour before bed. A quiet activity, such as reading a book or listening to soft music, is a better choice. Try it for a week and see how you feel in class.\n\nWhat does the brain do while you sleep?",
+        "zh": "阅读短文，选出正确的答案。Children between six and twelve need nine to twelve hours of sleep every night. While you sleep, your body is busy. It repairs tired muscles and helps you to grow. Your brain is busy too. It sorts the things you learnt during the day and stores the important ones, so sleep is a part of studying.\n\nMany pupils do not get enough sleep because of screens. The light from a phone or tablet tells the brain that it is still daytime, so it is harder to fall asleep. Doctors tell children to switch off all screens an hour before bed. A quiet activity, such as reading a book or listening to soft music, is a better choice. Try it for a week and see how you feel in class.\n\nWhat does the brain do while you sleep?"
+      },
+      "choices": [
+        "It repairs the tired muscles in your body.",
+        "It tells your body that it is still daytime.",
+        "It switches off and rests until morning.",
+        "It keeps the useful things you learnt that day."
+      ],
+      "answer": "It keeps the useful things you learnt that day.",
+      "explain": {
+        "en": "The brain 'sorts the things you learnt' and 'stores the important ones'. Repairing muscles is the body's job, and the text says the brain is busy, not resting.",
+        "zh": "大脑会整理白天学到的东西，并把重要的储存起来；修复肌肉是身体的工作，而且文中说大脑很忙，不是在休息。"
+      }
+    },
+    {
+      "id": "c5-062",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Children between six and twelve need nine to twelve hours of sleep every night. While you sleep, your body is busy. It repairs tired muscles and helps you to grow. Your brain is busy too. It sorts the things you learnt during the day and stores the important ones, so sleep is a part of studying.\n\nMany pupils do not get enough sleep because of screens. The light from a phone or tablet tells the brain that it is still daytime, so it is harder to fall asleep. Doctors tell children to switch off all screens an hour before bed. A quiet activity, such as reading a book or listening to soft music, is a better choice. Try it for a week and see how you feel in class.\n\nMei Ling goes to bed at 9.30 p.m. Following the doctors' advice, when does she need to put her tablet away?",
+        "zh": "阅读短文，选出正确的答案。Children between six and twelve need nine to twelve hours of sleep every night. While you sleep, your body is busy. It repairs tired muscles and helps you to grow. Your brain is busy too. It sorts the things you learnt during the day and stores the important ones, so sleep is a part of studying.\n\nMany pupils do not get enough sleep because of screens. The light from a phone or tablet tells the brain that it is still daytime, so it is harder to fall asleep. Doctors tell children to switch off all screens an hour before bed. A quiet activity, such as reading a book or listening to soft music, is a better choice. Try it for a week and see how you feel in class.\n\nMei Ling goes to bed at 9.30 p.m. Following the doctors' advice, when does she need to put her tablet away?"
+      },
+      "choices": [
+        "by 7.30 p.m.",
+        "by 8.30 p.m.",
+        "by 9.00 p.m.",
+        "by 9.30 p.m."
+      ],
+      "answer": "by 8.30 p.m.",
+      "explain": {
+        "en": "Doctors say to switch off screens an hour before bed. One hour before 9.30 p.m. is 8.30 p.m.",
+        "zh": "医生建议睡前一小时关掉屏幕；晚上 9.30 的一小时前是 8.30。"
+      }
+    },
+    {
+      "id": "c5-063",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Children between six and twelve need nine to twelve hours of sleep every night. While you sleep, your body is busy. It repairs tired muscles and helps you to grow. Your brain is busy too. It sorts the things you learnt during the day and stores the important ones, so sleep is a part of studying.\n\nMany pupils do not get enough sleep because of screens. The light from a phone or tablet tells the brain that it is still daytime, so it is harder to fall asleep. Doctors tell children to switch off all screens an hour before bed. A quiet activity, such as reading a book or listening to soft music, is a better choice. Try it for a week and see how you feel in class.\n\nWhat does 'screens' mean in the second paragraph?",
+        "zh": "阅读短文，选出正确的答案。Children between six and twelve need nine to twelve hours of sleep every night. While you sleep, your body is busy. It repairs tired muscles and helps you to grow. Your brain is busy too. It sorts the things you learnt during the day and stores the important ones, so sleep is a part of studying.\n\nMany pupils do not get enough sleep because of screens. The light from a phone or tablet tells the brain that it is still daytime, so it is harder to fall asleep. Doctors tell children to switch off all screens an hour before bed. A quiet activity, such as reading a book or listening to soft music, is a better choice. Try it for a week and see how you feel in class.\n\nWhat does 'screens' mean in the second paragraph?"
+      },
+      "choices": [
+        "covers for bedroom windows",
+        "big boards in classrooms",
+        "lamps beside the bed",
+        "things like phones and tablets"
+      ],
+      "answer": "things like phones and tablets",
+      "explain": {
+        "en": "The next sentence explains it: 'the light from a phone or tablet' keeps the brain awake.",
+        "zh": "下一句就解释了：the light from a phone or tablet 让大脑以为还是白天，所以 screens 指手机、平板这类电子屏幕。"
+      }
+    },
+    {
+      "id": "c5-064",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mei Ling practised her song for the school concert every evening for three weeks. She knew every word. But on the night of the concert, she stood behind the curtain and her hands were as cold as ice. She could hear hundreds of people in the hall. 'I can't do it,' she whispered to her teacher, Puan Aminah.\n\nPuan Aminah did not push her. She only said, 'Find one friendly face and sing to that person.' Mei Ling walked out and looked at the crowd. In the third row, her little brother was waving both arms like a windmill. She smiled, fixed her eyes on him and began. Her voice shook for the first line and then grew strong. When she finished, the loudest clapping came from the third row.\n\nWhat did Puan Aminah tell Mei Ling to do?",
+        "zh": "阅读短文，选出正确的答案。Mei Ling practised her song for the school concert every evening for three weeks. She knew every word. But on the night of the concert, she stood behind the curtain and her hands were as cold as ice. She could hear hundreds of people in the hall. 'I can't do it,' she whispered to her teacher, Puan Aminah.\n\nPuan Aminah did not push her. She only said, 'Find one friendly face and sing to that person.' Mei Ling walked out and looked at the crowd. In the third row, her little brother was waving both arms like a windmill. She smiled, fixed her eyes on him and began. Her voice shook for the first line and then grew strong. When she finished, the loudest clapping came from the third row.\n\nWhat did Puan Aminah tell Mei Ling to do?"
+      },
+      "choices": [
+        "sing to one kind-looking person",
+        "sing louder than the crowd",
+        "look at the back of the hall",
+        "wave to her little brother"
+      ],
+      "answer": "sing to one kind-looking person",
+      "explain": {
+        "en": "Her advice was 'Find one friendly face and sing to that person.' She did not mention the brother; Mei Ling found him herself.",
+        "zh": "老师的建议是 Find one friendly face and sing to that person；老师没有提到弟弟，是 Mei Ling 自己找到他的。"
+      }
+    },
+    {
+      "id": "c5-065",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mei Ling practised her song for the school concert every evening for three weeks. She knew every word. But on the night of the concert, she stood behind the curtain and her hands were as cold as ice. She could hear hundreds of people in the hall. 'I can't do it,' she whispered to her teacher, Puan Aminah.\n\nPuan Aminah did not push her. She only said, 'Find one friendly face and sing to that person.' Mei Ling walked out and looked at the crowd. In the third row, her little brother was waving both arms like a windmill. She smiled, fixed her eyes on him and began. Her voice shook for the first line and then grew strong. When she finished, the loudest clapping came from the third row.\n\nWho most probably clapped the loudest at the end?",
+        "zh": "阅读短文，选出正确的答案。Mei Ling practised her song for the school concert every evening for three weeks. She knew every word. But on the night of the concert, she stood behind the curtain and her hands were as cold as ice. She could hear hundreds of people in the hall. 'I can't do it,' she whispered to her teacher, Puan Aminah.\n\nPuan Aminah did not push her. She only said, 'Find one friendly face and sing to that person.' Mei Ling walked out and looked at the crowd. In the third row, her little brother was waving both arms like a windmill. She smiled, fixed her eyes on him and began. Her voice shook for the first line and then grew strong. When she finished, the loudest clapping came from the third row.\n\nWho most probably clapped the loudest at the end?"
+      },
+      "choices": [
+        "Puan Aminah",
+        "Mei Ling's classmates",
+        "Mei Ling's little brother",
+        "the people at the back"
+      ],
+      "answer": "Mei Ling's little brother",
+      "explain": {
+        "en": "The loudest clapping came from the third row, and that is where her little brother was sitting and waving.",
+        "zh": "最响的掌声来自第三排，而她的弟弟正是坐在第三排向她挥手。"
+      }
+    },
+    {
+      "id": "c5-066",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mei Ling practised her song for the school concert every evening for three weeks. She knew every word. But on the night of the concert, she stood behind the curtain and her hands were as cold as ice. She could hear hundreds of people in the hall. 'I can't do it,' she whispered to her teacher, Puan Aminah.\n\nPuan Aminah did not push her. She only said, 'Find one friendly face and sing to that person.' Mei Ling walked out and looked at the crowd. In the third row, her little brother was waving both arms like a windmill. She smiled, fixed her eyes on him and began. Her voice shook for the first line and then grew strong. When she finished, the loudest clapping came from the third row.\n\nMei Ling's hands were 'as cold as ice'. What does this tell us about her?",
+        "zh": "阅读短文，选出正确的答案。Mei Ling practised her song for the school concert every evening for three weeks. She knew every word. But on the night of the concert, she stood behind the curtain and her hands were as cold as ice. She could hear hundreds of people in the hall. 'I can't do it,' she whispered to her teacher, Puan Aminah.\n\nPuan Aminah did not push her. She only said, 'Find one friendly face and sing to that person.' Mei Ling walked out and looked at the crowd. In the third row, her little brother was waving both arms like a windmill. She smiled, fixed her eyes on him and began. Her voice shook for the first line and then grew strong. When she finished, the loudest clapping came from the third row.\n\nMei Ling's hands were 'as cold as ice'. What does this tell us about her?"
+      },
+      "choices": [
+        "She was very angry.",
+        "She was very nervous.",
+        "She was very sleepy.",
+        "She was very proud."
+      ],
+      "answer": "She was very nervous.",
+      "explain": {
+        "en": "She heard hundreds of people and whispered 'I can't do it'. Cold hands here show fear before going on stage.",
+        "zh": "她听见礼堂里有几百人，还小声说 I can't do it；手冰冷表示她上台前非常紧张。"
+      }
+    },
+    {
+      "id": "c5-067",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Every year between April and September, green turtles swim to the beaches of Terengganu to lay their eggs. A mother turtle comes out of the sea at night and digs a deep hole in the sand with her back flippers. She lays about a hundred eggs, covers them and returns to the water. She never sees her babies.\n\nAbout two months later, the baby turtles break out of their shells and hurry to the sea. It is a difficult journey. Crabs and birds catch some of them, and bright lights from buildings can lead them the wrong way. For this reason, workers at turtle centres move the eggs to safe places and keep the beach dark. Visitors can watch, but they must stay quiet and never touch the turtles.\n\nWhat does a mother turtle do after she lays her eggs?",
+        "zh": "阅读短文，选出正确的答案。Every year between April and September, green turtles swim to the beaches of Terengganu to lay their eggs. A mother turtle comes out of the sea at night and digs a deep hole in the sand with her back flippers. She lays about a hundred eggs, covers them and returns to the water. She never sees her babies.\n\nAbout two months later, the baby turtles break out of their shells and hurry to the sea. It is a difficult journey. Crabs and birds catch some of them, and bright lights from buildings can lead them the wrong way. For this reason, workers at turtle centres move the eggs to safe places and keep the beach dark. Visitors can watch, but they must stay quiet and never touch the turtles.\n\nWhat does a mother turtle do after she lays her eggs?"
+      },
+      "choices": [
+        "She stays beside them for two months.",
+        "She hides them in the sand and swims away.",
+        "She carries them back into the sea.",
+        "She digs a second hole for herself."
+      ],
+      "answer": "She hides them in the sand and swims away.",
+      "explain": {
+        "en": "She 'covers them and returns to the water'. The text adds that she never sees her babies, so she does not stay.",
+        "zh": "她把蛋盖好就回到海里 (covers them and returns to the water)；文中还说她从来见不到自己的宝宝，可见她没有留下。"
+      }
+    },
+    {
+      "id": "c5-068",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Every year between April and September, green turtles swim to the beaches of Terengganu to lay their eggs. A mother turtle comes out of the sea at night and digs a deep hole in the sand with her back flippers. She lays about a hundred eggs, covers them and returns to the water. She never sees her babies.\n\nAbout two months later, the baby turtles break out of their shells and hurry to the sea. It is a difficult journey. Crabs and birds catch some of them, and bright lights from buildings can lead them the wrong way. For this reason, workers at turtle centres move the eggs to safe places and keep the beach dark. Visitors can watch, but they must stay quiet and never touch the turtles.\n\nWhy do workers keep the beach dark?",
+        "zh": "阅读短文，选出正确的答案。Every year between April and September, green turtles swim to the beaches of Terengganu to lay their eggs. A mother turtle comes out of the sea at night and digs a deep hole in the sand with her back flippers. She lays about a hundred eggs, covers them and returns to the water. She never sees her babies.\n\nAbout two months later, the baby turtles break out of their shells and hurry to the sea. It is a difficult journey. Crabs and birds catch some of them, and bright lights from buildings can lead them the wrong way. For this reason, workers at turtle centres move the eggs to safe places and keep the beach dark. Visitors can watch, but they must stay quiet and never touch the turtles.\n\nWhy do workers keep the beach dark?"
+      },
+      "choices": [
+        "so that the birds and crabs go to sleep earlier",
+        "so that the sand stays cool for the turtle eggs",
+        "so that the visitors do not take any photographs",
+        "so that the babies do not follow lights away from the sea"
+      ],
+      "answer": "so that the babies do not follow lights away from the sea",
+      "explain": {
+        "en": "Bright lights from buildings 'can lead them the wrong way'. A dark beach helps the baby turtles to go towards the sea.",
+        "zh": "建筑物的强光会把小海龟引向错误的方向；海滩保持黑暗，小海龟才会朝大海爬去。"
+      }
+    },
+    {
+      "id": "c5-069",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Every year between April and September, green turtles swim to the beaches of Terengganu to lay their eggs. A mother turtle comes out of the sea at night and digs a deep hole in the sand with her back flippers. She lays about a hundred eggs, covers them and returns to the water. She never sees her babies.\n\nAbout two months later, the baby turtles break out of their shells and hurry to the sea. It is a difficult journey. Crabs and birds catch some of them, and bright lights from buildings can lead them the wrong way. For this reason, workers at turtle centres move the eggs to safe places and keep the beach dark. Visitors can watch, but they must stay quiet and never touch the turtles.\n\nIn 'Crabs and birds catch some of them', what does 'them' refer to?",
+        "zh": "阅读短文，选出正确的答案。Every year between April and September, green turtles swim to the beaches of Terengganu to lay their eggs. A mother turtle comes out of the sea at night and digs a deep hole in the sand with her back flippers. She lays about a hundred eggs, covers them and returns to the water. She never sees her babies.\n\nAbout two months later, the baby turtles break out of their shells and hurry to the sea. It is a difficult journey. Crabs and birds catch some of them, and bright lights from buildings can lead them the wrong way. For this reason, workers at turtle centres move the eggs to safe places and keep the beach dark. Visitors can watch, but they must stay quiet and never touch the turtles.\n\nIn 'Crabs and birds catch some of them', what does 'them' refer to?"
+      },
+      "choices": [
+        "the baby turtles",
+        "the turtle eggs",
+        "the mother turtles",
+        "the empty shells"
+      ],
+      "answer": "the baby turtles",
+      "explain": {
+        "en": "The sentence before is about baby turtles hurrying to the sea. 'Them' means these babies on their journey, after they leave the eggs.",
+        "zh": "前一句讲小海龟赶往大海，them 指的是这些在路上的小海龟，这时它们已经破壳而出了。"
+      }
+    },
+    {
+      "id": "c5-070",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Class 5 Cerdik can choose one place for the year-end trip. Two pupils wrote to the class teacher.\n\nFarah: Let's go to the science centre. It is only forty minutes away, so we will have more time there and less time on the bus. Everything is indoors, so rain can't spoil the day. We can try the experiments ourselves, and the ticket is only RM8.\n\nGanesh: What about the bird park? It is further, about two hours by bus, but it is worth it. We are learning about animals in Science this term, so we can see real hornbills and eagles, not just pictures. The ticket costs RM15, but lunch is included. We sit in a classroom all year. A day outdoors is better for us.\n\nWhich sentence about the bird park is true?",
+        "zh": "阅读短文，选出正确的答案。Class 5 Cerdik can choose one place for the year-end trip. Two pupils wrote to the class teacher.\n\nFarah: Let's go to the science centre. It is only forty minutes away, so we will have more time there and less time on the bus. Everything is indoors, so rain can't spoil the day. We can try the experiments ourselves, and the ticket is only RM8.\n\nGanesh: What about the bird park? It is further, about two hours by bus, but it is worth it. We are learning about animals in Science this term, so we can see real hornbills and eagles, not just pictures. The ticket costs RM15, but lunch is included. We sit in a classroom all year. A day outdoors is better for us.\n\nWhich sentence about the bird park is true?"
+      },
+      "choices": [
+        "Its ticket is the cheaper one.",
+        "It is nearer than the science centre.",
+        "Its ticket price covers a meal.",
+        "It is a place with a roof over it."
+      ],
+      "answer": "Its ticket price covers a meal.",
+      "explain": {
+        "en": "Ganesh says the ticket costs RM15 'but lunch is included'. The bird park is dearer, further away and outdoors.",
+        "zh": "Ganesh 说门票 RM15，but lunch is included；飞禽公园其实比较贵、比较远，而且在户外。"
+      }
+    },
+    {
+      "id": "c5-071",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Class 5 Cerdik can choose one place for the year-end trip. Two pupils wrote to the class teacher.\n\nFarah: Let's go to the science centre. It is only forty minutes away, so we will have more time there and less time on the bus. Everything is indoors, so rain can't spoil the day. We can try the experiments ourselves, and the ticket is only RM8.\n\nGanesh: What about the bird park? It is further, about two hours by bus, but it is worth it. We are learning about animals in Science this term, so we can see real hornbills and eagles, not just pictures. The ticket costs RM15, but lunch is included. We sit in a classroom all year. A day outdoors is better for us.\n\nWhy does Farah say that the science centre is 'only forty minutes away'?",
+        "zh": "阅读短文，选出正确的答案。Class 5 Cerdik can choose one place for the year-end trip. Two pupils wrote to the class teacher.\n\nFarah: Let's go to the science centre. It is only forty minutes away, so we will have more time there and less time on the bus. Everything is indoors, so rain can't spoil the day. We can try the experiments ourselves, and the ticket is only RM8.\n\nGanesh: What about the bird park? It is further, about two hours by bus, but it is worth it. We are learning about animals in Science this term, so we can see real hornbills and eagles, not just pictures. The ticket costs RM15, but lunch is included. We sit in a classroom all year. A day outdoors is better for us.\n\nWhy does Farah say that the science centre is 'only forty minutes away'?"
+      },
+      "choices": [
+        "to show the bus ticket costs much less",
+        "to show the pupils enjoy short bus rides",
+        "to show the class gets more time at the place",
+        "to show the centre is closed in the rain"
+      ],
+      "answer": "to show the class gets more time at the place",
+      "explain": {
+        "en": "She goes on: 'so we will have more time there and less time on the bus'. A short ride leaves more of the day for the visit.",
+        "zh": "她接着说 so we will have more time there and less time on the bus；车程短，参观的时间就多。"
+      }
+    },
+    {
+      "id": "c5-072",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Class 5 Cerdik can choose one place for the year-end trip. Two pupils wrote to the class teacher.\n\nFarah: Let's go to the science centre. It is only forty minutes away, so we will have more time there and less time on the bus. Everything is indoors, so rain can't spoil the day. We can try the experiments ourselves, and the ticket is only RM8.\n\nGanesh: What about the bird park? It is further, about two hours by bus, but it is worth it. We are learning about animals in Science this term, so we can see real hornbills and eagles, not just pictures. The ticket costs RM15, but lunch is included. We sit in a classroom all year. A day outdoors is better for us.\n\nGanesh says the long bus ride 'is worth it'. What does he mean?",
+        "zh": "阅读短文，选出正确的答案。Class 5 Cerdik can choose one place for the year-end trip. Two pupils wrote to the class teacher.\n\nFarah: Let's go to the science centre. It is only forty minutes away, so we will have more time there and less time on the bus. Everything is indoors, so rain can't spoil the day. We can try the experiments ourselves, and the ticket is only RM8.\n\nGanesh: What about the bird park? It is further, about two hours by bus, but it is worth it. We are learning about animals in Science this term, so we can see real hornbills and eagles, not just pictures. The ticket costs RM15, but lunch is included. We sit in a classroom all year. A day outdoors is better for us.\n\nGanesh says the long bus ride 'is worth it'. What does he mean?"
+      },
+      "choices": [
+        "The ride costs more than the park ticket.",
+        "The park is good enough to make up for the ride.",
+        "The park is too far away for a day trip.",
+        "The ride is the best part of the day."
+      ],
+      "answer": "The park is good enough to make up for the ride.",
+      "explain": {
+        "en": "He admits the park is further, then adds 'but it is worth it' and gives reasons to go. He thinks what pupils get is bigger than the trouble.",
+        "zh": "他先承认路途较远，再说 but it is worth it，并列出去的理由；意思是收获大过路途的麻烦，值得去。"
+      }
+    },
+    {
+      "id": "c5-073",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "TAMAN SERI PUBLIC LIBRARY\n\nOpening hours\nTuesday to Friday: 10.00 a.m. - 6.00 p.m.\nSaturday and Sunday: 9.00 a.m. - 1.00 p.m.\nMonday and public holidays: closed\n\nBorrowing\nChildren under 12 can borrow three books for two weeks. Members aged 12 and above can borrow five books for three weeks. A late book costs 20 sen a day. You can return books at any time through the box beside the front door.\n\nStory Hour for children is every Saturday at 10.30 a.m. in the Reading Corner. It is free, but parents need to stay with children under seven. From 1 March, members can also borrow two board games for one week. Please check that all the pieces are in the box before you take a game home.\n\nJia Hao is eleven. He returns one book four days late. How much does he pay?",
+        "zh": "阅读短文，选出正确的答案。TAMAN SERI PUBLIC LIBRARY\n\nOpening hours\nTuesday to Friday: 10.00 a.m. - 6.00 p.m.\nSaturday and Sunday: 9.00 a.m. - 1.00 p.m.\nMonday and public holidays: closed\n\nBorrowing\nChildren under 12 can borrow three books for two weeks. Members aged 12 and above can borrow five books for three weeks. A late book costs 20 sen a day. You can return books at any time through the box beside the front door.\n\nStory Hour for children is every Saturday at 10.30 a.m. in the Reading Corner. It is free, but parents need to stay with children under seven. From 1 March, members can also borrow two board games for one week. Please check that all the pieces are in the box before you take a game home.\n\nJia Hao is eleven. He returns one book four days late. How much does he pay?"
+      },
+      "choices": [
+        "20 sen",
+        "40 sen",
+        "60 sen",
+        "80 sen"
+      ],
+      "answer": "80 sen",
+      "explain": {
+        "en": "A late book costs 20 sen a day. 4 days x 20 sen = 80 sen.",
+        "zh": "逾期每本每天罚 20 仙，4 天 x 20 仙 = 80 仙。"
+      }
+    },
+    {
+      "id": "c5-074",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "TAMAN SERI PUBLIC LIBRARY\n\nOpening hours\nTuesday to Friday: 10.00 a.m. - 6.00 p.m.\nSaturday and Sunday: 9.00 a.m. - 1.00 p.m.\nMonday and public holidays: closed\n\nBorrowing\nChildren under 12 can borrow three books for two weeks. Members aged 12 and above can borrow five books for three weeks. A late book costs 20 sen a day. You can return books at any time through the box beside the front door.\n\nStory Hour for children is every Saturday at 10.30 a.m. in the Reading Corner. It is free, but parents need to stay with children under seven. From 1 March, members can also borrow two board games for one week. Please check that all the pieces are in the box before you take a game home.\n\nAiman is only free after 1.30 p.m. each day. On which day can he go into the library?",
+        "zh": "阅读短文，选出正确的答案。TAMAN SERI PUBLIC LIBRARY\n\nOpening hours\nTuesday to Friday: 10.00 a.m. - 6.00 p.m.\nSaturday and Sunday: 9.00 a.m. - 1.00 p.m.\nMonday and public holidays: closed\n\nBorrowing\nChildren under 12 can borrow three books for two weeks. Members aged 12 and above can borrow five books for three weeks. A late book costs 20 sen a day. You can return books at any time through the box beside the front door.\n\nStory Hour for children is every Saturday at 10.30 a.m. in the Reading Corner. It is free, but parents need to stay with children under seven. From 1 March, members can also borrow two board games for one week. Please check that all the pieces are in the box before you take a game home.\n\nAiman is only free after 1.30 p.m. each day. On which day can he go into the library?"
+      },
+      "choices": [
+        "Monday",
+        "Saturday",
+        "Sunday",
+        "Wednesday"
+      ],
+      "answer": "Wednesday",
+      "explain": {
+        "en": "On Monday the library is closed, and at weekends it shuts at 1.00 p.m., before Aiman is free. On Wednesday it is open until 6.00 p.m.",
+        "zh": "星期一休馆，周末下午 1.00 就关门，比 Aiman 有空的时间还早；星期三开到傍晚 6.00。"
+      }
+    },
+    {
+      "id": "c5-075",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "TAMAN SERI PUBLIC LIBRARY\n\nOpening hours\nTuesday to Friday: 10.00 a.m. - 6.00 p.m.\nSaturday and Sunday: 9.00 a.m. - 1.00 p.m.\nMonday and public holidays: closed\n\nBorrowing\nChildren under 12 can borrow three books for two weeks. Members aged 12 and above can borrow five books for three weeks. A late book costs 20 sen a day. You can return books at any time through the box beside the front door.\n\nStory Hour for children is every Saturday at 10.30 a.m. in the Reading Corner. It is free, but parents need to stay with children under seven. From 1 March, members can also borrow two board games for one week. Please check that all the pieces are in the box before you take a game home.\n\nIn 'It is free, but parents need to stay', what does 'It' refer to?",
+        "zh": "阅读短文，选出正确的答案。TAMAN SERI PUBLIC LIBRARY\n\nOpening hours\nTuesday to Friday: 10.00 a.m. - 6.00 p.m.\nSaturday and Sunday: 9.00 a.m. - 1.00 p.m.\nMonday and public holidays: closed\n\nBorrowing\nChildren under 12 can borrow three books for two weeks. Members aged 12 and above can borrow five books for three weeks. A late book costs 20 sen a day. You can return books at any time through the box beside the front door.\n\nStory Hour for children is every Saturday at 10.30 a.m. in the Reading Corner. It is free, but parents need to stay with children under seven. From 1 March, members can also borrow two board games for one week. Please check that all the pieces are in the box before you take a game home.\n\nIn 'It is free, but parents need to stay', what does 'It' refer to?"
+      },
+      "choices": [
+        "Story Hour",
+        "the Reading Corner",
+        "a board game",
+        "a late book"
+      ],
+      "answer": "Story Hour",
+      "explain": {
+        "en": "'It' points back to the subject of the sentence before: Story Hour, the activity that children can join without paying.",
+        "zh": "It 指前一句的主语 Story Hour，也就是孩子们可以免费参加的活动。"
+      }
+    },
+    {
+      "id": "c5-076",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "When Wei Jie moved from Sibu to Kuala Lumpur, he felt sure that his new school was going to be awful. On the first morning, he sat alone at recess and pushed his rice around the plate. The other boys were talking about a football match, and they spoke so fast that he could not join in. He missed his old friends and the quiet river behind his house.\n\nThen a boy with a plaster on his knee sat down opposite him. 'You're from Sarawak, right?' the boy asked. 'My mum is from Kuching. Do you know how to make kolo mee? She says nobody here makes it properly.' Wei Jie laughed for the first time that week. By the time the bell rang, he had a new friend called Haziq and an invitation to dinner on Friday.\n\nWhy couldn't Wei Jie join the other boys' talk at recess?",
+        "zh": "阅读短文，选出正确的答案。When Wei Jie moved from Sibu to Kuala Lumpur, he felt sure that his new school was going to be awful. On the first morning, he sat alone at recess and pushed his rice around the plate. The other boys were talking about a football match, and they spoke so fast that he could not join in. He missed his old friends and the quiet river behind his house.\n\nThen a boy with a plaster on his knee sat down opposite him. 'You're from Sarawak, right?' the boy asked. 'My mum is from Kuching. Do you know how to make kolo mee? She says nobody here makes it properly.' Wei Jie laughed for the first time that week. By the time the bell rang, he had a new friend called Haziq and an invitation to dinner on Friday.\n\nWhy couldn't Wei Jie join the other boys' talk at recess?"
+      },
+      "choices": [
+        "They were speaking too quickly for him.",
+        "They were sitting too far from him.",
+        "They were using a language he did not know.",
+        "They were talking about a sport he disliked."
+      ],
+      "answer": "They were speaking too quickly for him.",
+      "explain": {
+        "en": "The text says 'they spoke so fast that he could not join in'. It does not say he disliked football or did not know the language.",
+        "zh": "文中说 they spoke so fast that he could not join in；并没有说他不喜欢足球或听不懂那种语言。"
+      }
+    },
+    {
+      "id": "c5-077",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "When Wei Jie moved from Sibu to Kuala Lumpur, he felt sure that his new school was going to be awful. On the first morning, he sat alone at recess and pushed his rice around the plate. The other boys were talking about a football match, and they spoke so fast that he could not join in. He missed his old friends and the quiet river behind his house.\n\nThen a boy with a plaster on his knee sat down opposite him. 'You're from Sarawak, right?' the boy asked. 'My mum is from Kuching. Do you know how to make kolo mee? She says nobody here makes it properly.' Wei Jie laughed for the first time that week. By the time the bell rang, he had a new friend called Haziq and an invitation to dinner on Friday.\n\nWhy did Haziq ask Wei Jie about kolo mee?",
+        "zh": "阅读短文，选出正确的答案。When Wei Jie moved from Sibu to Kuala Lumpur, he felt sure that his new school was going to be awful. On the first morning, he sat alone at recess and pushed his rice around the plate. The other boys were talking about a football match, and they spoke so fast that he could not join in. He missed his old friends and the quiet river behind his house.\n\nThen a boy with a plaster on his knee sat down opposite him. 'You're from Sarawak, right?' the boy asked. 'My mum is from Kuching. Do you know how to make kolo mee? She says nobody here makes it properly.' Wei Jie laughed for the first time that week. By the time the bell rang, he had a new friend called Haziq and an invitation to dinner on Friday.\n\nWhy did Haziq ask Wei Jie about kolo mee?"
+      },
+      "choices": [
+        "to get Wei Jie to cook some noodles for his lunch",
+        "to show Wei Jie that he was a very good cook",
+        "to start a friendly chat about Wei Jie's home state",
+        "to find out the price of noodles in the canteen"
+      ],
+      "answer": "to start a friendly chat about Wei Jie's home state",
+      "explain": {
+        "en": "Haziq saw a new boy sitting alone. Kolo mee comes from Sarawak, so it was something the two of them could talk about easily.",
+        "zh": "Haziq 看见新同学独自坐着；哥罗面来自砂拉越，是两人都熟悉的话题，他借此友善地打开话匣子。"
+      }
+    },
+    {
+      "id": "c5-078",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "When Wei Jie moved from Sibu to Kuala Lumpur, he felt sure that his new school was going to be awful. On the first morning, he sat alone at recess and pushed his rice around the plate. The other boys were talking about a football match, and they spoke so fast that he could not join in. He missed his old friends and the quiet river behind his house.\n\nThen a boy with a plaster on his knee sat down opposite him. 'You're from Sarawak, right?' the boy asked. 'My mum is from Kuching. Do you know how to make kolo mee? She says nobody here makes it properly.' Wei Jie laughed for the first time that week. By the time the bell rang, he had a new friend called Haziq and an invitation to dinner on Friday.\n\nWei Jie 'pushed his rice around the plate'. What does this show?",
+        "zh": "阅读短文，选出正确的答案。When Wei Jie moved from Sibu to Kuala Lumpur, he felt sure that his new school was going to be awful. On the first morning, he sat alone at recess and pushed his rice around the plate. The other boys were talking about a football match, and they spoke so fast that he could not join in. He missed his old friends and the quiet river behind his house.\n\nThen a boy with a plaster on his knee sat down opposite him. 'You're from Sarawak, right?' the boy asked. 'My mum is from Kuching. Do you know how to make kolo mee? She says nobody here makes it properly.' Wei Jie laughed for the first time that week. By the time the bell rang, he had a new friend called Haziq and an invitation to dinner on Friday.\n\nWei Jie 'pushed his rice around the plate'. What does this show?"
+      },
+      "choices": [
+        "He was extremely hungry.",
+        "He did not feel like eating.",
+        "He was playing a game.",
+        "He did not like rice."
+      ],
+      "answer": "He did not feel like eating.",
+      "explain": {
+        "en": "He was alone and missing his old friends. A sad person often moves food around and does not eat it.",
+        "zh": "他独自一人，想念旧朋友；心情不好的人常常只是拨弄食物而不吃，说明他没有胃口。"
+      }
+    },
+    {
+      "id": "c5-079",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Sepak takraw is a fast and exciting sport from Southeast Asia. Two teams of three players stand on a court with a net in the middle, like in volleyball. The big difference is that players cannot use their hands or arms. They kick the ball over the net or hit it with their head, knees or chest. A team wins a point when the ball lands on the floor on the other side.\n\nLong ago, the ball was made of rattan, a strong plant from the forest. Today most balls are plastic, because plastic ones last longer and do not hurt as much. Top players can jump higher than the net and kick the ball downwards while they are upside down in the air. It takes years of practice, strong legs and no fear of falling.\n\nHow is sepak takraw different from volleyball?",
+        "zh": "阅读短文，选出正确的答案。Sepak takraw is a fast and exciting sport from Southeast Asia. Two teams of three players stand on a court with a net in the middle, like in volleyball. The big difference is that players cannot use their hands or arms. They kick the ball over the net or hit it with their head, knees or chest. A team wins a point when the ball lands on the floor on the other side.\n\nLong ago, the ball was made of rattan, a strong plant from the forest. Today most balls are plastic, because plastic ones last longer and do not hurt as much. Top players can jump higher than the net and kick the ball downwards while they are upside down in the air. It takes years of practice, strong legs and no fear of falling.\n\nHow is sepak takraw different from volleyball?"
+      },
+      "choices": [
+        "Players can't hit the ball with their heads.",
+        "There is no net in the middle of the court.",
+        "Each team has got only two players.",
+        "Players can't touch the ball with their hands."
+      ],
+      "answer": "Players can't touch the ball with their hands.",
+      "explain": {
+        "en": "The text calls this 'the big difference': players cannot use their hands or arms. Heads are allowed, and there is a net.",
+        "zh": "文中说 the big difference 是球员不能用手和手臂；用头是可以的，球场中间也有网。"
+      }
+    },
+    {
+      "id": "c5-080",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Sepak takraw is a fast and exciting sport from Southeast Asia. Two teams of three players stand on a court with a net in the middle, like in volleyball. The big difference is that players cannot use their hands or arms. They kick the ball over the net or hit it with their head, knees or chest. A team wins a point when the ball lands on the floor on the other side.\n\nLong ago, the ball was made of rattan, a strong plant from the forest. Today most balls are plastic, because plastic ones last longer and do not hurt as much. Top players can jump higher than the net and kick the ball downwards while they are upside down in the air. It takes years of practice, strong legs and no fear of falling.\n\nWhy are most sepak takraw balls plastic today?",
+        "zh": "阅读短文，选出正确的答案。Sepak takraw is a fast and exciting sport from Southeast Asia. Two teams of three players stand on a court with a net in the middle, like in volleyball. The big difference is that players cannot use their hands or arms. They kick the ball over the net or hit it with their head, knees or chest. A team wins a point when the ball lands on the floor on the other side.\n\nLong ago, the ball was made of rattan, a strong plant from the forest. Today most balls are plastic, because plastic ones last longer and do not hurt as much. Top players can jump higher than the net and kick the ball downwards while they are upside down in the air. It takes years of practice, strong legs and no fear of falling.\n\nWhy are most sepak takraw balls plastic today?"
+      },
+      "choices": [
+        "Plastic balls fly higher than the net and are easier to see.",
+        "Rattan plants are now very hard to find in the forest.",
+        "Rattan balls were too light for strong players to kick.",
+        "Plastic balls stay good for longer and are gentler on the body."
+      ],
+      "answer": "Plastic balls stay good for longer and are gentler on the body.",
+      "explain": {
+        "en": "The reason given is that plastic balls 'last longer and do not hurt as much'. The text says nothing about rattan being hard to find.",
+        "zh": "文中的理由是塑料球 last longer and do not hurt as much，也就是更耐用、踢起来没那么痛；文中没有说藤很难找。"
+      }
+    },
+    {
+      "id": "c5-081",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Sepak takraw is a fast and exciting sport from Southeast Asia. Two teams of three players stand on a court with a net in the middle, like in volleyball. The big difference is that players cannot use their hands or arms. They kick the ball over the net or hit it with their head, knees or chest. A team wins a point when the ball lands on the floor on the other side.\n\nLong ago, the ball was made of rattan, a strong plant from the forest. Today most balls are plastic, because plastic ones last longer and do not hurt as much. Top players can jump higher than the net and kick the ball downwards while they are upside down in the air. It takes years of practice, strong legs and no fear of falling.\n\nA team wins a point when the ball 'lands' on the floor. What does 'lands' mean here?",
+        "zh": "阅读短文，选出正确的答案。Sepak takraw is a fast and exciting sport from Southeast Asia. Two teams of three players stand on a court with a net in the middle, like in volleyball. The big difference is that players cannot use their hands or arms. They kick the ball over the net or hit it with their head, knees or chest. A team wins a point when the ball lands on the floor on the other side.\n\nLong ago, the ball was made of rattan, a strong plant from the forest. Today most balls are plastic, because plastic ones last longer and do not hurt as much. Top players can jump higher than the net and kick the ball downwards while they are upside down in the air. It takes years of practice, strong legs and no fear of falling.\n\nA team wins a point when the ball 'lands' on the floor. What does 'lands' mean here?"
+      },
+      "choices": [
+        "comes down onto",
+        "flies high above",
+        "rolls away from",
+        "bounces back from"
+      ],
+      "answer": "comes down onto",
+      "explain": {
+        "en": "The ball travels through the air over the net. When it 'lands', it finishes its flight by touching the floor.",
+        "zh": "球从空中越过球网；lands 指它落下来碰到地面。"
+      }
+    },
+    {
+      "id": "c5-082",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "On the eve of Deepavali, Kavitha's house smelled of ghee and spices. Her mother was frying murukku, and her father was hanging lights along the gate. Kavitha's job was the kolam, a pattern of coloured rice on the floor near the front door. She worked for two hours on a peacock with a long green and blue tail.\n\nJust as she finished, her baby cousin Vinod crawled across the floor and put both hands in the peacock's tail. Coloured rice went everywhere. Kavitha wanted to cry. Then Vinod looked up, smiled and clapped his rice-covered hands. Her grandmother laughed and said, 'Now your peacock is dancing.' Kavitha looked again. The tail really did look like it was moving. She added a few more lines and left the little handprints exactly where they were.\n\nWhat was Kavitha's job that day?",
+        "zh": "阅读短文，选出正确的答案。On the eve of Deepavali, Kavitha's house smelled of ghee and spices. Her mother was frying murukku, and her father was hanging lights along the gate. Kavitha's job was the kolam, a pattern of coloured rice on the floor near the front door. She worked for two hours on a peacock with a long green and blue tail.\n\nJust as she finished, her baby cousin Vinod crawled across the floor and put both hands in the peacock's tail. Coloured rice went everywhere. Kavitha wanted to cry. Then Vinod looked up, smiled and clapped his rice-covered hands. Her grandmother laughed and said, 'Now your peacock is dancing.' Kavitha looked again. The tail really did look like it was moving. She added a few more lines and left the little handprints exactly where they were.\n\nWhat was Kavitha's job that day?"
+      },
+      "choices": [
+        "frying murukku in the kitchen",
+        "hanging lights along the gate",
+        "making a rice pattern near the door",
+        "looking after her baby cousin"
+      ],
+      "answer": "making a rice pattern near the door",
+      "explain": {
+        "en": "The text says 'Kavitha's job was the kolam, a pattern of coloured rice on the floor near the front door'. The other jobs belonged to her parents.",
+        "zh": "文中说 Kavitha 的工作是 kolam，也就是在大门附近的地上用彩色米粒排出的图案；其他工作是父母做的。"
+      }
+    },
+    {
+      "id": "c5-083",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "On the eve of Deepavali, Kavitha's house smelled of ghee and spices. Her mother was frying murukku, and her father was hanging lights along the gate. Kavitha's job was the kolam, a pattern of coloured rice on the floor near the front door. She worked for two hours on a peacock with a long green and blue tail.\n\nJust as she finished, her baby cousin Vinod crawled across the floor and put both hands in the peacock's tail. Coloured rice went everywhere. Kavitha wanted to cry. Then Vinod looked up, smiled and clapped his rice-covered hands. Her grandmother laughed and said, 'Now your peacock is dancing.' Kavitha looked again. The tail really did look like it was moving. She added a few more lines and left the little handprints exactly where they were.\n\nWhy did Kavitha leave Vinod's handprints in the kolam?",
+        "zh": "阅读短文，选出正确的答案。On the eve of Deepavali, Kavitha's house smelled of ghee and spices. Her mother was frying murukku, and her father was hanging lights along the gate. Kavitha's job was the kolam, a pattern of coloured rice on the floor near the front door. She worked for two hours on a peacock with a long green and blue tail.\n\nJust as she finished, her baby cousin Vinod crawled across the floor and put both hands in the peacock's tail. Coloured rice went everywhere. Kavitha wanted to cry. Then Vinod looked up, smiled and clapped his rice-covered hands. Her grandmother laughed and said, 'Now your peacock is dancing.' Kavitha looked again. The tail really did look like it was moving. She added a few more lines and left the little handprints exactly where they were.\n\nWhy did Kavitha leave Vinod's handprints in the kolam?"
+      },
+      "choices": [
+        "She had no coloured rice left to use.",
+        "She saw that they made her picture better.",
+        "Her grandmother told her not to touch it.",
+        "She was too upset to work on it again."
+      ],
+      "answer": "She saw that they made her picture better.",
+      "explain": {
+        "en": "After her grandmother's words she 'looked again' and saw that the tail seemed to be moving. She liked the new look, so she kept it.",
+        "zh": "听了祖母的话，她再看一次，发现孔雀尾巴好像在动；她喜欢这个新效果，所以把手印留下。"
+      }
+    },
+    {
+      "id": "c5-084",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "On the eve of Deepavali, Kavitha's house smelled of ghee and spices. Her mother was frying murukku, and her father was hanging lights along the gate. Kavitha's job was the kolam, a pattern of coloured rice on the floor near the front door. She worked for two hours on a peacock with a long green and blue tail.\n\nJust as she finished, her baby cousin Vinod crawled across the floor and put both hands in the peacock's tail. Coloured rice went everywhere. Kavitha wanted to cry. Then Vinod looked up, smiled and clapped his rice-covered hands. Her grandmother laughed and said, 'Now your peacock is dancing.' Kavitha looked again. The tail really did look like it was moving. She added a few more lines and left the little handprints exactly where they were.\n\nWhat is 'the eve of Deepavali'?",
+        "zh": "阅读短文，选出正确的答案。On the eve of Deepavali, Kavitha's house smelled of ghee and spices. Her mother was frying murukku, and her father was hanging lights along the gate. Kavitha's job was the kolam, a pattern of coloured rice on the floor near the front door. She worked for two hours on a peacock with a long green and blue tail.\n\nJust as she finished, her baby cousin Vinod crawled across the floor and put both hands in the peacock's tail. Coloured rice went everywhere. Kavitha wanted to cry. Then Vinod looked up, smiled and clapped his rice-covered hands. Her grandmother laughed and said, 'Now your peacock is dancing.' Kavitha looked again. The tail really did look like it was moving. She added a few more lines and left the little handprints exactly where they were.\n\nWhat is 'the eve of Deepavali'?"
+      },
+      "choices": [
+        "the morning of Deepavali",
+        "the day before Deepavali",
+        "the week after Deepavali",
+        "the last day of Deepavali"
+      ],
+      "answer": "the day before Deepavali",
+      "explain": {
+        "en": "The family is still cooking and putting up lights, so the festival has not begun. 'Eve' means the day or evening before a special day.",
+        "zh": "一家人还在炸糕点、挂彩灯，说明节日还没开始；eve 是指节日的前一天或前夕。"
+      }
+    },
+    {
+      "id": "c5-085",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Cameron Highlands in Pahang is one of the coolest places in Malaysia. It is about 1,500 metres above the sea, so the temperature is usually between 15 and 25 degrees. Farmers there grow tea, strawberries and vegetables that cannot grow well in the hot lowlands. Lorries carry the vegetables to markets all over the country every day.\n\nVisitors enjoy walking between the tea bushes and picking strawberries, but the highlands have got problems too. On holidays, the narrow roads are full of cars, and a short trip can take hours. In the past, farmers cut down many trees on the hills to make more space, and now soil washes into the rivers when it rains heavily. Many people say that the highlands need fewer new farms and more forest.\n\nWhy can farmers in Cameron Highlands grow strawberries?",
+        "zh": "阅读短文，选出正确的答案。Cameron Highlands in Pahang is one of the coolest places in Malaysia. It is about 1,500 metres above the sea, so the temperature is usually between 15 and 25 degrees. Farmers there grow tea, strawberries and vegetables that cannot grow well in the hot lowlands. Lorries carry the vegetables to markets all over the country every day.\n\nVisitors enjoy walking between the tea bushes and picking strawberries, but the highlands have got problems too. On holidays, the narrow roads are full of cars, and a short trip can take hours. In the past, farmers cut down many trees on the hills to make more space, and now soil washes into the rivers when it rains heavily. Many people say that the highlands need fewer new farms and more forest.\n\nWhy can farmers in Cameron Highlands grow strawberries?"
+      },
+      "choices": [
+        "The soil comes from the nearby rivers.",
+        "The farms are close to the big markets.",
+        "The hills get less rain than the lowlands.",
+        "The weather is cooler than in the lowlands."
+      ],
+      "answer": "The weather is cooler than in the lowlands.",
+      "explain": {
+        "en": "The highlands are high up and cool, and the text says these plants 'cannot grow well in the hot lowlands'.",
+        "zh": "金马仑地势高、气候凉爽，文中说这些作物 cannot grow well in the hot lowlands。"
+      }
+    },
+    {
+      "id": "c5-086",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Cameron Highlands in Pahang is one of the coolest places in Malaysia. It is about 1,500 metres above the sea, so the temperature is usually between 15 and 25 degrees. Farmers there grow tea, strawberries and vegetables that cannot grow well in the hot lowlands. Lorries carry the vegetables to markets all over the country every day.\n\nVisitors enjoy walking between the tea bushes and picking strawberries, but the highlands have got problems too. On holidays, the narrow roads are full of cars, and a short trip can take hours. In the past, farmers cut down many trees on the hills to make more space, and now soil washes into the rivers when it rains heavily. Many people say that the highlands need fewer new farms and more forest.\n\nWhat is the main idea of the second paragraph?",
+        "zh": "阅读短文，选出正确的答案。Cameron Highlands in Pahang is one of the coolest places in Malaysia. It is about 1,500 metres above the sea, so the temperature is usually between 15 and 25 degrees. Farmers there grow tea, strawberries and vegetables that cannot grow well in the hot lowlands. Lorries carry the vegetables to markets all over the country every day.\n\nVisitors enjoy walking between the tea bushes and picking strawberries, but the highlands have got problems too. On holidays, the narrow roads are full of cars, and a short trip can take hours. In the past, farmers cut down many trees on the hills to make more space, and now soil washes into the rivers when it rains heavily. Many people say that the highlands need fewer new farms and more forest.\n\nWhat is the main idea of the second paragraph?"
+      },
+      "choices": [
+        "The highlands are popular but have got some problems.",
+        "The highlands are the best place to pick strawberries.",
+        "The farmers need more space for new vegetable farms.",
+        "The roads in the highlands are too narrow for lorries."
+      ],
+      "answer": "The highlands are popular but have got some problems.",
+      "explain": {
+        "en": "The paragraph starts with what visitors enjoy, then uses 'but' to introduce traffic jams and the loss of trees.",
+        "zh": "这一段先讲游客喜欢的活动，再用 but 带出塞车和树木减少的问题，所以大意是：受欢迎，但也有问题。"
+      }
+    },
+    {
+      "id": "c5-087",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Cameron Highlands in Pahang is one of the coolest places in Malaysia. It is about 1,500 metres above the sea, so the temperature is usually between 15 and 25 degrees. Farmers there grow tea, strawberries and vegetables that cannot grow well in the hot lowlands. Lorries carry the vegetables to markets all over the country every day.\n\nVisitors enjoy walking between the tea bushes and picking strawberries, but the highlands have got problems too. On holidays, the narrow roads are full of cars, and a short trip can take hours. In the past, farmers cut down many trees on the hills to make more space, and now soil washes into the rivers when it rains heavily. Many people say that the highlands need fewer new farms and more forest.\n\nThe roads are 'narrow'. What does 'narrow' mean?",
+        "zh": "阅读短文，选出正确的答案。Cameron Highlands in Pahang is one of the coolest places in Malaysia. It is about 1,500 metres above the sea, so the temperature is usually between 15 and 25 degrees. Farmers there grow tea, strawberries and vegetables that cannot grow well in the hot lowlands. Lorries carry the vegetables to markets all over the country every day.\n\nVisitors enjoy walking between the tea bushes and picking strawberries, but the highlands have got problems too. On holidays, the narrow roads are full of cars, and a short trip can take hours. In the past, farmers cut down many trees on the hills to make more space, and now soil washes into the rivers when it rains heavily. Many people say that the highlands need fewer new farms and more forest.\n\nThe roads are 'narrow'. What does 'narrow' mean?"
+      },
+      "choices": [
+        "not safe",
+        "very long",
+        "not wide",
+        "newly built"
+      ],
+      "answer": "not wide",
+      "explain": {
+        "en": "The roads get full of cars and a short trip takes hours. This happens when a road has little room from side to side.",
+        "zh": "路上挤满了车，短短的路程要走几个小时；这是因为道路很窄，narrow 的意思是“不宽”。"
+      }
+    },
+    {
+      "id": "c5-088",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "FERRY TO PULAU DAMAI (from Kuala Damai Jetty)\n\nLeaves jetty: 8.00 a.m., 10.30 a.m., 1.00 p.m., 3.30 p.m.\nLeaves island: 9.15 a.m., 11.45 a.m., 2.15 p.m., 4.45 p.m.\nThe trip takes 45 minutes each way.\n\nReturn tickets: adults RM24, children aged 4-12 RM12, children under 4 free. On Fridays there is no 1.00 p.m. ferry from the jetty and no 2.15 p.m. ferry from the island.\n\nPlease arrive at the jetty twenty minutes before your ferry leaves. Every passenger gets a life jacket and needs to wear it on the boat. Large bags cost RM2 each. The ferry does not run in stormy weather, so phone the office on the morning of your trip. The island has got no hotels, so do not miss the last ferry back!\n\nTwo adults, a girl aged nine and a boy aged three buy return tickets. They have no large bags. How much do they pay?",
+        "zh": "阅读短文，选出正确的答案。FERRY TO PULAU DAMAI (from Kuala Damai Jetty)\n\nLeaves jetty: 8.00 a.m., 10.30 a.m., 1.00 p.m., 3.30 p.m.\nLeaves island: 9.15 a.m., 11.45 a.m., 2.15 p.m., 4.45 p.m.\nThe trip takes 45 minutes each way.\n\nReturn tickets: adults RM24, children aged 4-12 RM12, children under 4 free. On Fridays there is no 1.00 p.m. ferry from the jetty and no 2.15 p.m. ferry from the island.\n\nPlease arrive at the jetty twenty minutes before your ferry leaves. Every passenger gets a life jacket and needs to wear it on the boat. Large bags cost RM2 each. The ferry does not run in stormy weather, so phone the office on the morning of your trip. The island has got no hotels, so do not miss the last ferry back!\n\nTwo adults, a girl aged nine and a boy aged three buy return tickets. They have no large bags. How much do they pay?"
+      },
+      "choices": [
+        "RM60",
+        "RM72",
+        "RM84",
+        "RM96"
+      ],
+      "answer": "RM60",
+      "explain": {
+        "en": "Two adults pay 2 x RM24 = RM48. The girl pays RM12. The boy is under 4, so he is free. RM48 + RM12 = RM60.",
+        "zh": "两个成人 2 x RM24 = RM48，九岁女孩 RM12，三岁男孩未满 4 岁免费。RM48 + RM12 = RM60。"
+      }
+    },
+    {
+      "id": "c5-089",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "FERRY TO PULAU DAMAI (from Kuala Damai Jetty)\n\nLeaves jetty: 8.00 a.m., 10.30 a.m., 1.00 p.m., 3.30 p.m.\nLeaves island: 9.15 a.m., 11.45 a.m., 2.15 p.m., 4.45 p.m.\nThe trip takes 45 minutes each way.\n\nReturn tickets: adults RM24, children aged 4-12 RM12, children under 4 free. On Fridays there is no 1.00 p.m. ferry from the jetty and no 2.15 p.m. ferry from the island.\n\nPlease arrive at the jetty twenty minutes before your ferry leaves. Every passenger gets a life jacket and needs to wear it on the boat. Large bags cost RM2 each. The ferry does not run in stormy weather, so phone the office on the morning of your trip. The island has got no hotels, so do not miss the last ferry back!\n\nOn a Friday, a family reaches the island at 11.15 a.m. and wants to spend at least two hours there. Which ferry do they take back?",
+        "zh": "阅读短文，选出正确的答案。FERRY TO PULAU DAMAI (from Kuala Damai Jetty)\n\nLeaves jetty: 8.00 a.m., 10.30 a.m., 1.00 p.m., 3.30 p.m.\nLeaves island: 9.15 a.m., 11.45 a.m., 2.15 p.m., 4.45 p.m.\nThe trip takes 45 minutes each way.\n\nReturn tickets: adults RM24, children aged 4-12 RM12, children under 4 free. On Fridays there is no 1.00 p.m. ferry from the jetty and no 2.15 p.m. ferry from the island.\n\nPlease arrive at the jetty twenty minutes before your ferry leaves. Every passenger gets a life jacket and needs to wear it on the boat. Large bags cost RM2 each. The ferry does not run in stormy weather, so phone the office on the morning of your trip. The island has got no hotels, so do not miss the last ferry back!\n\nOn a Friday, a family reaches the island at 11.15 a.m. and wants to spend at least two hours there. Which ferry do they take back?"
+      },
+      "choices": [
+        "the 11.45 a.m. ferry",
+        "the 2.15 p.m. ferry",
+        "the 4.45 p.m. ferry",
+        "the 3.30 p.m. ferry"
+      ],
+      "answer": "the 4.45 p.m. ferry",
+      "explain": {
+        "en": "Two hours after 11.15 a.m. is 1.15 p.m. The next ferry from the island is usually 2.15 p.m., but it does not run on Fridays, so only 4.45 p.m. is left.",
+        "zh": "上午 11.15 加两小时是下午 1.15；之后从岛上开出的本来是 2.15 的渡轮，但星期五没有这一班，所以只能搭 4.45 的。3.30 是从码头开出的时间。"
+      }
+    },
+    {
+      "id": "c5-090",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "FERRY TO PULAU DAMAI (from Kuala Damai Jetty)\n\nLeaves jetty: 8.00 a.m., 10.30 a.m., 1.00 p.m., 3.30 p.m.\nLeaves island: 9.15 a.m., 11.45 a.m., 2.15 p.m., 4.45 p.m.\nThe trip takes 45 minutes each way.\n\nReturn tickets: adults RM24, children aged 4-12 RM12, children under 4 free. On Fridays there is no 1.00 p.m. ferry from the jetty and no 2.15 p.m. ferry from the island.\n\nPlease arrive at the jetty twenty minutes before your ferry leaves. Every passenger gets a life jacket and needs to wear it on the boat. Large bags cost RM2 each. The ferry does not run in stormy weather, so phone the office on the morning of your trip. The island has got no hotels, so do not miss the last ferry back!\n\n'The ferry does not run in stormy weather.' What does 'run' mean here?",
+        "zh": "阅读短文，选出正确的答案。FERRY TO PULAU DAMAI (from Kuala Damai Jetty)\n\nLeaves jetty: 8.00 a.m., 10.30 a.m., 1.00 p.m., 3.30 p.m.\nLeaves island: 9.15 a.m., 11.45 a.m., 2.15 p.m., 4.45 p.m.\nThe trip takes 45 minutes each way.\n\nReturn tickets: adults RM24, children aged 4-12 RM12, children under 4 free. On Fridays there is no 1.00 p.m. ferry from the jetty and no 2.15 p.m. ferry from the island.\n\nPlease arrive at the jetty twenty minutes before your ferry leaves. Every passenger gets a life jacket and needs to wear it on the boat. Large bags cost RM2 each. The ferry does not run in stormy weather, so phone the office on the morning of your trip. The island has got no hotels, so do not miss the last ferry back!\n\n'The ferry does not run in stormy weather.' What does 'run' mean here?"
+      },
+      "choices": [
+        "move very fast",
+        "make its trips",
+        "sell its tickets",
+        "carry large bags"
+      ],
+      "answer": "make its trips",
+      "explain": {
+        "en": "Passengers are told to phone the office first, because in a storm there is no ferry to take. Here 'run' means to travel on its usual route.",
+        "zh": "通告叫乘客先打电话确认，因为暴风雨时没有渡轮可搭；这里的 run 指渡轮照常行驶。"
+      }
+    }
+  ]
+}

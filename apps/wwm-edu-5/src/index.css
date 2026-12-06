@@ -1,0 +1,213 @@
+/*
+ * 练习簿: the app is a school exercise book.
+ * The child writes in pencil. The app marks in teacher's red ink.
+ * Each subject has its own paper: squared for maths, ruled for English,
+ * 田字格 for Chinese. Colour never carries meaning alone: a tick and a cross
+ * are different shapes in the same red.
+ */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --desk: #e4eae6;
+  --paper: #fbfcf8;
+  --paper-edge: #d5dcd3;
+
+  /* Writing */
+  --ink: #1f2a5c;
+  --ink-soft: #56608a;
+  --pencil: #4a4a52;
+  --red: #d8283a;
+  --red-wash: #fdeef0;
+  --stamp: #5b3fa8;
+
+  /* Subject covers and their paper lines */
+  --math: #1e6fb8;
+  --english: #f2b91e;
+  --chinese: #2e9c6a;
+  --line-blue: rgb(30 111 184 / 0.24);
+  --line-green: rgb(46 156 106 / 0.22);
+  --line-margin: #e86a8e;
+
+  /* Sticker tiers */
+  --bronze: #b0703a;
+  --silver: #8793a6;
+  --gold: #d49a12;
+
+  /* Type: Andika for print, kaiti for 华文, Patrick Hand for anything handwritten */
+  --font-print: 'Andika', 'LXGW WenKai', 'Kaiti SC', STKaiti, KaiTi, 'Noto Serif SC', sans-serif;
+  --font-hand: 'Patrick Hand', 'LXGW WenKai', 'Kaiti SC', STKaiti, KaiTi, cursive;
+  --step--1: 0.84rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3rem;
+  --step-2: 1.65rem;
+  --step-3: 2.1rem;
+
+  --rule: 2rem;       /* ruled-line spacing */
+  --square: 1.5rem;   /* maths square */
+  --cell: 3rem;       /* 田字格 cell */
+  --radius: 3px;      /* paper has almost no radius */
+  --shadow-page: 0 1px 0 var(--paper-edge), 0 10px 24px rgb(31 42 92 / 0.1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--font-print);
+  font-size: var(--step-0);
+  line-height: 1.5;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 700; line-height: 1.2; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Paper ---------- */
+.page {
+  position: relative;
+  background-color: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-page);
+}
+.page--math {
+  background-image:
+    linear-gradient(var(--line-blue) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-blue) 1px, transparent 1px);
+  background-size: var(--square) var(--square);
+}
+.page--english {
+  background-image:
+    linear-gradient(90deg, transparent 2.25rem, var(--line-margin) 2.25rem, var(--line-margin) calc(2.25rem + 1.5px), transparent calc(2.25rem + 1.5px)),
+    linear-gradient(transparent calc(var(--rule) - 1px), var(--line-blue) calc(var(--rule) - 1px));
+  background-size: 100% 100%, 100% var(--rule);
+}
+.page--chinese {
+  background-image:
+    linear-gradient(var(--line-green) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, var(--line-green) 1.5px, transparent 1.5px),
+    linear-gradient(rgb(46 156 106 / 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(46 156 106 / 0.09) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell), var(--cell) var(--cell), calc(var(--cell) / 2) calc(var(--cell) / 2), calc(var(--cell) / 2) calc(var(--cell) / 2);
+}
+
+/* A clear patch of paper so text never fights the lines behind it */
+.page__patch {
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.btn:hover:not(:disabled) { background: #eef1f8; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; }
+.btn--ink { background: var(--ink); color: var(--paper); }
+.btn--ink:hover:not(:disabled) { background: #2b3877; }
+.btn--plain { border-color: transparent; background: none; font-weight: 400; text-decoration: underline; text-underline-offset: 0.2em; }
+.btn--icon { width: 2.75rem; padding: 0; font-size: 1.25rem; }
+
+/* ---------- Handwriting ---------- */
+.pencil { font-family: var(--font-hand); font-weight: 400; color: var(--pencil); }
+.red-note { font-family: var(--font-hand); font-weight: 400; color: var(--red); }
+.red-note strong, .pencil strong { font-weight: 400; }
+
+/* ---------- Teacher's marks ---------- */
+.mark { display: inline-block; width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.12em; overflow: visible; }
+.mark path { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.mark--empty path { stroke: var(--paper-edge); stroke-width: 2; }
+.mark--draw path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: mark-draw 0.42s ease-out forwards; }
+.mark--draw path + path { animation-delay: 0.2s; }
+@keyframes mark-draw { to { stroke-dashoffset: 0; } }
+
+.stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 6.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 3px double var(--stamp);
+  border-radius: 6px;
+  color: var(--stamp);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transform: rotate(-7deg);
+}
+.stamp strong { font-size: var(--step-2); }
+.stamp span { font-size: var(--step--1); }
+.stamp--press { animation: stamp-press 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.35s both; }
+@keyframes stamp-press {
+  from { opacity: 0; transform: rotate(-7deg) scale(1.9); }
+  to { opacity: 1; transform: rotate(-7deg) scale(1); }
+}
+
+/* ---------- App shell ---------- */
+.app { min-height: 100vh; }
+.app__status {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
+  max-width: calc(100vw - 2rem);
+}
+.app__status--error { background: var(--red); }
+
+.sheet {
+  width: min(100% - 1.5rem, 46rem);
+  margin: 0 auto;
+  padding: 1rem 0 3rem;
+}
+.sheet__back { margin-bottom: 0.75rem; }
+.sheet__page { padding: 1.5rem 1.25rem 2rem; }
+.sheet__title { font-size: var(--step-2); }
+.sheet__sub { color: var(--ink-soft); margin-top: 0.25rem; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,12 @@
+.exercise {
+  width: min(100% - 1.5rem, 44rem);
+  margin: 0 auto;
+  padding: 0.75rem 0 3rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.exercise__header { display: flex; align-items: center; gap: 0.75rem; }
+.exercise__title { flex: 1; min-width: 0; }
+.exercise__title h1 { font-size: var(--step-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exercise__title p { color: var(--ink-soft); font-size: var(--step--1); }
+.exercise__streak { font-size: var(--step-1); transform: rotate(-3deg); white-space: nowrap; }

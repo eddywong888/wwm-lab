@@ -1,0 +1,38 @@
+.name-label__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(31 42 92 / 0.45);
+  overflow-y: auto;
+}
+.name-label {
+  width: min(100%, 26rem);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5.5px var(--ink);
+  padding: 1.25rem;
+}
+.name-label__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+.name-label__head h2 { font-size: var(--step-1); }
+.name-label__body { display: grid; gap: 0.9rem; justify-items: start; }
+.name-label__intro { color: var(--ink-soft); }
+.name-label__name { font-size: var(--step-3); line-height: 1.1; border-bottom: 1.5px solid var(--ink); padding: 0 0.5rem; }
+.name-label__field { display: grid; gap: 0.2rem; width: 100%; }
+.name-label__field span { font-weight: 700; }
+.name-label__field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.3rem 0;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  font-size: var(--step-2);
+}
+.name-label__field input::placeholder { color: #a9adb8; }
+.name-label__field small { color: var(--ink-soft); font-size: var(--step--1); }
+.name-label__error { font-size: var(--step-1); }

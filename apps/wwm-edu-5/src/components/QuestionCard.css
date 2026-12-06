@@ -1,0 +1,96 @@
+.question { padding: 1.5rem 1.1rem 1.75rem; display: grid; gap: 1.25rem; }
+.page--english.question { padding-left: 3rem; }
+
+.question__prompt {
+  font-size: var(--step-1);
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* On ruled paper the writing sits on the lines. */
+.page--english .question__prompt { line-height: var(--rule); margin-top: calc(var(--rule) - 1.5rem); padding-top: 0.42rem; }
+
+.question__choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.choice {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.45rem 0.7rem;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+  text-align: left;
+}
+.choice:hover:not(:disabled) { border-color: var(--ink); }
+.choice:disabled { color: var(--ink); }
+.choice--picked { border-color: var(--pencil); }
+.choice__letter { position: relative; display: grid; place-items: center; width: 2rem; height: 2rem; font-weight: 700; }
+.choice__circle { position: absolute; inset: -0.3rem; width: 2.6rem; height: 2.6rem; overflow: visible; }
+.choice__circle path {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 130;
+  stroke-dashoffset: 130;
+  animation: mark-draw 0.3s ease-out forwards;
+}
+.choice__text { font-size: var(--step-0); overflow-wrap: anywhere; }
+.choice__mark { font-size: 1.9rem; }
+
+.question__numeric { display: flex; align-items: flex-start; gap: 0.75rem; }
+.question__numeric-mark { font-size: 3.2rem; margin-top: -0.3rem; }
+
+.question__marking { display: grid; gap: 1rem; justify-items: start; }
+.question__note { font-size: var(--step-1); line-height: 1.45; display: grid; gap: 0.3rem; max-width: 34rem; }
+.question__note strong { text-decoration: underline; text-underline-offset: 0.15em; }
+.question__verdict { font-size: var(--step-2); font-weight: 700; }
+.question__next { min-width: 11rem; }
+
+.question__draft { display: grid; gap: 0.5rem; }
+.question__draft label { font-weight: 700; }
+.question__draft textarea {
+  width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: var(--radius);
+  background: var(--paper) linear-gradient(transparent calc(var(--rule) - 1px), var(--line-blue) calc(var(--rule) - 1px)) 0 0.35rem / 100% var(--rule) local;
+  font-size: var(--step-1);
+  line-height: var(--rule);
+  resize: vertical;
+}
+.question__draft small { color: var(--ink-soft); justify-self: end; }
+.question__draft-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+.question__self-review { display: grid; gap: 1rem; justify-items: start; }
+.question__own { font-size: var(--step-1); white-space: pre-wrap; overflow-wrap: anywhere; }
+.question__model { font-size: var(--step-1); line-height: 1.45; padding-left: 0.8rem; border-left: 2px solid var(--red); }
+.question__model-label { font-size: var(--step-0); font-weight: 700; }
+.question__checklist { margin: 0; padding: 0; border: 0; display: grid; gap: 0.5rem; }
+.question__checklist legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
+.question__checklist label { display: flex; gap: 0.6rem; align-items: flex-start; min-height: 2rem; }
+.question__checklist input { width: 1.35rem; height: 1.35rem; margin: 0.15rem 0 0; accent-color: var(--red); flex: 0 0 auto; }
+.question__unscored { color: var(--ink-soft); }
+
+.question-visual { width: min(100%, 26rem); height: auto; background: var(--paper); border: 1px solid var(--paper-edge); }
+.question-visual--compact { width: min(100%, 15rem); }
+.question-visual line, .question-visual path, .question-visual circle { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.question-visual rect { fill: rgb(30 111 184 / 0.28); stroke: var(--math); stroke-width: 1.5; }
+.question-visual text { fill: var(--ink); stroke: none; font-size: 13px; font-family: var(--font-print); }
+.question-visual__tick { stroke-width: 1; }
+.question-visual__tick--major { stroke-width: 2.5; }
+.question-visual__hour { stroke-width: 5; }
+.question-visual__minute { stroke-width: 3; }
+.question-visual__object { stroke: var(--red); fill: var(--red); stroke-width: 4; }
+.question-visual circle.question-visual__object { fill: var(--red); }
+
+/* Every sector carries its own name and percentage beside it, so the tints are not needed to read the chart. */
+.question-visual .question-visual__sector { stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.question-visual .question-visual__sector--0 { fill: rgb(30 111 184 / 0.55); }
+.question-visual .question-visual__sector--1 { fill: rgb(242 185 30 / 0.7); }
+.question-visual .question-visual__sector--2 { fill: rgb(46 156 106 / 0.5); }
+.question-visual .question-visual__sector--3 { fill: var(--paper); }
+.question-visual .question-visual__percent { font-weight: 700; font-size: 14px; }

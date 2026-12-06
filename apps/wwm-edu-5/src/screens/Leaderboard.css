@@ -1,0 +1,10 @@
+.ranking { width: 100%; margin-top: 1.25rem; border-collapse: collapse; }
+.ranking th, .ranking td { padding: 0.5rem 0.4rem; border-bottom: 1.5px solid var(--line-blue); text-align: left; }
+.ranking thead th { border-bottom: 2px solid var(--ink); font-size: var(--step--1); color: var(--ink-soft); }
+.ranking td:first-child { width: 3rem; font-weight: 700; }
+.ranking td:nth-child(3), .ranking td:nth-child(4), .ranking thead th:nth-child(3), .ranking thead th:nth-child(4) { text-align: right; width: 4.5rem; }
+.ranking tbody th { font-size: var(--step-1); font-weight: 400; overflow-wrap: anywhere; }
+.ranking td.red-note { font-size: var(--step-1); font-weight: 700; }
+.ranking__me { background: var(--red-wash); }
+.ranking__me th::after { content: ' \2190'; color: var(--red); }
+.ranking__status { margin-top: 1.25rem; max-width: 30rem; }

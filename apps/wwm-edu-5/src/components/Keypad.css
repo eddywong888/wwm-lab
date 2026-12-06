@@ -1,0 +1,41 @@
+.keypad { display: grid; gap: 1rem; }
+.keypad__line { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.keypad__label { font-weight: 700; }
+.keypad__squares { display: flex; flex-wrap: wrap; }
+.keypad__square {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.75rem;
+  margin-left: -1.5px;
+  border: 1.5px solid var(--math);
+  background: var(--paper);
+  font-size: var(--step-2);
+  line-height: 1;
+}
+.keypad__square:first-child { margin-left: 0; }
+.keypad__square--next { box-shadow: inset 0 -4px 0 var(--pencil); }
+
+.keypad__keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  max-width: 19rem;
+}
+.keypad__key {
+  min-height: 3rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+.keypad__key:active:not(:disabled) { transform: translateY(1px); background: #eef1f8; }
+.keypad__key:disabled { opacity: 0.4; }
+.keypad__key--wide { grid-column: span 3; font-size: var(--step-0); }
+.keypad__key--check { background: var(--ink); color: var(--paper); }
+
+@media (min-width: 30rem) {
+  .keypad__key--wide { grid-column: span 1; }
+  .keypad__key--check { grid-column: span 2; }
+}

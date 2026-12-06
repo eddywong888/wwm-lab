@@ -1,0 +1,24 @@
+# WWM Edu Standard 5 — DEVLOG
+
+## v1.0.0 — 2026-12-06 — first release
+Model and effort: Claude Fable 5.2 (lead: structure, maths generators, interface, checks), with
+subagents for curriculum research, the eight question packs, the studio drafts and two independent
+content reviews.
+
+- Forked from WWM Edu Standard 4 (v1.6.1) into `apps/wwm-edu-5`, with year-specific content behind
+  `src/grades/` so Standard 4 can move in later.
+- Curriculum: `CURRICULUM-AUDIT.md`, read from the Year 5 DSKP documents (Mathematics, Chinese) and
+  the Year 5 SJK English scheme of work, with Year 4/Year 6 boundaries checked for mathematics.
+- Mathematics: 13 new generators for Year 5 (whole numbers to 1,000,000, primes, mixed operations
+  with brackets, unknowns, money with savings and credit, multiplying fractions, decimals,
+  percentages above 100%, time, measurement, regular polygons and composite shapes, coordinates,
+  ratio and proportion, pie charts and averages). 26,000 generated questions checked per run;
+  about 13,000 recalculated by an independent calculator in the check script.
+- English: four new packs, 90 questions each (grammar, vocabulary, sentences, comprehension).
+- Chinese: four new packs, 60 questions each (字词运用, 句子与标点, 阅读理解, 习作基础).
+- Writing and reasoning: 30 new self-check prompts with model answers and checklists.
+- Interface: redesigned as a school exercise book. Squared paper for maths, ruled paper for
+  English, 田字格 for Chinese; pencil answers one digit per square; marking in red ink with drawn
+  ticks and crosses; results with a circled score and a rubber stamp; sticker page; class ranking.
+- Accounts: the same nickname and secret number as Standard 4, with separate progress, ranking and
+  content packs (`g=5` on the three `/api/edu/*` functions, KV prefix `edu:s5:`).

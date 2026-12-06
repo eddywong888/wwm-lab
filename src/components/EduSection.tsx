@@ -17,6 +17,14 @@ const EDU_CARDS: EduCard[] = [
     liveUrl: '/apps/wwm-edu/',
     status: 'live',
   },
+  {
+    title: 'WWM Edu: Standard 5 Math, English & Chinese',
+    description:
+      'Daily practice for Malaysian KSSR Standard 5, laid out like a school exercise book: squared paper for maths, ruled lines for English and 田字格 for Chinese, marked in red ink. Year 5 maths to 1,000,000 is generated fresh every time, with new English and Chinese question banks, a daily page, test papers and writing practice.',
+    tags: ['education', 'kssr', 'three subjects'],
+    liveUrl: '/apps/wwm-edu-5/',
+    status: 'live',
+  },
 ];
 
 const ExternalIcon = () => (

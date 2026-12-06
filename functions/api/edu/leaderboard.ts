@@ -20,6 +20,14 @@ const WEEK_RE = /^\d{4}-W\d{2}$/;
 const MAX_ENTRIES = 50;
 const TOP_N = 20;
 
+/** Optional `g` query: absent = Standard 4 (the original `edu:` keys, unchanged);
+ * `g=5` = Standard 5, kept apart under `edu:s5:`. Anything else is rejected. */
+function gradePrefix(url: URL): string | null {
+  const g = url.searchParams.get('g');
+  if (g === null) return 'edu:';
+  return g === '5' ? 'edu:s5:' : null;
+}
+
 function cors() {
   return {
     'Access-Control-Allow-Origin': '*',
@@ -57,8 +65,8 @@ function recomputeTotal(entry: LeaderboardEntry): number {
   return Object.values(entry.days).reduce((sum, v) => sum + v, 0);
 }
 
-async function loadBlob(env: Env, week: string): Promise<LeaderboardBlob> {
-  const raw = await env.VISITS.get(`edu:lb:${week}`);
+async function loadBlob(env: Env, prefix: string, week: string): Promise<LeaderboardBlob> {
+  const raw = await env.VISITS.get(`${prefix}lb:${week}`);
   if (!raw) return {};
   try {
     return JSON.parse(raw) as LeaderboardBlob;
@@ -81,6 +89,11 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
 
   if (ctx.request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers });
+  }
+
+  const prefix = gradePrefix(new URL(ctx.request.url));
+  if (prefix === null) {
+    return new Response(JSON.stringify({ error: 'invalid grade' }), { status: 400, headers });
   }
 
   if (ctx.request.method === 'POST') {
@@ -117,7 +130,7 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
     }
 
     const week = isoWeekKey(date);
-    const blob = await loadBlob(ctx.env, week);
+    const blob = await loadBlob(ctx.env, prefix, week);
 
     const entry: LeaderboardEntry = blob[u] ?? { nickname, days: {}, total: 0 };
     entry.nickname = nickname;
@@ -132,14 +145,14 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
         .slice(0, MAX_ENTRIES),
     );
 
-    await ctx.env.VISITS.put(`edu:lb:${week}`, JSON.stringify(pruned));
+    await ctx.env.VISITS.put(`${prefix}lb:${week}`, JSON.stringify(pruned));
     return new Response(JSON.stringify({ week, total: pruned[u]?.total ?? entry.total }), { headers });
   }
 
   if (ctx.request.method === 'GET') {
     const weekParam = new URL(ctx.request.url).searchParams.get('week');
     const week = weekParam && WEEK_RE.test(weekParam) ? weekParam : isoWeekKey(todayUTC());
-    const blob = await loadBlob(ctx.env, week);
+    const blob = await loadBlob(ctx.env, prefix, week);
     const entries = Object.values(blob)
       .sort((a, b) => b.total - a.total)
       .slice(0, TOP_N)

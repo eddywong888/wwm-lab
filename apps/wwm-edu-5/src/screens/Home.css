@@ -1,0 +1,167 @@
+.desk {
+  width: min(100% - 1.5rem, 62rem);
+  margin: 0 auto;
+  padding: 0.75rem 0 3rem;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "top" "name" "today" "books" "contents" "tray";
+}
+.desk__top { grid-area: top; display: flex; align-items: center; gap: 0.5rem; }
+.desk__brand { flex: 1; min-width: 0; }
+.desk__brand h1 { font-size: var(--step-2); }
+.desk__brand p { color: var(--ink-soft); font-size: var(--step--1); }
+.desk__lang { min-width: 3.5rem; padding-inline: 0.6rem; }
+
+/* The name line you fill in on a book cover */
+.desk__name {
+  grid-area: name;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink);
+  background: none;
+  text-align: left;
+}
+.desk__name span { font-weight: 700; }
+.desk__name strong { font-size: var(--step-2); line-height: 1; }
+.desk__name em { color: var(--ink-soft); font-style: normal; text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Today's page: a tear-off calendar slip */
+.today {
+  grid-area: today;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-page);
+  text-align: left;
+}
+.today__date { display: grid; justify-items: center; min-width: 5rem; padding-right: 1rem; border-right: 1.5px dashed var(--paper-edge); color: var(--red); line-height: 1.1; }
+.today__date strong { font-size: 2.9rem; line-height: 1; }
+.today__date small { font-size: var(--step--1); font-weight: 700; }
+.today__copy { display: grid; gap: 0.2rem; }
+.today__copy > strong { font-size: var(--step-1); }
+.today__copy > span { color: var(--ink-soft); font-size: var(--step--1); }
+.today__copy > .today__action { color: var(--ink); font-size: var(--step-0); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.today__score {
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  height: 3.6rem;
+  border: 2.5px solid var(--red);
+  border-radius: 50% 46% 52% 48% / 48% 54% 46% 52%;
+  font-size: var(--step-2);
+  font-weight: 700;
+  transform: rotate(-6deg);
+}
+
+/* Three exercise books */
+.books { grid-area: books; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.book {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 9.5rem;
+  padding: 0.75rem 0.5rem 0.75rem 1.1rem;
+  border: 0;
+  border-radius: 2px 6px 6px 2px;
+  color: var(--ink);
+  box-shadow: inset 0.6rem 0 0 rgb(0 0 0 / 0.16), 0 2px 0 rgb(31 42 92 / 0.2);
+}
+.book--math { background: var(--math); }
+.book--english { background: var(--english); }
+.book--chinese { background: var(--chinese); }
+.book[aria-pressed="true"] { opacity: 1; box-shadow: inset 0.6rem 0 0 rgb(0 0 0 / 0.16), 0 0 0 3px var(--paper), 0 0 0 5.5px var(--ink); }
+.book__label {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.5rem 0.3rem;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  line-height: 1.2;
+}
+.book__label strong { font-size: var(--step-0); text-align: center; }
+.book__label span { color: var(--ink-soft); font-size: var(--step--1); }
+.book__label small { display: inline-flex; align-items: center; gap: 0.2rem; margin-top: 0.3rem; font-size: var(--step--1); font-weight: 700; }
+
+/* The open book: contents page on that subject's paper */
+.contents { grid-area: contents; padding: 1.5rem 1rem 1.5rem; }
+.page--english.contents { padding-left: 3rem; }
+.contents__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+.contents__head h2 { font-size: var(--step-2); }
+.contents__level { display: flex; align-items: center; gap: 0.25rem; background: var(--paper); }
+.contents__level span { color: var(--ink-soft); font-size: var(--step--1); margin-right: 0.3rem; }
+.contents__level button {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: 50% 46% 52% 48% / 55% 48% 52% 45%;
+  background: none;
+}
+.contents__level button[aria-pressed="true"] { border-color: var(--pencil); font-weight: 700; }
+
+.contents__group { margin: 1.25rem 0 0.25rem; color: var(--ink-soft); font-size: var(--step-0); }
+.contents__list { list-style: none; margin: 0; padding: 0; }
+.contents__line {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.3rem 0.4rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--paper-edge);
+  background: var(--paper);
+  text-align: left;
+}
+.contents__line:hover { background: #eef1f8; }
+.contents__no { color: var(--ink-soft); font-weight: 700; text-align: center; }
+.contents__name { font-size: var(--step-1); line-height: 1.25; overflow-wrap: anywhere; }
+.contents__name small { display: block; color: var(--ink-soft); font-size: var(--step--1); line-height: 1.4; }
+.contents__run { font-size: var(--step-0); white-space: nowrap; }
+.contents__line--test { grid-template-columns: 2rem 1fr; padding-block: 0.6rem; }
+.tick-row { display: inline-flex; gap: 0.05rem; font-size: 1.35rem; }
+
+/* The tray at the edge of the desk */
+.tray { grid-area: tray; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tray .btn { flex: 1 1 12rem; justify-content: flex-start; }
+.tray__count { margin-left: auto; font-size: var(--step-1); line-height: 1; }
+
+@media (max-width: 26rem) {
+  .contents__run { display: none; }
+  .today { grid-template-columns: auto 1fr; }
+  .today__score { grid-column: 1 / -1; justify-self: end; margin-top: -2.5rem; }
+}
+
+@media (min-width: 56rem) {
+  .desk {
+    grid-template-columns: 20rem minmax(0, 1fr);
+    grid-template-areas:
+      "top top"
+      "name contents"
+      "today contents"
+      "books contents"
+      "tray contents"
+      ". contents";
+    align-items: start;
+    column-gap: 1.5rem;
+  }
+  .books { grid-template-columns: 1fr; }
+  .book { min-height: 5.5rem; }
+  .book__label { grid-template-columns: 1fr auto; justify-items: start; padding: 0.5rem 0.8rem; column-gap: 0.5rem; }
+  .book__label strong { font-size: var(--step-1); text-align: left; }
+  .book__label small { grid-row: 1 / span 2; grid-column: 2; margin: 0; align-self: center; }
+  .tray .btn { flex-basis: 100%; }
+}

@@ -1,0 +1,1722 @@
+{
+  "id": "s5-english-grammar-1",
+  "subject": "english",
+  "topic": "grammar",
+  "title": {
+    "en": "Grammar",
+    "zh": "语法"
+  },
+  "version": 1,
+  "questions": [
+    {
+      "id": "g5-001",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My cousin Arjun ___ chess with his grandfather every Friday evening.",
+        "zh": "选出正确的答案。My cousin Arjun ___ chess with his grandfather every Friday evening."
+      },
+      "choices": [
+        "play",
+        "is play",
+        "playing",
+        "plays"
+      ],
+      "answer": "plays",
+      "explain": {
+        "en": "'Every Friday evening' shows a routine, and Arjun is one person, so the verb takes -s.",
+        "zh": "every Friday evening 表示习惯；主语 Arjun 是第三人称单数，动词要加 -s。"
+      }
+    },
+    {
+      "id": "g5-002",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Mei Ling ___ meat because she is a vegetarian.",
+        "zh": "选出正确的答案。Mei Ling ___ meat because she is a vegetarian."
+      },
+      "choices": [
+        "doesn't eat",
+        "don't eat",
+        "isn't eat",
+        "doesn't eats"
+      ],
+      "answer": "doesn't eat",
+      "explain": {
+        "en": "With he, she or it, the negative is doesn't + the base verb, with no -s on eat.",
+        "zh": "主语是 she，否定句用 doesn't 加动词原形，eat 不能再加 -s。"
+      }
+    },
+    {
+      "id": "g5-003",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "___ your sister ___ the bus to school?",
+        "zh": "选出正确的答案。___ your sister ___ the bus to school?"
+      },
+      "choices": [
+        "Do; take",
+        "Does; takes",
+        "Is; take",
+        "Does; take"
+      ],
+      "answer": "Does; take",
+      "explain": {
+        "en": "'Your sister' is one person, so the question starts with Does, and the main verb stays in the base form.",
+        "zh": "your sister 是单数，疑问句用 Does 开头；有了 Does，后面的动词用原形 take。"
+      }
+    },
+    {
+      "id": "g5-004",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which word is the mistake in this sentence? \"My brother don't like maths, but he enjoys science.\"",
+        "zh": "选出最合适的答案。Which word is the mistake in this sentence? \"My brother don't like maths, but he enjoys science.\""
+      },
+      "choices": [
+        "like",
+        "but",
+        "enjoys",
+        "don't"
+      ],
+      "answer": "don't",
+      "explain": {
+        "en": "'My brother' is he, so the negative must be doesn't. Don't goes with I, you, we and they.",
+        "zh": "My brother 相当于 he，否定要用 doesn't；don't 只用于 I、you、we、they。"
+      }
+    },
+    {
+      "id": "g5-005",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the correct question about a job.",
+        "zh": "选出最合适的答案。Choose the correct question about a job."
+      },
+      "choices": [
+        "Does your father works in a bank?",
+        "Do your father work in a bank?",
+        "Is your father work in a bank?",
+        "Does your father work in a bank?"
+      ],
+      "answer": "Does your father work in a bank?",
+      "explain": {
+        "en": "'Your father' needs Does, and after Does the verb has no -s.",
+        "zh": "your father 是单数，用 Does 提问；Does 后面的动词用原形 work，不加 -s。"
+      }
+    },
+    {
+      "id": "g5-006",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Kavitha and her brother ___ in Penang, but their cousin ___ in Johor.",
+        "zh": "选出最合适的答案。Kavitha and her brother ___ in Penang, but their cousin ___ in Johor."
+      },
+      "choices": [
+        "lives; live",
+        "live; lives",
+        "live; live",
+        "lives; lives"
+      ],
+      "answer": "live; lives",
+      "explain": {
+        "en": "Two people (they) take live. One cousin (he or she) takes lives.",
+        "zh": "Kavitha and her brother 是两个人，用 live；their cousin 是一个人，用 lives。"
+      }
+    },
+    {
+      "id": "g5-007",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "___ a new library near my house, and ___ two bookshops beside it.",
+        "zh": "选出正确的答案。___ a new library near my house, and ___ two bookshops beside it."
+      },
+      "choices": [
+        "There are; there's",
+        "There's; there is",
+        "There's; there are",
+        "There are; there are"
+      ],
+      "answer": "There's; there are",
+      "explain": {
+        "en": "One library is singular, so we use there's. Two bookshops are plural, so we use there are.",
+        "zh": "a new library 是单数，用 There's；two bookshops 是复数，用 there are。"
+      }
+    },
+    {
+      "id": "g5-008",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "There aren't ___ cinemas in my village, but there is ___ old theatre.",
+        "zh": "选出正确的答案。There aren't ___ cinemas in my village, but there is ___ old theatre."
+      },
+      "choices": [
+        "any; an",
+        "some; an",
+        "any; a",
+        "some; a"
+      ],
+      "answer": "any; an",
+      "explain": {
+        "en": "We use any in negative sentences. 'Old' begins with a vowel sound, so it takes an.",
+        "zh": "否定句用 any；old 以元音开头，所以用 an。"
+      }
+    },
+    {
+      "id": "g5-009",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "\"___ a swimming pool in your town?\" \"Yes, ___.\"",
+        "zh": "选出正确的答案。\"___ a swimming pool in your town?\" \"Yes, ___.\""
+      },
+      "choices": [
+        "Are there; there are",
+        "Is there; it is",
+        "Is there; there is",
+        "There is; there is"
+      ],
+      "answer": "Is there; there is",
+      "explain": {
+        "en": "The question about one pool is 'Is there...?', and the short answer repeats there is.",
+        "zh": "问一个游泳池用 Is there...?；简短回答也要用 there is，不能用 it is。"
+      }
+    },
+    {
+      "id": "g5-010",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the correct sentence about the fridge.",
+        "zh": "选出最合适的答案。Choose the correct sentence about the fridge."
+      },
+      "choices": [
+        "There are some milk in the fridge.",
+        "There is some milk in the fridge.",
+        "There is any milk in the fridge.",
+        "There are a milk in the fridge."
+      ],
+      "answer": "There is some milk in the fridge.",
+      "explain": {
+        "en": "Milk cannot be counted, so it takes there is. Some is used in positive sentences.",
+        "zh": "milk 是不可数名词，用 There is；肯定句用 some，不用 any。"
+      }
+    },
+    {
+      "id": "g5-011",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"How many museums ___ in your city?\" \"There ___ any.\"",
+        "zh": "选出最合适的答案。\"How many museums ___ in your city?\" \"There ___ any.\""
+      },
+      "choices": [
+        "is there; isn't",
+        "are there; isn't",
+        "there are; aren't",
+        "are there; aren't"
+      ],
+      "answer": "are there; aren't",
+      "explain": {
+        "en": "Museums is plural, so both the question and the answer use are. In a question, are comes before there.",
+        "zh": "museums 是复数，问句和答句都用 are；疑问句要把 are 放在 there 前面。"
+      }
+    },
+    {
+      "id": "g5-012",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The city centre is ___ than my grandmother's village.",
+        "zh": "选出正确的答案。The city centre is ___ than my grandmother's village."
+      },
+      "choices": [
+        "busyer",
+        "more busy",
+        "busier",
+        "busiest"
+      ],
+      "answer": "busier",
+      "explain": {
+        "en": "Busy ends in -y, so the -y changes to -i before -er. 'Than' shows we are comparing two places.",
+        "zh": "busy 以 y 结尾，比较级要把 y 变成 i 再加 -er；than 表示两者比较。"
+      }
+    },
+    {
+      "id": "g5-013",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The train ticket is ___ than the bus ticket.",
+        "zh": "选出正确的答案。The train ticket is ___ than the bus ticket."
+      },
+      "choices": [
+        "more expensive",
+        "expensiver",
+        "most expensive",
+        "more expensiver"
+      ],
+      "answer": "more expensive",
+      "explain": {
+        "en": "Long adjectives such as expensive use more, not -er, to compare two things.",
+        "zh": "expensive 是多音节形容词，比较级用 more，不加 -er。"
+      }
+    },
+    {
+      "id": "g5-014",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My handwriting is bad, but my brother's handwriting is even ___.",
+        "zh": "选出正确的答案。My handwriting is bad, but my brother's handwriting is even ___."
+      },
+      "choices": [
+        "badder",
+        "worse",
+        "worst",
+        "more bad"
+      ],
+      "answer": "worse",
+      "explain": {
+        "en": "Bad is irregular. Its comparative form is worse; worst is for three or more.",
+        "zh": "bad 的比较级是不规则的 worse；worst 是最高级，用于三者或以上。"
+      }
+    },
+    {
+      "id": "g5-015",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "The new sports centre is 2 km from our school. The old one is 5 km away. The old sports centre is ___ than the new one.",
+        "zh": "选出最合适的答案。The new sports centre is 2 km from our school. The old one is 5 km away. The old sports centre is ___ than the new one."
+      },
+      "choices": [
+        "more far",
+        "furthest",
+        "further",
+        "nearer"
+      ],
+      "answer": "further",
+      "explain": {
+        "en": "5 km is a longer distance than 2 km. The comparative of far is the irregular form further.",
+        "zh": "5 公里比 2 公里远；far 的比较级是不规则的 further，不能说 more far。"
+      }
+    },
+    {
+      "id": "g5-016",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which word is the mistake in this sentence? \"This stall is more cheaper than the restaurant in the mall.\"",
+        "zh": "选出最合适的答案。Which word is the mistake in this sentence? \"This stall is more cheaper than the restaurant in the mall.\""
+      },
+      "choices": [
+        "more",
+        "cheaper",
+        "than",
+        "in"
+      ],
+      "answer": "more",
+      "explain": {
+        "en": "Cheaper is already a comparative. We never use more and -er together.",
+        "zh": "cheaper 已经是比较级，前面不能再加 more。"
+      }
+    },
+    {
+      "id": "g5-017",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the correct sentence about a village.",
+        "zh": "选出最合适的答案。Choose the correct sentence about a village."
+      },
+      "choices": [
+        "My village is quieter and more friendlier than the city.",
+        "My village is quietest and friendliest than the city.",
+        "My village is quieter and friendlier that the city.",
+        "My village is quieter and friendlier than the city."
+      ],
+      "answer": "My village is quieter and friendlier than the city.",
+      "explain": {
+        "en": "Both adjectives need the -er form to compare two places, and the word after them is than.",
+        "zh": "两个地方比较，形容词都用 -er 形式，后面接 than；不能用 more friendlier，也不能写成 that。"
+      }
+    },
+    {
+      "id": "g5-018",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The cheetah is ___ land animal in the world.",
+        "zh": "选出正确的答案。The cheetah is ___ land animal in the world."
+      },
+      "choices": [
+        "the faster",
+        "fastest than",
+        "the fastest",
+        "the most fast"
+      ],
+      "answer": "the fastest",
+      "explain": {
+        "en": "We compare the cheetah with all land animals, so we need the + -est.",
+        "zh": "和世界上所有陆地动物比较，要用最高级：the 加 -est。"
+      }
+    },
+    {
+      "id": "g5-019",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "I think the peacock is ___ bird in the zoo.",
+        "zh": "选出正确的答案。I think the peacock is ___ bird in the zoo."
+      },
+      "choices": [
+        "the beautifullest",
+        "the most beautiful",
+        "more beautiful",
+        "the more beautiful"
+      ],
+      "answer": "the most beautiful",
+      "explain": {
+        "en": "Beautiful is a long adjective, so its superlative is made with the most.",
+        "zh": "beautiful 是多音节形容词，最高级用 the most，不加 -est。"
+      }
+    },
+    {
+      "id": "g5-020",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Mount Kinabalu is ___ mountain in Malaysia.",
+        "zh": "选出正确的答案。Mount Kinabalu is ___ mountain in Malaysia."
+      },
+      "choices": [
+        "the higher",
+        "the highest",
+        "highest",
+        "the most high"
+      ],
+      "answer": "the highest",
+      "explain": {
+        "en": "It is number one among all the mountains in the country, so we use the + highest.",
+        "zh": "它在全国的山当中排第一，用最高级 highest，前面必须有 the。"
+      }
+    },
+    {
+      "id": "g5-021",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "A wolf is ___ than a fox, but the bear is ___ of the three.",
+        "zh": "选出最合适的答案。A wolf is ___ than a fox, but the bear is ___ of the three."
+      },
+      "choices": [
+        "the biggest; bigger",
+        "bigger; biggest than",
+        "more big; the most big",
+        "bigger; the biggest"
+      ],
+      "answer": "bigger; the biggest",
+      "explain": {
+        "en": "Two animals are compared with -er + than. One animal out of three takes the + -est.",
+        "zh": "两种动物比较用比较级加 than；三者中最大的用 the 加最高级。"
+      }
+    },
+    {
+      "id": "g5-022",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "In the quiz, the Red team got 9 points, the Blue team got 6 and the Green team got 3. The Green team's score was ___ of the three.",
+        "zh": "选出最合适的答案。In the quiz, the Red team got 9 points, the Blue team got 6 and the Green team got 3. The Green team's score was ___ of the three."
+      },
+      "choices": [
+        "the worse",
+        "worst than",
+        "the baddest",
+        "the worst"
+      ],
+      "answer": "the worst",
+      "explain": {
+        "en": "3 is the lowest of three scores, so we need the superlative of bad, which is the worst.",
+        "zh": "3 分是三队中最低的，要用 bad 的最高级 the worst；worse 只用于两者比较。"
+      }
+    },
+    {
+      "id": "g5-023",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Choose the sentence with the correct word order.",
+        "zh": "选出正确的答案。Choose the sentence with the correct word order."
+      },
+      "choices": [
+        "Siti always is early for school.",
+        "Siti is always early for school.",
+        "Siti is early always for school.",
+        "Always Siti is early for school."
+      ],
+      "answer": "Siti is always early for school.",
+      "explain": {
+        "en": "Adverbs of frequency come after the verb be (am, is, are).",
+        "zh": "频率副词要放在 be 动词（am、is、are）的后面。"
+      }
+    },
+    {
+      "id": "g5-024",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Jia Hao ___ late. He arrives before the bell every single day.",
+        "zh": "选出正确的答案。Jia Hao ___ late. He arrives before the bell every single day."
+      },
+      "choices": [
+        "never is",
+        "is always",
+        "always is",
+        "is never"
+      ],
+      "answer": "is never",
+      "explain": {
+        "en": "He is on time every day, so the meaning is never. The adverb goes after is.",
+        "zh": "他每天都在铃响前到，所以是“从不迟到”；never 要放在 is 后面。"
+      }
+    },
+    {
+      "id": "g5-025",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "We ___ nasi lemak for breakfast, about once or twice a month.",
+        "zh": "选出正确的答案。We ___ nasi lemak for breakfast, about once or twice a month."
+      },
+      "choices": [
+        "sometimes have",
+        "have sometimes",
+        "usually have",
+        "always have"
+      ],
+      "answer": "sometimes have",
+      "explain": {
+        "en": "Once or twice a month is not very often, so sometimes fits. It goes before the main verb have.",
+        "zh": "一个月一两次并不常常，用 sometimes；频率副词放在行为动词 have 的前面。"
+      }
+    },
+    {
+      "id": "g5-026",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the correct question about a routine.",
+        "zh": "选出最合适的答案。Choose the correct question about a routine."
+      },
+      "choices": [
+        "Does Aiman usually cycle to school?",
+        "Does usually Aiman cycle to school?",
+        "Usually does Aiman cycle to school?",
+        "Does Aiman cycle usually to school?"
+      ],
+      "answer": "Does Aiman usually cycle to school?",
+      "explain": {
+        "en": "In a question, the adverb of frequency comes after the subject and before the main verb.",
+        "zh": "疑问句中，频率副词放在主语之后、行为动词之前。"
+      }
+    },
+    {
+      "id": "g5-027",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Arjun goes swimming on most days of the week, but not on Sundays. Which sentence is true?",
+        "zh": "选出最合适的答案。Arjun goes swimming on most days of the week, but not on Sundays. Which sentence is true?"
+      },
+      "choices": [
+        "Arjun always goes swimming.",
+        "Arjun never goes swimming.",
+        "Arjun usually goes swimming.",
+        "Arjun sometimes goes swimming."
+      ],
+      "answer": "Arjun usually goes swimming.",
+      "explain": {
+        "en": "Most days but not every day means usually. Always would mean every day, with no days off.",
+        "zh": "大部分日子去但不是每天，就是 usually；always 表示每天都去，没有例外。"
+      }
+    },
+    {
+      "id": "g5-028",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"We go often to the wet market on Sunday mornings.\" Which is the correct way to write this sentence?",
+        "zh": "选出最合适的答案。\"We go often to the wet market on Sunday mornings.\" Which is the correct way to write this sentence?"
+      },
+      "choices": [
+        "We often go to the wet market on Sunday mornings.",
+        "We go to often the wet market on Sunday mornings.",
+        "We often goes to the wet market on Sunday mornings.",
+        "Often we going to the wet market on Sunday mornings."
+      ],
+      "answer": "We often go to the wet market on Sunday mornings.",
+      "explain": {
+        "en": "Often must come before the main verb go, and we takes go without -s.",
+        "zh": "often 要放在行为动词 go 的前面；主语 we 后面的动词不加 -s。"
+      }
+    },
+    {
+      "id": "g5-029",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "An ostrich is a bird, but it ___ fly.",
+        "zh": "选出正确的答案。An ostrich is a bird, but it ___ fly."
+      },
+      "choices": [
+        "can't",
+        "can",
+        "don't can",
+        "isn't can"
+      ],
+      "answer": "can't",
+      "explain": {
+        "en": "'But' shows a surprise: most birds fly, and the ostrich is not able to. We use can't for this.",
+        "zh": "but 表示转折：鸵鸟虽然是鸟，却不会飞；表示“不能”用 can't。"
+      }
+    },
+    {
+      "id": "g5-030",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "___ an octopus ___ its colour?",
+        "zh": "选出正确的答案。___ an octopus ___ its colour?"
+      },
+      "choices": [
+        "Can; changes",
+        "Does; can change",
+        "Can; change",
+        "Can; to change"
+      ],
+      "answer": "Can; change",
+      "explain": {
+        "en": "A question about ability starts with Can, and the verb after it is the base form.",
+        "zh": "问能力时用 Can 开头，后面的动词用原形，不加 -s 也不加 to。"
+      }
+    },
+    {
+      "id": "g5-031",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "A penguin has got wings, but it ___ fly. It ___ swim very fast, though.",
+        "zh": "选出最合适的答案。A penguin has got wings, but it ___ fly. It ___ swim very fast, though."
+      },
+      "choices": [
+        "can; can't",
+        "can't; can't",
+        "don't; can",
+        "can't; can"
+      ],
+      "answer": "can't; can",
+      "explain": {
+        "en": "'But' tells us the wings do not help it fly. 'Though' adds a different fact: it is able to swim.",
+        "zh": "but 说明它有翅膀却不会飞，用 can't；though 带出相反的事实：它会游泳，用 can。"
+      }
+    },
+    {
+      "id": "g5-032",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the correct sentence about an ability.",
+        "zh": "选出最合适的答案。Choose the correct sentence about an ability."
+      },
+      "choices": [
+        "My grandmother can speaks three languages.",
+        "My grandmother cans speak three languages.",
+        "My grandmother can to speak three languages.",
+        "My grandmother can speak three languages."
+      ],
+      "answer": "My grandmother can speak three languages.",
+      "explain": {
+        "en": "Can never changes, and the verb after it has no -s and no to.",
+        "zh": "can 没有 -s 形式，后面直接跟动词原形，不加 -s 也不加 to。"
+      }
+    },
+    {
+      "id": "g5-033",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Kavitha usually walks to school, but today she ___ her bicycle.",
+        "zh": "选出正确的答案。Kavitha usually walks to school, but today she ___ her bicycle."
+      },
+      "choices": [
+        "rides",
+        "ride",
+        "is riding",
+        "riding"
+      ],
+      "answer": "is riding",
+      "explain": {
+        "en": "'Today' is different from her usual habit, so we use the present continuous: is + -ing.",
+        "zh": "today 表示今天的情况和平时不同，用现在进行式：is 加 -ing。"
+      }
+    },
+    {
+      "id": "g5-034",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Be quiet, please. The Year 6 pupils ___ a test now.",
+        "zh": "选出正确的答案。Be quiet, please. The Year 6 pupils ___ a test now."
+      },
+      "choices": [
+        "are taking",
+        "take",
+        "takes",
+        "is taking"
+      ],
+      "answer": "are taking",
+      "explain": {
+        "en": "'Now' shows the action is happening at this moment, and pupils is plural, so we use are.",
+        "zh": "now 表示正在进行；pupils 是复数，所以用 are taking。"
+      }
+    },
+    {
+      "id": "g5-035",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My father ___ the news every night after dinner.",
+        "zh": "选出正确的答案。My father ___ the news every night after dinner."
+      },
+      "choices": [
+        "is watching",
+        "watch",
+        "watching",
+        "watches"
+      ],
+      "answer": "watches",
+      "explain": {
+        "en": "'Every night' is a habit, so we use the present simple. Father is one person, so the verb takes -es.",
+        "zh": "every night 表示习惯，用一般现在式；主语是单数，watch 要加 -es。"
+      }
+    },
+    {
+      "id": "g5-036",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mr Tan ___ science at our school. This week he ___ maths too, because Mrs Wong is ill.",
+        "zh": "选出最合适的答案。Mr Tan ___ science at our school. This week he ___ maths too, because Mrs Wong is ill."
+      },
+      "choices": [
+        "teaches; is teaching",
+        "is teaching; teaches",
+        "teaches; teaches",
+        "teach; is teaching"
+      ],
+      "answer": "teaches; is teaching",
+      "explain": {
+        "en": "His normal job takes the present simple. 'This week' is only for a short time, so it takes the present continuous.",
+        "zh": "平时的工作用一般现在式；this week 是暂时的情况，用现在进行式。"
+      }
+    },
+    {
+      "id": "g5-037",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"Where is Siti?\" \"She ___ in the library. She ___ there every Wednesday after school.\"",
+        "zh": "选出最合适的答案。\"Where is Siti?\" \"She ___ in the library. She ___ there every Wednesday after school.\""
+      },
+      "choices": [
+        "is reading; reads",
+        "reads; is reading",
+        "is reading; is reading",
+        "reading; reads"
+      ],
+      "answer": "is reading; reads",
+      "explain": {
+        "en": "The first sentence answers about this moment, so is reading. 'Every Wednesday' is a habit, so reads.",
+        "zh": "第一句回答她此刻在做什么，用 is reading；every Wednesday 是习惯，用 reads。"
+      }
+    },
+    {
+      "id": "g5-038",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which word is the mistake in this sentence? \"Listen! Someone plays the piano in the music room.\"",
+        "zh": "选出最合适的答案。Which word is the mistake in this sentence? \"Listen! Someone plays the piano in the music room.\""
+      },
+      "choices": [
+        "Listen",
+        "the",
+        "plays",
+        "in"
+      ],
+      "answer": "plays",
+      "explain": {
+        "en": "'Listen!' means it is happening right now, so the verb should be is playing.",
+        "zh": "Listen! 表示事情正在发生，动词应该用 is playing，不是 plays。"
+      }
+    },
+    {
+      "id": "g5-039",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "How ___ sugar do you put in your tea?",
+        "zh": "选出正确的答案。How ___ sugar do you put in your tea?"
+      },
+      "choices": [
+        "many",
+        "a lot",
+        "much",
+        "any"
+      ],
+      "answer": "much",
+      "explain": {
+        "en": "Sugar cannot be counted, so the question is How much. How many is for things we can count.",
+        "zh": "sugar 是不可数名词，用 How much；How many 用于可数名词。"
+      }
+    },
+    {
+      "id": "g5-040",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "We haven't got ___ eggs, so we can't make a cake.",
+        "zh": "选出正确的答案。We haven't got ___ eggs, so we can't make a cake."
+      },
+      "choices": [
+        "some",
+        "any",
+        "much",
+        "a lot"
+      ],
+      "answer": "any",
+      "explain": {
+        "en": "In a negative sentence we use any. Much is wrong because eggs can be counted.",
+        "zh": "否定句用 any；eggs 是可数名词，不能用 much。"
+      }
+    },
+    {
+      "id": "g5-041",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "There are ___ fruit stalls at the night market.",
+        "zh": "选出正确的答案。There are ___ fruit stalls at the night market."
+      },
+      "choices": [
+        "much",
+        "any",
+        "a lot of",
+        "a lot"
+      ],
+      "answer": "a lot of",
+      "explain": {
+        "en": "Stalls can be counted and the sentence is positive, so a lot of fits. 'A lot' needs of before a noun.",
+        "zh": "stalls 是可数名词，肯定句用 a lot of；a lot 后面接名词时必须加 of。"
+      }
+    },
+    {
+      "id": "g5-042",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "We've got ___ rice, but we haven't got ___ vegetables. Let's buy some at the market.",
+        "zh": "选出最合适的答案。We've got ___ rice, but we haven't got ___ vegetables. Let's buy some at the market."
+      },
+      "choices": [
+        "a lot of; any",
+        "much; some",
+        "many; any",
+        "a lot of; some"
+      ],
+      "answer": "a lot of; any",
+      "explain": {
+        "en": "A lot of works in a positive sentence with rice. After haven't got, we use any.",
+        "zh": "肯定句中 rice 前用 a lot of；haven't got 是否定，后面用 any。"
+      }
+    },
+    {
+      "id": "g5-043",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the correct question about a basket of fruit.",
+        "zh": "选出最合适的答案。Choose the correct question about a basket of fruit."
+      },
+      "choices": [
+        "How many bananas are there in the basket?",
+        "How much bananas are there in the basket?",
+        "How many banana is there in the basket?",
+        "How much banana are there in the basket?"
+      ],
+      "answer": "How many bananas are there in the basket?",
+      "explain": {
+        "en": "Bananas can be counted, so we ask How many with a plural noun and are.",
+        "zh": "bananas 是可数名词，用 How many 加复数名词，动词用 are。"
+      }
+    },
+    {
+      "id": "g5-044",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which word is the mistake in this sentence? \"There isn't many water in the bottle, so let's fill it up.\"",
+        "zh": "选出最合适的答案。Which word is the mistake in this sentence? \"There isn't many water in the bottle, so let's fill it up.\""
+      },
+      "choices": [
+        "isn't",
+        "many",
+        "so",
+        "up"
+      ],
+      "answer": "many",
+      "explain": {
+        "en": "Water cannot be counted, so it needs much, not many.",
+        "zh": "water 是不可数名词，要用 much，不能用 many。"
+      }
+    },
+    {
+      "id": "g5-045",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "___ plenty of water when the weather is hot.",
+        "zh": "选出正确的答案。___ plenty of water when the weather is hot."
+      },
+      "choices": [
+        "Drinks",
+        "Drink",
+        "Drinking",
+        "To drink"
+      ],
+      "answer": "Drink",
+      "explain": {
+        "en": "To give advice or an instruction, we start with the base form of the verb.",
+        "zh": "给建议或指示时用祈使句，句子以动词原形开头。"
+      }
+    },
+    {
+      "id": "g5-046",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "___ too many sweets. They are bad for your teeth.",
+        "zh": "选出正确的答案。___ too many sweets. They are bad for your teeth."
+      },
+      "choices": [
+        "Don't eat",
+        "Not eat",
+        "Doesn't eat",
+        "No eating"
+      ],
+      "answer": "Don't eat",
+      "explain": {
+        "en": "A negative instruction is Don't + the base verb.",
+        "zh": "否定的祈使句用 Don't 加动词原形。"
+      }
+    },
+    {
+      "id": "g5-047",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "A sign at the swimming pool tells children how to stay safe. Which sign is written correctly?",
+        "zh": "选出最合适的答案。A sign at the swimming pool tells children how to stay safe. Which sign is written correctly?"
+      },
+      "choices": [
+        "Not run near the pool.",
+        "Don't run near the pool.",
+        "Doesn't run near the pool.",
+        "Don't running near the pool."
+      ],
+      "answer": "Don't run near the pool.",
+      "explain": {
+        "en": "A rule that tells people not to do something uses Don't + the base verb.",
+        "zh": "告诉别人不要做某事的规则，用 Don't 加动词原形 run。"
+      }
+    },
+    {
+      "id": "g5-048",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Your friend wants to be fit and healthy. Which advice is correct and sensible?",
+        "zh": "选出最合适的答案。Your friend wants to be fit and healthy. Which advice is correct and sensible?"
+      },
+      "choices": [
+        "Does some exercise every day and don't stay up late.",
+        "Do some exercise every day and don't stay up late.",
+        "Do some exercise every day and stay up late at night.",
+        "Don't do any exercise and don't go to bed too early."
+      ],
+      "answer": "Do some exercise every day and don't stay up late.",
+      "explain": {
+        "en": "An imperative uses the base verb Do, and good advice for health is to exercise and sleep early.",
+        "zh": "祈使句用动词原形 Do；要健康就应该运动，并且不要熬夜。"
+      }
+    },
+    {
+      "id": "g5-049",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Aiman loves ___ badminton with his cousins.",
+        "zh": "选出正确的答案。Aiman loves ___ badminton with his cousins."
+      },
+      "choices": [
+        "play",
+        "playing",
+        "plays",
+        "played"
+      ],
+      "answer": "playing",
+      "explain": {
+        "en": "After love, like and hate, the next verb takes -ing.",
+        "zh": "love、like、hate 后面的动词要用 -ing 形式。"
+      }
+    },
+    {
+      "id": "g5-050",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My sister hates ___ up early on Saturdays.",
+        "zh": "选出正确的答案。My sister hates ___ up early on Saturdays."
+      },
+      "choices": [
+        "geting",
+        "get",
+        "gets",
+        "getting"
+      ],
+      "answer": "getting",
+      "explain": {
+        "en": "After hate we use the -ing form. Get has a short vowel and one final consonant, so the t is doubled.",
+        "zh": "hate 后面用 -ing 形式；get 是“辅音+元音+辅音”结尾，要双写 t 再加 -ing。"
+      }
+    },
+    {
+      "id": "g5-051",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Jia Hao doesn't mind ___ the dishes, but he hates ___ the floor.",
+        "zh": "选出最合适的答案。Jia Hao doesn't mind ___ the dishes, but he hates ___ the floor."
+      },
+      "choices": [
+        "wash; sweep",
+        "washing; sweep",
+        "to washing; sweeping",
+        "washing; sweeping"
+      ],
+      "answer": "washing; sweeping",
+      "explain": {
+        "en": "Both doesn't mind and hates are followed by a verb with -ing.",
+        "zh": "doesn't mind 和 hates 后面的动词都要用 -ing 形式。"
+      }
+    },
+    {
+      "id": "g5-052",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the correct question about a hobby.",
+        "zh": "选出最合适的答案。Choose the correct question about a hobby."
+      },
+      "choices": [
+        "Does your brother likes swimming in the sea?",
+        "Does your brother like swiming in the sea?",
+        "Does your brother like swimming in the sea?",
+        "Do your brother like swim in the sea?"
+      ],
+      "answer": "Does your brother like swimming in the sea?",
+      "explain": {
+        "en": "After Does, like has no -s. After like, the verb takes -ing, and swim doubles the m.",
+        "zh": "Does 后面的 like 不加 -s；like 后面用 -ing，swim 要双写 m。"
+      }
+    },
+    {
+      "id": "g5-053",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The pupils ___ at the stadium yesterday afternoon.",
+        "zh": "选出正确的答案。The pupils ___ at the stadium yesterday afternoon."
+      },
+      "choices": [
+        "was",
+        "were",
+        "are",
+        "is"
+      ],
+      "answer": "were",
+      "explain": {
+        "en": "'Yesterday' is past time, and pupils is plural, so we use were.",
+        "zh": "yesterday 表示过去；pupils 是复数，be 动词用 were。"
+      }
+    },
+    {
+      "id": "g5-054",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "It ___ sunny last Saturday, so we stayed indoors.",
+        "zh": "选出正确的答案。It ___ sunny last Saturday, so we stayed indoors."
+      },
+      "choices": [
+        "weren't",
+        "isn't",
+        "wasn't",
+        "didn't"
+      ],
+      "answer": "wasn't",
+      "explain": {
+        "en": "'Last Saturday' is past, and it takes wasn't. Staying indoors shows the weather was not good.",
+        "zh": "last Saturday 是过去，it 搭配 wasn't；留在室内说明当时天气不好。"
+      }
+    },
+    {
+      "id": "g5-055",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "___ many fans at the match last night?",
+        "zh": "选出正确的答案。___ many fans at the match last night?"
+      },
+      "choices": [
+        "Was there",
+        "Are there",
+        "There were",
+        "Were there"
+      ],
+      "answer": "Were there",
+      "explain": {
+        "en": "Fans is plural and 'last night' is past, so the question is Were there, with were first.",
+        "zh": "fans 是复数，last night 是过去，疑问句把 Were 放在 there 前面。"
+      }
+    },
+    {
+      "id": "g5-056",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"___ you at the match on Sunday?\" \"No, I ___. I was at my cousin's wedding.\"",
+        "zh": "选出最合适的答案。\"___ you at the match on Sunday?\" \"No, I ___. I was at my cousin's wedding.\""
+      },
+      "choices": [
+        "Was; wasn't",
+        "Were; wasn't",
+        "Were; weren't",
+        "Did; wasn't"
+      ],
+      "answer": "Were; wasn't",
+      "explain": {
+        "en": "You takes were in the question, but the answer is about I, which takes wasn't.",
+        "zh": "问句的主语 you 用 Were；答句的主语 I 用 wasn't。"
+      }
+    },
+    {
+      "id": "g5-057",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "There ___ a small field here ten years ago, but there ___ any seats for the fans.",
+        "zh": "选出最合适的答案。There ___ a small field here ten years ago, but there ___ any seats for the fans."
+      },
+      "choices": [
+        "were; wasn't",
+        "was; wasn't",
+        "was; weren't",
+        "were; weren't"
+      ],
+      "answer": "was; weren't",
+      "explain": {
+        "en": "One field is singular, so was. Seats is plural, and 'any' shows a negative, so weren't.",
+        "zh": "a small field 是单数，用 was；seats 是复数，any 表示否定，用 weren't。"
+      }
+    },
+    {
+      "id": "g5-058",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Our team ___ the relay race on Sports Day last week.",
+        "zh": "选出正确的答案。Our team ___ the relay race on Sports Day last week."
+      },
+      "choices": [
+        "won",
+        "winned",
+        "wins",
+        "win"
+      ],
+      "answer": "won",
+      "explain": {
+        "en": "'Last week' is past time. Win is an irregular verb, and its past form is won.",
+        "zh": "last week 表示过去；win 是不规则动词，过去式是 won。"
+      }
+    },
+    {
+      "id": "g5-059",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Arjun ___ to football practice yesterday because he was ill.",
+        "zh": "选出正确的答案。Arjun ___ to football practice yesterday because he was ill."
+      },
+      "choices": [
+        "didn't go",
+        "didn't went",
+        "doesn't go",
+        "wasn't go"
+      ],
+      "answer": "didn't go",
+      "explain": {
+        "en": "The past negative is didn't + the base verb. Didn't already shows the past, so go does not change.",
+        "zh": "过去式的否定句用 didn't 加动词原形；didn't 已经表示过去，go 不必再变化。"
+      }
+    },
+    {
+      "id": "g5-060",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Where ___ you ___ during the school holidays?",
+        "zh": "选出正确的答案。Where ___ you ___ during the school holidays?"
+      },
+      "choices": [
+        "did; travelled",
+        "did; travel",
+        "do; travelled",
+        "were; travel"
+      ],
+      "answer": "did; travel",
+      "explain": {
+        "en": "A past simple question uses did + the base verb.",
+        "zh": "一般过去式的疑问句用 did 加动词原形。"
+      }
+    },
+    {
+      "id": "g5-061",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which word is the mistake in this sentence? \"Did Kavitha broke the school record in the 100-metre race?\"",
+        "zh": "选出最合适的答案。Which word is the mistake in this sentence? \"Did Kavitha broke the school record in the 100-metre race?\""
+      },
+      "choices": [
+        "Did",
+        "the",
+        "in",
+        "broke"
+      ],
+      "answer": "broke",
+      "explain": {
+        "en": "After Did, the verb must be the base form break, because Did already shows the past.",
+        "zh": "Did 已经表示过去，后面的动词要用原形 break，不能用 broke。"
+      }
+    },
+    {
+      "id": "g5-062",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "When my grandfather ___ a boy, he ___ to school every day because there was no bus.",
+        "zh": "选出最合适的答案。When my grandfather ___ a boy, he ___ to school every day because there was no bus."
+      },
+      "choices": [
+        "were; walked",
+        "was; walked",
+        "was; walks",
+        "is; walked"
+      ],
+      "answer": "was; walked",
+      "explain": {
+        "en": "The whole sentence is about the past. Grandfather is one person, so was, and walk becomes walked.",
+        "zh": "整句话讲的是过去的事；grandfather 是单数，用 was，walk 的过去式是 walked。"
+      }
+    },
+    {
+      "id": "g5-063",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the correct sentence about a trip to the beach.",
+        "zh": "选出最合适的答案。Choose the correct sentence about a trip to the beach."
+      },
+      "choices": [
+        "We didn't see any turtles at the beach.",
+        "We didn't saw any turtles at the beach.",
+        "We don't saw any turtles at the beach.",
+        "We not saw any turtles at the beach."
+      ],
+      "answer": "We didn't see any turtles at the beach.",
+      "explain": {
+        "en": "A past negative needs didn't, and the verb after it stays in the base form see.",
+        "zh": "过去式的否定句要用 didn't，后面的动词保持原形 see。"
+      }
+    },
+    {
+      "id": "g5-064",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mei Ling ___ up in Ipoh, but her family ___ Ipoh two years ago and now they live in Kuching.",
+        "zh": "选出最合适的答案。Mei Ling ___ up in Ipoh, but her family ___ Ipoh two years ago and now they live in Kuching."
+      },
+      "choices": [
+        "grew; left",
+        "grew; leaved",
+        "growed; left",
+        "grows; leaves"
+      ],
+      "answer": "grew; left",
+      "explain": {
+        "en": "'Two years ago' shows past time. Grow and leave are irregular: grew and left.",
+        "zh": "two years ago 表示过去；grow 和 leave 都是不规则动词，过去式是 grew 和 left。"
+      }
+    },
+    {
+      "id": "g5-065",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "We ___ visit our grandparents in Melaka next weekend.",
+        "zh": "选出正确的答案。We ___ visit our grandparents in Melaka next weekend."
+      },
+      "choices": [
+        "is going to",
+        "are going to",
+        "going to",
+        "are go to"
+      ],
+      "answer": "are going to",
+      "explain": {
+        "en": "A plan for the future uses be going to. We takes are.",
+        "zh": "将来的计划用 be going to；主语 we 搭配 are。"
+      }
+    },
+    {
+      "id": "g5-066",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Siti ___ going to join the choir this year. She wants to play netball.",
+        "zh": "选出正确的答案。Siti ___ going to join the choir this year. She wants to play netball."
+      },
+      "choices": [
+        "isn't",
+        "aren't",
+        "doesn't",
+        "won't"
+      ],
+      "answer": "isn't",
+      "explain": {
+        "en": "She wants to do something else, so the plan is negative. Siti is one person, so isn't.",
+        "zh": "她想做别的事，所以是否定的计划；Siti 是单数，用 isn't。"
+      }
+    },
+    {
+      "id": "g5-067",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "___ you going to ___ a tent on the camping trip?",
+        "zh": "选出正确的答案。___ you going to ___ a tent on the camping trip?"
+      },
+      "choices": [
+        "Are; bring",
+        "Do; bring",
+        "Are; bringing",
+        "Is; bring"
+      ],
+      "answer": "Are; bring",
+      "explain": {
+        "en": "The question form is Are you going to + the base verb.",
+        "zh": "疑问句是 Are you going to 加动词原形。"
+      }
+    },
+    {
+      "id": "g5-068",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Look at Aiman's bag. He has got his racket and his sports shoes in it. He ___ badminton.",
+        "zh": "选出最合适的答案。Look at Aiman's bag. He has got his racket and his sports shoes in it. He ___ badminton."
+      },
+      "choices": [
+        "is going play",
+        "are going to play",
+        "is going to play",
+        "is going to plays"
+      ],
+      "answer": "is going to play",
+      "explain": {
+        "en": "The things in his bag show his plan. He takes is, and after going to the verb is the base form.",
+        "zh": "袋子里的东西说明他的计划；he 搭配 is，going to 后面用动词原形。"
+      }
+    },
+    {
+      "id": "g5-069",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"___ your parents going to drive to Penang?\" \"No, they ___. They're going to take the train.\"",
+        "zh": "选出最合适的答案。\"___ your parents going to drive to Penang?\" \"No, they ___. They're going to take the train.\""
+      },
+      "choices": [
+        "Is; isn't",
+        "Are; aren't",
+        "Are; don't",
+        "Do; aren't"
+      ],
+      "answer": "Are; aren't",
+      "explain": {
+        "en": "Parents is plural, so Are. The short answer uses the same verb be: they aren't.",
+        "zh": "parents 是复数，用 Are；简短回答要用同一个 be 动词：they aren't。"
+      }
+    },
+    {
+      "id": "g5-070",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Take an umbrella. The forecast says it ___ rain this afternoon.",
+        "zh": "选出正确的答案。Take an umbrella. The forecast says it ___ rain this afternoon."
+      },
+      "choices": [
+        "won't",
+        "wills",
+        "is",
+        "will"
+      ],
+      "answer": "will",
+      "explain": {
+        "en": "We use will + the base verb for a prediction. Taking an umbrella shows that rain is expected.",
+        "zh": "预测将来用 will 加动词原形；叫人带伞说明预计会下雨。"
+      }
+    },
+    {
+      "id": "g5-071",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Don't worry about the test. I'm sure it ___ be difficult.",
+        "zh": "选出正确的答案。Don't worry about the test. I'm sure it ___ be difficult."
+      },
+      "choices": [
+        "will",
+        "doesn't",
+        "won't",
+        "isn't"
+      ],
+      "answer": "won't",
+      "explain": {
+        "en": "'Don't worry' shows the speaker expects an easy test, so the prediction is negative: won't be.",
+        "zh": "Don't worry 说明说话的人认为考试不难，所以用否定的预测 won't be。"
+      }
+    },
+    {
+      "id": "g5-072",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "The sky is clear and there are no clouds. I think it ___ tonight, so we ___ need our raincoats.",
+        "zh": "选出最合适的答案。The sky is clear and there are no clouds. I think it ___ tonight, so we ___ need our raincoats."
+      },
+      "choices": [
+        "will rain; won't",
+        "won't rain; won't",
+        "won't rain; will",
+        "will rain; will"
+      ],
+      "answer": "won't rain; won't",
+      "explain": {
+        "en": "No clouds means no rain is expected, and with no rain, raincoats are not needed. Both are negative.",
+        "zh": "没有云表示不会下雨；不下雨就不需要雨衣，两处都用否定的 won't。"
+      }
+    },
+    {
+      "id": "g5-073",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the correct sentence about a prediction.",
+        "zh": "选出最合适的答案。Choose the correct sentence about a prediction."
+      },
+      "choices": [
+        "I think our team will wins the match.",
+        "I think our team wills win the match.",
+        "I think our team will win the match.",
+        "I think our team will to win the match."
+      ],
+      "answer": "I think our team will win the match.",
+      "explain": {
+        "en": "Will never changes, and the verb after it is the base form without -s or to.",
+        "zh": "will 没有 -s 形式，后面直接跟动词原形，不加 -s 也不加 to。"
+      }
+    },
+    {
+      "id": "g5-074",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Yesterday it ___ all day. The forecast says tomorrow ___ sunny.",
+        "zh": "选出最合适的答案。Yesterday it ___ all day. The forecast says tomorrow ___ sunny."
+      },
+      "choices": [
+        "rained; will be",
+        "rains; will be",
+        "rained; was",
+        "will rain; is"
+      ],
+      "answer": "rained; will be",
+      "explain": {
+        "en": "'Yesterday' needs the past simple. 'Tomorrow' in a forecast is a prediction, so will be.",
+        "zh": "yesterday 用一般过去式 rained；天气预报说 tomorrow 是预测，用 will be。"
+      }
+    },
+    {
+      "id": "g5-075",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "I wanted to buy the comic, ___ I didn't have enough money.",
+        "zh": "选出正确的答案。I wanted to buy the comic, ___ I didn't have enough money."
+      },
+      "choices": [
+        "so",
+        "but",
+        "or",
+        "because"
+      ],
+      "answer": "but",
+      "explain": {
+        "en": "The second part is a problem that goes against the first part. But joins two opposite ideas.",
+        "zh": "后半句和前半句的意思相反（想买却没钱），用 but 表示转折。"
+      }
+    },
+    {
+      "id": "g5-076",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "We can go to the museum by bus ___ by train. Which do you prefer?",
+        "zh": "选出正确的答案。We can go to the museum by bus ___ by train. Which do you prefer?"
+      },
+      "choices": [
+        "but",
+        "so",
+        "because",
+        "or"
+      ],
+      "answer": "or",
+      "explain": {
+        "en": "There are two choices and the person must pick one. Or joins choices.",
+        "zh": "这里有两个选择，要从中选一个，用 or。"
+      }
+    },
+    {
+      "id": "g5-077",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The canteen was crowded, ___ we ate our food in the classroom.",
+        "zh": "选出正确的答案。The canteen was crowded, ___ we ate our food in the classroom."
+      },
+      "choices": [
+        "but",
+        "or",
+        "because",
+        "so"
+      ],
+      "answer": "so",
+      "explain": {
+        "en": "Eating in the classroom is the result of the crowded canteen. So introduces a result.",
+        "zh": "在课室吃是食堂太挤的结果；so 用来带出结果。"
+      }
+    },
+    {
+      "id": "g5-078",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Arjun is good at maths ___ science, ___ he isn't good at art.",
+        "zh": "选出最合适的答案。Arjun is good at maths ___ science, ___ he isn't good at art."
+      },
+      "choices": [
+        "but; and",
+        "and; but",
+        "or; so",
+        "and; so"
+      ],
+      "answer": "and; but",
+      "explain": {
+        "en": "Maths and science are two similar things, joined by and. Art is the opposite case, so but.",
+        "zh": "maths 和 science 是同类的两项，用 and；美术不擅长是相反的情况，用 but。"
+      }
+    },
+    {
+      "id": "g5-079",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"Siti was hungry. She made a sandwich.\" Which sentence joins the two ideas correctly?",
+        "zh": "选出最合适的答案。\"Siti was hungry. She made a sandwich.\" Which sentence joins the two ideas correctly?"
+      },
+      "choices": [
+        "Siti was hungry, but she made a sandwich.",
+        "Siti was hungry, so she made a sandwich.",
+        "Siti was hungry, or she made a sandwich.",
+        "Siti made a sandwich, so she was hungry."
+      ],
+      "answer": "Siti was hungry, so she made a sandwich.",
+      "explain": {
+        "en": "Being hungry is the reason and making a sandwich is the result, so the result comes after so.",
+        "zh": "肚子饿是原因，做三明治是结果；so 后面要接结果。"
+      }
+    },
+    {
+      "id": "g5-080",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "We can watch a film at home ___ go to the cinema. I don't mind, ___ you can choose.",
+        "zh": "选出最合适的答案。We can watch a film at home ___ go to the cinema. I don't mind, ___ you can choose."
+      },
+      "choices": [
+        "or; so",
+        "and; but",
+        "but; so",
+        "so; or"
+      ],
+      "answer": "or; so",
+      "explain": {
+        "en": "Home and the cinema are two choices, joined by or. Letting the friend choose is the result of not minding.",
+        "zh": "在家或去电影院是两个选择，用 or；因为不介意，所以让对方选，用 so。"
+      }
+    },
+    {
+      "id": "g5-081",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "Jia Hao and I are in the same class. ___ teacher is Mr Lim.",
+        "zh": "选出正确的答案。Jia Hao and I are in the same class. ___ teacher is Mr Lim."
+      },
+      "choices": [
+        "Our",
+        "We",
+        "Their",
+        "Us"
+      ],
+      "answer": "Our",
+      "explain": {
+        "en": "Jia Hao and I means we, and the possessive adjective for we is our.",
+        "zh": "Jia Hao and I 就是 we；we 的形容词性物主代词是 our。"
+      }
+    },
+    {
+      "id": "g5-082",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "The tiger is licking ___ paws.",
+        "zh": "选出正确的答案。The tiger is licking ___ paws."
+      },
+      "choices": [
+        "it's",
+        "it",
+        "their",
+        "its"
+      ],
+      "answer": "its",
+      "explain": {
+        "en": "One animal owns the paws, so we use its. It's with an apostrophe means it is.",
+        "zh": "一只动物的爪子用 its；有撇号的 it's 是 it is 的缩写。"
+      }
+    },
+    {
+      "id": "g5-083",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Mr and Mrs Raju have got a daughter. ___ name is Priya, and ___ love her very much.",
+        "zh": "选出最合适的答案。Mr and Mrs Raju have got a daughter. ___ name is Priya, and ___ love her very much."
+      },
+      "choices": [
+        "She; they",
+        "Her; their",
+        "Her; they",
+        "His; they"
+      ],
+      "answer": "Her; they",
+      "explain": {
+        "en": "The name belongs to the daughter, so Her. The people who love her are the parents, so they.",
+        "zh": "名字属于女儿，用 Her；爱她的是父母两人，作主语用 they。"
+      }
+    },
+    {
+      "id": "g5-084",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Which word is the mistake in this sentence? \"My cousins live in Sabah, and we visit they home every December.\"",
+        "zh": "选出最合适的答案。Which word is the mistake in this sentence? \"My cousins live in Sabah, and we visit they home every December.\""
+      },
+      "choices": [
+        "live",
+        "we",
+        "every",
+        "they"
+      ],
+      "answer": "they",
+      "explain": {
+        "en": "Before the noun home we need the possessive adjective their, not the subject pronoun they.",
+        "zh": "名词 home 前面要用形容词性物主代词 their，不能用主格代词 they。"
+      }
+    },
+    {
+      "id": "g5-085",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "My uncle ___ a moustache and a short beard.",
+        "zh": "选出正确的答案。My uncle ___ a moustache and a short beard."
+      },
+      "choices": [
+        "have got",
+        "is got",
+        "has got",
+        "has get"
+      ],
+      "answer": "has got",
+      "explain": {
+        "en": "My uncle is he, so we use has got to describe what he looks like.",
+        "zh": "My uncle 相当于 he，描述外貌时用 has got。"
+      }
+    },
+    {
+      "id": "g5-086",
+      "difficulty": "standard",
+      "prompt": {
+        "en": "___ you ___ a rucksack for the trip?",
+        "zh": "选出正确的答案。___ you ___ a rucksack for the trip?"
+      },
+      "choices": [
+        "Has; got",
+        "Do; got",
+        "Have; get",
+        "Have; got"
+      ],
+      "answer": "Have; got",
+      "explain": {
+        "en": "The question form puts Have before you, and got stays the same.",
+        "zh": "疑问句把 Have 放在 you 前面，got 不变。"
+      }
+    },
+    {
+      "id": "g5-087",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the correct sentence about hair.",
+        "zh": "选出最合适的答案。Choose the correct sentence about hair."
+      },
+      "choices": [
+        "My sister haven't got curly hair.",
+        "My sister doesn't has got curly hair.",
+        "My sister hasn't got curly hair.",
+        "My sister hasn't get curly hair."
+      ],
+      "answer": "My sister hasn't got curly hair.",
+      "explain": {
+        "en": "My sister is she, so the negative is hasn't got. We do not add doesn't to have got.",
+        "zh": "My sister 相当于 she，否定用 hasn't got；have got 不和 doesn't 连用。"
+      }
+    },
+    {
+      "id": "g5-088",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "\"___ your school ___ a science lab?\" \"Yes, it ___.\"",
+        "zh": "选出最合适的答案。\"___ your school ___ a science lab?\" \"Yes, it ___.\""
+      },
+      "choices": [
+        "Have; got; have",
+        "Has; got; does",
+        "Has; got; has",
+        "Does; got; has"
+      ],
+      "answer": "Has; got; has",
+      "explain": {
+        "en": "Your school is it, so the question starts with Has. A have got question takes a short answer with has.",
+        "zh": "your school 相当于 it，用 Has 提问；have got 的简短回答也用 has。"
+      }
+    },
+    {
+      "id": "g5-089",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Two years ago Aiman ___ the smallest boy in his class. Now he ___ taller than his brother, and I think he ___ taller than his father one day.",
+        "zh": "选出最合适的答案。Two years ago Aiman ___ the smallest boy in his class. Now he ___ taller than his brother, and I think he ___ taller than his father one day."
+      },
+      "choices": [
+        "was; is; will be",
+        "is; was; will be",
+        "was; is; is being",
+        "were; is; will be"
+      ],
+      "answer": "was; is; will be",
+      "explain": {
+        "en": "'Two years ago' is past, 'now' is present, and 'I think ... one day' is a prediction with will.",
+        "zh": "two years ago 用过去式 was；now 用现在式 is；I think ... one day 是预测，用 will be。"
+      }
+    },
+    {
+      "id": "g5-090",
+      "difficulty": "advanced",
+      "prompt": {
+        "en": "Choose the sentence that has no mistakes.",
+        "zh": "选出最合适的答案。Choose the sentence that has no mistakes."
+      },
+      "choices": [
+        "Yesterday we go to the museum and saw old coins.",
+        "Yesterday we went to the museum and see old coins.",
+        "Yesterday we went to the museum and saw old coins.",
+        "Yesterday we goed to the museum and saw old coins."
+      ],
+      "answer": "Yesterday we went to the museum and saw old coins.",
+      "explain": {
+        "en": "Both actions happened yesterday, so both verbs need the irregular past forms went and saw.",
+        "zh": "两个动作都发生在昨天，都要用不规则过去式 went 和 saw。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+.margin-marks { display: flex; gap: 0.2rem; flex-wrap: wrap; }
+.margin-marks__box {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: 2px;
+  background: var(--paper);
+  font-size: 1.05rem;
+}
+.margin-marks__box--current { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--pencil); }

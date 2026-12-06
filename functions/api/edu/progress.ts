@@ -5,6 +5,14 @@ interface Env {
 const USER_KEY_RE = /^[0-9a-f]{64}$/;
 const MAX_BODY_BYTES = 8 * 1024;
 
+/** Optional `g` query: absent = Standard 4 (the original `edu:` keys, unchanged);
+ * `g=5` = Standard 5, kept apart under `edu:s5:`. Anything else is rejected. */
+function gradePrefix(url: URL): string | null {
+  const g = url.searchParams.get('g');
+  if (g === null) return 'edu:';
+  return g === '5' ? 'edu:s5:' : null;
+}
+
 function cors() {
   return {
     'Access-Control-Allow-Origin': '*',
@@ -27,12 +35,17 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
     return new Response(null, { status: 204, headers });
   }
 
+  const prefix = gradePrefix(new URL(ctx.request.url));
+  if (prefix === null) {
+    return new Response(JSON.stringify({ error: 'invalid grade' }), { status: 400, headers });
+  }
+
   const userKey = new URL(ctx.request.url).searchParams.get('u') ?? '';
   if (!USER_KEY_RE.test(userKey)) {
     return new Response(JSON.stringify({ error: 'invalid userKey' }), { status: 400, headers });
   }
 
-  const kvKey = `edu:user:${userKey}`;
+  const kvKey = `${prefix}user:${userKey}`;
 
   if (ctx.request.method === 'POST') {
     const raw = await ctx.request.text();

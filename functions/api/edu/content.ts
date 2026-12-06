@@ -8,6 +8,14 @@ interface Env {
   EDU_ADMIN_KEY?: string;
 }
 
+/** Optional `g` query: absent = Standard 4 (the original `edu:` keys, unchanged);
+ * `g=5` = Standard 5, kept apart under `edu:s5:`. Anything else is rejected. */
+function gradePrefix(url: URL): string | null {
+  const g = url.searchParams.get('g');
+  if (g === null) return 'edu:';
+  return g === '5' ? 'edu:s5:' : null;
+}
+
 function cors() {
   return {
     'Access-Control-Allow-Origin': '*',
@@ -30,8 +38,13 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
     return new Response(null, { status: 204, headers });
   }
 
+  const prefix = gradePrefix(new URL(ctx.request.url));
+  if (prefix === null) {
+    return new Response(JSON.stringify({ error: 'invalid grade' }), { status: 400, headers });
+  }
+
   if (ctx.request.method === 'GET') {
-    const list = await ctx.env.VISITS.list({ prefix: 'edu:pack:' });
+    const list = await ctx.env.VISITS.list({ prefix: `${prefix}pack:` });
     const packs: unknown[] = [];
     for (const key of list.keys) {
       const raw = await ctx.env.VISITS.get(key.name);
@@ -66,7 +79,7 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
       return new Response(JSON.stringify({ error: result.errors.join("; ") }), { status: 400, headers });
     }
     const id = result.pack.id as string;
-    await ctx.env.VISITS.put(`edu:pack:${id}`, JSON.stringify(result.pack));
+    await ctx.env.VISITS.put(`${prefix}pack:${id}`, JSON.stringify(result.pack));
     return new Response(JSON.stringify({ ok: true, id }), { headers });
   }
 
@@ -75,7 +88,7 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
     if (!id) {
       return new Response(JSON.stringify({ error: 'missing id' }), { status: 400, headers });
     }
-    await ctx.env.VISITS.delete(`edu:pack:${id}`);
+    await ctx.env.VISITS.delete(`${prefix}pack:${id}`);
     return new Response(JSON.stringify({ ok: true }), { headers });
   }
 

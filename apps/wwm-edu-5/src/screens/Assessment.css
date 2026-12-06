@@ -1,0 +1,29 @@
+@import '../components/AccountModal.css';
+
+.test { width: min(100% - 1.5rem, 44rem); margin: 0 auto; padding: 0.75rem 0 3rem; display: grid; gap: 0.75rem; }
+.test__header { display: flex; align-items: center; gap: 0.75rem; }
+.test__title h1 { font-size: var(--step-1); }
+.test__title p { color: var(--ink-soft); font-size: var(--step--1); }
+
+.test__nav ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.25rem; }
+.test__nav button {
+  position: relative;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: 2px;
+  background: var(--paper);
+  font-weight: 700;
+}
+.test__nav button[aria-current="step"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--pencil); }
+.test__nav-done::after { content: ''; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--pencil); }
+.test__nav p { margin-top: 0.4rem; color: var(--ink-soft); font-size: var(--step--1); }
+
+.test__paper .question__prompt { font-weight: 400; }
+.test__paper .question__prompt:focus { outline: none; }
+.test__meta { color: var(--ink-soft); font-size: var(--step--1); font-weight: 700; }
+.test__numeric { display: grid; gap: 0.3rem; max-width: 16rem; font-weight: 700; }
+.test__numeric input { min-height: 3rem; padding: 0 0.5rem; border: 1.5px solid var(--math); border-radius: 0; background: var(--paper); font-size: var(--step-2); }
+.test__submit { display: grid; gap: 0.75rem; padding: 0.9rem; border: 1.5px solid var(--ink); background: var(--paper); }
+.test__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.test__actions .btn { flex: 1 1 9rem; }
