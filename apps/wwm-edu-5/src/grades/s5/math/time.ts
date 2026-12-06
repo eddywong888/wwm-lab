@@ -88,15 +88,17 @@ function monthsAndDays(rng: Rng, difficulty: Difficulty): Question {
   const startDate = rng.int(2, 27);
   const endDate = rng.int(2, 27);
   const lengths = MONTH_DAYS.map((days, month) => month === 1 && isLeap(year) ? 29 : days);
-  let total = lengths[startMonth] - startDate;
+  // Both the first and the last day count, and the question says so: "from A to B" alone is read both ways.
+  const firstMonthDays = lengths[startMonth] - startDate + 1;
+  let total = firstMonthDays;
   for (let month = startMonth + 1; month < startMonth + span; month++) total += lengths[month];
   total += endDate;
   const between = Array.from({ length: span - 1 }, (_, i) => lengths[startMonth + 1 + i]);
-  const sumText = [lengths[startMonth] - startDate, ...between, endDate].join(' + ');
+  const sumText = [firstMonthDays, ...between, endDate].join(' + ');
   return numericQ({
     id: `time-monthdays-${year}-${startMonth}-${startDate}-${span}-${endDate}`, topic: meta.id,
-    prompt: bi(`A science project runs from ${startDate} ${MONTHS[startMonth]} ${year} to ${endDate} ${MONTHS[startMonth + span]} ${year}. How many days is it from the first date to the last date?`, `一项科学专题从 ${year} 年 ${startMonth + 1} 月 ${startDate} 日进行到 ${year} 年 ${startMonth + span + 1} 月 ${endDate} 日。从开始日期到结束日期相隔多少天？`),
-    explain: bi(`${MONTHS[startMonth]} has ${lengths[startMonth]} days${startMonth === 1 ? (isLeap(year) ? ` because ${year} is a leap year` : ` because ${year} is not a leap year`) : ''}, so ${lengths[startMonth] - startDate} days are left in it. Add the days month by month: ${sumText} = ${total}.`, `${startMonth + 1} 月有 ${lengths[startMonth]} 天${startMonth === 1 ? (isLeap(year) ? `（${year} 年是闰年）` : `（${year} 年不是闰年）`) : ''}，当月还剩 ${lengths[startMonth] - startDate} 天。逐月相加：${sumText} = ${total}。`),
+    prompt: bi(`A science project runs every day from ${startDate} ${MONTHS[startMonth]} ${year} to ${endDate} ${MONTHS[startMonth + span]} ${year}, counting both of these dates. How many days does it run?`, `一项科学专题从 ${year} 年 ${startMonth + 1} 月 ${startDate} 日到 ${year} 年 ${startMonth + span + 1} 月 ${endDate} 日每天进行，首尾两天都算在内。一共进行了多少天？`),
+    explain: bi(`${MONTHS[startMonth]} has ${lengths[startMonth]} days${startMonth === 1 ? (isLeap(year) ? ` because ${year} is a leap year` : ` because ${year} is not a leap year`) : ''}. From ${startDate} ${MONTHS[startMonth]} to the end of the month, counting that day, is ${lengths[startMonth]} − ${startDate} + 1 = ${firstMonthDays} days. Add month by month: ${sumText} = ${total}.`, `${startMonth + 1} 月有 ${lengths[startMonth]} 天${startMonth === 1 ? (isLeap(year) ? `（${year} 年是闰年）` : `（${year} 年不是闰年）`) : ''}。从 ${startDate} 日到月底（包括 ${startDate} 日）是 ${lengths[startMonth]} − ${startDate} + 1 = ${firstMonthDays} 天。逐月相加：${sumText} = ${total}。`),
   }, total);
 }
 

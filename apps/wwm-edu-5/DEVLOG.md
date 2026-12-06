@@ -1,5 +1,15 @@
 # WWM Edu Standard 5 — DEVLOG
 
+## v1.0.2 — 2026-12-06 — outside audit fixes
+Model and effort: Claude Fable 5.2, with DeepSeek (chat, two blind passes; v4-pro on the disputed
+ones) as an outside reader over all 600 language questions and 520 sampled maths questions.
+- Percentages: "32.5 out of 50 questions" could be generated; the part is now always whole.
+- Time: date-span questions now say that both dates count, and the answer counts both.
+- English s5-038: the pronoun question could be read two ways; rewritten.
+- Chinese zh5-write-057: no longer depends on the order of signature and date, which readers
+  disputed; it now tests the position of the salutation.
+- Check script: independent checks added for the two maths cases.
+
 ## v1.0.1 — 2026-12-06 — marking colours
 Model and effort: Claude Fable 5.2. Owner feedback from a screenshot.
 - Correct answers are now marked in green (tick, "Correct" note and its explanation, margin tick,

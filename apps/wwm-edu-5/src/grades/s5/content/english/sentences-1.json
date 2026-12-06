@@ -715,8 +715,8 @@
       "id": "s5-038",
       "difficulty": "standard",
       "prompt": {
-        "en": "Read the sentences.\n\nArjun lent his dictionary to Wei Jie. He returned it the next day.\n\nWho does 'He' refer to?",
-        "zh": "选出正确的答案。Read the sentences.\n\nArjun lent his dictionary to Wei Jie. He returned it the next day.\n\nWho does 'He' refer to?"
+        "en": "Read the sentences.\n\nArjun lent his dictionary to Wei Jie. Wei Jie thanked him and returned it the next day.\n\nWho does 'him' refer to?",
+        "zh": "选出正确的答案。Read the sentences.\n\nArjun lent his dictionary to Wei Jie. Wei Jie thanked him and returned it the next day.\n\nWho does 'him' refer to?"
       },
       "choices": [
         "Wei Jie",
@@ -724,10 +724,10 @@
         "the teacher",
         "Arjun's father"
       ],
-      "answer": "Wei Jie",
+      "answer": "Arjun",
       "explain": {
-        "en": "The person who borrows something is the one who returns it. Wei Jie borrowed the dictionary from Arjun.",
-        "zh": "借东西的人才需要归还；向 Arjun 借字典的是 Wei Jie，所以 He 指 Wei Jie。"
+        "en": "Wei Jie is the one who says thank you, so 'him' is the other boy: Arjun, who lent the dictionary.",
+        "zh": "道谢的人是 Wei Jie，所以 him 指另一个男孩，也就是借出字典的 Arjun。"
       }
     },
     {

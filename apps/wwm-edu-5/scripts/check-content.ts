@@ -90,6 +90,21 @@ export function verifyMathAnswer(q: Question): boolean {
     close(actual, Math.round(value(round[1]) / unit + 1e-9) * unit, q.id);
     return true;
   }
+  const score = /answered ([\d.]+) out of (\d+) questions|had (\d+) members\. This year it has ([\d.]+)\./.exec(text);
+  if (score) {
+    const part = Number(score[1] ?? score[4]); const whole = Number(score[2] ?? score[3]);
+    assert.ok(Number.isInteger(part), `${q.id}: ${part} is not a whole number of things`);
+    close(actual, part / whole * 100, q.id);
+    return true;
+  }
+  const dates = /from (\d+) (\w+) (\d{4}) to (\d+) (\w+) (\d{4}), counting both/.exec(text);
+  if (dates) {
+    const month = (name: string) => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].indexOf(name);
+    const first = Date.UTC(Number(dates[3]), month(dates[2]), Number(dates[1]));
+    const last = Date.UTC(Number(dates[6]), month(dates[5]), Number(dates[4]));
+    close(actual, (last - first) / 86_400_000 + 1, q.id);
+    return true;
+  }
   const percentOf = /^What is (\d+)% of ([\d,]+) /.exec(text);
   if (percentOf) { close(actual, Number(percentOf[1]) * value(percentOf[2]) / 100, q.id); return true; }
   const mixedPercent = /^Write (\d+) (\d+)\/(\d+) as a percentage/.exec(text);
