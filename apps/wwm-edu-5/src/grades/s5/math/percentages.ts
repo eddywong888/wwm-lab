@@ -44,7 +44,7 @@ function ofQuantity(rng: Rng, difficulty: Difficulty): Question {
 
 function whatPercent(rng: Rng, difficulty: Difficulty): Question {
   // Redraw until the part is a whole number: 65% of 50 questions is not something a pupil can count.
-  let whole = 0; let percent = 0;
+  let whole: number; let percent: number;
   do {
     whole = rng.pick(difficulty === 'standard' ? [20, 25, 50, 100, 200] : [40, 80, 250, 400, 500]);
     percent = difficulty === 'standard' ? rng.int(1, 19) * 5 : rng.pick([105, 110, 120, 125, 150, 175, 15, 35, 45, 85]);
