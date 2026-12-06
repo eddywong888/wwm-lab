@@ -1,5 +1,13 @@
 # WWM Edu Standard 5 — DEVLOG
 
+## v1.1.1 — 2026-12-06 — weak-area practice stays in one book
+Model and effort: Claude Fable 5.2. Owner bug report from a screenshot.
+- Bug: "Practise weak areas" drew from every subject, so an English review could switch to a
+  Chinese or maths question on the next page.
+- Fix: the button, its count and the list on the results page now use only the weak areas of the
+  open exercise book. Weak areas in the other books wait there.
+- Mixed practice and Today's page still mix the three subjects on purpose.
+
 ## v1.1.0 — 2026-12-06 — a second pack for every language topic
 Model and effort: Claude Fable 5.2 (lead, review) with eight Fable 5.2 writers, one per pack;
 DeepSeek (chat, two blind passes; v4-pro on the disputed ones) as an outside reader.

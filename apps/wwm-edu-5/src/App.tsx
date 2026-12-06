@@ -10,6 +10,7 @@ import Assessment from './screens/Assessment';
 import { getDueReviewSkills, getEnglishServedIds, loadState, updateState, recordSession, recordDailyResult, recordAssessmentProgress, recordEnglishServedIds, recordReviewProgress } from './store/local';
 import type { AnswerRecord, Difficulty, Lang, Question, Subject } from './engine/types';
 import { unlockAudio } from './audio/sfx';
+import { topicSubject } from './engine/topic-meta';
 import { DAILY_TOPIC_ID, generateReviewSession, MIXED_TOPIC_ID, REVIEW_TOPIC_ID, scoredSessionAnswers, todayDateString } from './engine/session';
 import { pushProgress, pushLeaderboard } from './store/sync';
 import { signIn, signOut } from './store/account';
@@ -200,8 +201,14 @@ export default function App() {
     setScreen('results');
   }
 
+  // Weak areas stay inside the open exercise book: an English review must not
+  // turn into Chinese or maths halfway through.
+  function dueSkillsInOpenBook() {
+    return getDueReviewSkills(state).filter((skill) => topicSubject(skill.topicId) === state.subject);
+  }
+
   async function practiceWeakAreas() {
-    const skills = getDueReviewSkills(state);
+    const skills = dueSkillsInOpenBook();
     setContentStatus('loading');
     try {
       await Promise.all([
@@ -264,7 +271,7 @@ export default function App() {
           onSignOut={handleSignOut}
           onOpenLeaderboard={openLeaderboard}
           onOpenBadges={openBadges}
-          dueReviewCount={getDueReviewSkills(state).length}
+          dueReviewCount={dueSkillsInOpenBook().length}
           onPracticeWeakAreas={practiceWeakAreas}
           onStartAssessment={startAssessment}
         />
@@ -299,7 +306,7 @@ export default function App() {
           bestStreak={lastResult.bestStreak}
           newBadges={newBadges}
           answers={lastResult.answers}
-          weakAreas={getDueReviewSkills(state)}
+          weakAreas={dueSkillsInOpenBook()}
           isReview={topicId === REVIEW_TOPIC_ID}
           onPracticeWeakAreas={practiceWeakAreas}
           onRetry={retrySameTopic}
