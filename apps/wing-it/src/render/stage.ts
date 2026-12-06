@@ -451,27 +451,28 @@ export class Stage {
         this.outlined(c, `${name}  ${s.score}`, cssW - 16, top + 62 + i * 20, s.me ? '#ffd45e' : undefined)
       })
     }
-    if (hud.ask && !hud.call) {
-      // The question, as large as the screen allows on one line. It sits over the bank, below
-      // everything a bird can fly through, so it never hides an answer.
-      c.textAlign = 'center'
-      let size = 30
+    // In a grammar race the question floats in the middle of the screen, bobbing a little, with the
+    // answer to the last one above it. A wrong answer is corrected in larger, warmer letters.
+    const midY = cssH * 0.42 + Math.sin(time * 2.2) * 5
+    const line = (text: string, y: number, most: number, fill?: string): void => {
+      let size = most
       c.font = `${size}px ${DISPLAY}`
-      const wide = c.measureText(hud.ask).width
-      if (wide > cssW - 28) size = Math.max(18, (size * (cssW - 28)) / wide)
-      c.font = `${size}px ${DISPLAY}`
-      c.lineWidth = size * 0.2
-      this.outlined(c, hud.ask, cssW / 2, cssH - 16)
-    }
-    if (hud.flash && !hud.call) {
-      c.textAlign = 'center'
-      let size = hud.scores ? 22 : 30
-      c.font = `${size}px ${DISPLAY}`
-      const wide = c.measureText(hud.flash).width
+      const wide = c.measureText(text).width
       if (wide > cssW - 28) size = Math.max(16, (size * (cssW - 28)) / wide)
       c.font = `${size}px ${DISPLAY}`
       c.lineWidth = size * 0.2
-      this.outlined(c, hud.flash, cssW / 2, hud.scores ? cssH - 52 : top + 104)
+      this.outlined(c, text, cssW / 2, y, fill)
+    }
+    c.textAlign = 'center'
+    if (hud.ask && !hud.call) {
+      c.globalAlpha = 0.94
+      line(hud.ask, midY, 34)
+      c.globalAlpha = 1
+    }
+    if (hud.flash && !hud.call) {
+      if (!hud.scores) line(hud.flash, top + 104, 30)
+      else if (hud.flash.startsWith('Wrong')) line(hud.flash, midY - 52, 30, '#ffc2b0')
+      else line(hud.flash, midY - 48, 24)
     }
 
     if (hud.call) {
