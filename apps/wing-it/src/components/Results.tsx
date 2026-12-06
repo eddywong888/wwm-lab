@@ -83,7 +83,7 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
         <p className="series" role="status">
           {gap < 5 ? (
             <>
-              <strong>Dead heat:</strong> {who(first)} and {who(second, false)} reached the garland together.
+              <strong>Photo finish:</strong> {who(first)} and {who(second, false)} were too close to tell apart. The win goes to {who(first, false)}.
             </>
           ) : (
             <>

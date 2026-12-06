@@ -9,11 +9,11 @@ export const PEER_PREFIX = 'wwmlab-wingit-'
  * Raised whenever a change means two versions of the page would fly different races (a new course
  * shape, a new rule). A guest and a host on different numbers are kept apart.
  */
-export const PROTO = 5
+export const PROTO = 6
 
 export type RejectReason = 'full' | 'bad-request' | 'version'
 
-/** A device's report about its own bird: [x, y, vy, gates, state, crashes, finishMs]. */
+/** A device's report about its own bird: [x, y, vy, gates, state, crashes, finishMs, sent at]. */
 export type PosTuple = number[]
 
 export type GuestMessage =
@@ -93,7 +93,7 @@ function numbers(x: unknown, len: number): x is number[] {
 /** Validates an untrusted guest->host message. Returns null for anything malformed. */
 export function parseGuestMessage(x: unknown): GuestMessage | null {
   if (!isRecord(x) || typeof x.t !== 'string') return null
-  if (x.t === 'pos') return int(x.r, 0, 1e9) && int(x.n, 0, 1e9) && numbers(x.p, 7) ? { t: 'pos', r: x.r, n: x.n, p: x.p } : null
+  if (x.t === 'pos') return int(x.r, 0, 1e9) && int(x.n, 0, 1e9) && numbers(x.p, 8) ? { t: 'pos', r: x.r, n: x.n, p: x.p } : null
   if (x.t === 'ping') return { t: 'ping', c: num(x.c) ? x.c : 0 }
   if (x.t === 'leave') return { t: 'leave' }
   if (x.t === 'react') return isReaction(x.emoji) ? { t: 'react', emoji: x.emoji } : null

@@ -98,6 +98,8 @@ export interface PosReport {
   crashes: number
   /** Milliseconds this bird took to finish, or 0. */
   finishMs: number
+  /** Milliseconds since take-off when this was sent, so the host can allow for the journey. */
+  at: number
 }
 
 /** One bird in the host's relay: [roster index, x, y, vy, gates, state, flags]. Flags: 1 shielded, 2 has the catch-up wind, and from the third bit up its place in the race (0 for none). */

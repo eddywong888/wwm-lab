@@ -69,3 +69,9 @@ After the first three gates, some gates are not plain, and more of them late in 
 ## Bird calls
 
 (`CALLS` in `src/sound.ts`): each bird has its own short synthesised call, played at take-off and at the garland. Other birds reaching the garland are heard faintly.
+
+## Narrow gates and praise
+
+About three gates in ten are narrow (`NARROW_ODDS`, `NARROW_KEEP` in `src/game/course.ts`): they keep 74% of the usual gap, never less than the smallest gap any gate may have, and the climb or drop into one is gentler. Sliding gaps, tunnels and low boughs are never narrowed.
+
+Words of praise flash on the screen with a short sound (`gateCheer` in `src/play/flight.ts`): Keep it up! (5 clean gates), On a roll! (10), Unstoppable! (20), Flawless! (30 and every 10 after), Threaded it! (a narrow gate), Halfway!, Last gate!, New best! (solo), Close one! (a feather took the knock) and Shake it off! (back after a crash).

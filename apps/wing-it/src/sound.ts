@@ -1,7 +1,7 @@
 import { safeStorageGet, safeStorageSet } from './net/protocol.ts'
 
 /** Tiny synthesised sound effects (no audio files). */
-export type Sfx = 'flap' | 'gate' | 'crash' | 'back' | 'tick' | 'go' | 'finish' | 'win' | 'join' | 'pick' | 'saved'
+export type Sfx = 'flap' | 'gate' | 'crash' | 'back' | 'tick' | 'go' | 'finish' | 'win' | 'join' | 'pick' | 'saved' | 'cheer'
 
 const KEY = 'wwmlab-wingit-muted'
 let muted = safeStorageGet(KEY) === '1'
@@ -30,6 +30,7 @@ const BUZZ: Partial<Record<Sfx, number | number[]>> = {
   flap: 6,
   crash: [70, 40, 90],
   pick: 22,
+  cheer: [14, 30, 14],
   saved: [18, 30, 18],
   go: 30,
   finish: [30, 40, 30, 40, 80],
@@ -101,6 +102,13 @@ const NOTES: Record<Sfx, Note[]> = {
   saved: [
     [392, 0, 0.08],
     [784, 0.07, 0.16],
+  ],
+  // A bright little run upwards, for a word of praise on the screen.
+  cheer: [
+    [784, 0, 0.07],
+    [988, 0.07, 0.07],
+    [1319, 0.14, 0.07],
+    [1568, 0.21, 0.18],
   ],
   join: [
     [660, 0, 0.08],

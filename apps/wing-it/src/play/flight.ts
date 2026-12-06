@@ -24,6 +24,8 @@ const WIND_HOLD_MS = 600
 /** A change of place has to last this long before it is shown, so two birds side by side do not flicker. */
 const PLACE_SETTLE_MS = 350
 const PLACE_FLASH_MS = 1700
+/** The quieter words of praise wait this long after the last one. */
+const CHEER_GAP_MS = 5000
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th']
 
 export interface RosterEntry {
@@ -109,6 +111,7 @@ export class Flight implements Driver {
   private seemingSince = 0
   private flash: string | null = null
   private flashUntil = 0
+  private cheerAt = 0
   private camX: number | null = null
   private lastSend = 0
   private lastSave = 0
@@ -257,14 +260,17 @@ export class Flight implements Driver {
       for (const e of this.events) {
         if (e === 'flap') felt('flap')
         else if (e === 'gate') {
-          // A gate that also earns a feather plays the feather's sound alone.
-          if (!this.events.includes('feather')) felt('gate')
+          // A gate that also earns a feather plays the feather's sound alone, and praise has its own.
+          if (!this.gateCheer(b, now) && !this.events.includes('feather')) felt('gate')
           o.fx.sparkle(b.x - 20, b.y)
         } else if (e === 'crash') {
           felt('crash')
           o.fx.feathers(b.x, b.y, BIRDS[o.roster[o.meIndex].kind % BIRDS.length].feathers)
           if (o.mode === 'solo') this.endAt = now + 1000
-        } else if (e === 'respawn') felt('back')
+        } else if (e === 'respawn') {
+          felt('back')
+          if (now - this.cheerAt > CHEER_GAP_MS) this.cheer('Shake it off!', now, false)
+        }
         else if (e === 'feather' || e === 'seed') {
           if (b.took >= 0) this.taken.add(b.took)
           felt('pick')
@@ -272,6 +278,7 @@ export class Flight implements Driver {
           o.fx.sparkle(b.x + 10, b.y - 8)
         } else if (e === 'saved') {
           felt('saved')
+          this.cheer('Close one!', now, false)
           o.fx.feathers(b.x, b.y, ['#ffffff', '#ffd45e'])
         } else if (e === 'burst') felt('go')
         else if (e === 'finish') {
@@ -292,12 +299,35 @@ export class Flight implements Driver {
     }
     if (o.link && now - this.lastSend >= SEND_MS) {
       this.lastSend = now
-      o.link.sendPos(o.raceId, { x: b.x, y: b.y, vy: b.vy, gates: b.gates, state: stateCode(b), crashes: b.crashes, finishMs: this.finishMs })
+      o.link.sendPos(o.raceId, { x: b.x, y: b.y, vy: b.vy, gates: b.gates, state: stateCode(b), crashes: b.crashes, finishMs: this.finishMs, at: now - o.startAt })
     }
     if (o.saveKey && now - this.lastSave >= SAVE_MS) {
       this.lastSave = now
       this.save(b)
     }
+  }
+
+  /** Puts a word of praise on the screen, with its sound unless the moment already has one. */
+  private cheer(text: string, now: number, sound = true): void {
+    this.flash = text
+    this.flashUntil = now + PLACE_FLASH_MS
+    this.cheerAt = now
+    if (sound) felt('cheer')
+  }
+
+  /** Praise for the gate just passed, if it earned any. Returns whether it did. */
+  private gateCheer(b: Bird, now: number): boolean {
+    const o = this.o
+    let text: string | null = null
+    if (o.gates !== null && b.gates === o.gates - 1) text = 'Last gate!'
+    else if (o.mode === 'solo' && o.best !== null && o.best > 0 && b.gates === o.best + 1) text = 'New best!'
+    else if (b.clean > 0 && b.clean % 10 === 0) text = b.clean >= 30 ? 'Flawless!' : b.clean === 20 ? 'Unstoppable!' : 'On a roll!'
+    else if (b.clean === 5) text = 'Keep it up!'
+    else if (o.gates !== null && b.gates === Math.floor(o.gates / 2)) text = 'Halfway!'
+    else if (this.course.gate(b.gates - 1)?.narrow && now - this.cheerAt > CHEER_GAP_MS) text = 'Threaded it!'
+    if (!text) return false
+    this.cheer(text, now)
+    return true
   }
 
   /** Takes this bird's place from the host, and notes when it gains or loses one. */

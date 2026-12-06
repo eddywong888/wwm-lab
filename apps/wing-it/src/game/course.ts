@@ -63,12 +63,19 @@ export interface Gate {
   phase: number
   /** The second post of a pair. */
   second: boolean
+  /** One of the tight ones: its gap is a good deal smaller than its neighbours'. */
+  narrow: boolean
 }
 
 export const TUNNEL_W = 176
 const PAIR_SPACING = 178
 /** No gap is ever smaller than this, whatever the theme. */
 const MIN_GAP = 134
+/** About this share of gates are narrow ones, and this is how much of the usual gap they keep. */
+const NARROW_ODDS = 0.34
+const NARROW_KEEP = 0.74
+const NARROW_MIN = 134
+const NARROW_STEP = 0.55
 /** A sliding gap goes up and down once in about four seconds. */
 const SLIDE_RATE = 1.5
 const BOUGH_W = 190
@@ -167,13 +174,17 @@ export class Course {
         kind = 2
         w = TUNNEL_W
         gapH += 10
-      } else if (roll < odds && (this.total === null || i < this.total - 1)) kind = 3
-      else if (roll < odds * 1.28 && i >= 5 && prev && prev.kind !== 4) {
-        // A low bough: nothing under it but the riverbank, and room before it to get down there.
-        kind = 4
-        w = BOUGH_W
-        gapH += 14
-        spacing *= 1.3
+      } else if (roll < odds) {
+        // A pair needs a gate after it; where there is none this one stays plain.
+        if (this.total === null || i < this.total - 1) kind = 3
+      } else if (roll < odds * 1.28) {
+        if (i >= 5 && prev && prev.kind !== 4) {
+          // A low bough: nothing under it but the riverbank, and room before it to get down there.
+          kind = 4
+          w = BOUGH_W
+          gapH += 14
+          spacing *= 1.3
+        }
       } else if (roll < odds * 1.56) {
         // The gate reaches as far back as its fruit swings, so the next one starts clear of it.
         kind = 5
@@ -181,13 +192,21 @@ export class Course {
         gapH += 14
       }
     }
+    // Some gates are simply tighter. Gaps that move, long tunnels and low boughs are hard enough as they are.
+    const tight = this.rand() < NARROW_ODDS
+    const narrow = tight && i >= 2 && kind !== 1 && kind !== 2 && kind !== 4
+    if (narrow) {
+      // Less room to be wrong in, so the climb or drop into it is gentler.
+      gapH = Math.max(NARROW_MIN, gapH * NARROW_KEEP)
+      maxStep *= NARROW_STEP
+    }
     // After a low bough there is a long way back up.
     if (prev && prev.kind === 4) spacing *= 1.25
     const second = kind === 3 && prev !== null && prev.kind === 3 && !prev.second
     const lo = (kind === 5 ? 200 : 64) + gapH / 2 + amp
     const hi = GROUND_Y - 58 - gapH / 2 - amp
     const phase = this.rand() * Math.PI * 2
-    const more = { gapH, w, kind, amp, phase, second }
+    const more = { gapH, w, kind, amp, phase, second, narrow }
     if (!prev) return { x: FIRST_GATE_X, gapY: 300 + (r - 0.5) * 120, ...more }
     if (kind === 4) return { x: prev.x + prev.w + spacing, gapY: GROUND_Y - gapH / 2, ...more }
     const from = Math.max(lo, Math.min(hi, prev.gapY - maxStep))

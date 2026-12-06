@@ -1,4 +1,4 @@
-import { gapAt } from './course.ts'
+import { gapAt, GROUND_Y } from './course.ts'
 import type { Course } from './course.ts'
 import { flightType, lift, SPEED, WIND_SPEED } from './physics.ts'
 import type { Bird } from './physics.ts'
@@ -52,7 +52,8 @@ export function botFlaps(b: Bird, course: Course, brain: BotBrain): boolean {
   // The bird bobs between its aim and one flap's lift above it, so aim a little under the middle of the gap.
   // For a sliding gap, where it will be by the time the bird gets there.
   const mid = g ? gapAt(g, b.clock + Math.max(0, g.x + g.w / 2 - b.x) / (SPEED * w)) : 0
-  const aim = (g ? mid + lift(flightType(b.kind)) * 0.42 : 320) + brain.offset
+  // Never so low that the bird would be on the riverbank before it flaps (a low bough's gap ends there).
+  const aim = Math.min((g ? mid + lift(flightType(b.kind)) * 0.42 : 320) + brain.offset, GROUND_Y - flightType(b.kind).r - 16)
   const wants = b.y + (b.vy * 0.04) / w > aim && b.vy > -120 * w
   if (brain.skill < 0) return wants
   if (!wants) {

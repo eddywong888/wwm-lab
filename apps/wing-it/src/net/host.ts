@@ -125,6 +125,8 @@ interface Track {
   place?: number
   /** When it last reported, on the host's clock. */
   at?: number
+  /** The race time that report was sent at, by the sender's reckoning. */
+  sent?: number
 }
 
 interface BotPilot {
@@ -541,6 +543,7 @@ export class HostRoom implements RoomLink {
     if (!t || n <= t.n || t.finishMs !== null) return
     if (n !== Number.MAX_SAFE_INTEGER) t.n = n
     t.at = Date.now()
+    t.sent = p.at
     if (this.resumeAt) this.heard.add(pid)
     const elapsed = Date.now() - this.state.startAt
     const finishX = course.finishX as number
@@ -616,10 +619,12 @@ export class HostRoom implements RoomLink {
       const bot = p?.isBot === true
       const present = !!p && (bot || p.connected)
       const age = bot ? 0 : now - (t.at ?? 0)
+      // How long ago the bird was where it said, journey included, within reason.
+      const since = Math.max(age, Math.min(elapsed - (t.sent ?? elapsed), 800))
       const fresh = present && (bot || (age < FRESH_MS && (!this.resumeAt || id === this.hostPlayerId || this.heard.has(id))))
       const done = t.finishMs !== null
       // A person's bird has flown on a little since it last reported. Past the garland nothing counts.
-      const x = done ? finishX : Math.min(finishX, t.x + (fresh && t.state === 1 ? (SPEED * age) / 1000 : 0))
+      const x = done ? finishX : Math.min(finishX, t.x + (fresh && t.state === 1 ? (SPEED * since) / 1000 : 0))
       return { t, present, fresh, done, x }
     })
     const ahead = (e: (typeof birds)[number], margin: number, known: boolean) =>
@@ -630,12 +635,14 @@ export class HostRoom implements RoomLink {
     }
     // Birds whose players have gone are not chased and get no help.
     const present = birds.filter((e) => e.present).sort((a, b) => Number(b.done) - Number(a.done) || b.x - a.x)
-    const last = present[present.length - 1]
-    const had = last?.t.wind === true
-    for (const e of birds) e.t.wind = false
-    if (race.wind && elapsed > 0 && present.length >= 2 && !last.done && last.fresh) {
-      const gap = present[present.length - 2].x - last.x
-      last.t.wind = gap > (had ? WIND_OFF : WIND_ON)
+    // The wind is for the last bird the host can vouch for. One it has lost touch with for a moment
+    // keeps what it had, so a late report does not cost it the wind.
+    const known = present.filter((e) => e.fresh && !e.done)
+    const last = known[known.length - 1]
+    for (const e of birds) if (e !== last && (e.fresh || e.done || !race.wind)) e.t.wind = false
+    if (last) {
+      const next = present[present.indexOf(last) - 1]
+      last.t.wind = race.wind && elapsed > 0 && !!next && next.x - last.x > (last.t.wind ? WIND_OFF : WIND_ON)
     }
     for (const [id, bot] of this.bots) bot.bird.wind = this.tracks.get(id)?.wind === true
   }
@@ -825,7 +832,7 @@ export class HostRoom implements RoomLink {
   }
 
   private onPos(pid: string, raceId: number, n: number, p: number[]): void {
-    this.report(pid, raceId, n, { x: p[0], y: p[1], vy: p[2], gates: p[3], state: p[4], crashes: p[5], finishMs: p[6] })
+    this.report(pid, raceId, n, { x: p[0], y: p[1], vy: p[2], gates: p[3], state: p[4], crashes: p[5], finishMs: p[6], at: p[7] })
   }
 
   private onData(conn: DataConnection, raw: unknown): void {

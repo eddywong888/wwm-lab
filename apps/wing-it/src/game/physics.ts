@@ -59,7 +59,7 @@ export const FLIGHT_TYPES: FlightType[] = [
   { style: 'Nimble', blurb: 'Ordinary handling in a small body. A crash costs a little more.', gravity: 1500, flap: 430, r: 12, penalty: 2.3, special: 'dive', specialText: 'Hold your finger down to dive.' },
   { style: 'Glider', blurb: 'Light on the air, with gentle flaps. The easiest to keep level.', gravity: 1250, flap: 385, r: 14, penalty: 2.1, special: 'reach', specialText: 'Snatches feathers and seeds from further away.' },
   { style: 'Punchy', blurb: 'A little heavy, with a strong flap. Quick to change height.', gravity: 1650, flap: 460, r: 13, penalty: 1.7, special: 'burst', specialText: `${BURST_GATES} clean gates in a row give a burst of speed.` },
-  { style: 'Hummer', blurb: 'Quick to drop, with tiny flaps: tap fast. Hard to fly well, and a crash costs the most.', gravity: 2200, flap: 400, r: 12.5, penalty: 2.8, special: 'skim', specialText: 'Bounces off the riverbank instead of crashing.' },
+  { style: 'Hummer', blurb: 'Quick to drop, with tiny flaps: tap fast. Hard to fly well, and a crash costs the most.', gravity: 2200, flap: 400, r: 12.5, penalty: 3.1, special: 'skim', specialText: 'Bounces off the riverbank instead of crashing.' },
   { style: 'Steady', blurb: 'Middle of the road in every way. A good first bird.', gravity: GRAVITY, flap: -FLAP_V, r: BIRD_R, penalty: PENALTY, special: 'streak', specialText: `${STREAK_GATES} clean gates in a row earn a feather.` },
   { style: 'Floaty', blurb: 'Sinks slowly on wide wings. The biggest body, so mind the edges of the gates.', gravity: 1150, flap: 360, r: 17, penalty: 1.9, special: 'shield', specialText: 'Stays safe for longer after a crash.' },
   { style: 'Twitchy', blurb: 'Light, small and jumpy: each flap goes a long way.', gravity: 1350, flap: 425, r: 11, penalty: 2.2, special: 'close', specialText: 'Comes back closer to the gate after a crash.' },
@@ -110,6 +110,8 @@ export interface Bird {
   took: number
   /** The catch-up wind is behind it. Set by whoever steps the bird, on the host's word. */
   wind: boolean
+  /** Whether the wind was behind it on the step before. */
+  blown: boolean
 }
 
 export type FlightEvent = 'flap' | 'gate' | 'crash' | 'respawn' | 'finish' | 'feather' | 'seed' | 'saved' | 'burst'
@@ -121,7 +123,7 @@ export function startY(place: number): number {
 
 export function newBird(place = 3, kind = PLAIN): Bird {
   const feather = flightType(kind).special === 'feather'
-  return { clock: 0, took: -1, wind: false, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
+  return { clock: 0, took: -1, wind: false, blown: false, feather, seed: false, clean: 0, boost: 0, nextItem: 0, kind, x: START_X, y: startY(place), vy: 0, gates: 0, state: 'ready', timer: 0, shield: 0, crashes: 0, crashX: 0 }
 }
 
 /** Whether the bird touches a swinging vine or the fruit on the end of it. */
@@ -204,6 +206,11 @@ export function step(b: Bird, course: Course, flap: boolean, solo: boolean, out:
   }
 
   const w = b.wind ? WIND_SPEED : 1
+  if (b.wind !== b.blown) {
+    // The wind has just come or gone: the speed it already has changes with it, so the arc it is on keeps its shape.
+    b.vy *= b.wind ? WIND_SPEED : 1 / WIND_SPEED
+    b.blown = b.wind
+  }
   if (flap) {
     b.vy = -type.flap * w
     out.push('flap')
