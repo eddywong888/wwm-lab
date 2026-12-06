@@ -18,9 +18,10 @@ export default function BirdIcon({ kind, size = 44, flapping = false }: Props) {
     if (!flapping || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let beat = 0
     const timer = setInterval(() => {
-      beat = (beat + 1) % 4
-      paintBirdIcon(cv, kind, beat === 0 ? -1 : beat === 2 ? 1 : 0, size)
-    }, 110)
+      beat += 1
+      // A slow, even beat, with a blink now and then.
+      paintBirdIcon(cv, kind, Math.sin(beat * 0.42), size, beat % 46 < 2)
+    }, 60)
     return () => clearInterval(timer)
   }, [kind, size, flapping])
   return <canvas ref={ref} className="bird-icon" style={{ width: size, height: size }} aria-hidden="true" />
