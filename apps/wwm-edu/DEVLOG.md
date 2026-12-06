@@ -5,6 +5,16 @@ Version scheme: `0.<phase>.<patch>` until the full 4-phase plan is complete, the
 
 ---
 
+## v1.6.3 — Mixed Practice stays in one subject (2026-12-06)
+
+- Owner request: "Mixed Practice" now mixes the topics of the open subject only (10 maths, 10
+  English or 10 Chinese questions) instead of 4 maths, 3 English and 3 Chinese.
+- Sessions are saved under `math-mixed`, `english-mixed` or `chinese-mixed`
+  (`mixedTopicFor(subject)` in `engine/session.ts`); the old `mixed` id still generates.
+- The Daily Challenge still covers all three subjects by design.
+- Verified by type check, lint and a headless browser run of one session per subject. The check
+  suite was not run (no tsx on fallback-01).
+
 ## v1.6.2 — Weak-area practice stays in one subject (2026-12-06)
 
 - Bug (owner report, first seen in the Standard 5 app): "Practice weak areas" drew from every

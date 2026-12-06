@@ -1,5 +1,5 @@
 import { makeRng, type Rng } from './rng';
-import type { AnswerRecord, Difficulty, Question } from './types';
+import type { AnswerRecord, Difficulty, Question, Subject } from './types';
 import { MATH_GENERATORS } from './math';
 import { ENGLISH_ALL, ENGLISH_TOPIC_IDS, isEnglishTopic, isChineseTopic, sampleBank } from './english';
 import { getEnglishServedIds, recordEnglishServedIds } from '../store/local';
@@ -8,11 +8,21 @@ import { normalizeText } from '../content/schema';
 import { generateConstructedSession, isConstructedTopic } from './constructed';
 
 export const QUESTIONS_PER_SESSION = 10;
+/** Mixed practice across all three subjects. Kept for old saved records; the app now starts the per-subject ids below. */
 export const MIXED_TOPIC_ID = 'mixed';
+export const MATH_MIXED_TOPIC_ID = 'math-mixed';
 export const ENGLISH_MIXED_TOPIC_ID = 'english-mixed';
 export const CHINESE_MIXED_TOPIC_ID = 'chinese-mixed';
 export const DAILY_TOPIC_ID = 'daily';
 export const REVIEW_TOPIC_ID = 'review';
+
+/** Mixed practice stays inside one subject: every topic of that subject, none from the others. */
+export function mixedTopicFor(subject: Subject): string {
+  return subject === 'english' ? ENGLISH_MIXED_TOPIC_ID : subject === 'chinese' ? CHINESE_MIXED_TOPIC_ID : MATH_MIXED_TOPIC_ID;
+}
+export function isMixedTopic(topicId: string): boolean {
+  return topicId === MIXED_TOPIC_ID || topicId === MATH_MIXED_TOPIC_ID || topicId === ENGLISH_MIXED_TOPIC_ID || topicId === CHINESE_MIXED_TOPIC_ID;
+}
 
 export function scoredSessionAnswers(answers: readonly AnswerRecord[]): AnswerRecord[] {
   return answers.filter((answer) => answer.scored !== false && answer.question.kind !== 'self-check');
@@ -91,7 +101,7 @@ export function generateSession(topicId: string, difficulty: Difficulty, seed: s
     recordEnglishServedIds(questions.map((q) => q.id));
     return questions.map((question) => ({ ...question, difficulty }));
   }
-  return mathQuestions(topicId, difficulty, QUESTIONS_PER_SESSION, rng)
+  return mathQuestions(topicId === MATH_MIXED_TOPIC_ID ? MIXED_TOPIC_ID : topicId, difficulty, QUESTIONS_PER_SESSION, rng)
     .map((question) => ({ ...question, difficulty }));
 }
 

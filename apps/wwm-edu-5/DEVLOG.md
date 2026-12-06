@@ -1,5 +1,14 @@
 # WWM Edu Standard 5 — DEVLOG
 
+## v1.2.1 — 2026-12-06 — mixed practice stays in one book
+Model and effort: Claude Fable 5.2. Owner request.
+- "Mixed practice" now mixes the topics of the open book only: maths gives 10 maths questions,
+  English 10 English, Chinese 10 Chinese. Before, it gave 4 maths, 3 English and 3 Chinese.
+- It is saved under `math-mixed`, `english-mixed` or `chinese-mixed` (`mixedTopicFor(subject)`
+  in `engine/session.ts`). The old three-subject `mixed` id still generates, for old records.
+- New check in `scripts/check-content.ts`: 20 seeds per subject and tier never leave the book.
+- "Today's page" still covers all three subjects by design. Same change in Standard 4 (v1.6.3).
+
 ## v1.2.0 — 2026-12-06 — weak areas on the covers, more studio prompts
 Model and effort: Claude Fable 5.2 (lead, review) with three Fable 5.2 writers for the prompts.
 - Each book cover now carries a small red slip ("3 to practise") when weak areas are waiting in

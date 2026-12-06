@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { REPO_PACKS, sampleBank, ENGLISH_TOPICS, CHINESE_TOPICS, mergePacks } from '../src/engine/english';
 import { validatePack, normalizeText } from '../src/content/schema';
 import { makeRng } from '../src/engine/rng';
-import { generateSession, generateDailySession, generateReviewSession, MIXED_TOPIC_ID, questionFingerprint, scoredSessionAnswers } from '../src/engine/session';
+import { topicSubject } from '../src/engine/topic-meta';
+import { generateSession, generateDailySession, generateReviewSession, MIXED_TOPIC_ID, mixedTopicFor, questionFingerprint, scoredSessionAnswers } from '../src/engine/session';
 import { MATH_GENERATORS } from '../src/engine/math';
 import type { AnswerRecord, Question } from '../src/engine/types';
 import { applyAssessmentProgress, applyReviewProgress, getDueReviewSkills, starsForSession, type EduState } from '../src/store/local';
@@ -246,6 +247,14 @@ export function checkContentIntegrity() {
     assert.equal(mixed.filter((q) => ENGLISH_TOPICS.some((topic) => topic.id === q.topic)).length, 3);
     assert.equal(mixed.filter((q) => CHINESE_TOPICS.some((topic) => topic.id === q.topic)).length, 3);
     assert.ok(mixed.every((question) => question.difficulty === difficulty));
+  }
+  // Mixed practice started from a book stays in that book.
+  for (const subject of ['math', 'english', 'chinese'] as const) for (const difficulty of ['standard', 'advanced'] as const) for (let seed = 0; seed < 20; seed++) {
+    const own = generateSession(mixedTopicFor(subject), difficulty, `book-mixed:${subject}:${difficulty}:${seed}`);
+    assert.equal(own.length, 10);
+    assert.ok(own.every((q) => topicSubject(q.topic) === subject), `mixed practice for ${subject} left its book`);
+    assert.ok(new Set(own.map((q) => q.topic)).size >= 2, `mixed practice for ${subject} used one topic only`);
+    assert.equal(topicSubject(mixedTopicFor(subject)), subject);
   }
   for (const subject of ['math', 'english', 'chinese'] as const) for (const difficulty of ['standard', 'advanced'] as const) {
     for (let seed = 0; seed < 20; seed++) {

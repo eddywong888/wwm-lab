@@ -11,7 +11,7 @@ import Assessment from './screens/Assessment';
 import { getDueReviewSkills, getEnglishServedIds, loadState, updateState, recordSession, recordDailyResult, recordAssessmentProgress, recordEnglishServedIds, recordReviewProgress } from './store/local';
 import type { AnswerRecord, Difficulty, Lang, Question, Subject } from './engine/types';
 import { unlockAudio } from './audio/sfx';
-import { DAILY_TOPIC_ID, generateReviewSession, MIXED_TOPIC_ID, REVIEW_TOPIC_ID, scoredSessionAnswers, todayDateString } from './engine/session';
+import { CHINESE_MIXED_TOPIC_ID, DAILY_TOPIC_ID, ENGLISH_MIXED_TOPIC_ID, generateReviewSession, MIXED_TOPIC_ID, mixedTopicFor, REVIEW_TOPIC_ID, scoredSessionAnswers, todayDateString } from './engine/session';
 import { pushProgress, pushLeaderboard } from './store/sync';
 import { signIn, signOut } from './store/account';
 import { ensureAllLanguageContent, ensureSubjectContent, isChineseTopic, isEnglishTopic, refreshEnglishContent } from './engine/english';
@@ -100,7 +100,7 @@ export default function App() {
     const needsBoth = id === MIXED_TOPIC_ID || id === DAILY_TOPIC_ID;
     const studio = isConstructedTopic(id);
     const studioSubject = constructedSubject(id);
-    const subject = isEnglishTopic(id) ? 'english' : isChineseTopic(id) ? 'chinese' : studioSubject === 'english' || studioSubject === 'chinese' ? studioSubject : null;
+    const subject = isEnglishTopic(id) || id === ENGLISH_MIXED_TOPIC_ID ? 'english' : isChineseTopic(id) || id === CHINESE_MIXED_TOPIC_ID ? 'chinese' : studioSubject === 'english' || studioSubject === 'chinese' ? studioSubject : null;
     if (!needsBoth && !subject && !studio) return true;
     setContentStatus('loading');
     try {
@@ -117,7 +117,9 @@ export default function App() {
     }
   }
 
-  async function selectTopic(id: string) {
+  async function selectTopic(requested: string) {
+    // Mixed practice stays inside the open subject, like weak-area practice.
+    const id = requested === MIXED_TOPIC_ID ? mixedTopicFor(state.subject) : requested;
     if (!await prepareTopicContent(id)) return;
     unlockAudio();
     setReviewQuestions(null);
