@@ -213,56 +213,83 @@ function snowCap(c: C, x: number, y: number, k: number): void {
   c.globalAlpha = 1
 }
 
-/** The colours of the answer boards. A word keeps its colour wherever it hangs, so it gives nothing away. */
-const BOARDS = ['#c9302c', '#2f55c8', '#1c8a6e', '#b3602a', '#7a3fa8']
+/** The colours the answer tiles are edged in. A word keeps its colour wherever it hangs, so it gives nothing away. */
+const EDGES = ['#e03a4e', '#2f55c8', '#1c8a84', '#d9862b', '#7a3fa8']
 
-function boardColor(word: string): string {
-  let h = 0
-  for (const ch of word.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return BOARDS[h % BOARDS.length]
+/** A colour for each word of a row, no two alike. */
+function edgeColors(words: string[]): string[] {
+  const used = new Set<number>()
+  return words.map((word) => {
+    let h = 0
+    for (const ch of word.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+    let k = h % EDGES.length
+    while (used.has(k)) k = (k + 1) % EDGES.length
+    used.add(k)
+    return EDGES[k]
+  })
 }
 
-/** A row of answers in a grammar race: boards hung one above the other, with faint lines marking the lanes. */
+const TILE_FACE = "'Figtree', system-ui, sans-serif"
+/** The widest a tile's word may be before the whole row is set smaller. */
+const TILE_TEXT = 164
+const TILE_H = 60
+
+/**
+ * A row of answers in a quiz race: paper tiles hung one above the other on a cord, in the same
+ * letters as the question card, so each reads as the piece that fits its slot. Every tile in a row
+ * is set at one size, so neither a long word nor a short one stands out.
+ */
 function drawAnswers(c: C, g: Gate, q: Question): void {
   const x = g.x + g.w / 2
   const n = q.options.length
-  c.strokeStyle = 'rgba(255,255,255,0.55)'
+  c.strokeStyle = 'rgba(255,255,255,0.4)'
   c.lineWidth = 2
-  c.setLineDash([10, 9])
+  c.setLineDash([4, 12])
+  c.lineCap = 'round'
   for (let k = 1; k < n; k++) {
     const y = LANES_TOP + (k / n) * (LANES_BOTTOM - LANES_TOP)
     c.beginPath()
-    c.moveTo(x - 190, y)
-    c.lineTo(x + 70, y)
+    c.moveTo(x - 200, y)
+    c.lineTo(x + 80, y)
     c.stroke()
   }
   c.setLineDash([])
-  // The cord the boards hang on.
+  c.lineCap = 'butt'
+  // The cord the tiles hang on.
   c.strokeStyle = OUT
   c.lineWidth = 3
   c.beginPath()
   c.moveTo(x, 0)
   c.lineTo(x, laneY(n - 1, n))
   c.stroke()
+  let size = 32
+  c.font = `800 ${size}px ${TILE_FACE}`
+  const widest = Math.max(...q.options.map((o) => c.measureText(o).width))
+  if (widest > TILE_TEXT) size = (size * TILE_TEXT) / widest
+  c.font = `800 ${size}px ${TILE_FACE}`
   c.textAlign = 'center'
   c.textBaseline = 'middle'
+  // Coloured in a fixed order of the words, not of the lanes, so a word keeps its colour when it is asked again.
+  const sorted = [...q.options].sort()
+  const colours = edgeColors(sorted)
   for (let k = 0; k < n; k++) {
     const word = q.options[k]
     const y = laneY(k, n)
-    let size = 30
-    c.font = `800 ${size}px 'Figtree', system-ui, sans-serif`
-    const wide = c.measureText(word).width
-    if (wide > 150) size = (size * 150) / wide
-    c.font = `800 ${size}px 'Figtree', system-ui, sans-serif`
-    const w = Math.max(84, Math.min(wide, 150) + 34)
+    const w = Math.max(96, c.measureText(word).width + 48)
+    // A hard shadow in the word's own colour, then the paper.
     c.beginPath()
-    c.roundRect(x - w / 2, y - 27, w, 54, 16)
-    c.fillStyle = boardColor(word)
+    c.roundRect(x - w / 2, y - TILE_H / 2 + 7, w, TILE_H, 18)
+    c.fillStyle = colours[sorted.indexOf(word)]
     c.fill()
     c.strokeStyle = OUT
     c.lineWidth = 3
     c.stroke()
-    c.fillStyle = '#ffffff'
+    c.beginPath()
+    c.roundRect(x - w / 2, y - TILE_H / 2, w, TILE_H, 18)
+    c.fillStyle = '#f3f8ee'
+    c.fill()
+    c.stroke()
+    c.fillStyle = OUT
     c.fillText(word, x, y + 1)
   }
   c.textBaseline = 'alphabetic'

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { THEMES } from '../game/course.ts'
 import { formatTime } from '../game/race.ts'
-import { MIXED, TOPIC_NAMES, TOPICS } from '../game/quiz.ts'
+import { blurbOf, subjectOf, SUBJECTS, TOPIC_NAMES, topicsOf } from '../game/quiz.ts'
 import { randomSeed } from '../game/rng.ts'
 import { Flight } from '../play/flight.ts'
 import { bindFlap } from '../play/input.ts'
-import { missesFor } from '../play/misses.ts'
+import { missesFor, rememberedMisses } from '../play/misses.ts'
 import type { Miss } from '../play/misses.ts'
 import type { Stage } from '../render/stage.ts'
 import { loadQuizBest, saveQuizBest } from '../prefs.ts'
@@ -21,16 +21,19 @@ interface Props {
 }
 
 const LENGTHS = [10, 20]
+/** The choice that asks the questions this device has got wrong before, whatever their topic. */
+const MISSED = -2
 const COUNTDOWN_MS = 3200
 
 interface Result {
   score: number
+  of: number
   ms: number
   record: boolean
   misses: Miss[]
 }
 
-/** Grammar practice alone: pick a topic, fly a short grammar race with nobody else in it, then go over what was missed. */
+/** Practice alone: pick a topic (or your own past misses), fly a short quiz race with nobody else in it, then go over what was missed. */
 export default function Practice({ stage, bird, onExit }: Props) {
   const [topic, setTopic] = useState(0)
   const [length, setLength] = useState(LENGTHS[0])
@@ -44,10 +47,12 @@ export default function Practice({ stage, bird, onExit }: Props) {
   useEffect(() => {
     if (run === 0) return
     const key = `practice:${run}:${Date.now()}`
+    const own = topic === MISSED ? rememberedMisses() : undefined
+    const count = own ? Math.max(1, Math.min(own.length, 10)) : length
     const flight = new Flight({
       mode: 'race',
       seed: randomSeed(),
-      gates: length,
+      gates: count,
       startAt: Date.now() + COUNTDOWN_MS,
       raceId: run,
       saveKey: null,
@@ -58,15 +63,16 @@ export default function Practice({ stage, bird, onExit }: Props) {
       same: true,
       theme: Math.floor(Math.random() * THEMES.length),
       items: false,
-      quiz: topic,
+      quiz: own ? 0 : topic,
+      own,
       fx: stage.fx,
       best: null,
       onFinish: (ms) => {
         const score = flight.score
-        const before = loadQuizBest(topic, length)
+        const before = own ? count : loadQuizBest(topic, length)
         const record = score > before
         if (record) saveQuizBest(topic, length, score)
-        setResult({ score, ms, record, misses: missesFor(key) })
+        setResult({ score, of: count, ms, record, misses: missesFor(key) })
       },
     })
     flightRef.current = flight
@@ -84,34 +90,59 @@ export default function Practice({ stage, bird, onExit }: Props) {
   }, [run, bird, stage])
 
   if (run === 0) {
-    const best = loadQuizBest(topic, length)
+    const kept = rememberedMisses().length
+    const mine = topic === MISSED
+    const subject = mine ? -1 : subjectOf(topic)
+    const best = mine ? 0 : loadQuizBest(topic, length)
     return (
       <main className="sheet sheet--tall" data-noflap>
-        <h1 className="h h--big">Grammar practice</h1>
-        <p className="hint">A question, then a gate, all the way round. Fly through the right answer: a wrong one knocks you down. Nobody else is flying, and your best score for each topic is kept on this device.</p>
+        <h1 className="h h--big">Practise</h1>
+        <p className="hint">A question, then a gate, all the way round. Fly through the right answer: a wrong one knocks you down, and comes round again a little later.</p>
         <div className="opts">
-          <div className="opt" role="group" aria-label="Topic">
-            <span className="opt__label">Topic</span>
+          <div className="opt" role="group" aria-label="Subject">
+            <span className="opt__label">Subject</span>
             <div className="opt__row">
-              {TOPIC_NAMES.map((name, i) => (
-                <button key={name} type="button" className="chip" aria-pressed={topic === i} onClick={() => setTopic(i)}>
+              {SUBJECTS.map((name, i) => (
+                <button key={name} type="button" className="chip" aria-pressed={subject === i} onClick={() => subject !== i && setTopic(topicsOf(i)[0])}>
                   {name}
                 </button>
               ))}
+              <button type="button" className="chip" aria-pressed={mine} disabled={kept === 0} onClick={() => setTopic(MISSED)}>
+                My misses{kept > 0 ? ` (${kept})` : ''}
+              </button>
             </div>
-            <p className="hint">{topic === MIXED ? 'Questions from every topic.' : TOPICS[topic]?.blurb}</p>
+            {kept === 0 && <p className="hint">Questions you get wrong are kept here to go over.</p>}
           </div>
-          <div className="opt" role="group" aria-label="Length">
-            <span className="opt__label">Length</span>
-            <div className="opt__row">
-              {LENGTHS.map((n) => (
-                <button key={n} type="button" className="chip" aria-pressed={length === n} onClick={() => setLength(n)}>
-                  {n} questions
-                </button>
-              ))}
-            </div>
-            <p className="hint">{best > 0 ? `Your best here: ${best} of ${length}.` : 'You have not tried this one yet.'}</p>
-          </div>
+          {mine ? (
+            <p className="hint">
+              {kept === 1 ? 'The one question' : `Up to 10 of the ${kept} questions`} you have got wrong on this device. Each one leaves the list when you get it right.
+            </p>
+          ) : (
+            <>
+              <div className="opt" role="group" aria-label="Topic">
+                <span className="opt__label">Topic</span>
+                <div className="opt__row">
+                  {topicsOf(subject).map((i) => (
+                    <button key={i} type="button" className="chip" aria-pressed={topic === i} onClick={() => setTopic(i)}>
+                      {TOPIC_NAMES[i]}
+                    </button>
+                  ))}
+                </div>
+                <p className="hint">{blurbOf(topic)}</p>
+              </div>
+              <div className="opt" role="group" aria-label="Length">
+                <span className="opt__label">Length</span>
+                <div className="opt__row">
+                  {LENGTHS.map((n) => (
+                    <button key={n} type="button" className="chip" aria-pressed={length === n} onClick={() => setLength(n)}>
+                      {n} questions
+                    </button>
+                  ))}
+                </div>
+                <p className="hint">{best > 0 ? `Your best here: ${best} of ${length}.` : 'You have not tried this one yet.'}</p>
+              </div>
+            </>
+          )}
         </div>
         <div className="row">
           <button type="button" className="btn btn--primary" autoFocus onClick={() => setRun(1)}>
@@ -131,9 +162,10 @@ export default function Practice({ stage, bird, onExit }: Props) {
       {result !== null && (
         <div className="sheet sheet--tall solo-end" data-noflap>
           <p className="solo-end__n">{result.score}</p>
-          <h1 className="h h--big">right out of {length}</h1>
+          <h1 className="h h--big">right out of {result.of}</h1>
           <p className="hint">
-            {TOPIC_NAMES[topic]}, home in {formatTime(result.ms)}. {result.record ? 'That is your best on this device.' : `Your best is ${loadQuizBest(topic, length)}.`}
+            {topic === MISSED ? 'Your misses' : TOPIC_NAMES[topic]}, home in {formatTime(result.ms)}.{' '}
+            {topic === MISSED ? `${rememberedMisses().length} still to go over.` : result.record ? 'That is your best on this device.' : `Your best is ${loadQuizBest(topic, length)}.`}
           </p>
           <Misses list={result.misses} reached />
           <div className="row">

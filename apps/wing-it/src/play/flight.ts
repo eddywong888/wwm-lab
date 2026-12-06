@@ -6,13 +6,14 @@ import { Course, GROUND_Y, START_X } from '../game/course.ts'
 import type { Item } from '../game/course.ts'
 import { flightType, newBird, PLAIN, SPEED, startY, step, STEP } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
-import { filled, laneAt } from '../game/quiz.ts'
-import { noteMiss } from './misses.ts'
+import { itemOf, laneAt } from '../game/quiz.ts'
+import type { Item as Asked, Question } from '../game/quiz.ts'
+import { forgetMiss, noteMiss, rememberMiss } from './misses.ts'
 import type { BirdRow, RoomLink } from '../game/types.ts'
 import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../net/protocol.ts'
 import { BIRDS } from '../render/birds.ts'
 import type { Particles } from '../render/particles.ts'
-import type { BirdDraw, Driver, Frame, View } from '../render/stage.ts'
+import type { BirdDraw, Driver, Frame, Hud, View } from '../render/stage.ts'
 import { WEATHER, weatherFor } from '../render/weather.ts'
 import { call as birdCall, felt, say, sfx } from '../sound.ts'
 
@@ -63,6 +64,8 @@ export interface FlightOpts {
   saveKey: string | null
   /** What wrong answers are kept under, where there is no `saveKey`. */
   missKey?: string
+  /** Questions to ask instead of a topic's: the player's own misses. */
+  own?: Asked[]
   roster: RosterEntry[]
   /** This device's place in the roster, or -1 when only watching. */
   meIndex: number
@@ -125,6 +128,8 @@ export class Flight implements Driver {
   private hostPlace = 0
   private seemingSince = 0
   private flash: string | null = null
+  /** The question just answered, shown filled in until `until`. */
+  private answered: { q: Question; right: boolean; until: number } | null = null
   private flashUntil = 0
   private cheerAt = 0
   private camX: number | null = null
@@ -138,7 +143,7 @@ export class Flight implements Driver {
 
   constructor(opts: FlightOpts) {
     this.o = opts
-    this.course = new Course(opts.seed, opts.gates, opts.theme, opts.items, opts.mode === 'race', opts.mode === 'race' ? (opts.quiz ?? -1) : -1)
+    this.course = new Course(opts.seed, opts.gates, opts.theme, opts.items, opts.mode === 'race', opts.mode === 'race' ? (opts.quiz ?? -1) : -1, opts.own)
     this.weather = weatherFor(opts.seed, opts.theme, opts.mode === 'solo')
     this.remote = opts.roster.map(() => [])
     this.bird = opts.meIndex >= 0 ? newBird(opts.mode === 'race' ? opts.meIndex : 3, opts.same ? PLAIN : opts.roster[opts.meIndex].kind) : null
@@ -283,20 +288,27 @@ export class Flight implements Driver {
         else if (e === 'right' || e === 'wrong') {
           // The answer is shown and read out either way, so a wrong lane still teaches the right one.
           const q = this.course.question(b.gates - 1)
-          const phrase = q ? filled(q) : ''
-          this.flash = e === 'right' ? `Yes! ${phrase}` : `Wrong! It is: ${phrase}`
-          this.flashUntil = now + ANSWER_FLASH_MS
+          const phrase = q?.phrase ?? ''
+          // The card that asked the question shows it answered for a moment; any banner gives way to it.
+          this.answered = q ? { q, right: e === 'right', until: now + ANSWER_FLASH_MS } : null
+          this.flashUntil = 0
           this.cheerAt = now
-          say(phrase)
+          say(q?.spoken ?? '')
           // Kept at once, so a reload cannot bring the bird back in front of a question it has answered.
           this.save(b)
           if (e === 'right') {
             felt('cheer')
             o.fx.sparkle(b.x - 20, b.y)
+            if (q) forgetMiss(itemOf(q))
           } else {
             // Kept to go over when the race is done. The bird has not moved since it crossed, so its height is still its answer.
             const key = o.saveKey ?? o.missKey
-            if (q && key) noteMiss(key, { text: q.text, chose: q.options[laneAt(b.y, q.options.length)], phrase })
+            if (q && key) noteMiss(key, { chose: q.options[laneAt(b.y, q.options.length)], phrase })
+            if (q) {
+              // It is kept for another day, and comes round again later in this race.
+              rememberMiss(itemOf(q))
+              this.course.askAgain(b.gates - 1)
+            }
             // A wrong answer knocks the bird down, like hitting a gate.
             felt('crash')
             o.fx.feathers(b.x, b.y, BIRDS[o.roster[o.meIndex].kind % BIRDS.length].feathers)
@@ -425,6 +437,17 @@ export class Flight implements Driver {
     this.place = seen
   }
 
+  /** What the question card shows: the one just answered, filled in, and then the one coming up. */
+  private card(gates: number, now: number): Hud['card'] {
+    // The next question shows while the bird is still on its way through the gate before it.
+    const next = this.course.question(gates) ?? this.course.question(gates + 1)
+    const longest = (q: Question) => q.options.reduce((a, o) => (o.length > a.length ? o : a), '')
+    const lanes = next?.options.length ?? this.answered?.q.options.length ?? 3
+    const a = this.answered
+    if (a && now < a.until) return { text: a.q.text, slot: longest(a.q), fill: a.q.options[a.q.answer], right: a.right, lanes }
+    return next ? { text: next.text, slot: longest(next), fill: null, right: false, lanes } : null
+  }
+
   frame(dt: number, view: View): Frame {
     const o = this.o
     const now = Date.now()
@@ -511,8 +534,7 @@ export class Flight implements Driver {
       hud: {
         gates: quiz ? Math.ceil(gates / 2) : gates,
         total: o.gates,
-        // The next question shows while the bird is still on its way through the gate before it.
-        ask: (this.course.question(gates) ?? this.course.question(gates + 1))?.text ?? null,
+        card: this.card(gates, now),
         scores,
         best: o.mode === 'solo' ? o.best : null,
         strip,

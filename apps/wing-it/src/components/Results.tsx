@@ -93,7 +93,7 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
           {!match.over && ` First to ${Math.floor(match.of / 2) + 1} wins.`}
         </p>
       )}
-      <p className="hint">{quiz ? `Grammar: ${TOPIC_NAMES[view.race?.quiz ?? 0] ?? TOPIC_NAMES[0]}.` : `Course: ${THEMES[view.race?.theme ?? 0]?.name ?? THEMES[0].name}.`}</p>
+      <p className="hint">{quiz ? `Quiz: ${TOPIC_NAMES[view.race?.quiz ?? 0] ?? TOPIC_NAMES[0]}.` : `Course: ${THEMES[view.race?.theme ?? 0]?.name ?? THEMES[0].name}.`}</p>
       {first && second && gap !== null && gap < 500 && (
         <p className="series" role="status">
           {gap < 5 ? (

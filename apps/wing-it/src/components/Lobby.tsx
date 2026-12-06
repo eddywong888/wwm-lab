@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BOT_SKILL_NAMES } from '../game/bot.ts'
 import { GATE_CHOICES, MAX_PLAYERS, MIN_PLAYERS, SERIES_CHOICES } from '../game/types.ts'
 import { SURPRISE, THEMES } from '../game/course.ts'
-import { MIXED, TOPIC_NAMES, TOPICS } from '../game/quiz.ts'
+import { blurbOf, subjectOf, SUBJECTS, TOPIC_NAMES, topicsOf } from '../game/quiz.ts'
 import { WEATHER } from '../render/weather.ts'
 import type { RoomView } from '../game/types.ts'
 import { BIRDS } from '../render/birds.ts'
@@ -172,22 +172,27 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
           <Choice
             label="Race"
             value={view.quiz >= 0 ? 1 : 0}
-            options={[[0, 'Gates'], [1, 'Grammar']]}
+            options={[[0, 'Gates'], [1, 'Quiz']]}
             onPick={(v) => {
-              // Picking Grammar again keeps the topic already chosen.
+              // Picking Quiz again keeps the topic already chosen.
               if (v !== 1) host.setQuiz(-1)
               else if (view.quiz < 0) host.setQuiz(0)
             }}
             note={view.quiz >= 0 ? 'A question, then a gate, all the way round. Fly through the right answer: a wrong one knocks you down. The most right answers wins; if birds are level, the first one home.' : undefined}
           />
           {view.quiz >= 0 && (
-            <Choice
-              label="Topic"
-              value={view.quiz}
-              options={TOPIC_NAMES.map((name, i): [number, string] => [i, name])}
-              onPick={host.setQuiz}
-              note={view.quiz === MIXED ? 'Questions from every topic.' : TOPICS[view.quiz]?.blurb}
-            />
+            <>
+              <Choice
+                label="Subject"
+                value={subjectOf(view.quiz)}
+                options={SUBJECTS.map((name, i): [number, string] => [i, name])}
+                onPick={(v) => {
+                  // Picking the subject again keeps the topic already chosen.
+                  if (v !== subjectOf(view.quiz)) host.setQuiz(topicsOf(v)[0])
+                }}
+              />
+              <Choice label="Topic" value={view.quiz} options={topicsOf(subjectOf(view.quiz)).map((i): [number, string] => [i, TOPIC_NAMES[i]])} onPick={host.setQuiz} note={blurbOf(view.quiz)} />
+            </>
           )}
           <Choice label="Length" value={view.gates} options={GATE_CHOICES.map((n) => [n, view.quiz >= 0 ? `${n} questions` : `${n} gates`])} onPick={host.setGates} />
           <Choice label="Series" value={view.series} options={SERIES_CHOICES.map((n) => [n, n === 1 ? 'Single race' : `Best of ${n}`])} onPick={host.setSeries} />
@@ -220,7 +225,7 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
         </div>
       ) : (
         <ul className="hint opts-list">
-          {view.quiz >= 0 && <li>Grammar race: {TOPIC_NAMES[view.quiz] ?? TOPIC_NAMES[0]}. Fly through the right answer, then the gate after it. The most right answers wins.</li>}
+          {view.quiz >= 0 && <li>Quiz race: {TOPIC_NAMES[view.quiz] ?? TOPIC_NAMES[0]}. Fly through the right answer, then the gate after it. The most right answers wins.</li>}
           <li>
             {view.gates} {view.quiz >= 0 ? 'questions' : 'gates'}, {view.series === 1 ? 'single race' : `best of ${view.series}`}.
           </li>

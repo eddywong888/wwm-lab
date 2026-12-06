@@ -6,6 +6,7 @@ import { drawWeather } from './weather.ts'
 import type { Item } from '../game/course.ts'
 import { flightType } from '../game/physics.ts'
 import { GROUND_Y, WORLD_H } from '../game/course.ts'
+import { LANES_BOTTOM, LANES_TOP } from '../game/quiz.ts'
 import type { Course } from '../game/course.ts'
 import { BIRDS, bakeBirds, drawBird, wingFrame } from './birds.ts'
 import type { BirdSprites } from './birds.ts'
@@ -50,8 +51,13 @@ export interface Hud {
   gates: number
   total: number | null
   best: number | null
-  /** The question coming up in a grammar race, with ___ for the blank. */
-  ask?: string | null
+  /**
+   * The question card of a quiz race. `text` has ___ where the answer goes (or no blank at all, for
+   * a spelling); `slot` is the longest answer, which sizes the blank; `fill` is the right answer
+   * once the question has been answered, and `right` whether this bird gave it. `lanes` is how many
+   * answers the next row has, which decides where the card sits.
+   */
+  card?: { text: string; slot: string; fill: string | null; right: boolean; lanes: number } | null
   /** Everyone's right answers so far in a grammar race, best first. */
   scores?: { name: string; score: number; me: boolean }[] | null
   strip: StripMark[] | null
@@ -202,6 +208,13 @@ export class Stage {
     // The weather lies behind the gates, birds and pickups, so it never hides what matters.
     if (f.weather) drawWeather(c, f.weather, f.camX, vw, time, this.calm, f.day)
 
+    if (f.hud?.card && !f.hud.call) {
+      // The question card lies behind the gates and the birds, so it never hides a post's edge or the bird being flown.
+      c.save()
+      c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+      this.drawCard(c, f.hud.card, time)
+      c.restore()
+    }
     c.save()
     c.translate(-f.camX, 0)
     if (f.course) {
@@ -347,6 +360,121 @@ export class Stage {
     c.fillText(text, x, y)
   }
 
+  private cardY: number | null = null
+  private cardKey = ''
+  private cardSince = 0
+
+  /**
+   * The question, as a paper card with a slot cut in it where the answer goes. Answered, the slot
+   * is filled: green when the bird was right, red with the right answer when it was not. The card
+   * floats on the line between two lanes, where no answer ever hangs, so it covers none of them.
+   */
+  private drawCard(c: C, card: NonNullable<Hud['card']>, time: number): void {
+    const { cssW, cssH } = this.view
+    const low = cssH < 480
+    const edge = (LANES_TOP + (LANES_BOTTOM - LANES_TOP) / card.lanes) * this.scale
+    this.cardY = this.cardY === null ? edge : this.cardY + (edge - this.cardY) * 0.12
+    const key = card.text + (card.fill ?? '')
+    if (key !== this.cardKey) {
+      this.cardKey = key
+      this.cardSince = time
+    }
+    const [before, after] = card.text.includes('___') ? card.text.split('___', 2).map((t) => t.trim()) : card.fill !== null ? ['', ''] : [card.text, '']
+    const blank = card.text.includes('___') || card.fill !== null
+    const word = card.fill ?? ''
+    let size = low ? 20 : 25
+    const face = (px: number) => `800 ${px}px ${TEXT}`
+    const measure = (px: number) => {
+      c.font = face(px)
+      const space = px * 0.34
+      const slotW = blank ? Math.max(c.measureText(card.slot).width, c.measureText(word).width, px * 1.4) + px * 0.9 : 0
+      const bw = before ? c.measureText(before).width : 0
+      const aw = after ? c.measureText(after).width : 0
+      return { space, slotW, bw, aw, all: bw + aw + slotW + (before && blank ? space : 0) + (after && blank ? space : 0) }
+    }
+    let m = measure(size)
+    const pad = size * 0.8
+    const most = cssW - 40 - pad * 2
+    if (m.all > most) {
+      size = Math.max(13, (size * most) / m.all)
+      m = measure(size)
+    }
+    // It settles into place with a small bounce each time what it says changes.
+    const age = time - this.cardSince
+    const pop = age < 0.22 ? 1 + 0.08 * Math.sin((age / 0.22) * Math.PI) : 1
+    const h = size * 2.3
+    const w = m.all + pad * 2
+    c.translate(cssW / 2, this.cardY + Math.sin(time * 2.2) * 3)
+    c.scale(pop, pop)
+    // The paper, with the same hard shadow the buttons have.
+    c.fillStyle = 'rgba(15,59,48,0.45)'
+    c.beginPath()
+    c.roundRect(-w / 2, -h / 2 + 5, w, h, h * 0.3)
+    c.fill()
+    c.fillStyle = '#f3f8ee'
+    c.strokeStyle = '#0f3b30'
+    c.lineWidth = 3
+    c.beginPath()
+    c.roundRect(-w / 2, -h / 2, w, h, h * 0.3)
+    c.fill()
+    c.stroke()
+    c.textBaseline = 'middle'
+    c.textAlign = 'left'
+    c.font = face(size)
+    let x = -m.all / 2
+    c.fillStyle = '#0f3b30'
+    if (before) {
+      c.fillText(before, x, 1)
+      x += m.bw + (blank ? m.space : 0)
+    }
+    if (blank) {
+      const sh = size * 1.55
+      c.beginPath()
+      c.roundRect(x, -sh / 2, m.slotW, sh, sh * 0.3)
+      if (card.fill === null) {
+        // An empty slot: the shape an answer will drop into.
+        c.fillStyle = 'rgba(15,59,48,0.1)'
+        c.fill()
+        c.setLineDash([size * 0.3, size * 0.22])
+        c.lineWidth = 2
+        c.strokeStyle = 'rgba(15,59,48,0.6)'
+        c.stroke()
+        c.setLineDash([])
+      } else {
+        c.fillStyle = card.right ? '#1c8a6e' : '#e03a4e'
+        c.fill()
+        c.textAlign = 'center'
+        c.fillStyle = '#ffffff'
+        c.fillText(word, x + m.slotW / 2, 1)
+        c.textAlign = 'left'
+      }
+      x += m.slotW + m.space
+    }
+    if (after) {
+      c.fillStyle = '#0f3b30'
+      c.fillText(after, x, 1)
+    }
+    if (card.fill !== null) {
+      // A tab on the top edge says which it was.
+      const label = card.right ? 'Yes!' : 'Not quite. It is:'
+      const ts = Math.max(12, size * 0.56)
+      c.font = `800 ${ts}px ${TEXT}`
+      const tw = c.measureText(label).width + ts * 1.4
+      const th = ts * 1.7
+      c.beginPath()
+      c.roundRect(-tw / 2, -h / 2 - th * 0.86, tw, th, th / 2)
+      c.fillStyle = card.right ? '#1c8a6e' : '#e03a4e'
+      c.fill()
+      c.strokeStyle = '#0f3b30'
+      c.lineWidth = 2.5
+      c.stroke()
+      c.textAlign = 'center'
+      c.fillStyle = '#ffffff'
+      c.fillText(label, 0, -h / 2 - th * 0.86 + th / 2 + 0.5)
+    }
+    c.textBaseline = 'alphabetic'
+  }
+
   private drawHud(c: C, f: Frame, time: number): void {
     const hud = f.hud as Hud
     const { cssW, cssH } = this.view
@@ -470,28 +598,15 @@ export class Stage {
         })
       }
     }
-    // In a grammar race the question floats in the middle of the screen, bobbing a little, with the
-    // answer to the last one above it. A wrong answer is corrected in larger, warmer letters.
-    const midY = cssH * 0.42 + Math.sin(time * 2.2) * 5
-    const line = (text: string, y: number, most: number, fill?: string): void => {
-      let size = most
+    if (hud.flash && !hud.call) {
+      c.textAlign = 'center'
+      let size = 30
       c.font = `${size}px ${DISPLAY}`
-      const wide = c.measureText(text).width
+      const wide = c.measureText(hud.flash).width
       if (wide > cssW - 28) size = Math.max(16, (size * (cssW - 28)) / wide)
       c.font = `${size}px ${DISPLAY}`
       c.lineWidth = size * 0.2
-      this.outlined(c, text, cssW / 2, y, fill)
-    }
-    c.textAlign = 'center'
-    if (hud.ask && !hud.call) {
-      c.globalAlpha = 0.94
-      line(hud.ask, midY, low ? 28 : 34)
-      c.globalAlpha = 1
-    }
-    if (hud.flash && !hud.call) {
-      if (!hud.scores) line(hud.flash, top + 104, 30)
-      else if (hud.flash.startsWith('Wrong')) line(hud.flash, midY - (low ? 40 : 52), low ? 25 : 30, '#ffc2b0')
-      else line(hud.flash, midY - (low ? 38 : 48), low ? 21 : 24)
+      this.outlined(c, hud.flash, cssW / 2, top + 104)
     }
 
     if (hud.call) {

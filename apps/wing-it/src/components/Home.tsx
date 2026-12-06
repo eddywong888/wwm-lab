@@ -142,7 +142,7 @@ export default function Home({ initialName, initialCode, bird, onBird, saved, la
           </button>
           <p className="hint">{best > 0 ? `Your best solo run: ${best} ${best === 1 ? 'gate' : 'gates'}.` : 'No room needed. See how many gates you can clear.'}</p>
           <button type="button" className="btn btn--wide" onClick={onPractice}>
-            Practise grammar
+            Practise English and maths
           </button>
           <p className="hint">On your own: fly through the right answer to each question, then go over the ones you missed.</p>
         </div>

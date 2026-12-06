@@ -1,5 +1,5 @@
-import { makeQuestions } from './quiz.ts'
-import type { Question } from './quiz.ts'
+import { ask, itemOf, makeQuestions } from './quiz.ts'
+import type { Item as Asked, Question } from './quiz.ts'
 import { seeded } from './rng.ts'
 
 /** The world is 720 units tall on every screen; the width shown depends on the screen's shape. */
@@ -90,6 +90,8 @@ const BOUGH_W = 190
 const QUIZ_LEAD = 470
 const QUIZ_AFTER = 400
 const QUIZ_W = 26
+/** A question answered wrong comes back this many questions later. */
+const REPEAT_AFTER = 3
 /** The fruit on a swinging vine, and how its swing is shaped. */
 export const FRUIT_R = 26
 const VINE_TOP = -30
@@ -117,7 +119,7 @@ export class Course {
   private readonly questions: Question[]
 
   /** `seeds` off leaves only feathers: in a solo run a crash ends the flight, so a seed would do nothing. */
-  constructor(seed: number, total: number | null, theme = 0, items = false, seeds = true, quiz = -1) {
+  constructor(seed: number, total: number | null, theme = 0, items = false, seeds = true, quiz = -1, own?: Asked[]) {
     this.seed = seed
     this.theme = THEMES[theme] ?? THEMES[0]
     this.items = items
@@ -126,12 +128,27 @@ export class Course {
     this.quiz = total !== null ? quiz : -1
     this.asked = this.quiz >= 0 ? (total as number) : 0
     this.total = this.quiz >= 0 ? (total as number) * 2 : total
-    this.questions = this.quiz >= 0 ? makeQuestions(this.quiz, seed, this.asked) : []
+    this.questions = this.quiz >= 0 ? makeQuestions(this.quiz, seed, this.asked, own) : []
   }
 
   /** The question asked at gate `i` of a grammar race (every other one, starting with the first), or null. */
   question(i: number): Question | null {
     return i % 2 === 0 ? (this.questions[i / 2] ?? null) : null
+  }
+
+  /**
+   * Puts the question at gate `i` back into this device's race a few questions on, its answers in
+   * a new order, in place of the one that was to be asked there. Each device does this for its own
+   * bird, so from then on its questions differ from the others'. Returns false when the race is too
+   * nearly over: the row to change must still be well off the screen.
+   */
+  askAgain(i: number, rand: () => number = Math.random): boolean {
+    const k = i / 2
+    const q = this.questions[k]
+    const at = Math.min(k + REPEAT_AFTER, this.questions.length - 1)
+    if (!q || at < k + 2) return false
+    this.questions[at] = ask(itemOf(q), rand)
+    return true
   }
 
   /**

@@ -10,7 +10,7 @@ export default function Misses({ list, reached }: { list: Miss[]; reached: boole
       </h2>
       <ul className="misses__list">
         {list.map((m) => (
-          <li key={m.text}>
+          <li key={m.phrase}>
             <strong>{m.phrase}</strong>
             <small>You chose “{m.chose}”.</small>
           </li>
