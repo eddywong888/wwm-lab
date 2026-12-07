@@ -5,22 +5,29 @@ import { blurbOf, levelOf, LEVELS, nameOf, subjectOf, SUBJECTS, TOPIC_NAMES, top
 import { randomSeed } from '../game/rng.ts'
 import { Flight } from '../play/flight.ts'
 import { bindFlap } from '../play/input.ts'
+import { HATS } from '../game/hats.ts'
 import { missesFor, rememberedMisses } from '../play/misses.ts'
+import { notePractice, streakLine } from '../play/streak.ts'
 import type { Miss } from '../play/misses.ts'
 import type { Stage } from '../render/stage.ts'
 import { loadQuizBest, saveQuizBest } from '../prefs.ts'
 import { setDebug } from '../debug.ts'
 import { useWakeLock } from '../useWakeLock.ts'
 import FlightMenu from './FlightMenu.tsx'
+import BirdIcon from './BirdIcon.tsx'
 import Misses from './Misses.tsx'
 
 interface Props {
   stage: Stage
   bird: number
+  hat: number
+  onHat: (hat: number) => void
   onExit: () => void
 }
 
 const LENGTHS = [10, 20]
+/** A practice this short (a few of your own misses) does not count towards the streak. */
+const STREAK_FROM = 5
 /** The choice that asks the questions this device has got wrong before, whatever their topic. */
 const MISSED = -2
 const COUNTDOWN_MS = 3200
@@ -31,10 +38,17 @@ interface Result {
   ms: number
   record: boolean
   misses: Miss[]
+  /** Hats this practice has just earned. */
+  earned: number[]
 }
 
 /** Practice alone: pick a topic (or your own past misses), fly a short quiz race with nobody else in it, then go over what was missed. */
-export default function Practice({ stage, bird, onExit }: Props) {
+export default function Practice({ stage, bird, hat, onHat, onExit }: Props) {
+  // A run keeps the hat it took off in, so putting a new one on does not start the flight again.
+  const hatRef = useRef(hat)
+  useEffect(() => {
+    hatRef.current = hat
+  }, [hat])
   const [topic, setTopic] = useState(0)
   const [length, setLength] = useState(LENGTHS[0])
   /** Counts the runs; 0 while choosing a topic. */
@@ -57,7 +71,7 @@ export default function Practice({ stage, bird, onExit }: Props) {
       raceId: run,
       saveKey: null,
       missKey: key,
-      roster: [{ id: 'me', name: '', kind: bird }],
+      roster: [{ id: 'me', name: '', kind: bird, hat: hatRef.current }],
       meIndex: 0,
       link: null,
       same: true,
@@ -72,7 +86,8 @@ export default function Practice({ stage, bird, onExit }: Props) {
         const before = own ? count : loadQuizBest(topic, length)
         const record = score > before
         if (record) saveQuizBest(topic, length, score)
-        setResult({ score, of: count, ms, record, misses: missesFor(key) })
+        const earned = count >= STREAK_FROM ? notePractice().earned : []
+        setResult({ score, of: count, ms, record, misses: missesFor(key), earned })
       },
     })
     flightRef.current = flight
@@ -180,6 +195,20 @@ export default function Practice({ stage, bird, onExit }: Props) {
             {topic === MISSED ? 'Your misses' : nameOf(topic)}, home in {formatTime(result.ms)}.{' '}
             {topic === MISSED ? `${rememberedMisses().length} still to go over.` : result.record ? 'That is your best on this device.' : `Your best is ${loadQuizBest(topic, length)}.`}
           </p>
+          {result.earned.map((h) => (
+            <div key={h} className="earned" role="status">
+              <BirdIcon kind={bird} size={56} hat={h} flapping />
+              <p>
+                <strong>New hat: {HATS[h].name}.</strong> {hat === h ? 'Your bird is wearing it.' : 'You can change hats on the home screen.'}
+              </p>
+              {hat !== h && (
+                <button type="button" className="btn" onClick={() => onHat(h)}>
+                  Wear it
+                </button>
+              )}
+            </div>
+          ))}
+          <p className="hint">{result.of >= STREAK_FROM ? streakLine() : `A practice of fewer than ${STREAK_FROM} questions does not count towards your streak.`}</p>
           <Misses list={result.misses} reached />
           <div className="row">
             <button

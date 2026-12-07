@@ -9,6 +9,7 @@ import { BIRDS } from '../render/birds.ts'
 import { sfx } from '../sound.ts'
 import BirdIcon from './BirdIcon.tsx'
 import BirdPicker from './BirdPicker.tsx'
+import HatPicker from './HatPicker.tsx'
 import HowTo from './HowTo.tsx'
 import QrCode from './QrCode.tsx'
 
@@ -39,6 +40,7 @@ interface Props {
   view: RoomView
   host: HostControls | null
   onBird: (bird: number) => void
+  onHat: (hat: number) => void
   onLeave: () => void
 }
 
@@ -59,7 +61,7 @@ function Choice({ label, value, options, onPick, note }: { label: string; value:
   )
 }
 
-export default function Lobby({ view, host, onBird, onLeave }: Props) {
+export default function Lobby({ view, host, onBird, onHat, onLeave }: Props) {
   const [copied, setCopied] = useState(false)
   const [help, setHelp] = useState(false)
   const link = `${location.origin}${location.pathname}?room=${view.roomCode}`
@@ -121,7 +123,7 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
       <ul className="players">
         {view.players.map((p) => (
           <li key={p.id} className={`players__one${p.connected ? '' : ' is-off'}`}>
-            <BirdIcon kind={p.bird} size={46} />
+            <BirdIcon kind={p.bird} size={46} hat={p.hat ?? 0} />
             <span className="players__name">
               {p.name}
               <small>
@@ -157,6 +159,9 @@ export default function Lobby({ view, host, onBird, onLeave }: Props) {
 
       <h2 className="h">Your bird</h2>
       <BirdPicker value={me?.bird ?? 0} taken={taken} onChange={onBird} same={view.same || view.quiz >= 0} />
+
+      <h2 className="h">Your hat</h2>
+      <HatPicker bird={me?.bird ?? 0} value={me?.hat ?? 0} onChange={onHat} />
 
       <h2 className="h">
         Race settings {!host && <span className="h__note">set by the host</span>}

@@ -44,6 +44,7 @@ export class GuestRoom implements RoomLink {
   private readonly code: string
   private readonly name: string
   private bird: number
+  private hat: number
   private readonly playerId: string
   private peer: Peer | null = null
   private conn: DataConnection | null = null
@@ -73,10 +74,11 @@ export class GuestRoom implements RoomLink {
   private readonly feed = new ReactionFeed(() => this.commit())
   private snapshot: GuestSnapshot
 
-  constructor(code: string, name: string, bird: number) {
+  constructor(code: string, name: string, bird: number, hat = 0) {
     this.code = code
     this.name = name
     this.bird = bird
+    this.hat = hat
     let id = safeStorageGet(PID_KEY + code)
     if (!id || !PLAYER_ID_RE.test(id)) {
       id = randomId()
@@ -166,6 +168,11 @@ export class GuestRoom implements RoomLink {
   setBird(bird: number): void {
     this.bird = bird
     this.sendRaw({ t: 'bird', bird })
+  }
+
+  setHat(hat: number): void {
+    this.hat = hat
+    this.sendRaw({ t: 'hat', hat })
   }
 
   react(emoji: string): void {
@@ -356,7 +363,7 @@ export class GuestRoom implements RoomLink {
     conn.on('open', () => {
       if (this.conn !== conn) return
       try {
-        conn.send({ t: 'hello', playerId: this.playerId, name: this.name, bird: this.bird, v: PROTO })
+        conn.send({ t: 'hello', playerId: this.playerId, name: this.name, bird: this.bird, hat: this.hat, v: PROTO })
         conn.send({ t: 'ping', c: Date.now() }) // start the heartbeat at once, so a quick drop is still noticed
       } catch {
         /* retry loop */

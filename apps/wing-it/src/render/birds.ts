@@ -2,6 +2,8 @@
  * The eight birds, drawn in code. Each faces right with its body centred on (0, 0) and is about
  * 40 units long. `wing` is -1 (raised), 0 (level) or 1 (down).
  */
+import { drawHat } from './hats.ts'
+
 type C = CanvasRenderingContext2D
 
 const OUT = '#14262a'
@@ -331,13 +333,14 @@ export function bakeBirds(px: number): BirdSprites {
 }
 
 /** Draws a baked bird with its body centred on (x, y), in whatever units the context is using. */
-export function drawBird(c: C, sprites: BirdSprites, kind: number, frame: number, x: number, y: number, angle: number, scale = 1): void {
+export function drawBird(c: C, sprites: BirdSprites, kind: number, frame: number, x: number, y: number, angle: number, scale = 1, hat = 0): void {
   const cv = sprites[kind % sprites.length][frame]
   c.save()
   c.translate(x, y)
   if (angle) c.rotate(angle)
   if (scale !== 1) c.scale(scale, scale)
   c.drawImage(cv, -SPRITE_CX, -SPRITE_CY, SPRITE_W, SPRITE_H)
+  if (hat) drawHat(c, kind, hat)
   c.restore()
 }
 
@@ -348,7 +351,7 @@ export function wingFrame(time: number, vy: number, seed = 0): number {
 }
 
 /** Draws one bird straight onto a small canvas, for the bird picker and player lists. */
-export function paintBirdIcon(cv: HTMLCanvasElement, kind: number, wingPos: number, cssSize: number): void {
+export function paintBirdIcon(cv: HTMLCanvasElement, kind: number, wingPos: number, cssSize: number, hat = 0): void {
   const dpr = Math.min(3, window.devicePixelRatio || 1)
   cv.width = Math.round(cssSize * dpr)
   cv.height = Math.round(cssSize * dpr)
@@ -357,4 +360,5 @@ export function paintBirdIcon(cv: HTMLCanvasElement, kind: number, wingPos: numb
   c.scale(s, s)
   c.translate(49, 51)
   BIRDS[kind % BIRDS.length].draw(c, wingPos)
+  if (hat) drawHat(c, kind, hat)
 }

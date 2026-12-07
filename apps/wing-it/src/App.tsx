@@ -8,6 +8,7 @@ import { Attract } from './play/attract.ts'
 import { clearSavedRun } from './play/flight.ts'
 import { Stage } from './render/stage.ts'
 import { loadBird, loadName, saveBird, saveName } from './prefs.ts'
+import { loadHat, saveHat } from './play/streak.ts'
 import { setDebug } from './debug.ts'
 import { trackPlay } from './track.ts'
 import Home from './components/Home.tsx'
@@ -18,7 +19,7 @@ import './App.css'
 
 type Session = { kind: 'host'; room: HostRoom } | { kind: 'guest'; room: GuestRoom } | { kind: 'solo' } | { kind: 'practice' } | null
 
-function HostSession({ room, stage, onLeave }: { room: HostRoom; stage: Stage; onLeave: () => void }) {
+function HostSession({ room, stage, onHat, onLeave }: { room: HostRoom; stage: Stage; onHat: (hat: number) => void; onLeave: () => void }) {
   const snap = useSyncExternalStore(room.subscribe, room.getSnapshot)
   return (
     <>
@@ -49,6 +50,7 @@ function HostSession({ room, stage, onLeave }: { room: HostRoom; stage: Stage; o
         reactions={snap.reactions}
         onReact={(e) => room.react(e)}
         onBird={(b) => room.setBird(b)}
+        onHat={onHat}
         onLeave={onLeave}
       />
     </>
@@ -56,7 +58,7 @@ function HostSession({ room, stage, onLeave }: { room: HostRoom; stage: Stage; o
 }
 
 /** `onLeave` gives the seat up for good; `onClose` only goes back to the home screen, so the seat can be taken again. */
-function GuestSession({ room, stage, onLeave, onClose }: { room: GuestRoom; stage: Stage; onLeave: () => void; onClose: () => void }) {
+function GuestSession({ room, stage, onHat, onLeave, onClose }: { room: GuestRoom; stage: Stage; onHat: (hat: number) => void; onLeave: () => void; onClose: () => void }) {
   const snap = useSyncExternalStore(room.subscribe, room.getSnapshot)
   const back = (
     <button type="button" className="btn" onClick={onClose}>
@@ -133,6 +135,7 @@ function GuestSession({ room, stage, onLeave, onClose }: { room: GuestRoom; stag
         reactions={snap.reactions}
         onReact={(e) => room.react(e)}
         onBird={(b) => room.setBird(b)}
+        onHat={onHat}
         onLeave={onLeave}
       />
     </>
@@ -182,6 +185,7 @@ export default function App() {
   const [initialCode] = useState(readInitialCode)
   const [initialName] = useState(loadName)
   const [bird, setBird] = useState(loadBird)
+  const [hat, setHat] = useState(loadHat)
 
   useEffect(() => {
     const st = new Stage(canvasRef.current as HTMLCanvasElement, attract)
@@ -202,10 +206,19 @@ export default function App() {
     saveBird(b)
   }
 
+  useEffect(() => {
+    attract.setHat(hat)
+  }, [attract, hat])
+
+  const pickHat = (h: number) => {
+    setHat(h)
+    saveHat(h)
+  }
+
   const create = (name: string) => {
     saveName(name)
     trackPlay()
-    const room = new HostRoom(name, bird)
+    const room = new HostRoom(name, bird, undefined, hat)
     setDebug({ host: room, guest: null })
     setSession({ kind: 'host', room })
   }
@@ -219,7 +232,7 @@ export default function App() {
   const join = (code: string, name: string) => {
     saveName(name)
     trackPlay()
-    const room = new GuestRoom(code, name, bird)
+    const room = new GuestRoom(code, name, bird, hat)
     setDebug({ host: null, guest: room })
     setSession({ kind: 'guest', room })
   }
@@ -264,6 +277,8 @@ export default function App() {
             initialCode={initialCode}
             bird={bird}
             onBird={pickBird}
+            hat={hat}
+            onHat={pickHat}
             saved={saved}
             lastRoom={saved ? null : lastRoom}
             onForgetLast={() => {
@@ -283,11 +298,28 @@ export default function App() {
         ) : session.kind === 'solo' ? (
           <SoloRun stage={stage} bird={bird} onExit={() => setSession(null)} />
         ) : session.kind === 'practice' ? (
-          <Practice stage={stage} bird={bird} onExit={() => setSession(null)} />
+          <Practice stage={stage} bird={bird} hat={hat} onHat={pickHat} onExit={() => setSession(null)} />
         ) : session.kind === 'host' ? (
-          <HostSession room={session.room} stage={stage} onLeave={leave} />
+          <HostSession
+            room={session.room}
+            stage={stage}
+            onHat={(h) => {
+              pickHat(h)
+              session.room.setHat(h)
+            }}
+            onLeave={leave}
+          />
         ) : (
-          <GuestSession room={session.room} stage={stage} onLeave={leave} onClose={close} />
+          <GuestSession
+            room={session.room}
+            stage={stage}
+            onHat={(h) => {
+              pickHat(h)
+              session.room.setHat(h)
+            }}
+            onLeave={leave}
+            onClose={close}
+          />
         )}
       </div>
     </>

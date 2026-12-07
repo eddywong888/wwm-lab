@@ -22,6 +22,8 @@ const TEXT = "'Figtree', system-ui, sans-serif"
 
 export interface BirdDraw {
   kind: number
+  /** The hat it wears, or 0. */
+  hat?: number
   x: number
   y: number
   vy: number
@@ -292,7 +294,7 @@ export class Stage {
     }
     if (b.shield && Math.floor(time * 9) % 2 === 0) alpha *= 0.4
     c.globalAlpha = alpha
-    drawBird(c, this.birds, b.kind, frame, b.x, y, angle, b.plain ? 1 : bodyScale(b.kind))
+    drawBird(c, this.birds, b.kind, frame, b.x, y, angle, b.plain ? 1 : bodyScale(b.kind), b.hat ?? 0)
     c.globalAlpha = 1
     if (b.shield) {
       c.strokeStyle = 'rgba(255,255,255,0.7)'

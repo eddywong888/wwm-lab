@@ -26,6 +26,7 @@ export default function HowTo({ open, onClose }: Props) {
         <li>Everyone flies the same course at the same time. The first bird through the garland wins.</li>
         <li>Fall well behind in last place and a light tailwind helps you catch up, unless the host has turned it off.</li>
         <li>In a quiz race (English or maths) each question hangs its answers in lanes: fly through the right one, then through the gate after it. A wrong answer knocks you down for a moment, just like hitting a gate. The most right answers wins; if birds are level, the first one home. A question you get wrong comes round again a little later, and Practise on the home screen can go over your misses.</li>
+        <li>Practise on days in a row to earn hats for your bird: a leaf for your first practice, up to a crown for ten days running. A hat you have earned is yours to keep.</li>
         <li>Flying solo, one crash ends the run, unless you are holding a feather. Count the gates and beat your best.</li>
       </ul>
       <button type="button" className="btn btn--primary" onClick={onClose}>

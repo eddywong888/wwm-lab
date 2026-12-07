@@ -26,6 +26,13 @@ export class Attract implements Driver {
     { kind: 5, back: 170, aim: -22, y: 170, vy: 0 },
   ]
 
+  private hat = 0
+
+  /** The hat the bird at the front wears. */
+  setHat(hat: number): void {
+    this.hat = hat
+  }
+
   /** Puts the player's chosen bird at the front. */
   setKind(kind: number): void {
     this.flock[0].kind = kind
@@ -51,7 +58,7 @@ export class Attract implements Driver {
       items: [],
       weather: 0,
       clock: 0,
-      birds: this.flock.map((d, i) => ({ kind: d.kind, x: lead - d.back, y: d.y, vy: d.vy * 0.8, state: 1, shield: false, me: i === 0 })),
+      birds: this.flock.map((d, i) => ({ kind: d.kind, hat: i === 0 ? this.hat : 0, x: lead - d.back, y: d.y, vy: d.vy * 0.8, state: 1, shield: false, me: i === 0 })),
       hud: null,
     }
   }

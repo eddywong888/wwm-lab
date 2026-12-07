@@ -42,6 +42,8 @@ export interface RosterEntry {
   id: string
   name: string
   kind: number
+  /** The hat this bird wears, or 0. */
+  hat?: number
 }
 
 export interface FlightOpts {
@@ -464,7 +466,7 @@ export class Flight implements Driver {
       if (i === o.meIndex) return
       const s = this.remoteAt(this.remote[i], at)
       if (!s) {
-        birds.push({ kind: r.kind, x: START_X, y: startY(i), vy: 0, state: 0, shield: false, name: r.name, plain: o.same })
+        birds.push({ kind: r.kind, hat: r.hat, x: START_X, y: startY(i), vy: 0, state: 0, shield: false, name: r.name, plain: o.same })
         strip?.push({ kind: r.kind, p: 0, me: false })
         return
       }
@@ -473,11 +475,11 @@ export class Flight implements Driver {
       else if (s.state === 3 && this.flying.delete(i)) birdCall(r.kind, true)
       leadX = Math.max(leadX, s.x)
       leadGates = Math.max(leadGates, s.gates)
-      birds.push({ kind: r.kind, x: s.x, y: s.y, vy: s.vy, state: s.state, shield: s.shield, wind: s.wind && s.state === 1, name: r.name, plain: o.same })
+      birds.push({ kind: r.kind, hat: r.hat, x: s.x, y: s.y, vy: s.vy, state: s.state, shield: s.shield, wind: s.wind && s.state === 1, name: r.name, plain: o.same })
       strip?.push({ kind: r.kind, p: finishX ? s.x / finishX : 0, me: false })
     })
     if (b) {
-      birds.push({ kind: o.roster[o.meIndex].kind, x: b.x, y: b.y, vy: b.vy, state: stateCode(b), shield: b.shield > 0, wind: b.wind && b.state === 'fly', me: true, plain: o.same })
+      birds.push({ kind: o.roster[o.meIndex].kind, hat: o.roster[o.meIndex].hat, x: b.x, y: b.y, vy: b.vy, state: stateCode(b), shield: b.shield > 0, wind: b.wind && b.state === 'fly', me: true, plain: o.same })
       strip?.push({ kind: o.roster[o.meIndex].kind, p: finishX ? b.x / finishX : 0, me: true })
     }
 

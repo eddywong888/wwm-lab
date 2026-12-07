@@ -4,6 +4,7 @@ import { Flight } from '../play/flight.ts'
 import { bindFlap } from '../play/input.ts'
 import type { Stage } from '../render/stage.ts'
 import { loadBest, saveBest } from '../prefs.ts'
+import { loadHat } from '../play/streak.ts'
 import { setDebug } from '../debug.ts'
 import { useWakeLock } from '../useWakeLock.ts'
 import FlightMenu from './FlightMenu.tsx'
@@ -30,7 +31,7 @@ export default function SoloRun({ stage, bird, onExit }: Props) {
       startAt: 0,
       raceId: run,
       saveKey: null,
-      roster: [{ id: 'me', name: '', kind: bird }],
+      roster: [{ id: 'me', name: '', kind: bird, hat: loadHat() }],
       meIndex: 0,
       link: null,
       same: false,

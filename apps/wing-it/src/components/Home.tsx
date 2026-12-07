@@ -4,6 +4,7 @@ import type { LastRoom } from '../net/guest.ts'
 import { isValidCode, normalizeCode } from '../net/protocol.ts'
 import { loadBest } from '../prefs.ts'
 import BirdPicker from './BirdPicker.tsx'
+import HatPicker from './HatPicker.tsx'
 import HowTo from './HowTo.tsx'
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   initialCode: string
   bird: number
   onBird: (bird: number) => void
+  hat: number
+  onHat: (hat: number) => void
   saved: SavedHost | null
   /** A room this device was a guest in a moment ago. */
   lastRoom: LastRoom | null
@@ -23,7 +26,7 @@ interface Props {
   onDiscardSaved: () => void
 }
 
-export default function Home({ initialName, initialCode, bird, onBird, saved, lastRoom, onForgetLast, onCreate, onJoin, onSolo, onPractice, onResume, onDiscardSaved }: Props) {
+export default function Home({ initialName, initialCode, bird, onBird, hat, onHat, saved, lastRoom, onForgetLast, onCreate, onJoin, onSolo, onPractice, onResume, onDiscardSaved }: Props) {
   const [name, setName] = useState(initialName)
   const [code, setCode] = useState(initialCode)
   const [help, setHelp] = useState(false)
@@ -80,6 +83,9 @@ export default function Home({ initialName, initialCode, bird, onBird, saved, la
 
         <h2 className="h">Choose your bird</h2>
         <BirdPicker value={bird} onChange={onBird} />
+
+        <h2 className="h">Your hat</h2>
+        <HatPicker bird={bird} value={hat} onChange={onHat} />
 
         <label className="label" htmlFor="wi-name">
           Your name

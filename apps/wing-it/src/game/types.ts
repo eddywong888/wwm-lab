@@ -20,6 +20,8 @@ export interface PlayerInfo {
   connected: boolean
   /** Which of the eight birds this player flies. */
   bird: number
+  /** The hat the bird wears (an index into HATS; 0 or missing for none). */
+  hat?: number
   wins: number
   skill: BotLevel
 }

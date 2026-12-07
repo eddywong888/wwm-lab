@@ -31,7 +31,7 @@ export default function RaceScreen({ view, startAt, link, stage, reactions, onRe
       meIndex: race.roster.indexOf(view.youId),
       roster: race.roster.map((id) => {
         const p = view.players.find((x) => x.id === id)
-        return { id, name: p?.name ?? 'Bird', kind: p?.bird ?? 0 }
+        return { id, name: p?.name ?? 'Bird', kind: p?.bird ?? 0, hat: p?.hat ?? 0 }
       }),
     }
   })

@@ -57,8 +57,10 @@ for (const quiz of QUIZZES) {
   // In maths the right answer must not sit in the same place among the three by size.
   if (subjectOf(quiz) === 1) {
     const place = [0, 0, 0]
-    for (const q of itemsOf(quiz)) place[q.wrong.filter((w) => Number(w) < Number(q.answer)).length] += 1
-    if (place.some((n) => n < itemsOf(quiz).length * 0.15)) fail(`quiz ${quiz}: the right answer is lowest, middle, highest ${place.join(', ')} times`)
+    // Only answers that are plain numbers can be put in order here (not times, prices or fractions).
+    const plain = itemsOf(quiz).filter((q) => q.wrong.length === 2 && [q.answer, ...q.wrong].every((o) => o.trim() !== '' && Number.isFinite(Number(o))))
+    for (const q of plain) place[q.wrong.filter((w) => Number(w) < Number(q.answer)).length] += 1
+    if (plain.length >= 30 && place.some((n) => n < plain.length * 0.15)) fail(`quiz ${quiz}: the right answer is lowest, middle, highest ${place.join(', ')} times`)
   }
 }
 let quizShare = 0

@@ -227,6 +227,27 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.birds__one small {
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+.earned {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 8px 12px;
+  border: 2px solid var(--canopy);
+  border-radius: 16px;
+  background: var(--sun);
+  text-align: left;
+}
+.earned p {
+  flex: 1;
+  margin: 0;
+}
 .birds__one[aria-pressed='true'] {
   border-color: var(--canopy);
   background: var(--sun);

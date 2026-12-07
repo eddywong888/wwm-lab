@@ -1,6 +1,7 @@
 import Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
 import { Course, START_X, SURPRISE, THEMES } from '../game/course.ts'
+import { isHat } from '../game/hats.ts'
 import { isQuiz } from '../game/quiz.ts'
 import { flightType, newBird, minFinishMs, startY, step, PLAIN, SPEED, STEP, TOP_SPEED, WIND_SPEED } from '../game/physics.ts'
 import type { Bird, FlightEvent } from '../game/physics.ts'
@@ -180,7 +181,7 @@ export class HostRoom implements RoomLink {
   private readonly heard = new Set<string>()
   private birdListener: BirdListener | null = null
 
-  constructor(hostName: string, bird: number, resume?: SavedHost) {
+  constructor(hostName: string, bird: number, resume?: SavedHost, hat = 0) {
     if (resume) {
       this.code = resume.code
       this.hostPlayerId = resume.hostPlayerId
@@ -203,7 +204,7 @@ export class HostRoom implements RoomLink {
       this.resumed = false
       this.state = {
         phase: 'lobby',
-        players: [{ id: this.hostPlayerId, name: hostName, isBot: false, connected: true, bird, wins: 0, skill: 1 }],
+        players: [{ id: this.hostPlayerId, name: hostName, isBot: false, connected: true, bird, hat, wins: 0, skill: 1 }],
         gates: GATE_CHOICES[1],
         race: null,
         startAt: 0,
@@ -353,6 +354,10 @@ export class HostRoom implements RoomLink {
     this.birdFor(this.hostPlayerId, bird)
   }
 
+  setHat(hat: number): void {
+    this.hatFor(this.hostPlayerId, hat)
+  }
+
   react(emoji: string): void {
     this.reactFor(this.hostPlayerId, emoji)
   }
@@ -482,6 +487,12 @@ export class HostRoom implements RoomLink {
       if (!used.has(b)) return b
     }
     return wanted
+  }
+
+  /** A hat only changes how a bird looks, so it can be changed at any time; a race under way keeps the hats it started with. */
+  private hatFor(playerId: string, hat: number): void {
+    if (!isHat(hat) || !this.state.players.some((p) => p.id === playerId && (p.hat ?? 0) !== hat)) return
+    this.setState({ ...this.state, players: this.state.players.map((p) => (p.id === playerId ? { ...p, hat } : p)) })
   }
 
   private birdFor(playerId: string, bird: number): void {
@@ -877,7 +888,7 @@ export class HostRoom implements RoomLink {
     if (!msg) return
     if (msg.t === 'hello') {
       if (msg.v !== PROTO) this.reject(conn, 'version')
-      else this.onHello(conn, msg.playerId, msg.name, msg.bird)
+      else this.onHello(conn, msg.playerId, msg.name, msg.bird, msg.hat)
       return
     }
     const pid = this.connPlayer.get(conn)
@@ -890,6 +901,7 @@ export class HostRoom implements RoomLink {
     if (this.lastSeen.has(conn)) this.lastSeen.set(conn, Date.now())
     if (msg.t === 'pos') this.onPos(pid, msg.r, msg.n, msg.p)
     else if (msg.t === 'bird') this.birdFor(pid, msg.bird)
+    else if (msg.t === 'hat') this.hatFor(pid, msg.hat)
     else if (msg.t === 'react') this.reactFor(pid, msg.emoji)
     else if (msg.t === 'leave') {
       this.detach(conn)
@@ -923,7 +935,7 @@ export class HostRoom implements RoomLink {
     }, 500)
   }
 
-  private onHello(conn: DataConnection, playerId: string, name: string, bird: number): void {
+  private onHello(conn: DataConnection, playerId: string, name: string, bird: number, hat: number): void {
     const existing = this.state.players.find((p) => p.id === playerId)
     if (existing) {
       if (existing.isBot || playerId === this.hostPlayerId) {
@@ -981,7 +993,7 @@ export class HostRoom implements RoomLink {
     this.conns.set(playerId, conn)
     this.connPlayer.set(conn, playerId)
     // Arriving mid-race is fine: they watch this one and fly in the next.
-    const joined: PlayerInfo = { id: playerId, name, isBot: false, connected: true, bird: this.freeBird(bird), wins: 0, skill: 1 }
+    const joined: PlayerInfo = { id: playerId, name, isBot: false, connected: true, bird: this.freeBird(bird), hat, wins: 0, skill: 1 }
     this.setState({ ...this.state, players: [...this.state.players, joined] })
   }
 

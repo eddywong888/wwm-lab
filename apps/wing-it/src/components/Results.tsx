@@ -113,7 +113,7 @@ export default function Results({ view, host, reactions, onReact, onBird, onLeav
           return (
             <li key={s.id} className={`places__one${s.id === view.youId ? ' is-you' : ''}`}>
               <span className="places__n">{s.place}</span>
-              <BirdIcon kind={s.bird ?? p?.bird ?? 0} size={46} />
+              <BirdIcon kind={s.bird ?? p?.bird ?? 0} size={46} hat={p?.hat ?? 0} />
               <span className="places__name">
                 {p?.name ?? s.name ?? 'Left the room'}
                 <small>

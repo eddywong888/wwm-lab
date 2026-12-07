@@ -1,6 +1,7 @@
 import { BIRD_COUNT, GATE_CHOICES, MAX_PLAYERS } from '../game/types.ts'
 import type { BirdRow, Phase, PlayerInfo, RaceSetup, RoomView, Standing, Match } from '../game/types.ts'
 import { LAST_QUIZ } from '../game/quiz.ts'
+import { isHat } from '../game/hats.ts'
 import { isReaction } from './reactions.ts'
 
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
@@ -10,7 +11,7 @@ export const PEER_PREFIX = 'wwmlab-wingit-'
  * Raised whenever a change means two versions of the page would fly different races (a new course
  * shape, a new rule). A guest and a host on different numbers are kept apart.
  */
-export const PROTO = 10
+export const PROTO = 11
 
 export type RejectReason = 'full' | 'bad-request' | 'version'
 
@@ -18,8 +19,9 @@ export type RejectReason = 'full' | 'bad-request' | 'version'
 export type PosTuple = number[]
 
 export type GuestMessage =
-  | { t: 'hello'; playerId: string; name: string; bird: number; v: number }
+  | { t: 'hello'; playerId: string; name: string; bird: number; hat: number; v: number }
   | { t: 'bird'; bird: number }
+  | { t: 'hat'; hat: number }
   /** `n` counts up, so a report that arrives late can be told from a newer one. */
   | { t: 'pos'; r: number; n: number; p: PosTuple }
   | { t: 'leave' }
@@ -99,11 +101,12 @@ export function parseGuestMessage(x: unknown): GuestMessage | null {
   if (x.t === 'leave') return { t: 'leave' }
   if (x.t === 'react') return isReaction(x.emoji) ? { t: 'react', emoji: x.emoji } : null
   if (x.t === 'bird') return isBird(x.bird) ? { t: 'bird', bird: x.bird } : null
+  if (x.t === 'hat') return isHat(x.hat) ? { t: 'hat', hat: x.hat } : null
   if (x.t === 'hello') {
     if (typeof x.playerId !== 'string' || !PLAYER_ID_RE.test(x.playerId)) return null
     const name = sanitizeName(x.name)
     if (!name) return null
-    return { t: 'hello', playerId: x.playerId, name, bird: isBird(x.bird) ? x.bird : 0, v: int(x.v, 0, 1e6) ? x.v : 1 }
+    return { t: 'hello', playerId: x.playerId, name, bird: isBird(x.bird) ? x.bird : 0, hat: isHat(x.hat) ? x.hat : 0, v: int(x.v, 0, 1e6) ? x.v : 1 }
   }
   return null
 }
@@ -118,6 +121,7 @@ function parsePlayer(x: unknown): PlayerInfo | null {
     isBot: x.isBot === true,
     connected: x.connected !== false,
     bird: isBird(x.bird) ? x.bird : 0,
+    hat: isHat(x.hat) ? x.hat : 0,
     wins: int(x.wins, 0, 1e6) ? x.wins : 0,
     skill: x.skill === 0 || x.skill === 2 ? x.skill : 1,
   }
