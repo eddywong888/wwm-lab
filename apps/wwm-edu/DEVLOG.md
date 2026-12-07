@@ -5,6 +5,12 @@ Version scheme: `0.<phase>.<patch>` until the full 4-phase plan is complete, the
 
 ---
 
+## v1.6.5 — Daily Challenge card shows all three subjects (2026-12-07)
+
+- The Daily Challenge card lists each subject with today's score, or a dash if it is not done yet.
+- The leaderboard explains the scoring: one challenge per subject, up to 10 points each, 30 a day.
+- Checked by type check, lint, the check suite and screenshots at 390px and 1100px in both languages.
+
 ## v1.6.4 — A Daily Challenge for each subject (2026-12-07)
 
 - Owner request: the Daily Challenge is now one page per subject, 10 standard questions from the

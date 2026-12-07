@@ -49,6 +49,7 @@ export default function Leaderboard({ lang, account, onBackHome }: LeaderboardPr
         </button>
         <h1 className="leaderboard__title"><Icon name="trophy" /> {t(UI_STRINGS.leaderboard, lang)}</h1>
         <p className="leaderboard__subtitle">{t(UI_STRINGS.thisWeek, lang)}{week ? ` (${week})` : ''}</p>
+        <p className="leaderboard__how">{t(UI_STRINGS.leaderboardHowScored, lang)}</p>
 
         {loadState === 'loading' && <p className="leaderboard__status">…</p>}
 

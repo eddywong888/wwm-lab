@@ -8,3 +8,4 @@
 .ranking__me { background: var(--red-wash); }
 .ranking__me th::after { content: ' \2190'; color: var(--red); }
 .ranking__status { margin-top: 1.25rem; max-width: 30rem; }
+.ranking__how { margin-top: 0.5rem; max-width: 30rem; color: var(--ink-soft); font-size: var(--step--1); }

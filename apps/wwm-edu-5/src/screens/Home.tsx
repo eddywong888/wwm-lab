@@ -150,12 +150,15 @@ export default function Home({
           const topics = topicsBySubject[book.id];
           const ticked = topics.filter((topic) => (perTopic[topic.id]?.stars ?? 0) > 0).length;
           const name = t(UI_STRINGS[book.name], lang);
+          const page = state.dailyResults?.[dailyResultKey(todayDateString(now), book.id)];
           return (
             <button key={book.id} type="button" className={`book book--${book.id}`} aria-pressed={subject === book.id} onClick={() => tap(() => onChangeSubject(book.id))}>
               <span className="book__label">
                 <strong>{name}</strong>
                 <span lang={lang === 'en' ? 'zh-Hans' : 'en'}>{t(UI_STRINGS[book.name], lang === 'en' ? 'zh' : 'en')}</span>
                 <small>{ticked}/{topics.length} <Mark kind="tick" /></small>
+                {/* Today's page for this book: its score, or a reminder that it is waiting. */}
+                <small className={`book__today${page ? ' book__today--done red-note' : ''}`}>{t(UI_STRINGS.todayShort, lang)}{page ? `${page.score}/${QUESTIONS_PER_SESSION}` : t(UI_STRINGS.notDoneYet, lang)}</small>
               </span>
               {dueReviewBySubject[book.id] > 0 && (
                 <span className="book__due red-note">{dueReviewBySubject[book.id]} {t(UI_STRINGS.toPractise, lang)}</span>

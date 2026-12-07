@@ -79,6 +79,7 @@ export const UI_STRINGS = {
   thisWeek: { en: 'This Week', zh: '本周' } satisfies Bilingual,
   rank: { en: 'Rank', zh: '排名' } satisfies Bilingual,
   points: { en: 'pts', zh: '分' } satisfies Bilingual,
+  leaderboardHowScored: { en: 'Each subject has its own Daily Challenge. Each gives up to 10 points, so a day can give up to 30.', zh: '每个科目每天各有一个每日挑战，每个最多 10 分，一天最多 30 分。' } satisfies Bilingual,
   leaderboardEmpty: { en: 'No scores yet — play the Daily Challenge to appear here!', zh: '暂无成绩——完成每日挑战即可上榜！' } satisfies Bilingual,
   leaderboardOffline: { en: "Leaderboard needs an internet connection. Try again later!", zh: '排行榜需要网络连接，请稍后再试！' } satisfies Bilingual,
   leaderboardSignInHint: { en: 'Sign in to appear on the leaderboard!', zh: '登入后即可上榜！' } satisfies Bilingual,

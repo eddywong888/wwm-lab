@@ -39,7 +39,7 @@
 .leaderboard__title .edu-icon { color: var(--edu-gold); }
 
 .leaderboard__subtitle {
-  margin: 0 0 1.3rem;
+  margin: 0 0 0.4rem;
   color: var(--edu-ink-soft);
   font-size: 0.82rem;
   font-weight: 700;
@@ -110,4 +110,11 @@
   .leaderboard__card { padding: 1rem 0.75rem; }
   .leaderboard__row { grid-template-columns: 2rem minmax(0, 1fr) auto; gap: 0.45rem; }
   .leaderboard__days { display: none; }
+}
+
+.leaderboard__how {
+  margin: 0 0 1.3rem;
+  color: var(--edu-ink-soft);
+  font-size: 0.8rem;
+  text-align: center;
 }

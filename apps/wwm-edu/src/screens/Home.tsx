@@ -62,6 +62,8 @@ export default function Home({
   const constructedForSubject = CONSTRUCTED_TOPICS.filter((topic) => topic.subject === subject);
   const today = todayDateString();
   const todayResult = state.dailyResults?.[dailyResultKey(today, subject)];
+  const dailyBooks = ([['math', UI_STRINGS.math], ['english', UI_STRINGS.englishSection], ['chinese', UI_STRINGS.chineseSection]] as const)
+    .map(([id, name]) => ({ id, name, result: state.dailyResults?.[dailyResultKey(today, id)] }));
   const earnedBadges = computeBadges(state).filter((badge) => badge.tier !== null).length;
 
   function handleToggleMute() {
@@ -155,6 +157,14 @@ export default function Home({
                 {todayResult
                   ? <>{t(UI_STRINGS.playedToday, lang)}: {todayResult.score}/{QUESTIONS_PER_SESSION} <span className="home__daily-stars" aria-label={`${starsForScore(todayResult.score)} ${t(UI_STRINGS.stars, lang)}`}>{Array.from({ length: starsForScore(todayResult.score) }, (_, item) => <Icon name="star" key={item} />)}</span></>
                   : `${QUESTIONS_PER_SESSION} ${t(UI_STRINGS.questionsToday, lang)} · ${t(UI_STRINGS.start, lang)} →`}
+              </span>
+              {/* Each subject has its own daily page: show which are done today. */}
+              <span className="home__daily-books">
+                {dailyBooks.map((book) => (
+                  <span key={book.id} className={book.result ? 'home__daily-book home__daily-book--done' : 'home__daily-book'}>
+                    {t(book.name, lang)} {book.result ? `${book.result.score}/${QUESTIONS_PER_SESSION}` : '–'}
+                  </span>
+                ))}
               </span>
             </span>
           </button>

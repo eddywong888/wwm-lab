@@ -1,5 +1,12 @@
 # WWM Edu Standard 5 — DEVLOG
 
+## v1.3.1 — 2026-12-07 — today's page shown on every cover
+Model and effort: Claude Fable 5.2. Owner request.
+- Each book cover now shows its own daily page: "Today: 8/10" in red once done, "Today: to do"
+  until then, so a child can see from the desk which books still have a page waiting.
+- The class ranking explains the scoring: one page per book, up to 10 points each, 30 a day.
+- Same idea in Standard 4 (v1.6.5). Checked by screenshot at 390px and 1100px, EN and 中文.
+
 ## v1.3.0 — 2026-12-07 — a daily page for each book, diagrams for composite shapes
 Model and effort: Claude Fable 5.2. Owner request (suggestions 3 and 4).
 - Today's page is now one page per book: 10 standard questions from the open book only, the same

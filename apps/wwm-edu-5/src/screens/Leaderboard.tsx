@@ -48,6 +48,7 @@ export default function Leaderboard({ lang, account, onBackHome }: LeaderboardPr
       <div className="page sheet__page">
         <h1 className="sheet__title">{t(UI_STRINGS.leaderboard, lang)}</h1>
         <p className="sheet__sub">{t(GRADE.label, lang)}, {t(UI_STRINGS.thisWeek, lang)}{week ? ` (${week})` : ''}</p>
+        <p className="ranking__how">{t(UI_STRINGS.rankingHowScored, lang)}</p>
 
         {loadState === 'loading' && <p className="ranking__status" role="status">{t(UI_STRINGS.leaderboardLoading, lang)}</p>}
         {loadState === 'error' && <p className="ranking__status" role="alert">{t(UI_STRINGS.leaderboardOffline, lang)}</p>}
