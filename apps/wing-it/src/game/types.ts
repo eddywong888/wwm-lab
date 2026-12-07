@@ -36,7 +36,7 @@ export interface RaceSetup {
   items: boolean
   /** Whether the bird in last place gets a tailwind. */
   wind: boolean
-  /** The grammar topic of this race (an index into TOPICS, or MIXED), or -1 for an ordinary race of gates. */
+  /** The quiz of this race, or -1 for an ordinary race of gates. A topic and level in one number: read it with topicOf and levelOf in quiz.ts, never as an index. */
   quiz: number
   /** Player ids flying in this race, in a fixed order. Positions on the wire refer to this order. */
   roster: string[]
@@ -85,7 +85,7 @@ export interface RoomView {
   items: boolean
   /** Catch-up wind for the bird in last place. */
   wind: boolean
-  /** The host's choice of race: a grammar topic, or -1 for gates. */
+  /** The host's choice of race: a quiz (topic and level in one number, see quiz.ts), or -1 for gates. */
   quiz: number
   /** The series being played, or null between single races. */
   match: Match | null

@@ -1,5 +1,6 @@
 import { BIRD_COUNT, GATE_CHOICES, MAX_PLAYERS } from '../game/types.ts'
 import type { BirdRow, Phase, PlayerInfo, RaceSetup, RoomView, Standing, Match } from '../game/types.ts'
+import { LAST_QUIZ } from '../game/quiz.ts'
 import { isReaction } from './reactions.ts'
 
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
@@ -148,7 +149,7 @@ function parseView(x: unknown): RoomView | null {
     const r = x.race
     if (!int(r.id, 0, 1e9) || !int(r.seed, 0, 0xffffffff) || !int(r.gates, 1, 200) || !Array.isArray(r.roster)) return null
     if (r.roster.length > MAX_PLAYERS || !r.roster.every((id) => typeof id === 'string' && id.length <= 40)) return null
-    race = { id: r.id, seed: r.seed, gates: r.gates, same: r.same === true, theme: int(r.theme, 0, 20) ? r.theme : 0, items: r.items === true, wind: r.wind === true, quiz: int(r.quiz, 0, 127) ? r.quiz : -1, roster: r.roster as string[] }
+    race = { id: r.id, seed: r.seed, gates: r.gates, same: r.same === true, theme: int(r.theme, 0, 20) ? r.theme : 0, items: r.items === true, wind: r.wind === true, quiz: int(r.quiz, 0, LAST_QUIZ) ? r.quiz : -1, roster: r.roster as string[] }
   }
   if (phase === 'race' && !race) return null
   let results: Standing[] | null = null
@@ -181,7 +182,7 @@ function parseView(x: unknown): RoomView | null {
     theme: int(x.theme, 0, 20) ? x.theme : 0,
     items: x.items === true,
     wind: x.wind === true,
-    quiz: int(x.quiz, 0, 127) ? x.quiz : -1,
+    quiz: int(x.quiz, 0, LAST_QUIZ) ? x.quiz : -1,
     match: parseMatch(x.match),
     race,
     results,

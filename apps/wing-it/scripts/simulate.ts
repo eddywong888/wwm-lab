@@ -10,7 +10,7 @@ import { FLIGHT_TYPES, flightType, newBird, step, STEP, minFinishMs, SPEED, TOP_
 import type { Bird, FlightEvent } from '../src/game/physics.ts'
 import { botFlaps, newBrain } from '../src/game/bot.ts'
 import type { BotSkill } from '../src/game/bot.ts'
-import { allQuizzes, itemsOf, TOPICS, makeQuestions } from '../src/game/quiz.ts'
+import { allQuizzes, itemsOf, LAST_TOPIC, LEVEL_STEP, subjectOf, TOPICS, makeQuestions } from '../src/game/quiz.ts'
 import { seeded } from '../src/game/rng.ts'
 import { rank } from '../src/game/race.ts'
 import { GATE_CHOICES } from '../src/game/types.ts'
@@ -43,13 +43,23 @@ const crashes = [0, 0, 0]
 const QUIZZES = allQuizzes()
 // Every written question of every quiz, not only the ones a race happens to draw.
 let written = 0
+const LONGEST = Math.max(...GATE_CHOICES)
+if (LAST_TOPIC >= LEVEL_STEP) fail(`${LAST_TOPIC + 1} topics do not fit under LEVEL_STEP (${LEVEL_STEP})`)
 for (const quiz of QUIZZES) {
   for (const q of itemsOf(quiz)) {
     written += 1
     const all = [q.answer, ...q.wrong]
     if (all.length < 2 || all.length > 3 || new Set(all).size !== all.length || all.some((o) => !o) || !q.text) fail(`quiz ${quiz}: bad question "${q.text}"`)
   }
-  if (itemsOf(quiz).length < 20) fail(`quiz ${quiz} has only ${itemsOf(quiz).length} questions`)
+  // Sums are worked out, so there must be enough that the longest race never asks one twice.
+  // The written English topics are shorter and come round again in a long race.
+  if (itemsOf(quiz).length < (subjectOf(quiz) === 1 ? LONGEST : 20)) fail(`quiz ${quiz} has only ${itemsOf(quiz).length} questions`)
+  // In maths the right answer must not sit in the same place among the three by size.
+  if (subjectOf(quiz) === 1) {
+    const place = [0, 0, 0]
+    for (const q of itemsOf(quiz)) place[q.wrong.filter((w) => Number(w) < Number(q.answer)).length] += 1
+    if (place.some((n) => n < itemsOf(quiz).length * 0.15)) fail(`quiz ${quiz}: the right answer is lowest, middle, highest ${place.join(', ')} times`)
+  }
 }
 let quizShare = 0
 let quizCrashes = 0

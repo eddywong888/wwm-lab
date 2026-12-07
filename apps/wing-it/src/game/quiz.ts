@@ -302,6 +302,16 @@ export const TOPICS: Topic[] = [
  */
 function sum(text: string, spoken: string, right: number, slips: number[], tenths = false): Item {
   const show = (v: number) => (tenths ? (v / 10).toFixed(1) : String(v))
+  // The slips come one above and one below, which would always leave the right answer in the
+  // middle. So a third of the sums put both above it and a third both below, fixed by the sum itself.
+  let side = 0
+  for (const ch of text) side = (side * 31 + ch.charCodeAt(0)) >>> 0
+  side = Math.floor(seeded(side)() * 3)
+  if (side > 0 && slips.length === 2) {
+    const a = Math.abs(slips[0])
+    const b = Math.abs(slips[1]) === a ? a * 2 : Math.abs(slips[1])
+    slips = side === 1 ? [a, b] : [-a, -b]
+  }
   const wrong: string[] = []
   for (const d of [...slips, 1, -1, 2, -2, 10]) {
     const v = right + d
@@ -358,7 +368,11 @@ function times(level: number): Item[] {
   const out: Item[] = []
   // The slips a learner makes: one row or column out, alternately above and below.
   const one = (a: number, b: number) => out.push(sum(`${a} × ${b}`, `${a} times ${b}`, a * b, (a + b) % 2 ? [a, -b] : [-a, b]))
-  if (level === 0) for (const a of EASY_TABLES) for (let b = 2; b <= 10; b++) one(a, b)
+  if (level === 0) {
+    // Each fact both ways round, 3 × 7 and 7 × 3.
+    for (const a of EASY_TABLES) for (let b = 2; b <= 10; b++) one(a, b)
+    for (const a of EASY_TABLES) for (let b = 2; b <= 10; b++) one(b, a)
+  }
   else if (level === 1) for (let a = 2; a <= 12; a++) for (let b = 2; b <= 12; b++) one(a, b)
   else {
     const rand = seeded(0x71e5)
@@ -375,7 +389,7 @@ function times(level: number): Item[] {
 function division(level: number): Item[] {
   const out: Item[] = []
   const one = (q: number, d: number, slips: number[]) => out.push(sum(`${q * d} ÷ ${d}`, `${q * d} divided by ${d}`, q, slips))
-  if (level === 0) for (const d of EASY_TABLES) for (let q = 2; q <= 10; q++) one(q, d, (q + d) % 2 ? [1, -1] : [-1, 2])
+  if (level === 0) for (const d of EASY_TABLES) for (let q = 2; q <= 12; q++) one(q, d, (q + d) % 2 ? [1, -1] : [-1, 2])
   else if (level === 1) for (let q = 2; q <= 12; q++) for (let d = 2; d <= 12; d++) one(q, d, (q + d) % 2 ? [1, -1] : [-1, 2])
   else {
     const rand = seeded(0xd1f1)
@@ -397,6 +411,8 @@ export const LAST_TOPIC = MIXED_MATHS
  */
 export const LEVEL_STEP = 32
 export const LEVELS = ['Level 1', 'Level 2', 'Level 3'] as const
+/** The highest number a quiz can have; what a guest accepts from a host. */
+export const LAST_QUIZ = LEVEL_STEP * LEVELS.length - 1
 export const topicOf = (quiz: number): number => quiz % LEVEL_STEP
 export const levelOf = (quiz: number): number => Math.floor(quiz / LEVEL_STEP)
 export const withLevel = (quiz: number, level: number): number => topicOf(quiz) + LEVEL_STEP * level

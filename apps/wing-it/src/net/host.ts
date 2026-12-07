@@ -191,6 +191,8 @@ export class HostRoom implements RoomLink {
       const racing = HostRoom.raceInProgress(resume)
       this.state = {
         ...s,
+        // A room saved by an older page may hold a number that now means another quiz, or none.
+        quiz: s.quiz !== undefined && isQuiz(s.quiz) ? s.quiz : -1,
         phase: s.phase === 'race' && !racing ? 'lobby' : s.phase,
         players: s.players.map((p) => (p.isBot || p.id === this.hostPlayerId ? p : { ...p, connected: false })),
       }
@@ -341,7 +343,7 @@ export class HostRoom implements RoomLink {
     this.setState({ ...this.state, wind })
   }
 
-  /** A grammar topic for the next race, or -1 for an ordinary race of gates. */
+  /** A quiz for the next race (topic and level in one number, see quiz.ts), or -1 for an ordinary race of gates. */
   setQuiz(quiz: number): void {
     if (this.state.phase === 'race' || (quiz !== -1 && !isQuiz(quiz))) return
     this.setState({ ...this.state, quiz })

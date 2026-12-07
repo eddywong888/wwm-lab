@@ -1,3 +1,4 @@
+import { nameOf } from './game/quiz.ts'
 import { isBird, safeStorageGet, safeStorageSet } from './net/protocol.ts'
 
 const NAME_KEY = 'wwmlab-wingit-name'
@@ -21,7 +22,10 @@ export function saveBird(bird: number): void {
   safeStorageSet(BIRD_KEY, String(bird))
 }
 
-const QUIZ_KEY = 'wwmlab-wingit-quiz-best'
+// Kept by the quiz's name, so adding or moving topics never hands a best score to another topic.
+// The older list was kept by number and is left behind.
+const QUIZ_KEY = 'wwmlab-wingit-quiz-best-2'
+const bestKey = (quiz: number, length: number) => `${nameOf(quiz)}:${length}`
 
 function quizBests(): Record<string, number> {
   try {
@@ -34,12 +38,12 @@ function quizBests(): Record<string, number> {
 
 /** Most right answers in one grammar practice of this topic and length on this device. */
 export function loadQuizBest(topic: number, length: number): number {
-  const n = quizBests()[`${topic}:${length}`]
+  const n = quizBests()[bestKey(topic, length)]
   return Number.isInteger(n) && n > 0 ? Math.min(n, length) : 0
 }
 
 export function saveQuizBest(topic: number, length: number, score: number): void {
-  safeStorageSet(QUIZ_KEY, JSON.stringify({ ...quizBests(), [`${topic}:${length}`]: score }))
+  safeStorageSet(QUIZ_KEY, JSON.stringify({ ...quizBests(), [bestKey(topic, length)]: score }))
 }
 
 /** Most gates cleared in one solo run on this device. */
