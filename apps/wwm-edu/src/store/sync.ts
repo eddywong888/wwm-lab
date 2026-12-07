@@ -1,3 +1,4 @@
+import type { Subject } from '../engine/types';
 // Phase 3 online sync: progress push/pull + weekly leaderboard, backed by
 // functions/api/edu/*. Everything here is fire-and-forget / try-catch —
 // the app MUST work fully offline (plain `npm run dev` has no Pages
@@ -106,6 +107,8 @@ export async function pushLeaderboard(entry: {
   score: number;
   streak: number;
   date: string;
+  /** Which subject's page; the server keeps one score per subject per day. */
+  book: Subject;
 }): Promise<void> {
   try {
     const res = await fetch('/api/edu/leaderboard', {

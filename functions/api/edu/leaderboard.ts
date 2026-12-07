@@ -5,7 +5,8 @@ interface Env {
 /** One player's entry within a single ISO week's leaderboard blob. */
 interface LeaderboardEntry {
   nickname: string;
-  /** Best Daily Challenge score (0-10) per date this week, keyed YYYY-MM-DD. */
+  /** Best daily score (0-10) this week, keyed YYYY-MM-DD, or YYYY-MM-DD:<book> since each
+   * subject has its own daily page. `total` sums every key, so a day can add up to 30. */
   days: Record<string, number>;
   /** Sum of `days` — recomputed on every write. */
   total: number;
@@ -17,6 +18,7 @@ type LeaderboardBlob = Record<string, LeaderboardEntry>;
 const USER_KEY_RE = /^[0-9a-f]{64}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const WEEK_RE = /^\d{4}-W\d{2}$/;
+const BOOKS = ['math', 'english', 'chinese'];
 const MAX_ENTRIES = 50;
 const TOP_N = 20;
 
@@ -77,7 +79,7 @@ async function loadBlob(env: Env, prefix: string, week: string): Promise<Leaderb
 
 /**
  * POST /api/edu/leaderboard  body { u, nickname, score (0-10 int), streak
- *   (int >=0), date (YYYY-MM-DD) } → upserts this user's best score for
+ *   (int >=0), date (YYYY-MM-DD), book? (math|english|chinese) } → upserts this user's best score for
  *   `date` into that ISO week's blob (`edu:lb:<yyyy-Www>`, week derived
  *   from `date`), recomputes their weekly total (sum of best-per-day
  *   scores), prunes to the top 50 entries by total, and writes back.
@@ -112,6 +114,8 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
     const score = o.score;
     const streak = o.streak;
     const date = typeof o.date === 'string' ? o.date : '';
+    // Optional: which subject's page. Absent = the old single daily page.
+    const book = o.book;
 
     if (!USER_KEY_RE.test(u)) {
       return new Response(JSON.stringify({ error: 'invalid userKey' }), { status: 400, headers });
@@ -125,6 +129,9 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
     if (typeof streak !== 'number' || !Number.isInteger(streak) || streak < 0) {
       return new Response(JSON.stringify({ error: 'invalid streak' }), { status: 400, headers });
     }
+    if (book !== undefined && (typeof book !== 'string' || !BOOKS.includes(book))) {
+      return new Response(JSON.stringify({ error: 'invalid book' }), { status: 400, headers });
+    }
     if (!DATE_RE.test(date) || Math.abs(daysBetween(date, todayUTC())) > 1) {
       return new Response(JSON.stringify({ error: 'invalid or out-of-range date' }), { status: 400, headers });
     }
@@ -134,8 +141,9 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
 
     const entry: LeaderboardEntry = blob[u] ?? { nickname, days: {}, total: 0 };
     entry.nickname = nickname;
-    const prevScore = entry.days[date] ?? 0;
-    if (score > prevScore) entry.days[date] = score;
+    const dayKey = typeof book === 'string' ? `${date}:${book}` : date;
+    const prevScore = entry.days[dayKey] ?? 0;
+    if (score > prevScore) entry.days[dayKey] = score;
     entry.total = recomputeTotal(entry);
     blob[u] = entry;
 

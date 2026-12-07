@@ -3,7 +3,7 @@ import './Home.css';
 import type { Difficulty, Lang, Subject } from '../engine/types';
 import { MATH_GENERATORS } from '../engine/math';
 import { ENGLISH_TOPICS, CHINESE_TOPICS } from '../engine/english';
-import { DAILY_TOPIC_ID, MIXED_TOPIC_ID, QUESTIONS_PER_SESSION, todayDateString } from '../engine/session';
+import { DAILY_TOPIC_ID, dailyResultKey, MIXED_TOPIC_ID, QUESTIONS_PER_SESSION, todayDateString } from '../engine/session';
 import { t, UI_STRINGS } from '../engine/i18n';
 import TopicCard from '../components/TopicCard';
 import AccountModal from '../components/AccountModal';
@@ -61,7 +61,7 @@ export default function Home({
   const termTwoGenerators = MATH_GENERATORS.filter((generator) => generator.meta.term === 2);
   const constructedForSubject = CONSTRUCTED_TOPICS.filter((topic) => topic.subject === subject);
   const today = todayDateString();
-  const todayResult = state.dailyResults?.[today];
+  const todayResult = state.dailyResults?.[dailyResultKey(today, subject)];
   const earnedBadges = computeBadges(state).filter((badge) => badge.tier !== null).length;
 
   function handleToggleMute() {

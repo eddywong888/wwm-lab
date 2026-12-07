@@ -1,12 +1,12 @@
 import type { Bilingual, IconName } from './types';
 import { MATH_GENERATORS } from './math';
 import { CHINESE_TOPICS, ENGLISH_TOPICS } from './english';
-import { DAILY_TOPIC_ID, isMixedTopic, REVIEW_TOPIC_ID } from './session';
+import { isDailyTopic, isMixedTopic, REVIEW_TOPIC_ID } from './session';
 import { UI_STRINGS } from './i18n';
 import { CONSTRUCTED_TOPICS } from './constructed';
 
 export function topicDetails(topicId: string): { icon: IconName; name: Bilingual } {
-  if (topicId === DAILY_TOPIC_ID) return { icon: 'calendar', name: UI_STRINGS.dailyChallenge };
+  if (isDailyTopic(topicId)) return { icon: 'calendar', name: UI_STRINGS.dailyChallenge };
   if (isMixedTopic(topicId)) return { icon: 'shuffle', name: UI_STRINGS.mixedPractice };
   if (topicId === REVIEW_TOPIC_ID) return { icon: 'brain', name: UI_STRINGS.weakAreaPractice };
   const constructed = CONSTRUCTED_TOPICS.find((topic) => topic.id === topicId);

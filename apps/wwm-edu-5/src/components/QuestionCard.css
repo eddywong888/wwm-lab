@@ -94,3 +94,8 @@
 .question-visual .question-visual__sector--2 { fill: rgb(46 156 106 / 0.5); }
 .question-visual .question-visual__sector--3 { fill: var(--paper); }
 .question-visual .question-visual__percent { font-weight: 700; font-size: 14px; }
+.question-visual .question-visual__face { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.question-visual .question-visual__join { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.question-visual .question-visual__corner { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.question-visual--diagram text { font-size: 16px; }
+.question-visual .question-visual__caption { fill: var(--ink-soft); font-size: 12px; }

@@ -46,12 +46,18 @@ function realTopicEntries(state: EduState) {
   return Object.entries(state.perTopic).filter(([id]) => !PSEUDO_TOPIC_IDS.has(id));
 }
 
+/** Daily pages finished. Each subject has its own page, so one day can hold up to three. */
 function countDailyResults(state: EduState): number {
   return Object.keys(state.dailyResults ?? {}).length;
 }
 
+/** Days with at least one daily page finished. */
+function countDailyDays(state: EduState): number {
+  return new Set(Object.values(state.dailyResults ?? {}).map((d) => d.date)).size;
+}
+
 function countPerfectDays(state: EduState): number {
-  return Object.values(state.dailyResults ?? {}).filter((d) => d.score >= QUESTIONS_PER_SESSION).length;
+  return new Set(Object.values(state.dailyResults ?? {}).filter((d) => d.score >= QUESTIONS_PER_SESSION).map((d) => d.date)).size;
 }
 
 // Daily Challenge results live ONLY in state.dailyResults — App.tsx's
@@ -122,7 +128,7 @@ export const BADGE_DEFS: BadgeDef[] = [
       { tier: 'silver', threshold: 7 },
       { tier: 'gold', threshold: 30 },
     ],
-    progress: countDailyResults,
+    progress: countDailyDays,
   },
   {
     id: 'daily-perfect',

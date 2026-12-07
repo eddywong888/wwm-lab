@@ -5,6 +5,18 @@ Version scheme: `0.<phase>.<patch>` until the full 4-phase plan is complete, the
 
 ---
 
+## v1.6.4 — A Daily Challenge for each subject (2026-12-07)
+
+- Owner request: the Daily Challenge is now one page per subject, 10 standard questions from the
+  open subject only, instead of 4 maths, 3 English and 3 Chinese on one page.
+- Results are saved per subject (`dailyResults` key `date:subject`); old results still load and count.
+- Leaderboard: each subject's page scores up to 10, so a day can add up to 30 (`book` field on the
+  POST; a request without it behaves as before). The day dots count dates, not pages.
+- Badges: "Daily Regular" and the perfect-day badge still count days.
+- The check suite now runs on fallback-01 through the Standard 5 app's tsx:
+  `cd apps/wwm-edu && node --import ../wwm-edu-5/node_modules/tsx/dist/loader.mjs scripts/check-generators.ts`.
+  It passes, and so do lint, type check and a headless browser run of the daily page in each subject.
+
 ## v1.6.3 — Mixed Practice stays in one subject (2026-12-06)
 
 - Owner request: "Mixed Practice" now mixes the topics of the open subject only (10 maths, 10

@@ -1,5 +1,22 @@
 # WWM Edu Standard 5 — DEVLOG
 
+## v1.3.0 — 2026-12-07 — a daily page for each book, diagrams for composite shapes
+Model and effort: Claude Fable 5.2. Owner request (suggestions 3 and 4).
+- Today's page is now one page per book: 10 standard questions from the open book only, the same
+  for everyone that day. Before, one page mixed 4 maths, 3 English and 3 Chinese questions.
+- Results are saved per book (`dailyResults` key `date:subject`). Old results still load and count.
+- Class ranking: each book's page scores up to 10, so a day can add up to 30. The API takes an
+  optional `book`; a request without it behaves as before. "Days played" counts dates, not pages.
+- Stickers: "Daily regular" and "Perfect page" still count days; question totals count every page.
+- Composite shapes (joined rectangle and square, polygon on a square, rectangle with a triangle,
+  two joined cuboids) now come with a labelled drawing marked "Not drawn to scale". New `diagram`
+  visual type; shapes are laid out in `grades/s5/math/diagrams.ts`.
+- Checks: every composite question must have a diagram, every label must be a length the question
+  states, no point may fall outside the drawing; daily pages stay in their subject for 31 days.
+- Verified: check suite, lint, root build, a fake-store run of the ranking API, and a headless
+  browser run of the daily page in all three books. Diagrams were reviewed on a 24-case sheet and
+  in the app at 390px in both languages.
+
 ## v1.2.1 — 2026-12-06 — mixed practice stays in one book
 Model and effort: Claude Fable 5.2. Owner request.
 - "Mixed practice" now mixes the topics of the open book only: maths gives 10 maths questions,

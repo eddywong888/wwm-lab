@@ -15,6 +15,11 @@ interface LeaderboardProps {
 type LoadState = 'loading' | 'ok' | 'error';
 
 /** The weekly class ranking sheet for Today's page. */
+/** Days with a score. A day can hold one score per subject, keyed `date:subject`. */
+function daysPlayed(days: Record<string, number>): number {
+  return new Set(Object.keys(days).map((key) => key.slice(0, 10))).size;
+}
+
 export default function Leaderboard({ lang, account, onBackHome }: LeaderboardProps) {
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [week, setWeek] = useState<string>('');
@@ -65,7 +70,7 @@ export default function Leaderboard({ lang, account, onBackHome }: LeaderboardPr
                   <tr key={`${entry.nickname}-${index}`} className={isMe ? 'ranking__me' : undefined}>
                     <td>{index + 1}</td>
                     <th scope="row" className="pencil">{entry.nickname}</th>
-                    <td>{Object.keys(entry.days).length}</td>
+                    <td>{daysPlayed(entry.days)}</td>
                     <td className="red-note">{entry.total}</td>
                   </tr>
                 );

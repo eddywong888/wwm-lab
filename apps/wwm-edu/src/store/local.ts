@@ -14,6 +14,8 @@ export interface TopicProgress {
 
 export interface DailyResult {
   date: string; // YYYY-MM-DD (local date)
+  /** Which subject's page. Absent on results from before each subject had its own page. */
+  subject?: Subject;
   score: number;
   bestStreak: number;
 }
@@ -45,7 +47,7 @@ export interface EduState {
   /** Recently-served language-bank question ids, most-recent-last, capped at
    * ENGLISH_HISTORY_LIMIT. Optional/defaulted so old saved blobs still load. */
   englishServedIds?: string[];
-  /** Best result for each day's Daily Challenge, keyed by date. Optional/
+  /** Best result for each daily page, keyed `date:subject` (plain `date` for old three-subject pages). Optional/
    * defaulted so old saved blobs still load. */
   dailyResults?: Record<string, DailyResult>;
   /** Local spaced-practice queue grouped by topic and difficulty. */
@@ -192,19 +194,20 @@ export function recordEnglishServedIds(ids: readonly string[]): EduState {
   return next;
 }
 
-/** Today's Daily Challenge result, if already played, for the given local date. */
-export function getDailyResult(date: string): DailyResult | undefined {
-  return loadState().dailyResults?.[date];
+/** One subject's daily page result for the given local date, if already played. */
+export function getDailyResult(date: string, subject: Subject): DailyResult | undefined {
+  return loadState().dailyResults?.[`${date}:${subject}`];
 }
 
-/** Store a Daily Challenge result, keeping the better score if replayed. */
-export function recordDailyResult(date: string, score: number, bestStreak: number): EduState {
+/** Store one subject's daily page result, keeping the better score if replayed. */
+export function recordDailyResult(date: string, subject: Subject, score: number, bestStreak: number): EduState {
   const state = loadState();
-  const prev = state.dailyResults?.[date];
+  const key = `${date}:${subject}`;
+  const prev = state.dailyResults?.[key];
   const updated: DailyResult = prev && prev.score >= score
-    ? { date, score: prev.score, bestStreak: Math.max(prev.bestStreak, bestStreak) }
-    : { date, score, bestStreak: prev ? Math.max(prev.bestStreak, bestStreak) : bestStreak };
-  const next: EduState = { ...state, dailyResults: { ...(state.dailyResults ?? {}), [date]: updated } };
+    ? { date, subject, score: prev.score, bestStreak: Math.max(prev.bestStreak, bestStreak) }
+    : { date, subject, score, bestStreak: prev ? Math.max(prev.bestStreak, bestStreak) : bestStreak };
+  const next: EduState = { ...state, dailyResults: { ...(state.dailyResults ?? {}), [key]: updated } };
   saveState(next);
   return next;
 }

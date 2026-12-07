@@ -163,5 +163,10 @@ export function visualGeometry(visual: QuestionVisual): VisualGeometry {
     case 'bar-chart': return barGeometry(visual.values);
     case 'pie-chart': return pieGeometry(visual.percents);
     case 'ruler': return rulerGeometry(visual.rulerCm, visual.startCm, visual.endCm);
+    case 'diagram': return {
+      width: visual.width,
+      height: visual.height,
+      points: [...visual.faces.flat(), ...visual.joins.flat(), ...visual.marks.flat()].map(([x, y]) => ({ x, y })).concat(visual.texts.map(({ x, y }) => ({ x, y }))),
+    };
   }
 }

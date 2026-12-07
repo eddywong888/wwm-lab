@@ -15,7 +15,10 @@ export type QuestionVisual =
   | { type: 'clock'; label: Bilingual; hour: number; minute: number }
   | { type: 'angle'; label: Bilingual; degrees: number }
   | { type: 'pie-chart'; label: Bilingual; categories: Bilingual[]; percents: number[]; /** Index of a sector whose percentage is left for the pupil to find, or -1. */ hidden: number }
-  | { type: 'ruler'; label: Bilingual; rulerCm: number; startCm: number; endCm: number };
+  | { type: 'ruler'; label: Bilingual; rulerCm: number; startCm: number; endCm: number }
+  /** A labelled outline drawing, already laid out in viewBox units. `faces` are closed and
+   * painted in order, `joins` are the dashed lines where two parts meet, `marks` are right-angle corners. */
+  | { type: 'diagram'; label: Bilingual; width: number; height: number; faces: [number, number][][]; joins: [number, number][][]; marks: [number, number][][]; texts: { x: number; y: number; text: string; anchor: 'start' | 'middle' | 'end' }[] };
 
 export interface SelfReviewGuide {
   modelAnswer: Bilingual;

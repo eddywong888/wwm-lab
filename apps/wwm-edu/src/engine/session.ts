@@ -13,6 +13,7 @@ export const MIXED_TOPIC_ID = 'mixed';
 export const MATH_MIXED_TOPIC_ID = 'math-mixed';
 export const ENGLISH_MIXED_TOPIC_ID = 'english-mixed';
 export const CHINESE_MIXED_TOPIC_ID = 'chinese-mixed';
+/** What Home asks for. The app starts `dailyTopicFor(subject)`: one page per subject each day. */
 export const DAILY_TOPIC_ID = 'daily';
 export const REVIEW_TOPIC_ID = 'review';
 
@@ -31,7 +32,15 @@ export function scoredSessionAnswers(answers: readonly AnswerRecord[]): AnswerRe
 export function todayDateString(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-export function dailySeed(date: string = todayDateString()): string { return `daily-three-subjects-${date}`; }
+export function dailySeed(subject: Subject, date: string = todayDateString()): string { return `daily-${subject}-${date}`; }
+export function dailyTopicFor(subject: Subject): string { return `${DAILY_TOPIC_ID}-${subject}`; }
+/** The subject of a daily page id, or null if the id is not a daily page. */
+export function dailySubject(topicId: string): Subject | null {
+  return topicId === 'daily-math' ? 'math' : topicId === 'daily-english' ? 'english' : topicId === 'daily-chinese' ? 'chinese' : null;
+}
+export function isDailyTopic(topicId: string): boolean { return topicId === DAILY_TOPIC_ID || dailySubject(topicId) !== null; }
+/** Key of one day's page for one subject in `dailyResults` and on the leaderboard. */
+export function dailyResultKey(date: string, subject: Subject): string { return `${date}:${subject}`; }
 
 export function questionFingerprint(q: Question): string {
   return normalizeText(`${q.prompt.en}|${q.prompt.zh}|${[...(q.choices ?? [])].sort().join('|')}`);
@@ -59,13 +68,13 @@ export function mathQuestions(topic: string, difficulty: Difficulty, count: numb
   return result;
 }
 
-export function generateDailySession(date: string = todayDateString()): Question[] {
-  const rng = makeRng(dailySeed(date));
-  return rng.shuffle([
-    ...mathQuestions(MIXED_TOPIC_ID, 'standard', 4, rng),
-    ...sampleBank('english', ENGLISH_ALL, 'standard', 3, rng),
-    ...sampleBank('chinese', ENGLISH_ALL, 'standard', 3, rng),
-  ]).map((q, i) => ({ ...q, id: `${q.id}-daily-${i}`, difficulty: 'standard' as const }));
+/** One subject's page for the day: 10 standard questions, the same for everyone. */
+export function generateDailySession(subject: Subject, date: string = todayDateString()): Question[] {
+  const rng = makeRng(dailySeed(subject, date));
+  const questions = subject === 'math'
+    ? mathQuestions(MIXED_TOPIC_ID, 'standard', QUESTIONS_PER_SESSION, rng)
+    : sampleBank(subject, ENGLISH_ALL, 'standard', QUESTIONS_PER_SESSION, rng);
+  return questions.map((q, i) => ({ ...q, id: `${q.id}-daily-${i}`, difficulty: 'standard' as const }));
 }
 
 export function generateMixedSession(difficulty: Difficulty, seed: string | number = Date.now()): Question[] {
@@ -83,7 +92,7 @@ export function generateMixedSession(difficulty: Difficulty, seed: string | numb
 }
 
 export function generateSession(topicId: string, difficulty: Difficulty, seed: string | number = Date.now()): Question[] {
-  if (topicId === DAILY_TOPIC_ID) return generateDailySession();
+  if (isDailyTopic(topicId)) return generateDailySession(dailySubject(topicId) ?? 'math');
   if (topicId === MIXED_TOPIC_ID) return generateMixedSession(difficulty, seed);
   const rng = makeRng(seed);
   if (isConstructedTopic(topicId)) {

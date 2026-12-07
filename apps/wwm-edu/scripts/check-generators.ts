@@ -348,6 +348,14 @@ function badgeDef(badgeId: string) {
     `mixed play: question-crusher sums topics + dailies (expected 70, got ${mixedCrusher.value})`,
     mixedCrusher.value === 70,
   );
+
+  // Three daily pages on one day (one per subject) are one day played, but 30 questions.
+  const threeBooks = baseState({
+    dailyResults: Object.fromEntries((['math', 'english', 'chinese'] as const).map((subject) => [`2026-12-07:${subject}`, { date: '2026-12-07', subject, score: 10, bestStreak: 10 }])),
+  });
+  badgeCheck('three pages in one day: daily-regular counts 1 day', tierOf(threeBooks, 'daily-regular').value === 1);
+  badgeCheck('three pages in one day: daily-perfect counts 1 day', tierOf(threeBooks, 'daily-perfect').value === 1);
+  badgeCheck('three pages in one day: question-crusher counts 30 questions', tierOf(threeBooks, 'question-crusher').value === 30);
 }
 
 console.log(`Badge checks complete (${BADGE_DEFS.length} badge defs, ${mathIds.length} math topics, ${englishIds.length} English topics, ${chineseIds.length} Chinese topics considered).`);

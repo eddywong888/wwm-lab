@@ -4,7 +4,7 @@ import type { Difficulty, GeneratorMeta, Lang, Subject } from '../engine/types';
 import { MATH_GENERATORS } from '../engine/math';
 import { GRADE } from '../grades';
 import { ENGLISH_TOPICS, CHINESE_TOPICS } from '../engine/english';
-import { DAILY_TOPIC_ID, MIXED_TOPIC_ID, QUESTIONS_PER_SESSION, todayDateString } from '../engine/session';
+import { DAILY_TOPIC_ID, dailyResultKey, MIXED_TOPIC_ID, QUESTIONS_PER_SESSION, todayDateString } from '../engine/session';
 import { t, UI_STRINGS } from '../engine/i18n';
 import AccountModal from '../components/AccountModal';
 import Mark, { TickRow } from '../components/Mark';
@@ -63,7 +63,7 @@ export default function Home({
   const { lang, subject, difficulty, perTopic, muted, account } = state;
   const [showAccountModal, setShowAccountModal] = useState(false);
   const now = new Date();
-  const todayResult = state.dailyResults?.[todayDateString(now)];
+  const todayResult = state.dailyResults?.[dailyResultKey(todayDateString(now), subject)];
   const earnedBadges = computeBadges(state).filter((badge) => badge.tier !== null).length;
 
   const topicsBySubject: Record<Subject, GeneratorMeta[]> = {

@@ -11,7 +11,7 @@ import Assessment from './screens/Assessment';
 import { getDueReviewSkills, getEnglishServedIds, loadState, updateState, recordSession, recordDailyResult, recordAssessmentProgress, recordEnglishServedIds, recordReviewProgress } from './store/local';
 import type { AnswerRecord, Difficulty, Lang, Question, Subject } from './engine/types';
 import { unlockAudio } from './audio/sfx';
-import { CHINESE_MIXED_TOPIC_ID, DAILY_TOPIC_ID, ENGLISH_MIXED_TOPIC_ID, generateReviewSession, MIXED_TOPIC_ID, mixedTopicFor, REVIEW_TOPIC_ID, scoredSessionAnswers, todayDateString } from './engine/session';
+import { CHINESE_MIXED_TOPIC_ID, DAILY_TOPIC_ID, dailySubject, dailyTopicFor, ENGLISH_MIXED_TOPIC_ID, generateReviewSession, isDailyTopic, MIXED_TOPIC_ID, mixedTopicFor, REVIEW_TOPIC_ID, scoredSessionAnswers, todayDateString } from './engine/session';
 import { pushProgress, pushLeaderboard } from './store/sync';
 import { signIn, signOut } from './store/account';
 import { ensureAllLanguageContent, ensureSubjectContent, isChineseTopic, isEnglishTopic, refreshEnglishContent } from './engine/english';
@@ -97,10 +97,11 @@ export default function App() {
   }
 
   async function prepareTopicContent(id: string): Promise<boolean> {
-    const needsBoth = id === MIXED_TOPIC_ID || id === DAILY_TOPIC_ID;
+    const needsBoth = id === MIXED_TOPIC_ID;
+    const daily = dailySubject(id);
     const studio = isConstructedTopic(id);
     const studioSubject = constructedSubject(id);
-    const subject = isEnglishTopic(id) || id === ENGLISH_MIXED_TOPIC_ID ? 'english' : isChineseTopic(id) || id === CHINESE_MIXED_TOPIC_ID ? 'chinese' : studioSubject === 'english' || studioSubject === 'chinese' ? studioSubject : null;
+    const subject = daily === 'english' || daily === 'chinese' ? daily : isEnglishTopic(id) || id === ENGLISH_MIXED_TOPIC_ID ? 'english' : isChineseTopic(id) || id === CHINESE_MIXED_TOPIC_ID ? 'chinese' : studioSubject === 'english' || studioSubject === 'chinese' ? studioSubject : null;
     if (!needsBoth && !subject && !studio) return true;
     setContentStatus('loading');
     try {
@@ -118,8 +119,8 @@ export default function App() {
   }
 
   async function selectTopic(requested: string) {
-    // Mixed practice stays inside the open subject, like weak-area practice.
-    const id = requested === MIXED_TOPIC_ID ? mixedTopicFor(state.subject) : requested;
+    // Mixed practice and the daily page stay inside the open subject, like weak-area practice.
+    const id = requested === MIXED_TOPIC_ID ? mixedTopicFor(state.subject) : requested === DAILY_TOPIC_ID ? dailyTopicFor(state.subject) : requested;
     if (!await prepareTopicContent(id)) return;
     unlockAudio();
     setReviewQuestions(null);
@@ -161,8 +162,9 @@ export default function App() {
     const totalCount = scoredAnswers.length;
     const badgesBefore = computeBadges(state);
 
-    if (topicId === DAILY_TOPIC_ID) {
-      recordDailyResult(todayDateString(), correctCount, bestStreak);
+    const dailyBook = topicId ? dailySubject(topicId) : null;
+    if (dailyBook) {
+      recordDailyResult(todayDateString(), dailyBook, correctCount, bestStreak);
     } else if (topicId && topicId !== REVIEW_TOPIC_ID) {
       recordSession(topicId, correctCount, totalCount, bestStreak);
     }
@@ -173,13 +175,14 @@ export default function App() {
     const account = nextState.account;
     if (account) {
       void pushProgress(account.userKey);
-      if (topicId === DAILY_TOPIC_ID) {
+      if (dailyBook) {
         void pushLeaderboard({
           u: account.userKey,
           nickname: account.nickname,
           score: correctCount,
           streak: bestStreak,
           date: todayDateString(),
+          book: dailyBook,
         });
       }
     }
@@ -285,7 +288,7 @@ export default function App() {
       {screen === 'exercise' && topicId && (
         <Exercise
           topicId={topicId}
-          difficulty={topicId === DAILY_TOPIC_ID ? 'standard' : state.difficulty}
+          difficulty={isDailyTopic(topicId) ? 'standard' : state.difficulty}
           lang={state.lang}
           onFinish={finishExercise}
           onBackHome={backHome}

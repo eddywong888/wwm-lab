@@ -192,11 +192,18 @@ export function checkContentIntegrity() {
   }
   for (let day = 1; day <= 31; day++) {
     const date = `2026-10-${String(day).padStart(2, '0')}`;
-    const daily = generateDailySession(date);
-    assert.deepEqual(daily, generateDailySession(date));
-    assert.equal(daily.filter((q) => ENGLISH_TOPICS.some((t) => t.id === q.topic)).length, 3);
-    assert.equal(daily.filter((q) => CHINESE_TOPICS.some((t) => t.id === q.topic)).length, 3);
-    assert.equal(new Set(daily.map(questionFingerprint)).size, 10);
+    // One page per subject each day: 10 questions, all from that subject, the same on every device.
+    const own = { math: MATH_GENERATORS.map((g) => g.meta.id), english: ENGLISH_TOPICS.map((t) => t.id), chinese: CHINESE_TOPICS.map((t) => t.id) };
+    for (const subject of ['math', 'english', 'chinese'] as const) {
+      const daily = generateDailySession(subject, date);
+      assert.deepEqual(daily, generateDailySession(subject, date));
+      // The page ignores the chosen level and the session seed.
+      if (day === 1) assert.deepEqual(generateSession(`daily-${subject}`, 'advanced', 'ignored'), generateDailySession(subject));
+      assert.equal(daily.length, 10);
+      assert.ok(daily.every((q) => own[subject].includes(q.topic)), `daily page for ${subject} left its subject`);
+      assert.ok(daily.every((q) => q.difficulty === 'standard'));
+      assert.equal(new Set(daily.map(questionFingerprint)).size, 10);
+    }
   }
   for (const difficulty of ['standard', 'advanced'] as const) {
     const mixed = generateSession(MIXED_TOPIC_ID, difficulty, `three-subject-mixed-${difficulty}`);
@@ -339,5 +346,5 @@ export function checkContentIntegrity() {
     for (let i = 0; i < 1000; i++) if (verifyMathAnswer(generator.generate(rng, difficulty))) oracles++;
   }
   assert.ok(oracles > 5000);
-  console.log(`Content integrity: ${sessions} sessions, 31 deterministic three-subject dailies, malformed-pack/override regressions, ${oracles} independently evaluated maths answers passed.`);
+  console.log(`Content integrity: ${sessions} sessions, 31 days of deterministic per-subject daily pages, malformed-pack/override regressions, ${oracles} independently evaluated maths answers passed.`);
 }

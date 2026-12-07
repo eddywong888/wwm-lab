@@ -14,6 +14,11 @@ interface LeaderboardProps {
 
 type LoadState = 'loading' | 'ok' | 'error';
 
+/** Days with a score. A day can hold one score per subject, keyed `date:subject`. */
+function daysPlayed(days: Record<string, number>): number {
+  return new Set(Object.keys(days).map((key) => key.slice(0, 10))).size;
+}
+
 export default function Leaderboard({ lang, account, onBackHome }: LeaderboardProps) {
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [week, setWeek] = useState<string>('');
@@ -61,8 +66,8 @@ export default function Leaderboard({ lang, account, onBackHome }: LeaderboardPr
                 <li key={`${entry.nickname}-${i}`} className={`leaderboard__row ${isMe ? 'leaderboard__row--me' : ''}`}>
                   <span className="leaderboard__rank">#{i + 1}</span>
                   <span className="leaderboard__nickname">{entry.nickname}</span>
-                  <span className="leaderboard__days" aria-label={`${Object.keys(entry.days).length} ${lang === 'zh' ? '天' : 'days'}`}>
-                    {Array.from({ length: Object.keys(entry.days).length }, (_, day) => <i key={day} />)}
+                  <span className="leaderboard__days" aria-label={`${daysPlayed(entry.days)} ${lang === 'zh' ? '天' : 'days'}`}>
+                    {Array.from({ length: daysPlayed(entry.days) }, (_, day) => <i key={day} />)}
                   </span>
                   <span className="leaderboard__total">{entry.total} {t(UI_STRINGS.points, lang)}</span>
                 </li>

@@ -1,5 +1,5 @@
 import type { Lang, QuestionVisual as Visual } from '../engine/types';
-import { t } from '../engine/i18n';
+import { t, UI_STRINGS } from '../engine/i18n';
 import { angleGeometry, barGeometry, clockGeometry, pieGeometry, rulerGeometry } from './visual-geometry';
 
 interface Props { visual: Visual; lang: Lang }
@@ -45,6 +45,19 @@ export default function QuestionVisual({ visual, lang }: Props) {
   if (visual.type === 'angle') {
     const { width, height, vertex, armEnd, ray, arcStart, arcEnd, label: labelPoint } = angleGeometry(visual.degrees);
     return <svg className="question-visual question-visual--compact" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}><title>{label}</title><line x1={vertex.x} y1={vertex.y} x2={armEnd.x} y2={armEnd.y} /><line x1={vertex.x} y1={vertex.y} x2={ray.x} y2={ray.y} /><path d={`M ${arcStart.x} ${arcStart.y} A 35 35 0 0 0 ${arcEnd.x} ${arcEnd.y}`} /><text x={labelPoint.x} y={labelPoint.y} textAnchor="middle">{visual.degrees}°</text></svg>;
+  }
+  if (visual.type === 'diagram') {
+    const points = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join(' ');
+    return (
+      <svg className="question-visual question-visual--diagram" viewBox={`0 0 ${visual.width} ${visual.height}`} role="img" aria-label={label}>
+        <title>{label}</title>
+        {visual.faces.map((face, i) => <polygon key={`f${i}`} className="question-visual__face" points={points(face)} />)}
+        {visual.joins.map((join, i) => <polyline key={`j${i}`} className="question-visual__join" points={points(join)} />)}
+        {visual.marks.map((mark, i) => <polyline key={`m${i}`} className="question-visual__corner" points={points(mark)} />)}
+        {visual.texts.map((item, i) => <text key={`t${i}`} x={item.x} y={item.y} textAnchor={item.anchor}>{item.text}</text>)}
+        <text className="question-visual__caption" x={visual.width - 8} y={visual.height - 8} textAnchor="end">{t(UI_STRINGS.notToScale, lang)}</text>
+      </svg>
+    );
   }
   const { width, height, objectStart, objectEnd, rulerWidth, ticks, marks } = rulerGeometry(visual.rulerCm, visual.startCm, visual.endCm);
   return <svg className="question-visual" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}><title>{label}</title><line className="question-visual__object" x1={objectStart} y1="18" x2={objectEnd} y2="18" /><circle className="question-visual__object" cx={objectStart} cy="18" r="5" /><path className="question-visual__object" d={`M ${objectEnd} 18 l -13 -7 l 0 14 z`} /><rect x="20" y="38" width={rulerWidth} height="78" />{ticks.map((x, i) => <line key={x} x1={x} y1="38" x2={x} y2={i % 10 === 0 ? 77 : i % 5 === 0 ? 66 : 58} />)}{marks.map((x, i) => <text key={x} x={x} y="100" textAnchor="middle">{i}</text>)}<text x={20 + rulerWidth / 2} y="138" textAnchor="middle">cm</text></svg>;
