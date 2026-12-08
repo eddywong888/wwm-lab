@@ -10,7 +10,7 @@ export default defineConfig({
     {
       name: 'dev-routing',
       configureServer(server) {
-        const apps = ['memory-card', 'last-card', 'wing-it', 'thane-war', 'thane-war-2', 'thane-war-3', 'wwm-edu', 'wwm-edu-5'];
+        const apps = ['memory-card', 'last-card', 'wing-it', 'fishy-facts', 'thane-war', 'thane-war-2', 'thane-war-3', 'wwm-edu', 'wwm-edu-5'];
         server.middlewares.use((req, res, next) => {
           if (req.url) {
             const url = req.url.split('?')[0];

@@ -41,6 +41,15 @@ const PROJECTS: Project[] = [
     status: 'live',
   },
   {
+    title: 'Fishy Facts',
+    description: 'A bluffing quiz for 2-8 players, made for 10 to 12 year olds and their families. Everyone gets an odd question and writes a fake answer; then all the fibs are shown mixed up with the real one. Score for finding the fact, and for every player your fib fools. 169 questions in nine topics, each with a one-line explanation. Everyone plays on their own phone. Peer-to-peer over WebRTC, no game server.',
+    tags: ['game', 'multiplayer', 'quiz', 'webrtc'],
+    liveUrl: '/apps/fishy-facts/',
+    sourceUrl: 'https://github.com/eddywong888/wwm-lab/tree/main/apps/fishy-facts',
+    previewImage: '/previews/fishy-facts.jpg?v=1',
+    status: 'live',
+  },
+  {
     title: 'Thane War: Shadow of the Horde',
     description:
       'A retro real-time strategy game in the spirit of the 1994 classics. Gather gold and lumber, lay roads, raise farms and barracks, and crush the Gharok Horde. Canvas engine with A* pathfinding, fog of war, minimap, and procedural chiptune sound. Play in the browser, or download the single-file version to play offline.',
