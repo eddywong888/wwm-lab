@@ -25,7 +25,8 @@ interface Props {
 
 export default function Room({ view, host, timerEndsAt, onAction, onLeave }: Props) {
   const playing = view.phase === 'write' || view.phase === 'vote' || view.phase === 'reveal'
-  useWakeLock(playing)
+  // On in the lobby too: a host whose phone falls asleep there closes the room to everyone joining.
+  useWakeLock(true)
   useEffect(() => {
     if (playing) trackPlay()
   }, [playing])
@@ -42,7 +43,7 @@ export default function Room({ view, host, timerEndsAt, onAction, onLeave }: Pro
       <RoundHead view={view} endsAt={view.phase === 'reveal' ? null : timerEndsAt} onLeave={onLeave} />
       {view.phase === 'write' && <Write key={view.round} view={view} onAction={onAction} />}
       {view.phase === 'vote' && <Vote view={view} onAction={onAction} />}
-      {view.phase === 'reveal' && <Reveal key={view.round} view={view} isHost={host !== null} onNext={() => host?.next()} />}
+      {view.phase === 'reveal' && <Reveal key={view.round} view={view} isHost={host !== null} onNext={host?.next ?? (() => {})} />}
       {host && view.phase !== 'reveal' && waiting > 0 && (
         <button type="button" className="btn btn--ghost btn--onsea btn--small round__skip" onClick={host.next}>
           Stop waiting and go on

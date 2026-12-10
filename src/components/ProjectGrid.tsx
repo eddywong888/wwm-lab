@@ -42,7 +42,7 @@ const PROJECTS: Project[] = [
   },
   {
     title: 'Fishy Facts',
-    description: 'A bluffing quiz for 2-8 players, made for 10 to 12 year olds and their families. Everyone gets an odd question and writes a fake answer; then all the fibs are shown mixed up with the real one. Score for finding the fact, and for every player your fib fools. 169 questions in nine topics, each with a one-line explanation. Everyone plays on their own phone. Peer-to-peer over WebRTC, no game server.',
+    description: 'A bluffing quiz for 2-8 players, made for 10 to 12 year olds and their families. Everyone gets an odd question and writes a fake answer; then all the fibs are shown mixed up with the real one. Score for finding the fact, and for every player your fib fools. 191 questions in ten topics, each with a one-line explanation. Everyone plays on their own phone. Peer-to-peer over WebRTC, no game server.',
     tags: ['game', 'multiplayer', 'quiz', 'webrtc'],
     liveUrl: '/apps/fishy-facts/',
     sourceUrl: 'https://github.com/eddywong888/wwm-lab/tree/main/apps/fishy-facts',

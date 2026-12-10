@@ -26,7 +26,8 @@ export default function Home({ initialName, initialCode, saved, lastRoom, onForg
   const nameRef = useRef<HTMLInputElement>(null)
   const trimmed = name.trim()
   const codeOk = isValidCode(code)
-  const invited = initialCode.length > 0
+  // An invite link with a whole code gets a one-tap join. Anything else gets the code box.
+  const [invited, setInvited] = useState(() => isValidCode(initialCode))
 
   return (
     <div className="home">
@@ -121,6 +122,9 @@ export default function Home({ initialName, initialCode, saved, lastRoom, onForg
               }}
             >
               Create a new room
+            </button>
+            <button type="button" className="btn btn--ghost btn--wide" onClick={() => setInvited(false)}>
+              Type a different code
             </button>
           </form>
         ) : (

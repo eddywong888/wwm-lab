@@ -1,6 +1,6 @@
 import Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
-import type { Action, GameState, PhaseTimer, PlayerView, Settings } from '../game/types.ts'
+import type { Action, GameState, Phase, PhaseTimer, PlayerView, Settings } from '../game/types.ts'
 import { MAX_BOTS, MAX_PLAYERS, MIN_PLAYERS } from '../game/types.ts'
 import {
   addPlayer,
@@ -47,6 +47,8 @@ const ID_RETRY_MAX = 6
 /** How many rounds of retries a host makes for its own id before giving up. */
 const ID_ROUNDS_MAX = 5
 const TAKEN_CHECK_MS = 6000
+/** A removed player's page may not hear that it was removed, and would walk back in: it is kept out this long. */
+const KICK_MS = 15000
 const BOT_NAMES = ['Bubbles', 'Finn', 'Splash', 'Guppy']
 
 export type HostStatus = 'connecting' | 'open' | 'error' | 'taken'
@@ -104,6 +106,10 @@ export class HostRoom {
   private readonly conns = new Map<string, DataConnection>()
   private readonly connPlayer = new Map<DataConnection, string>()
   private readonly listeners = new Set<() => void>()
+  /** Players the host removed, and when. */
+  private readonly kicked = new Map<string, number>()
+  /** The secret each guest showed when it first sat down. Never sent to anyone. */
+  private readonly keys = new Map<string, string>()
   private snapshot: HostSnapshot
 
   constructor(hostName: string, resume?: SavedHost, opts?: HostOptions) {
@@ -185,10 +191,15 @@ export class HostRoom {
     if (id === this.hostPlayerId) return
     const next = removePlayer(this.state, id)
     if (next === this.state) return
+    this.kicked.set(id, Date.now())
+    this.keys.delete(id)
     const conn = this.conns.get(id)
     if (conn) {
-      this.send(conn, { t: 'reject', reason: 'bad-request' })
-      this.detach(conn)
+      // Forget the connection now, but close it only after the message has had time to leave.
+      this.lastSeen.delete(conn)
+      this.connPlayer.delete(conn)
+      this.conns.delete(id)
+      this.reject(conn, 'bad-request')
     }
     this.setState(next)
   }
@@ -202,8 +213,13 @@ export class HostRoom {
     this.setState(startGame(this.state, Math.random))
   }
 
-  /** Moves the game on: ends the writing or the voting early, or goes from the answers to the next question. */
-  next(): void {
+  /**
+   * Moves the game on: ends the writing or the voting early, or goes from the answers to the next
+   * question. `phase` and `round` say which screen the host tapped on; if the game has already left
+   * it (the clock ran out at the same moment, or a second tap), nothing happens.
+   */
+  next(phase: Phase, round: number): void {
+    if (this.state.phase !== phase || this.state.round !== round) return
     this.setState(advance(this.state, Math.random))
   }
 
@@ -528,7 +544,7 @@ export class HostRoom {
     const msg = parseGuestMessage(raw)
     if (!msg) return
     if (msg.t === 'hello') {
-      this.onHello(conn, msg.playerId, msg.name, msg.canHost)
+      this.onHello(conn, msg.playerId, msg.name, msg.canHost, msg.key)
       return
     }
     const pid = this.connPlayer.get(conn)
@@ -571,7 +587,17 @@ export class HostRoom {
     this.connPlayer.set(conn, playerId)
   }
 
-  private onHello(conn: DataConnection, playerId: string, name: string, canHost: boolean): void {
+  private onHello(conn: DataConnection, playerId: string, name: string, canHost: boolean, key: string): void {
+    const bound = this.connPlayer.get(conn)
+    const kickedAt = this.kicked.get(playerId)
+    const known = this.keys.get(playerId)
+    // Refused: a connection asking for a second seat, a player who was just removed, and anyone
+    // asking for a seat without the secret its owner sat down with.
+    if ((bound && bound !== playerId) || (kickedAt && Date.now() - kickedAt < KICK_MS) || (known !== undefined && known !== key)) {
+      this.reject(conn, 'bad-request')
+      return
+    }
+    this.keys.set(playerId, key)
     if (canHost) this.canHost.add(playerId)
     else this.canHost.delete(playerId)
     this.everGuest = true
@@ -595,6 +621,7 @@ export class HostRoom {
       )
       if (seat) {
         this.attach(conn, playerId)
+        this.keys.delete(seat.id)
         this.setState(reseat(this.state, seat.id, playerId))
         return
       }

@@ -20,7 +20,7 @@ const NUMBER_WORDS: Record<string, string> = {
 }
 
 /**
- * The form two answers are compared in. Capital letters, punctuation, "a" and "the", a plural "s"
+ * The form two answers are compared in, in any script. Capital letters, punctuation, "a" and "the", a plural "s"
  * and "three" against "3" do not make two answers different.
  */
 export function answerKey(text: string): string {
@@ -28,12 +28,13 @@ export function answerKey(text: string): string {
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/[^\p{L}\p{N} ]+/gu, ' ')
     .split(' ')
     .filter((w) => w && w !== 'a' && w !== 'an' && w !== 'the')
     .map((w) => NUMBER_WORDS[w] ?? w)
     .map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w))
-  return words.join(' ')
+  // "A" or "the" on its own, or an answer in symbols only, still has to be told apart from others.
+  return words.join(' ') || text.toLowerCase().replace(/\s+/g, ' ').trim()
 }
 
 // Words a family game should not show. Matched as whole words, after the usual letter swaps are undone.
@@ -66,7 +67,7 @@ export type FibProblem = 'empty' | 'rude'
 
 /** What is wrong with a fib, or null when it can be used. */
 export function fibProblem(text: string): FibProblem | null {
-  if (answerKey(text).length === 0) return 'empty'
+  if (cleanFib(text).length === 0) return 'empty'
   if (isRude(text)) return 'rude'
   return null
 }

@@ -95,7 +95,8 @@ check(answerKey('Three') === answerKey('3'), 'answerKey: number words')
 check(answerKey('Stamps') === answerKey('stamp'), 'answerKey: plural')
 check(cleanFib('  a   big\tfish.  ') === 'a big fish', 'cleanFib: spaces and full stop')
 check(Array.from(cleanFib('x'.repeat(200))).length === FIB_MAX, 'cleanFib: length')
-check(fibProblem('   ') === 'empty' && fibProblem('the') === 'empty', 'fibProblem: empty')
+check(fibProblem('   ') === 'empty' && fibProblem('.') === 'empty' && fibProblem('A') === null && fibProblem('猫') === null, 'fibProblem: empty')
+check(answerKey('猫 1') !== answerKey('狗 1') && answerKey('A') !== answerKey('the') && answerKey('🙂') !== '', 'answerKey: other scripts')
 check(isRude('you sh1t') && isRude('F U C K') && isRude('fuuuck') && !isRude('a class of bass') && !isRude('Scunthorpe'), 'isRude')
 check(JSON.stringify(normalizeSettings({ rounds: 99, topics: ['nope'] })) === JSON.stringify(normalizeSettings(null)), 'normalizeSettings')
 
@@ -259,6 +260,39 @@ for (let i = 0; i < 60; i++) {
   seen = [...seen, ...order]
 }
 check(reach.size === QUESTIONS.length, `only ${reach.size} of ${QUESTIONS.length} questions ever come up`)
+
+// Narrowing the topics must not make the room forget what it saw in the others.
+{
+  const r = mulberry32(11)
+  let s = addPlayer(addPlayer(createLobby(), 'p0', 'A', false), 'p1', 'B', false)
+  const finish = (x: GameState): GameState => {
+    let y = x
+    while (y.phase !== 'final') y = advance(y, r)
+    return y
+  }
+  s = setSettings(s, { rounds: 12, writeSeconds: 70, topics: [...TOPICS] })
+  s = finish(startGame(s, r))
+  s = finish(startGame(s, r))
+  const early = [...s.seen]
+  s = toLobby(s)
+  s = setSettings(s, { rounds: 12, writeSeconds: 70, topics: ['plants'] })
+  s = finish(startGame(s, r))
+  s = finish(startGame(s, r)) // the second one runs the plants out and starts them again
+  check(early.filter((id) => !id.startsWith('plants-')).every((id) => s.seen.includes(id)), 'seen: other topics forgotten after a one-topic game')
+  s = toLobby(s)
+  s = setSettings(s, { rounds: 12, writeSeconds: 70, topics: [...TOPICS] })
+  s = startGame(s, r)
+  check(!s.order.some((id) => early.includes(id) && !id.startsWith('plants-')), 'seen: an old question came back too soon')
+}
+
+// A question this page does not know is skipped, not waited on for ever.
+{
+  const r = mulberry32(12)
+  let s = startGame(addPlayer(addPlayer(createLobby(), 'p0', 'A', false), 'p1', 'B', false), r)
+  s = { ...s, order: ['nope-1', ...s.order.slice(1)] }
+  const moved = advance(s, r)
+  check(moved.phase === 'write' && moved.round === 2, `unknown question: stuck in ${moved.phase} round ${moved.round}`)
+}
 
 if (failures > 0) {
   console.error(`${failures} failure(s)`)

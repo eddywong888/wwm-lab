@@ -35,7 +35,7 @@ function HostSession({ room, onLeave, onDemoted }: { room: HostRoom; onLeave: ()
           addBot: () => room.addBot(),
           removePlayer: (id) => room.removePlayer(id),
           start: () => room.start(),
-          next: () => room.next(),
+          next: () => room.next(snap.view.phase, snap.view.round),
           playAgain: () => room.playAgain(),
           setSettings: (x) => room.setSettings(x),
         }}
@@ -148,7 +148,7 @@ export default function App() {
   const [session, setSession] = useState<Session>(null)
   const [saved, setSaved] = useState<SavedHost | null>(() => HostRoom.loadSaved())
   const [lastRoom, setLastRoom] = useState<LastRoom | null>(() => GuestRoom.loadLast())
-  const [initialCode] = useState(readInitialCode)
+  const [initialCode, setInitialCode] = useState(readInitialCode)
   const [initialName] = useState(() => safeStorageGet(NAME_KEY) ?? '')
 
   const remember = (name: string) => safeStorageSet(NAME_KEY, name)
@@ -178,6 +178,7 @@ export default function App() {
     setDebug(null, null)
     setSession(null)
     setSaved(null)
+    setInitialCode('') // the invite link has been used
     setLastRoom(GuestRoom.loadLast())
     try {
       history.replaceState(null, '', location.pathname)
@@ -216,6 +217,7 @@ export default function App() {
     session?.room.destroy()
     setDebug(null, null)
     setSession(null)
+    setInitialCode('') // a code that did not work is not offered again
     setLastRoom(GuestRoom.loadLast())
   }
 

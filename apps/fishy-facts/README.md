@@ -28,13 +28,13 @@ Other rules:
 - There are always at least 4 answers to choose from. With few players the game adds fibs of its own; nobody scores for those.
 - Writing and voting are on a clock (the host picks Quick, Normal or Relaxed). The round moves on early once everyone is done, and the host can stop waiting.
 - A fib with a rude word in it is refused (`src/game/text.ts`). The list is short and covers English and Malay; it is a filter for a family table, not moderation.
-- The host chooses 5, 8 or 12 questions and which of the nine topics to use. A room does not see a question twice until it has been through all the others in its topics.
+- The host chooses 5, 8 or 12 questions and which of the ten topics to use. A room does not see a question twice until it has been through all the others in its topics.
 - Up to 3 bots can fill seats. They write the fibs that come with the question and find the real answer about a third of the time.
 - A player can join in the middle of a game. A player who drops out keeps their seat and points, and the round stops waiting for them after 7 seconds.
 
 ## Questions
 
-`src/game/questions.ts` holds 169 questions in nine topics: animals, human body, space, science, around the world, Malaysia, odd words, history and inventions, food. Each has the real answer, other spellings that count as knowing it, three fibs for the game to use, and a one-sentence explanation.
+`src/game/questions.ts` holds 191 questions in ten topics: animals, plants, human body, space, science, around the world, Malaysia, odd words, history and inventions, food. Each has the real answer, other spellings that count as knowing it, three fibs for the game to use, and a one-sentence explanation.
 
 To add a question: the real answer should be a few words, most 10 to 12 year olds should not know it, and a made-up answer should look just as likely. Check the answer against more than one source. `npm run test:sim` then checks the bank: no fib may count as the real answer, nothing may be longer than a player could type, and nothing may trip the word filter.
 

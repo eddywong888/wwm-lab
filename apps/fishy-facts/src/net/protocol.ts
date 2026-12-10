@@ -9,7 +9,8 @@ export const STORE = 'wwmlab-fishyfacts-'
 export type RejectReason = 'full' | 'bad-request'
 
 export type GuestMessage =
-  | { t: 'hello'; playerId: string; name: string; canHost: boolean }
+  /** `key` is a secret only this guest and the host know. It stops another guest from claiming the seat. */
+  | { t: 'hello'; playerId: string; name: string; canHost: boolean; key: string }
   | { t: 'action'; action: Action }
   | { t: 'leave' }
   /** Heartbeat: lets each side notice quickly when the other has gone quiet. */
@@ -83,7 +84,8 @@ export function parseGuestMessage(x: unknown): GuestMessage | null {
     if (typeof x.playerId !== 'string' || !PLAYER_ID_RE.test(x.playerId)) return null
     const name = sanitizeName(x.name)
     if (!name) return null
-    return { t: 'hello', playerId: x.playerId, name, canHost: x.canHost === true }
+    const key = typeof x.key === 'string' && PLAYER_ID_RE.test(x.key) ? x.key : ''
+    return { t: 'hello', playerId: x.playerId, name, canHost: x.canHost === true, key }
   }
   if (x.t === 'action') {
     const action = parseAction(x.action)

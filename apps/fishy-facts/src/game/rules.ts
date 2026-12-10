@@ -166,15 +166,18 @@ export function startGame(s: GameState, rand: Rand): GameState {
   if ((s.phase !== 'lobby' && s.phase !== 'final') || s.players.length < MIN_PLAYERS) return s
   const order = pickQuestions(s.settings, s.seen, rand)
   if (order.length === 0) return s
-  const all = QUESTIONS.filter((x) => s.settings.topics.includes(x.topic)).length
-  // Once every question of these topics has been seen, start the memory again.
-  const seen = [...s.seen.filter((id) => !order.includes(id)), ...order]
+  // The room remembers what it has seen across every topic. Once it has been through all the
+  // questions of the topics that are on now, it forgets those, and only those.
+  const inTopics = new Set(QUESTIONS.filter((x) => s.settings.topics.includes(x.topic)).map((x) => x.id))
+  const merged = [...s.seen.filter((id) => !order.includes(id)), ...order]
+  const seenHere = merged.filter((id) => inTopics.has(id)).length
+  const seen = seenHere >= inTopics.size ? [...merged.filter((id) => !inTopics.has(id)), ...order] : merged
   return bump(s, {
     phase: 'write',
     game: s.game + 1,
     round: 1,
     order,
-    seen: seen.length >= all ? order : seen,
+    seen,
     players: s.players.map((p) => ({ ...p, score: 0, truths: 0, fooled: 0 })),
     fibs: {},
     knew: [],
@@ -229,7 +232,9 @@ function truthKeys(q: Question): Set<string> {
 
 function toVote(s: GameState, rand: Rand): GameState {
   const q = currentQuestion(s)
-  if (!q) return s
+  // A page older than the question (it took the room over from a newer host) cannot run this
+  // round, so it goes on to the next one and the game does not stop.
+  if (!q) return nextRound(s, rand)
   const real = truthKeys(q)
   const knew: string[] = []
   const groups = new Map<string, { text: string; authors: string[] }>()

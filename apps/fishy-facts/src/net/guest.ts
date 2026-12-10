@@ -40,6 +40,8 @@ const BACKUP_STALE_MS = 100000
 /** A room we were in a moment ago may be between hosts: do not call it gone for this long. */
 const KNOWN_GRACE_MS = 80000
 const LAST_KEY = STORE + 'last'
+/** A connection attempt is given this long before it is dropped for a new one. Mobile data can need several seconds. */
+const DIAL_PATIENCE_MS = 9000
 const PING_MS = 2500
 /** A host that answers heartbeats and then goes quiet for this long is treated as lost. */
 const HOST_QUIET_MS = 9000
@@ -60,6 +62,10 @@ export class GuestRoom {
   private readonly code: string
   private readonly name: string
   private readonly playerId: string
+  private readonly key: string
+  /** A connection attempt is under way, since when. */
+  private dialing = false
+  private dialAt = 0
   private peer: Peer | null = null
   private conn: DataConnection | null = null
   private status: GuestStatus = 'connecting'
@@ -95,6 +101,13 @@ export class GuestRoom {
       safeStorageSet(key, id)
     }
     this.playerId = id
+    const keyName = STORE + 'key-' + code
+    let secret = safeStorageGet(keyName)
+    if (!secret || !/^[a-z0-9]{8,32}$/.test(secret)) {
+      secret = randomId()
+      safeStorageSet(keyName, secret)
+    }
+    this.key = secret
     this.graceUntil = GuestRoom.loadLast()?.code === code ? Date.now() + KNOWN_GRACE_MS : 0
     this.snapshot = this.buildSnapshot()
     this.makePeer()
@@ -184,6 +197,7 @@ export class GuestRoom {
   leave(): void {
     this.sendRaw({ t: 'leave' })
     safeStorageRemove(STORE + 'pid-' + this.code)
+    safeStorageRemove(STORE + 'key-' + this.code)
     GuestRoom.clearLast()
     this.setStatus('closed')
     this.destroy()
@@ -320,7 +334,10 @@ export class GuestRoom {
     const peer = new Peer()
     this.peer = peer
     peer.on('open', () => {
-      if (this.peer === peer) this.connectToHost()
+      if (this.peer !== peer) return
+      // This also fires each time the broker is found again. A link to the host that still works is left alone.
+      if (this.status === 'connected' && this.conn?.open) return
+      this.connectToHost()
     })
     peer.on('disconnected', () => {
       if (this.destroyed || this.peer !== peer) return
@@ -333,6 +350,7 @@ export class GuestRoom {
     peer.on('error', (err) => {
       if (this.destroyed || this.peer !== peer) return
       const type = (err as { type?: string }).type
+      if (type === 'peer-unavailable') this.dialing = false // the attempt is over: the next retry may dial at once
       if (type === 'peer-unavailable' && !this.everConnected && this.status === 'connecting' && Date.now() > this.graceUntil) {
         this.stopRetry()
         this.forgetIfLast()
@@ -356,10 +374,13 @@ export class GuestRoom {
     const conn = peer.connect(hostPeerId(this.code), { reliable: true })
     this.conn = conn
     this.lastPong = 0
+    this.dialing = true
+    this.dialAt = Date.now()
     conn.on('open', () => {
       if (this.conn !== conn) return
+      this.dialing = false
       try {
-        conn.send({ t: 'hello', playerId: this.playerId, name: this.name, canHost: true })
+        conn.send({ t: 'hello', playerId: this.playerId, name: this.name, canHost: true, key: this.key })
         conn.send({ t: 'ping' }) // start the heartbeat at once, so a quick drop is still noticed
       } catch {
         /* retry loop */
@@ -401,6 +422,7 @@ export class GuestRoom {
     })
     const lost = () => {
       if (this.conn !== conn || this.destroyed) return
+      this.dialing = false
       if (this.status === 'rejected' || this.status === 'closed' || this.status === 'not-found' || this.status === 'takeover') return
       if (this.everConnected) {
         this.markLost()
@@ -437,7 +459,8 @@ export class GuestRoom {
         this.setStatus(this.everConnected ? 'closed' : 'not-found')
         return
       }
-      this.reconnectNow()
+      // An attempt that is still under way is not thrown away for a new one.
+      if (!(this.dialing && Date.now() - this.dialAt < DIAL_PATIENCE_MS)) this.reconnectNow()
       this.scheduleRetry()
     }, RETRY_MS)
   }

@@ -13,11 +13,12 @@ export const POINTS_FOOLED = 1
 /** Points for writing the real answer when you were asked for a fib: you knew it. */
 export const POINTS_KNEW = 3
 
-export const TOPICS = ['animals', 'body', 'space', 'science', 'world', 'malaysia', 'words', 'history', 'food'] as const
+export const TOPICS = ['animals', 'plants', 'body', 'space', 'science', 'world', 'malaysia', 'words', 'history', 'food'] as const
 export type Topic = (typeof TOPICS)[number]
 
 export const TOPIC_NAMES: Record<Topic, string> = {
   animals: 'Animals',
+  plants: 'Plants',
   body: 'Human body',
   space: 'Space',
   science: 'Science',
