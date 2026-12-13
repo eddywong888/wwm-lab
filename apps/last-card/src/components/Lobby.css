@@ -101,3 +101,23 @@ label.rules__row { cursor: pointer; }
   .lobby__invite { grid-column: 2; justify-content: flex-start; align-self: start; }
   .lobby__main .lobby__h:first-child { margin-top: 0; }
 }
+
+/* Player pictures */
+.avatar { position: relative; }
+.avatar--face { background: var(--dusk); }
+.avatar--face > img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.avatar__bot {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 42%;
+  min-width: 13px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1.500px var(--night);
+}
+.avatar__bot svg { width: 72%; height: 72%; }

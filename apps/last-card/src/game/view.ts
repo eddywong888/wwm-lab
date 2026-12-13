@@ -25,6 +25,7 @@ export function toView(state: GameState, playerId: string, meta: ViewMeta): Play
       id: p.id,
       name: p.name,
       isBot: p.isBot,
+      avatar: p.avatar,
       connected: p.connected,
       cardCount: p.hand.length,
       wins: p.wins,

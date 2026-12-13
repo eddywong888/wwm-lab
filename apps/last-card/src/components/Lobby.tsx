@@ -3,7 +3,8 @@ import type { HouseRules, PlayerView } from '../game/types.ts'
 import { HAND_SIZES, MAX_PLAYERS, MIN_PLAYERS, TARGETS, TURN_SECONDS } from '../game/types.ts'
 import HowTo from './HowTo.tsx'
 import QrCode from './QrCode.tsx'
-import { IconBot, IconCheck, IconCopy, IconHelp, IconPlus, IconShare } from './Icons.tsx'
+import Avatar from './Avatar.tsx'
+import { IconCheck, IconCopy, IconHelp, IconPlus, IconShare } from './Icons.tsx'
 import './Lobby.css'
 
 export interface HostControls {
@@ -80,9 +81,7 @@ export default function Lobby({ view, host, onLeave }: Props) {
       <ul className="lobby__list">
         {view.players.map((p) => (
           <li key={p.id} className={`lobby__player${p.connected ? '' : ' is-off'}`}>
-            <span className="avatar" aria-hidden="true">
-              {p.isBot ? <IconBot size={20} /> : (Array.from(p.name)[0] ?? '').toUpperCase()}
-            </span>
+            <Avatar player={p} />
             <span className="lobby__name">
               {p.name}
               <small>

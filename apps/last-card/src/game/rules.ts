@@ -1,6 +1,7 @@
 import type { Action, Card, GameState, HouseRules, PlayerState, Suit } from './types.ts'
 import { DEFAULT_RULES, HAND_SIZES, MAX_PLAYERS, MIN_PLAYERS, TARGETS, TURN_SECONDS } from './types.ts'
 import { buildDeck, isNumberRank, isSuit, shuffle } from './deck.ts'
+import { isAvatar } from './avatars.ts'
 
 const LOG_CAP = 60
 
@@ -41,13 +42,22 @@ export function addPlayer(
   id: string,
   name: string,
   isBot: boolean,
+  avatar = '',
 ): GameState {
   if (state.phase !== 'lobby') return state
   if (state.players.length >= MAX_PLAYERS) return state
   if (state.players.some((p) => p.id === id)) return state
   const next = structuredClone(state)
-  next.players.push({ id, name, isBot, connected: true, hand: [], wins: 0, score: 0 })
+  next.players.push({ id, name, isBot, avatar, connected: true, hand: [], wins: 0, score: 0 })
   next.log.push(`${name} joined`)
+  return bump(next)
+}
+
+/** Changes the faces players show: a map of player id to face id. Allowed at any time; it changes nothing in the game. */
+export function setAvatars(state: GameState, faces: Record<string, string>): GameState {
+  if (!state.players.some((p) => p.id in faces && faces[p.id] !== p.avatar)) return state
+  const next = structuredClone(state)
+  for (const p of next.players) if (p.id in faces) p.avatar = faces[p.id]
   return bump(next)
 }
 
@@ -88,7 +98,10 @@ export function normalizeRules(x: unknown): HouseRules {
 export function normalizeState(state: GameState): GameState {
   const s = structuredClone(state)
   s.rules = normalizeRules(s.rules)
-  for (const p of s.players) if (typeof p.score !== 'number') p.score = 0
+  for (const p of s.players) {
+    if (typeof p.score !== 'number') p.score = 0
+    if (!isAvatar(p.avatar)) p.avatar = ''
+  }
   if (typeof s.turnCount !== 'number') s.turnCount = 0
   if (typeof s.roundPoints !== 'number') s.roundPoints = 0
   if (typeof s.handPoints !== 'object' || s.handPoints === null) s.handPoints = {}

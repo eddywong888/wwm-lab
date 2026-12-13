@@ -1,5 +1,6 @@
 import type { PlayerView } from '../game/types.ts'
 import { IconCrown } from './Icons.tsx'
+import Avatar from './Avatar.tsx'
 
 interface Props {
   view: PlayerView
@@ -56,6 +57,7 @@ export default function RoundOver({ view, isHost, onNext, onLeave }: Props) {
               <tr key={p.id} className={p.id === (champion ?? winner)?.id ? 'is-winner' : ''}>
                 <th scope="row">
                   <span className="tally__name">
+                    <Avatar player={p} className="tally__face" />
                     {p.id === (champion ?? winner)?.id && <IconCrown size={18} />}
                     <span>
                       {p.name}

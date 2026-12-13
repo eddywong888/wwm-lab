@@ -1,5 +1,6 @@
 import type { Action, GameState, PlayerView, Suit } from '../game/types.ts'
 import { isSuit } from '../game/deck.ts'
+import { isAvatar } from '../game/avatars.ts'
 import { normalizeRules, normalizeState } from '../game/rules.ts'
 import { isReaction } from './reactions.ts'
 
@@ -9,7 +10,8 @@ export const PEER_PREFIX = 'wwmlab-lastcard-'
 export type RejectReason = 'full' | 'in-progress' | 'bad-request'
 
 export type GuestMessage =
-  | { t: 'hello'; playerId: string; name: string; canHost: boolean }
+  /** `avatar` is the face the player picked, or '' (older pages do not send one). */
+  | { t: 'hello'; playerId: string; name: string; canHost: boolean; avatar: string }
   | { t: 'action'; action: Action }
   | { t: 'leave' }
   | { t: 'react'; emoji: string }
@@ -94,7 +96,7 @@ export function parseGuestMessage(x: unknown): GuestMessage | null {
     if (typeof x.playerId !== 'string' || !PLAYER_ID_RE.test(x.playerId)) return null
     const name = sanitizeName(x.name)
     if (!name) return null
-    return { t: 'hello', playerId: x.playerId, name, canHost: x.canHost === true }
+    return { t: 'hello', playerId: x.playerId, name, canHost: x.canHost === true, avatar: isAvatar(x.avatar) ? x.avatar : '' }
   }
   if (x.t === 'action') {
     const action = parseAction(x.action)
@@ -110,7 +112,7 @@ export function parseHostMessage(x: unknown): HostMessage | null {
     // A host still running an older version of the page leaves newer fields out; fill in the defaults.
     const players = Array.isArray(x.view.players)
       ? x.view.players.map((p: unknown) =>
-          isRecord(p) ? { ...p, score: typeof p.score === 'number' ? p.score : 0, left: typeof p.left === 'number' ? p.left : 0 } : p,
+          isRecord(p) ? { ...p, score: typeof p.score === 'number' ? p.score : 0, left: typeof p.left === 'number' ? p.left : 0, avatar: isAvatar(p.avatar) ? p.avatar : '' } : p,
         )
       : []
     const t = x.view.turnTimer

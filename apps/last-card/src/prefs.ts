@@ -1,4 +1,5 @@
 import { safeStorageGet, safeStorageSet } from './net/protocol.ts'
+import { freeAvatar, isAvatar } from './game/avatars.ts'
 
 const HIDE_LIFT_KEY = 'wwmlab-lastcard-hide-lift'
 
@@ -24,4 +25,19 @@ export function getHandSort(): HandSort {
 
 export function setHandSort(sort: HandSort): void {
   safeStorageSet(SORT_KEY, sort)
+}
+
+const AVATAR_KEY = 'wwmlab-lastcard-avatar'
+
+/** The face this player shows. Kept on this device; the first visit gets one at random. */
+export function getAvatar(): string {
+  const v = safeStorageGet(AVATAR_KEY)
+  if (isAvatar(v)) return v
+  const picked = freeAvatar([])
+  safeStorageSet(AVATAR_KEY, picked)
+  return picked
+}
+
+export function setAvatar(id: string): void {
+  if (isAvatar(id)) safeStorageSet(AVATAR_KEY, id)
 }

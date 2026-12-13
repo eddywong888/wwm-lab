@@ -5,13 +5,16 @@ import { buildDeck } from '../game/deck.ts'
 import { SUIT_COLOR, SUIT_LABEL } from '../suits.ts'
 import { isMuted, setMuted, sfx, unlockAudio } from '../sound.ts'
 import type { Sfx } from '../sound.ts'
+import { hush, speak } from '../voice.ts'
+import type { Say } from '../voice.ts'
 import Card, { CardBack } from './Card.tsx'
 import SuitIcon from './SuitIcon.tsx'
 import HowTo from './HowTo.tsx'
 import Flights from './Flights.tsx'
+import Avatar from './Avatar.tsx'
 import { FlightStore, TILT_X, centre, motionOk } from '../flights.ts'
 import type { NewFlight, Pose } from '../flights.ts'
-import { IconBot, IconFlow, IconHelp, IconLeave, IconLift, IconSmile, IconSound } from './Icons.tsx'
+import { IconFlow, IconHelp, IconLeave, IconLift, IconSmile, IconSound } from './Icons.tsx'
 import { HAND_SORTS, getHandSort, getHideLift, setHandSort, setHideLift } from '../prefs.ts'
 import type { HandSort } from '../prefs.ts'
 import { recordRound } from '../stats.ts'
@@ -340,6 +343,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
   const catchable = view.catchId !== null || (view.canCall && view.hand.length === 1)
   const topRank = top?.rank ?? null
   const logKey = view.log.join('\n')
+  const speakersKey = view.players.map((x) => `${x.avatar}\t${x.name}`).join('\n')
   const last = useRef({ topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, lastLog, handKey })
   useEffect(() => {
     const p = last.current
@@ -358,6 +362,30 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
     else if (p.phase === 'playing' && view.phase === 'playing' && downToOne) sfx('lastcard')
     else if (topId !== p.topId && topId) sfx((topRank && CARD_SOUND[topRank]) || 'place')
     else if (view.hand.length > p.hand) sfx('draw')
+    // The character who did it says so. One line per update: the most important thing that happened.
+    const speakers = speakersKey.split('\n').map((x) => ({ avatar: x.slice(0, x.indexOf('\t')), name: x.slice(x.indexOf('\t') + 1) }))
+    let said: { avatar: string; say: Say; rank: number } | null = null
+    for (const l of fresh) {
+      const who = speakers.filter((x) => l.startsWith(x.name + ' ')).sort((a, b) => b.name.length - a.name.length)[0]
+      if (!who) continue
+      const did = l.slice(who.name.length + 1)
+      const special = did.startsWith('played ') && topId !== p.topId && topRank ? CARD_SOUND[topRank] : undefined
+      const hit: [Say, number] | null = did.startsWith('wins ')
+        ? ['win', 5]
+        : did.startsWith('caught ')
+          ? ['caught', 4]
+          : did === 'says Last card!'
+            ? ['lastcard', 3]
+            : special
+              ? [special as Say, 2]
+              : did === 'passes'
+                ? ['pass', 1]
+                : /^draws (a card|\d+( cards)?)$/.test(did)
+                  ? ['draw', 0]
+                  : null
+      if (hit && (!said || hit[1] > said.rank)) said = { avatar: who.avatar, say: hit[0], rank: hit[1] }
+    }
+    if (said) speak(said.avatar, said.say)
     if (myTurn && !p.myTurn) {
       sfx('turn')
       try {
@@ -367,7 +395,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
       }
     }
     last.current = { topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, lastLog, handKey }
-  }, [topId, topRank, myTurn, catchable, lastLog, logKey, handKey, view.hand.length, view.phase, view.winnerId, view.matchWinnerId, view.youId])
+  }, [topId, topRank, myTurn, catchable, lastLog, logKey, handKey, speakersKey, view.hand.length, view.phase, view.winnerId, view.matchWinnerId, view.youId])
 
   // Keep this player's record on this device. The key stops a reload from counting a round twice,
   // and lets a round that ended while this device was reconnecting still be counted.
@@ -436,6 +464,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
   }
   const toggleSound = () => {
     unlockAudio()
+    if (!muted) hush()
     setMuted(!muted)
     setMutedState(!muted)
   }
@@ -501,9 +530,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
             className={`seat${p.id === view.turnPlayerId ? ' is-turn' : ''}${p.connected ? '' : ' is-off'}${fx?.skippedId === p.id ? ' is-skipped' : ''}`}
             aria-current={p.id === view.turnPlayerId ? 'true' : undefined}
           >
-            <span className="avatar seat__avatar" aria-hidden="true">
-              {p.isBot ? <IconBot size={18} /> : (Array.from(p.name)[0] ?? '').toUpperCase()}
-            </span>
+            <Avatar player={p} className="seat__avatar" />
             <span className="seat__name">{p.name}</span>
             <span className={`seat__count${p.cardCount === 1 ? ' is-last' : ''}`}>
               <span className="seat__back" aria-hidden="true" />

@@ -8,6 +8,8 @@ import HowTo from './HowTo.tsx'
 import Record from './Record.tsx'
 import { IconHelp } from './Icons.tsx'
 import './Home.css'
+import { AvatarPicker } from './Avatar.tsx'
+import { getAvatar, setAvatar } from '../prefs.ts'
 
 interface Props {
   initialName: string
@@ -27,6 +29,7 @@ export default function Home({ initialName, initialCode, saved, lastRoom, onForg
   const [code, setCode] = useState(initialCode)
   const [help, setHelp] = useState(false)
   const [askName, setAskName] = useState(false)
+  const [face, setFace] = useState(getAvatar)
   const nameRef = useRef<HTMLInputElement>(null)
   const trimmed = name.trim()
   const codeOk = isValidCode(code)
@@ -97,6 +100,17 @@ export default function Home({ initialName, initialCode, saved, lastRoom, onForg
         autoComplete="nickname"
         onChange={(e) => setName(e.target.value)}
         placeholder="Mei"
+      />
+
+      <p className="home__label" id="lc-faces">
+        Your picture
+      </p>
+      <AvatarPicker
+        value={face}
+        onChange={(id) => {
+          setAvatar(id)
+          setFace(id)
+        }}
       />
 
       {askName && !trimmed && (

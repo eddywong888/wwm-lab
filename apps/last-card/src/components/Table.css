@@ -261,6 +261,8 @@
 .tally tr.is-winner th, .tally tr.is-winner td { background: var(--paper); color: var(--ink); font-weight: 700; }
 .tally__name { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tally__name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tally__face { width: 28px; height: 28px; font-size: 0.85rem; }
+.tally__face .avatar__bot { display: none; }
 .tally__left { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tally tr.is-winner .tally__left { color: var(--ink); }
 .tally__wins { font-family: var(--display); font-weight: 800; font-size: 1.200rem; }

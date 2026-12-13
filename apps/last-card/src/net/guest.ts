@@ -3,6 +3,7 @@ import type { DataConnection } from 'peerjs'
 import type { Action, GameState, PlayerView } from '../game/types.ts'
 import type { RejectReason } from './protocol.ts'
 import { ReactionFeed } from './reactions.ts'
+import { getAvatar } from '../prefs.ts'
 import type { Reaction } from './reactions.ts'
 import {
   hostPeerId,
@@ -392,7 +393,7 @@ export class GuestRoom {
     conn.on('open', () => {
       if (this.conn !== conn) return
       try {
-        conn.send({ t: 'hello', playerId: this.playerId, name: this.name, canHost: true })
+        conn.send({ t: 'hello', playerId: this.playerId, name: this.name, canHost: true, avatar: getAvatar() })
         conn.send({ t: 'ping' }) // start the heartbeat at once, so a quick drop is still noticed
       } catch {
         /* retry loop */

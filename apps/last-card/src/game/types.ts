@@ -13,6 +13,8 @@ export interface PlayerState {
   id: string
   name: string
   isBot: boolean
+  /** Id of the face this player shows (see avatars.ts), or '' for none. */
+  avatar: string
   connected: boolean
   hand: Card[]
   wins: number
@@ -91,6 +93,7 @@ export interface PublicPlayer {
   id: string
   name: string
   isBot: boolean
+  avatar: string
   connected: boolean
   cardCount: number
   wins: number

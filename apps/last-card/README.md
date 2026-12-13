@@ -59,6 +59,24 @@ Cards that move (the deal, a draw, a play) are stand-ins drawn in `Flights.tsx`:
 - A stand-in measures the hand card it flies to, so hand cards must not have an entrance animation of their own.
 - With "reduce motion" set on the device the felt lies flat and nothing flies.
 
+## Player pictures
+
+Each player shows one of 12 famous portrait faces (`src/game/avatars.ts`, images in `src/assets/avatars/`, sources in
+`CREDITS.md`). You pick yours under the name box on the home screen; the choice is kept on the device
+(`wwmlab-lastcard-avatar`) and sent to the host when you join. Two people may pick the same face. Bots take faces
+nobody shows and carry a small robot badge; a bot moves to another face when a person joins with its face. A guest
+on an older copy of the page sends no face and is given a free one; a host on an older copy sends none, and players
+then show their first letter as before.
+
+## Character voices
+
+Each face speaks when its player draws, passes, says "Last card", catches someone, wins, or plays a Skip, Turn, +2,
+Wild or Storm (`src/voice.ts`). The words are spoken by the device's own English voice (the browser's speech
+synthesis), bent by a pitch and speed per character; each character has a few lines of its own, made up for the game.
+The table picks the lines out of the game log, one per update. "Last card", a catch and a win interrupt whoever is
+talking; other lines are dropped while someone talks, so fast bots do not queue up. The sound switch silences the
+voices too, and a device with no English voice stays quiet.
+
 ## Development
 
 ```bash

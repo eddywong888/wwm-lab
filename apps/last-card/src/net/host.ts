@@ -9,6 +9,7 @@ import {
   normalizeState,
   removePlayer,
   reseat,
+  setAvatars,
   setConnected,
   setRules,
   startRound,
@@ -16,6 +17,8 @@ import {
 } from '../game/rules.ts'
 import { chooseBotAction } from '../game/bot.ts'
 import { toView } from '../game/view.ts'
+import { freeAvatar } from '../game/avatars.ts'
+import { getAvatar } from '../prefs.ts'
 import type { HostMessage, RejectReason } from './protocol.ts'
 import { isReaction, ReactionFeed } from './reactions.ts'
 import type { Reaction } from './reactions.ts'
@@ -73,6 +76,25 @@ export interface SavedHost {
 export interface HostOptions {
   peer?: Peer
   formerHostId?: string
+}
+
+/**
+ * Gives a face to anyone without one (a guest on an older page, a new bot), and moves a bot off a face
+ * that a person or another bot shows, so people keep the face they picked.
+ */
+function settleFaces(state: GameState): GameState {
+  const taken = new Set<string>()
+  for (const p of state.players) if (!p.isBot && p.avatar) taken.add(p.avatar)
+  const faces: Record<string, string> = {}
+  for (const p of state.players) {
+    if (p.isBot ? p.avatar && !taken.has(p.avatar) : p.avatar) {
+      taken.add(p.avatar)
+      continue
+    }
+    faces[p.id] = freeAvatar(taken)
+    taken.add(faces[p.id])
+  }
+  return setAvatars(state, faces)
 }
 
 export class HostRoom {
@@ -133,12 +155,12 @@ export class HostRoom {
         const me = s.players.find((p) => p.id === this.hostPlayerId)
         if (me) s = { ...s, log: [...s.log, `${me.name} is the host now`], version: s.version + 1 }
       }
-      this.state = s
+      this.state = settleFaces(setAvatars(s, { [this.hostPlayerId]: getAvatar() }))
     } else {
       this.code = generateCode()
       this.hostPlayerId = randomId()
       this.resumed = false
-      this.state = addPlayer(createLobby(), this.hostPlayerId, hostName, false)
+      this.state = addPlayer(createLobby(), this.hostPlayerId, hostName, false, getAvatar())
     }
     this.snapshot = this.buildSnapshot()
     this.persist()
@@ -189,7 +211,7 @@ export class HostRoom {
     if (this.state.phase !== 'lobby' || this.state.players.length >= MAX_PLAYERS) return
     const used = new Set(this.state.players.map((p) => p.name))
     const name = BOT_NAMES.find((n) => !used.has(n)) ?? `Bot ${this.state.players.length}`
-    this.setState(addPlayer(this.state, 'bot' + randomId(10), name, true))
+    this.setState(settleFaces(addPlayer(this.state, 'bot' + randomId(10), name, true)))
   }
 
   removePlayer(id: string): void {
@@ -583,7 +605,7 @@ export class HostRoom {
     const msg = parseGuestMessage(raw)
     if (!msg) return
     if (msg.t === 'hello') {
-      this.onHello(conn, msg.playerId, msg.name, msg.canHost)
+      this.onHello(conn, msg.playerId, msg.name, msg.canHost, msg.avatar)
       return
     }
     const pid = this.connPlayer.get(conn)
@@ -618,7 +640,7 @@ export class HostRoom {
     }, 500)
   }
 
-  private onHello(conn: DataConnection, playerId: string, name: string, canHost: boolean): void {
+  private onHello(conn: DataConnection, playerId: string, name: string, canHost: boolean, avatar: string): void {
     if (canHost) this.canHost.add(playerId)
     else this.canHost.delete(playerId)
     this.everGuest = true
@@ -633,7 +655,8 @@ export class HostRoom {
       this.conns.set(playerId, conn)
       this.connPlayer.set(conn, playerId)
       this.offlineSince.delete(playerId)
-      this.setState(setConnected(this.state, playerId, true))
+      const back = setConnected(this.state, playerId, true)
+      this.setState(settleFaces(avatar ? setAvatars(back, { [playerId]: avatar }) : back))
       this.broadcast() // setState is a no-op if already connected; make sure this guest gets a view
       return
     }
@@ -651,7 +674,8 @@ export class HostRoom {
       this.offlineSince.delete(seat.id)
       this.conns.set(playerId, conn)
       this.connPlayer.set(conn, playerId)
-      this.setState(reseat(this.state, seat.id, playerId))
+      const sat = reseat(this.state, seat.id, playerId)
+      this.setState(settleFaces(avatar ? setAvatars(sat, { [playerId]: avatar }) : sat))
       return
     }
     if (this.state.players.length >= MAX_PLAYERS) {
@@ -660,7 +684,7 @@ export class HostRoom {
     }
     this.conns.set(playerId, conn)
     this.connPlayer.set(conn, playerId)
-    this.setState(addPlayer(this.state, playerId, name, false))
+    this.setState(settleFaces(addPlayer(this.state, playerId, name, false, avatar)))
   }
 
   /**
