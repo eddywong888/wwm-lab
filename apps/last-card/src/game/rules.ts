@@ -55,9 +55,11 @@ export function addPlayer(
 
 /** Changes the faces players show: a map of player id to face id. Allowed at any time; it changes nothing in the game. */
 export function setAvatars(state: GameState, faces: Record<string, string>): GameState {
-  if (!state.players.some((p) => p.id in faces && faces[p.id] !== p.avatar)) return state
+  // Own keys only: a player id such as "constructor" must not pick up something inherited from Object.
+  const face = (id: string): string | null => (Object.hasOwn(faces, id) && typeof faces[id] === 'string' ? faces[id] : null)
+  if (!state.players.some((p) => face(p.id) !== null && face(p.id) !== p.avatar)) return state
   const next = structuredClone(state)
-  for (const p of next.players) if (p.id in faces) p.avatar = faces[p.id]
+  for (const p of next.players) p.avatar = face(p.id) ?? p.avatar
   return bump(next)
 }
 

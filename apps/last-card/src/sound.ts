@@ -1,6 +1,9 @@
 import { safeStorageGet, safeStorageSet } from './net/protocol.ts'
 
-/** Tiny synthesised sound effects (no audio files). */
+/**
+ * Sound effects. Handling cards (placing, drawing, shuffling) plays real recordings from
+ * src/assets/sounds/ (see CREDITS.md); the signals (your turn, last card, win and so on) are synthesised.
+ */
 export type Sfx =
   | 'place'
   | 'draw'
@@ -18,6 +21,7 @@ export type Sfx =
   | 'timeout'
   | 'fanfare'
   | 'lastcard'
+  | 'shuffle'
 
 const KEY = 'wwmlab-lastcard-muted'
 let muted = safeStorageGet(KEY) === '1'
@@ -36,6 +40,8 @@ export function setMuted(m: boolean): void {
 type Note = [freq: number, at: number, len: number, slideTo?: number]
 
 const NOTES: Record<Sfx, Note[]> = {
+  // Only heard until the recording has loaded.
+  shuffle: [[300, 0, 0.05], [320, 0.07, 0.05], [300, 0.14, 0.05]],
   place: [[520, 0, 0.07]],
   draw: [[300, 0, 0.06]],
   turn: [
@@ -125,6 +131,7 @@ export function unlockAudio(): void {
   try {
     ctx ??= new AudioContext()
     if (ctx.state === 'suspended') void ctx.resume()
+    loadClips(ctx)
   } catch {
     /* audio unavailable */
   }
@@ -135,9 +142,65 @@ if (typeof document !== 'undefined') {
   document.addEventListener('keydown', unlockAudio, { passive: true })
 }
 
+const files = import.meta.glob<string>('./assets/sounds/*.wav', { query: '?url', import: 'default', eager: true })
+
+/** Which recordings play for a sound (one is picked at random), how loud, and after how many seconds to fade out. */
+const CLIPS: Partial<Record<Sfx, { files: string[]; level: number; cut?: number }>> = {
+  place: { files: ['card-place-1', 'card-place-2', 'card-place-4'], level: 0.9 },
+  draw: { files: ['card-slide-1', 'card-slide-2', 'card-slide-4', 'card-slide-6'], level: 0.9 },
+  shuffle: { files: ['card-shuffle'], level: 0.8, cut: 1.9 },
+  skip: { files: ['card-shove-1'], level: 1 },
+  reverse: { files: ['card-shove-1'], level: 1 },
+  plus: { files: ['card-shove-1'], level: 1 },
+  wild: { files: ['card-shove-1'], level: 1 },
+  storm: { files: ['card-fan-1'], level: 1 },
+}
+
+const clips = new Map<string, AudioBuffer>()
+let loading = false
+
+/** Fetches and decodes the recordings once, after the first tap. Until one is ready its synthesised stand-in plays. */
+function loadClips(c: AudioContext): void {
+  if (loading) return
+  loading = true
+  for (const [path, url] of Object.entries(files)) {
+    const name = path.slice(path.lastIndexOf('/') + 1, -4)
+    fetch(url)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => c.decodeAudioData(data))
+      .then((buf) => clips.set(name, buf))
+      .catch(() => {
+        /* that sound stays synthesised */
+      })
+  }
+}
+
+function playClip(c: AudioContext, name: Sfx): boolean {
+  const clip = CLIPS[name]
+  if (!clip) return false
+  const ready = clip.files.filter((f) => clips.has(f))
+  if (ready.length === 0) return false
+  const src = c.createBufferSource()
+  src.buffer = clips.get(ready[Math.floor(Math.random() * ready.length)]) as AudioBuffer
+  // A little pitch change each time, so the same recording never sounds stamped out.
+  src.playbackRate.value = 0.94 + Math.random() * 0.12
+  const gain = c.createGain()
+  const t0 = c.currentTime
+  gain.gain.setValueAtTime(clip.level, t0)
+  if (clip.cut) {
+    gain.gain.setValueAtTime(clip.level, t0 + clip.cut - 0.3)
+    gain.gain.linearRampToValueAtTime(0.0001, t0 + clip.cut)
+  }
+  src.connect(gain).connect(c.destination)
+  src.start(t0)
+  if (clip.cut) src.stop(t0 + clip.cut + 0.02) // only allowed once it has been started
+  return true
+}
+
 export function sfx(name: Sfx): void {
   if (muted || !ctx || ctx.state !== 'running') return
   try {
+    if (playClip(ctx, name)) return
     const t0 = ctx.currentTime
     const [wave, level] = WAVE[name] ?? ['triangle', 0.12]
     for (const [freq, at, len, slideTo] of NOTES[name]) {

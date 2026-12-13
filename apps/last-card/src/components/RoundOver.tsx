@@ -33,6 +33,7 @@ export default function RoundOver({ view, isHost, onNext, onLeave }: Props) {
             ))}
           </div>
         )}
+        {(champion ?? winner) && <Avatar player={(champion ?? winner)!} className="over__face" />}
         <p className="over__round">
           {champion ? `After ${view.round} ${view.round === 1 ? 'round' : 'rounds'}` : `Round ${view.round}`}
         </p>

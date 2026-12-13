@@ -75,17 +75,24 @@ export function speak(avatar: string, say: Say): void {
     const voice = pickVoice(voices, who.woman)
     // A voice for another language would mangle the words: better to stay quiet.
     if (voices.length > 0 && !voice) return
-    if (s.speaking || s.pending) {
-      if (!URGENT.has(say)) return
-      s.cancel()
-    }
+    const busy = s.speaking || s.pending
+    if (busy && !URGENT.has(say)) return
     const u = new SpeechSynthesisUtterance(lineFor(avatar, say))
     u.lang = voice?.lang ?? 'en-US'
     if (voice) u.voice = voice
     u.pitch = who.pitch
     u.rate = who.rate
     u.volume = 0.9
-    s.speak(u)
+    if (!busy) return s.speak(u)
+    // Some browsers throw away a line queued in the same moment as a cancel, so it follows a beat later.
+    s.cancel()
+    window.setTimeout(() => {
+      try {
+        if (!isMuted()) s.speak(u)
+      } catch {
+        /* ignore */
+      }
+    }, 80)
   } catch {
     /* speech is an extra; the game carries on without it */
   }
@@ -101,20 +108,25 @@ export function hush(): void {
 }
 
 let primed = false
+let tries = 0
 
 /**
  * iOS Safari only lets speech start from inside a tap, and every line here is triggered by a network
- * message. A silent utterance on the first real tap opens the door for the rest.
+ * message. A silent utterance during a real tap opens the door for the rest. It is tried on the events
+ * browsers count as a tap (not pointerdown), and again on later taps until one is seen to go through.
  */
 function prime(): void {
-  if (primed) return
-  primed = true
   const s = synth()
-  if (!s) return
+  if (primed || tries >= 8 || !s) return
+  tries++
   try {
     s.getVoices() // some browsers only start loading the list when asked
+    if (s.speaking || s.pending) return
     const u = new SpeechSynthesisUtterance(' ')
     u.volume = 0
+    u.onstart = u.onend = () => {
+      primed = true
+    }
     s.speak(u)
   } catch {
     /* ignore */
@@ -122,6 +134,5 @@ function prime(): void {
 }
 
 if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', prime, { passive: true })
-  document.addEventListener('keydown', prime, { passive: true })
+  for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, prime, { passive: true })
 }

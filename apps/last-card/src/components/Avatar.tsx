@@ -14,7 +14,7 @@ export default function Avatar({ player, className }: Props) {
     <span className={`avatar${url ? ' avatar--face' : ''}${className ? ` ${className}` : ''}`} aria-hidden="true">
       {url ? (
         <>
-          <img src={url} alt="" width="128" height="128" draggable={false} />
+          <img src={url} alt="" width="192" height="192" draggable={false} />
           {player.isBot && (
             <span className="avatar__bot">
               <IconBot size={12} />
@@ -41,7 +41,7 @@ export function AvatarPicker({ value, onChange }: PickerProps) {
     <div className="faces" role="group" aria-labelledby="lc-faces">
       {AVATARS.map((a) => (
         <button key={a.id} type="button" className="faces__btn" aria-pressed={a.id === value} aria-label={a.name} title={a.name} onClick={() => onChange(a.id)}>
-          <img src={avatarUrl(a.id)} alt="" width="128" height="128" draggable={false} />
+          <img src={avatarUrl(a.id)} alt="" width="192" height="192" draggable={false} />
         </button>
       ))}
     </div>

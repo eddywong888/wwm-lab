@@ -28,16 +28,20 @@ export function setHandSort(sort: HandSort): void {
 }
 
 const AVATAR_KEY = 'wwmlab-lastcard-avatar'
+let face: string | null = null
 
 /** The face this player shows. Kept on this device; the first visit gets one at random. */
 export function getAvatar(): string {
   const v = safeStorageGet(AVATAR_KEY)
-  if (isAvatar(v)) return v
-  const picked = freeAvatar([])
-  safeStorageSet(AVATAR_KEY, picked)
-  return picked
+  if (isAvatar(v)) return (face = v)
+  // Nothing stored (first visit, or storage is blocked): pick once and keep it for this visit.
+  face ??= freeAvatar([])
+  safeStorageSet(AVATAR_KEY, face)
+  return face
 }
 
 export function setAvatar(id: string): void {
-  if (isAvatar(id)) safeStorageSet(AVATAR_KEY, id)
+  if (!isAvatar(id)) return
+  face = id
+  safeStorageSet(AVATAR_KEY, id)
 }

@@ -465,3 +465,26 @@
   .seat.is-turn .seat__fan i { border-color: var(--gold); }
   .seat.is-off .seat__fan { opacity: 0.5; }
 }
+
+/* Big portraits. Where the screen is tall enough, every seat stacks: the face on top, then name and cards.
+   Short phones and phones held sideways keep the compact row, with no height to spare. */
+.tally__face { width: 36px; height: 36px; }
+.over__face { width: 88px; height: 88px; margin: 0 auto 10px; font-size: 2.2rem; box-shadow: 0 0 0 3px var(--night), 0 0 0 6px var(--gold); }
+@media (max-height: 699px) {
+  .over__face { width: 60px; height: 60px; margin-bottom: 8px; font-size: 1.5rem; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .seat__avatar { width: 30px; height: 30px; }
+  .over__face { display: none; }
+}
+@media (min-height: 700px) {
+  .table { --face: 64px; }
+  .seat,
+  .seats:has(.seat:nth-child(4)) .seat { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'av' 'name' 'count' 'meta'; justify-items: center; text-align: center; row-gap: 3px; padding: 8px 3px 5px; }
+  .seat__avatar { width: min(100%, var(--face)); height: auto; aspect-ratio: 1; font-size: 1.6rem; }
+  .seat__avatar > svg { width: 45%; height: 45%; }
+  .seat__name { max-width: 100%; }
+}
+@media (min-width: 900px) and (min-height: 860px) {
+  .table { --face: 96px; }
+}

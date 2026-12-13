@@ -656,7 +656,9 @@ export class HostRoom {
       this.connPlayer.set(conn, playerId)
       this.offlineSince.delete(playerId)
       const back = setConnected(this.state, playerId, true)
-      this.setState(settleFaces(avatar ? setAvatars(back, { [playerId]: avatar }) : back))
+      // The face is only taken on a real return. A seat that is already connected cannot change the state
+      // by saying hello again (each change restarts the bots' thinking time).
+      this.setState(settleFaces(avatar && !existing.connected ? setAvatars(back, { [playerId]: avatar }) : back))
       this.broadcast() // setState is a no-op if already connected; make sure this guest gets a view
       return
     }

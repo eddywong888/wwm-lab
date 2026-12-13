@@ -18,3 +18,10 @@ The files live in `src/assets/avatars/`.
 | Empress Xiaoxian | [《孝贤纯皇后朝服像》局部.jpg](https://commons.wikimedia.org/wiki/File:%E3%80%8A%E5%AD%9D%E8%B4%A4%E7%BA%AF%E7%9A%87%E5%90%8E%E6%9C%9D%E6%9C%8D%E5%83%8F%E3%80%8B%E5%B1%80%E9%83%A8.jpg) | Public domain |
 | Emperor Meiji | [Black and white portrait of emperor Meiji of Japan in 1888.jpg](https://commons.wikimedia.org/wiki/File:Black_and_white_portrait_of_emperor_Meiji_of_Japan_in_1888.jpg) | Public domain |
 | Tagore | [Rabindranath Tagore in 1909.jpg](https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore_in_1909.jpg) | Public domain |
+
+## Sounds
+
+The sounds of cards being placed, drawn, fanned and shuffled (`src/assets/sounds/`) are recordings from
+[Casino Audio 1.1](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) by Kenney Vleugels
+(kenney.nl), released under Creative Commons Zero (CC0). They were trimmed and converted from Ogg to mono WAV
+at 24 kHz, a format every browser plays.

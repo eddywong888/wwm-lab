@@ -77,6 +77,13 @@ The table picks the lines out of the game log, one per update. "Last card", a ca
 talking; other lines are dropped while someone talks, so fast bots do not queue up. The sound switch silences the
 voices too, and a device with no English voice stays quiet.
 
+## Sounds
+
+Placing, drawing and shuffling cards play real recordings (`src/assets/sounds/`, CC0, see `CREDITS.md`), fetched
+after the first tap; the special cards use a firmer card slap and the Storm a fan of cards. The signals (your turn,
+last card, caught, win, lose, the timer) are still synthesised in `src/sound.ts`. Until a recording has loaded its
+old synthesised stand-in plays.
+
 ## Development
 
 ```bash

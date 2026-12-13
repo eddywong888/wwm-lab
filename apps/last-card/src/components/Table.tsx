@@ -42,6 +42,18 @@ interface Fx {
   skippedId: string | null
 }
 
+/**
+ * The lines added to the log since `prev`. The view carries only the last few lines, so the old ones may
+ * have scrolled off: the new lines are whatever follows the longest stretch the two still share.
+ */
+function newLines(prev: string[], cur: string[]): string[] {
+  for (let n = Math.max(0, cur.length - prev.length); n <= cur.length; n++) {
+    const kept = cur.length - n
+    if (cur.slice(0, kept).every((l, i) => l === prev[prev.length - kept + i])) return cur.slice(kept)
+  }
+  return cur
+}
+
 const CARD_SOUND: Partial<Record<Rank, Sfx>> = { skip: 'skip', turn: 'reverse', plus2: 'plus', storm: 'storm', wild: 'wild' }
 
 /** The current time, refreshed a few times a second while `active`. */
@@ -343,13 +355,14 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
   const catchable = view.catchId !== null || (view.canCall && view.hand.length === 1)
   const topRank = top?.rank ?? null
   const logKey = view.log.join('\n')
-  const speakersKey = view.players.map((x) => `${x.avatar}\t${x.name}`).join('\n')
-  const last = useRef({ topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, lastLog, handKey })
+  const speakersKey = view.players.map((x) => `${x.id}\t${x.avatar}\t${x.name}`).join('\n')
+  // round -1: the table has just opened, so a round that has only now begun still gets its shuffle
+  const last = useRef({ topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, logKey, handKey, deck: view.deckCount, round: -1, turnId: view.turnPlayerId })
   useEffect(() => {
     const p = last.current
     // Several lines can arrive in one update; look at all of them, not only the last.
     const lines = logKey ? logKey.split('\n') : []
-    const fresh = lastLog === p.lastLog ? [] : lines.slice(lines.lastIndexOf(p.lastLog) + 1 || -1)
+    const fresh = newLines(p.logKey ? p.logKey.split('\n') : [], lines)
     // Someone played down to one card. A seat that changed hands mid-round has no earlier count and is left out.
     const was = parseCounts(p.handKey)
     const downToOne = Object.entries(parseCounts(handKey)).some(([id, c]) => c === 1 && (was[id] ?? 1) > 1)
@@ -362,14 +375,25 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
     else if (p.phase === 'playing' && view.phase === 'playing' && downToOne) sfx('lastcard')
     else if (topId !== p.topId && topId) sfx((topRank && CARD_SOUND[topRank]) || 'place')
     else if (view.hand.length > p.hand) sfx('draw')
+    // A new round is dealt, or the discard pile goes back under the draw pile: the cards are shuffled.
+    const dealt = view.phase === 'playing' && (view.round !== p.round || p.phase === 'roundOver') && /^Round \d+ begins/.test(lastLog)
+    if (dealt || (view.phase === 'playing' && p.phase === 'playing' && view.round === p.round && view.deckCount > p.deck)) sfx('shuffle')
     // The character who did it says so. One line per update: the most important thing that happened.
-    const speakers = speakersKey.split('\n').map((x) => ({ avatar: x.slice(0, x.indexOf('\t')), name: x.slice(x.indexOf('\t') + 1) }))
+    const speakers = speakersKey.split('\n').map((x) => {
+      const [id, avatar, ...name] = x.split('\t')
+      return { id, avatar, name: name.join('\t') }
+    })
+    const lastPlayed = fresh.findLast((l) => / played /.test(l))
     let said: { avatar: string; say: Say; rank: number } | null = null
     for (const l of fresh) {
-      const who = speakers.filter((x) => l.startsWith(x.name + ' ')).sort((a, b) => b.name.length - a.name.length)[0]
-      if (!who) continue
-      const did = l.slice(who.name.length + 1)
-      const special = did.startsWith('played ') && topId !== p.topId && topRank ? CARD_SOUND[topRank] : undefined
+      const named = speakers.filter((x) => l.startsWith(x.name + ' ')).sort((a, b) => b.name.length - a.name.length)
+      if (named.length === 0) continue
+      const did = l.slice(named[0].name.length + 1)
+      // Two players can share a name: then it is the one whose turn it was, or the one who won.
+      const same = named.filter((x) => x.name === named[0].name)
+      const who = same.find((x) => x.id === (did.startsWith('wins ') ? view.winnerId : p.turnId)) ?? same[0]
+      // The card on top belongs to the last "played" line; earlier ones in the same update were other cards.
+      const special = l === lastPlayed && topId !== p.topId && topRank ? CARD_SOUND[topRank] : undefined
       const hit: [Say, number] | null = did.startsWith('wins ')
         ? ['win', 5]
         : did.startsWith('caught ')
@@ -394,8 +418,8 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
         /* not supported */
       }
     }
-    last.current = { topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, lastLog, handKey }
-  }, [topId, topRank, myTurn, catchable, lastLog, logKey, handKey, speakersKey, view.hand.length, view.phase, view.winnerId, view.matchWinnerId, view.youId])
+    last.current = { topId, myTurn, hand: view.hand.length, phase: view.phase, catchable, logKey, handKey, deck: view.deckCount, round: view.round, turnId: view.turnPlayerId }
+  }, [topId, topRank, myTurn, catchable, lastLog, logKey, handKey, speakersKey, view.deckCount, view.round, view.turnPlayerId, view.hand.length, view.phase, view.winnerId, view.matchWinnerId, view.youId])
 
   // Keep this player's record on this device. The key stops a reload from counting a round twice,
   // and lets a round that ended while this device was reconnecting still be counted.
