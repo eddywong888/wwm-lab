@@ -97,7 +97,8 @@
 }
 .discard { position: relative; width: var(--pw); aspect-ratio: 100 / 144; transform-style: preserve-3d; }
 .discard::before { content: ''; position: absolute; inset: 0; border-radius: calc(var(--pw) * 0.11); background: rgba(4, 4, 24, 0.5); filter: blur(5px); transform: translate(4px, 7px); }
-.discard .card { --cw: var(--pw); position: absolute; inset: 0; width: auto; rotate: var(--tilt, 0deg); transform: translateZ(calc(var(--i, 0) * 2px + 1px)); filter: none; }
+.discard .card { --cw: var(--pw); position: absolute; inset: 0; width: auto; rotate: var(--tilt, 0deg); transform: translateZ(calc(var(--k, 0) * 1.6px + var(--i, 0) * 2px + 1px)); filter: none; }
+.discard .deck__layer { border-radius: calc(var(--pw) * 0.11); }
 
 /* The table itself: a felt top that leans away from you, with the piles lying on it */
 .stage { width: 100%; display: grid; place-items: center; perspective: 900px; }
@@ -450,4 +451,15 @@
   12% { opacity: 1; }
   70% { opacity: 1; }
   100% { opacity: 0; transform: translate3d(var(--x), var(--y), 120px) rotateX(var(--rx)) rotateZ(var(--rz)) scale(1.1); }
+}
+
+/* Each opponent holds a small fan of card backs that hangs below their seat, at the far edge of the table.
+   It shows the size of the hand at a glance; the number on the seat stays the exact count. */
+.seat__fan { display: none; }
+@media (min-height: 760px) and (orientation: portrait), (min-height: 760px) and (min-width: 700px) {
+  .seats { margin-bottom: 28px; }
+  .seat__fan { display: block; position: absolute; left: 50%; top: calc(100% + 3px); width: 0; height: 0; pointer-events: none; transform: perspective(260px) rotateX(-24deg); transform-origin: 50% 0; }
+  .seat__fan i { position: absolute; left: -10px; top: 0; width: 20px; height: 28px; border-radius: 3.5px; background: var(--dusk); border: 2px solid var(--paper); box-shadow: 0 2px 4px rgba(4, 4, 24, 0.5); transform-origin: 50% -90%; rotate: calc((var(--j) - (var(--n) - 1) / 2) * -8deg); transition: rotate 0.25s ease; }
+  .seat.is-turn .seat__fan i { border-color: var(--gold); }
+  .seat.is-off .seat__fan { opacity: 0.5; }
 }

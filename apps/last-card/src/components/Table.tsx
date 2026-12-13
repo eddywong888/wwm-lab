@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Action, Card as CardData, PlayerView, Rank, Suit, ViewCard } from '../game/types.ts'
 import { SUITS } from '../game/types.ts'
+import { buildDeck } from '../game/deck.ts'
 import { SUIT_COLOR, SUIT_LABEL } from '../suits.ts'
 import { isMuted, setMuted, sfx, unlockAudio } from '../sound.ts'
 import type { Sfx } from '../sound.ts'
@@ -74,6 +75,14 @@ function parseCounts(key: string): Record<string, number> {
   }
   return by
 }
+
+/** Every card in the game. What is not in the draw pile or a hand is on the discard pile. */
+const DECK_SIZE = buildDeck().length
+/** How thick one slab of a pile is, in px. The stylesheet uses the same number. */
+const SLAB = 1.6
+
+/** The most card backs shown in an opponent's fan; bigger hands look the same. */
+const FAN_MAX = 9
 
 const SORT_LABEL: Record<HandSort, string> = { off: 'off', suit: 'suit', number: 'number' }
 
@@ -209,6 +218,9 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
 
   // The draw pile is a real stack: it gets lower as it runs down.
   const deckLayers = Math.max(1, Math.min(10, Math.ceil(view.deckCount / 6)))
+  // The discard pile grows the same way. Its top three cards are drawn as cards; the rest is the stack under them.
+  const discardCount = Math.max(0, DECK_SIZE - view.deckCount - view.players.reduce((sum, p) => sum + p.cardCount, 0))
+  const discardLayers = Math.max(0, Math.min(10, Math.ceil((discardCount - 3) / 6)))
 
   // Cards in the air: dealt out, drawn, and played onto the pile. The real cards wait hidden until theirs lands.
   const rootRef = useRef<HTMLDivElement>(null)
@@ -217,13 +229,13 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
   const [flightStore] = useState(() => new FlightStore())
   /** Where the card you just tapped was sitting, so it can fly from there. */
   const playFrom = useRef<{ id: string; pose: Pose } | null>(null)
-  const flown = useRef<{ round: number; phase: string; topId: string | null; hand: string; counts: string; turnId: string | null } | null>(null)
+  const flown = useRef<{ round: number; phase: string; topId: string | null; hand: string; counts: string; turnId: string | null; deck: number } | null>(null)
   const handIds = view.hand.map((c) => c.id).join(',')
   const freshRound = /^Round \d+ begins/.test(lastLog)
   useLayoutEffect(() => {
     const prev = flown.current
-    if (prev && prev.round === view.round && prev.phase === view.phase && prev.topId === topId && prev.hand === handIds && prev.counts === handKey && prev.turnId === view.turnPlayerId) return
-    flown.current = { round: view.round, phase: view.phase, topId, hand: handIds, counts: handKey, turnId: view.turnPlayerId }
+    if (prev && prev.deck === view.deckCount && prev.round === view.round && prev.phase === view.phase && prev.topId === topId && prev.hand === handIds && prev.counts === handKey && prev.turnId === view.turnPlayerId) return
+    flown.current = { round: view.round, phase: view.phase, deck: view.deckCount, topId, hand: handIds, counts: handKey, turnId: view.turnPlayerId }
     const root = rootRef.current
     const deck = deckRef.current
     const discard = discardRef.current
@@ -245,8 +257,8 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
       const up = height * Math.sin((TILT_X * Math.PI) / 180)
       return { x: c.x + el.offsetLeft + el.offsetWidth / 2 - felt.offsetWidth / 2, y: c.y - up, scale: 1, rx: TILT_X, rz: 0, back, alpha: 1 }
     }
-    const deckPose = onFelt(deck, true, deckLayers * 1.6)
-    const pilePose = (id: string): Pose => ({ ...onFelt(discard, false, 4), rz: tilt(id) / 2 })
+    const deckPose = onFelt(deck, true, deckLayers * SLAB)
+    const pilePose = (id: string): Pose => ({ ...onFelt(discard, false, discardLayers * SLAB + 4), rz: tilt(id) / 2 })
     const seatPose = (id: string): Pose | null => {
       const el = root.querySelector(`[data-seat="${CSS.escape(id)}"] .seat__avatar`)
       return el ? { ...at(el, 0, true, 0.4), alpha: 0 } : null
@@ -277,6 +289,14 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
       }
       if (top && pileTop) out.push({ card: top, from: deckPose, to: pilePose(top.id), w, delay: t + 40, duration: 340, lift: 40, hide: pileTop })
     } else {
+      // The draw pile ran out and the discard pile was shuffled back into it: the cards slide across, face down.
+      // Those flights start first, so the cards drawn next come off a pile that is already there.
+      const refilled = view.deckCount > prev.deck && view.phase === 'playing'
+      const wait = refilled ? 420 : 0
+      if (refilled) {
+        const from = { ...onFelt(discard, true, 2), rz: 0 }
+        for (let k = 0; k < 7; k++) out.push({ card: null, from, to: deckPose, w, delay: k * 45, duration: 300, lift: 14, hide: null })
+      }
       if (prev.topId !== topId && top && pileTop) {
         // Someone played: from your hand, or across the table from their seat, turning face up on the way.
         const mine = prev.turnId === view.youId
@@ -298,7 +318,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
       for (const c of hand) {
         if (had.has(c.id)) continue
         const el = handCard(c.id)
-        if (el && i < 8) out.push({ card: c, from: deckPose, to: handPose(el), w, delay: i * 90, duration: 420, lift: 30, hide: el })
+        if (el && i < 8) out.push({ card: c, from: deckPose, to: handPose(el), w, delay: wait + i * 90, duration: 420, lift: 30, hide: el })
         i++
       }
       // Someone else picked up: face down, to their seat.
@@ -307,7 +327,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
         const d = p.cardCount - (was[p.id] ?? p.cardCount)
         const to = d > 0 ? seatPose(p.id) : null
         if (!to) continue
-        for (let k = 0; k < Math.min(d, 6); k++) out.push({ card: null, from: deckPose, to, w, delay: k * 90, duration: 400, lift: 26, hide: null })
+        for (let k = 0; k < Math.min(d, 6); k++) out.push({ card: null, from: deckPose, to, w, delay: wait + k * 90, duration: 400, lift: 26, hide: null })
       }
     }
     flightStore.add(out)
@@ -496,6 +516,11 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
             <span className="seat__meta">
               {!p.connected ? 'Offline' : p.cardCount === 1 ? 'Last card' : `${p.score} pts`}
             </span>
+            <span className="seat__fan" aria-hidden="true" style={{ '--n': Math.min(p.cardCount, FAN_MAX) } as React.CSSProperties}>
+              {Array.from({ length: Math.min(p.cardCount, FAN_MAX) }, (_, j) => (
+                <i key={j} style={{ '--j': j } as React.CSSProperties} />
+              ))}
+            </span>
             {gains.by[p.id] !== undefined && (
               <span key={gains.key} className="gain" aria-hidden="true">
                 +{gains.by[p.id]}
@@ -560,7 +585,10 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
             <CardBack />
             <span className="deck__count">{view.deckCount}</span>
           </button>
-          <div ref={discardRef} className="discard" aria-live="off">
+          <div ref={discardRef} className="discard" aria-live="off" style={{ '--k': discardLayers } as React.CSSProperties}>
+            {Array.from({ length: discardLayers }, (_, i) => (
+              <i key={`slab-${i}`} className="deck__layer" style={{ '--i': i } as React.CSSProperties} />
+            ))}
             {pile.map((pc, i) => (
               <Card
                 key={pc.card.id}
