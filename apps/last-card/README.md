@@ -49,6 +49,16 @@ Host handover:
 - `src/components/`: React UI.
 - `scripts/simulate.ts`: bot-only simulation and rule assertions.
 
+## The 3D table
+
+The table is plain CSS 3D, no WebGL. `.felt` leans back by `TILT_X` degrees (`src/flights.ts`; the stylesheet reads the same number from `--tilt-x`), the draw pile is a stack of slabs that gets lower as it runs down, and the count badge stands up on its corner.
+
+Cards that move (the deal, a draw, a play) are stand-ins drawn in `Flights.tsx`: a two-sided card animated with the Web Animations API from one measured spot to another. The real card in the hand or on the pile is hidden (`visibility`) until its stand-in lands. The layout effect in `Table.tsx` works out what moved by comparing the view with the one before; nothing about it reaches the host or the rules.
+
+- `filter` on an element flattens its 3D children, so the deck and the discard pile use a blurred shadow element instead of `drop-shadow`.
+- A stand-in measures the hand card it flies to, so hand cards must not have an entrance animation of their own.
+- With "reduce motion" set on the device the felt lies flat and nothing flies.
+
 ## Development
 
 ```bash

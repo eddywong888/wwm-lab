@@ -215,21 +215,23 @@ interface Props {
   disabled?: boolean
   raised?: boolean
   dim?: boolean
+  /** The card's id, so the table can find this element when a card flies to or from it. */
+  cid?: string
   style?: React.CSSProperties
 }
 
-export default function Card({ card, size = 'hand', onClick, disabled, raised, dim, style }: Props) {
+export default function Card({ card, size = 'hand', onClick, disabled, raised, dim, cid, style }: Props) {
   const label = cardLabel(card)
   const cls = ['card', `card--${size}`, raised ? 'is-raised' : '', dim ? 'is-dim' : ''].filter(Boolean).join(' ')
   if (onClick) {
     return (
-      <button type="button" className={cls} aria-label={label} onClick={onClick} disabled={disabled} style={style}>
+      <button type="button" className={cls} aria-label={label} onClick={onClick} disabled={disabled} data-cid={cid} style={style}>
         <CardArt card={card} />
       </button>
     )
   }
   return (
-    <div className={cls} role="img" aria-label={label} style={style}>
+    <div className={cls} role="img" aria-label={label} data-cid={cid} style={style}>
       <CardArt card={card} />
     </div>
   )

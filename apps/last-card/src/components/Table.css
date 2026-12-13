@@ -1,14 +1,4 @@
-.table { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 780px; margin: 0 auto; padding: 0 12px; }
-/* The sky around the piles takes the colour of the suit to match. */
-.table::before {
-  content: '';
-  position: absolute;
-  inset: 12% -20% 30%;
-  background: radial-gradient(closest-side, var(--glow), transparent);
-  opacity: 0.2;
-  pointer-events: none;
-  transition: background 0.4s ease;
-}
+.table { --pw: clamp(76px, min(25vw, 12vh), 118px); position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 780px; margin: 0 auto; padding: 0 12px; }
 .table > * { position: relative; }
 
 .table__bar { display: flex; align-items: center; gap: 2px; min-height: 44px; }
@@ -61,7 +51,7 @@
 .piles { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 7vw, 40px); }
 .deck {
   /* sized by the shorter of width and height, so the piles never crowd the seats on a short screen */
-  --cw: clamp(76px, min(25vw, 12vh), 118px);
+  --cw: var(--pw);
   position: relative;
   width: var(--cw);
   aspect-ratio: 100 / 144;
@@ -71,17 +61,20 @@
   background: none;
   color: var(--paper);
   cursor: pointer;
-  filter: drop-shadow(3px 4px 0 #0a0a2a) drop-shadow(6px 8px 0 rgba(10, 10, 42, 0.6));
+  transform-style: preserve-3d;
   transition: transform 0.12s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.deck .card__art { display: block; width: 100%; height: 100%; }
+/* The stack: one thin slab per few cards, the back of the top card on top, a shadow on the felt underneath */
+.deck::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(4, 4, 24, 0.6); filter: blur(5px); transform: translate(5px, 9px); }
+.deck__layer { position: absolute; inset: 0; border-radius: inherit; background: #cdc4a8; box-shadow: inset 0 0 0 1px #8d8670; transform: translateZ(calc(var(--i) * 1.6px)); }
+.deck .card__art { position: relative; display: block; width: 100%; height: 100%; transform: translateZ(calc(var(--k) * 1.6px)); }
 .deck:disabled { cursor: default; }
-.deck:not(:disabled):hover { transform: translateY(-3px); }
-.deck:not(:disabled):active { transform: translateY(1px); }
+.deck:not(:disabled):hover { transform: translateZ(8px); }
+.deck:not(:disabled):active { transform: translateZ(-2px); }
 .deck.is-nudge { animation: lc-nudge 1.2s ease-in-out infinite; }
 @keyframes lc-nudge {
-  50% { transform: translateY(-6px) rotate(-2deg); }
+  50% { transform: translateZ(16px) rotate(-2deg); }
 }
 .deck__count {
   position: absolute;
@@ -98,12 +91,59 @@
   font-family: var(--display);
   font-weight: 800;
   font-size: 1rem;
+  /* stands up on the corner of the stack, facing you */
+  transform-origin: 50% 100%;
+  transform: translateZ(calc(var(--k) * 1.6px + 2px)) rotateX(calc(var(--tilt-x) * -1));
 }
-.discard { position: relative; width: clamp(76px, min(25vw, 12vh), 118px); aspect-ratio: 100 / 144; }
-.discard .card { position: absolute; inset: 0; rotate: var(--tilt, 0deg); }
-.discard .card:last-child { animation: lc-drop 0.32s cubic-bezier(0.2, 0.85, 0.3, 1.15) backwards; }
-@keyframes lc-drop {
-  from { translate: 0 var(--from, -150px); scale: 1.25; opacity: 0; }
+.discard { position: relative; width: var(--pw); aspect-ratio: 100 / 144; transform-style: preserve-3d; }
+.discard::before { content: ''; position: absolute; inset: 0; border-radius: calc(var(--pw) * 0.11); background: rgba(4, 4, 24, 0.5); filter: blur(5px); transform: translate(4px, 7px); }
+.discard .card { --cw: var(--pw); position: absolute; inset: 0; width: auto; rotate: var(--tilt, 0deg); transform: translateZ(calc(var(--i, 0) * 2px + 1px)); filter: none; }
+
+/* The table itself: a felt top that leans away from you, with the piles lying on it */
+.stage { width: 100%; display: grid; place-items: center; perspective: 900px; }
+.felt {
+  position: relative;
+  width: min(94%, 540px);
+  padding: calc(var(--pw) * 0.32) 0;
+  /* leaning back makes it look shorter than its box; the margins give that room back, so the felt takes
+     exactly the height of the piles and the rows around it stay where they were */
+  margin-block: calc(var(--pw) * -0.32);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--glow) 34%, transparent), transparent 92%),
+    radial-gradient(closest-side, #2a2a72, #1c1c55);
+  box-shadow: inset 0 0 0 2px rgba(251, 243, 224, 0.2), inset 0 0 0 9px rgba(10, 10, 42, 0.35), 0 9px 0 #0a0a2a, 0 22px 30px rgba(4, 4, 24, 0.55);
+  transform: rotateX(var(--tilt-x));
+  transform-style: preserve-3d;
+  transition: background 0.4s ease;
+}
+/* Dashes that run round the rim the way play is moving */
+.felt__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.felt__ring ellipse { fill: none; stroke: rgba(251, 243, 224, 0.34); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1.2 3.8; vector-effect: non-scaling-stroke; animation: lc-orbit 14s linear infinite; }
+.felt__ring.is-rev ellipse { animation-direction: reverse; }
+@keyframes lc-orbit {
+  to { stroke-dashoffset: -100; }
+}
+/* Storm: the whole table shudders */
+.felt.is-storm { animation: lc-quake 0.5s ease both; }
+@keyframes lc-quake {
+  20% { translate: -7px 2px; }
+  40% { translate: 6px -2px; }
+  60% { translate: -4px 1px; }
+  80% { translate: 3px 0; }
+}
+.piles { transform-style: preserve-3d; }
+
+/* Cards in the air. Each one carries its own perspective, so it lands at the same lean as the felt. */
+.table > .flylayer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.fly { position: absolute; left: 0; top: 0; aspect-ratio: 100 / 144; transform-style: preserve-3d; will-change: transform, opacity; }
+.fly__side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 8px 10px rgba(4, 4, 24, 0.5)); }
+.fly__side--back { transform: rotateY(180deg); }
+.fly .card__art { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  /* A still, flat table for people who ask for less motion */
+  .felt { transform: none; padding: calc(var(--pw) * 0.1) 0; margin-block: calc(var(--pw) * -0.1); }
+  .deck__count { transform: translateZ(calc(var(--k) * 1.6px + 2px)); }
 }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; min-height: 36px; }
 .suitchip, .pending {
@@ -176,8 +216,6 @@
   margin-left: max(calc(26px - var(--cw)), min(-10px, calc((100cqw - 20px - var(--n) * var(--cw)) / var(--gaps))));
   transform: translateY(calc(var(--dy, 0px) - var(--lift, 0px))) rotate(var(--rot, 0deg));
   transition: transform 0.16s ease;
-  animation: lc-dealin 0.34s cubic-bezier(0.2, 0.85, 0.3, 1.1) backwards;
-  animation-delay: var(--delay, 0ms);
 }
 .hand .card:first-child { margin-left: 0; }
 .hand .card.is-raised { --lift: 16px; }
@@ -185,9 +223,6 @@
 .hand button.card.is-raised:active { --lift: 34px; }
 /* Hint off: nothing is lifted for you, but a card still answers your finger */
 .hand button.card:not(.is-raised):not(:disabled):hover, .hand button.card:not(.is-raised):not(:disabled):focus-visible { --lift: 10px; }
-@keyframes lc-dealin {
-  from { translate: 0 90px; opacity: 0; }
-}
 .hand__empty { color: var(--muted); margin: auto; }
 
 .overlay { position: fixed; inset: 0; background: rgba(6, 6, 26, 0.78); display: flex; align-items: safe center; justify-content: center; padding: 16px; overflow-y: auto; z-index: 10; animation: lc-fade 0.2s ease backwards; }
@@ -242,7 +277,7 @@
   .table__bar { min-height: 56px; }
   .seat__name { font-size: 1rem; }
   .seat__meta { font-size: 0.8rem; }
-  .deck, .discard, .card--pile { --cw: clamp(118px, 14.500vh, 160px); width: var(--cw); }
+  .table { --pw: clamp(118px, 14.5vh, 160px); }
   .piles { gap: 48px; }
   .deck__count { min-width: 42px; height: 42px; font-size: 1.200rem; }
   .suitchip, .pending { min-height: 44px; font-size: 1.100rem; padding-right: 18px; }
@@ -254,7 +289,7 @@
 }
 @media (max-height: 600px) {
   .table__mid { gap: 6px; padding: 2px 0; }
-  .deck, .discard, .card--pile { --cw: 76px; width: 76px; }
+  .table { --pw: 76px; }
   .hand { min-height: 120px; padding-top: 36px; }
   .status { font-size: 1.250rem; }
   .flow { margin-top: 2px; }
@@ -298,10 +333,12 @@
   .flow { grid-column: 1 / -1; margin-top: 2px; font-size: 0.72rem; }
 
   .table__mid { grid-column: 1; grid-row: 4 / 7; display: grid; grid-template-columns: auto auto; grid-template-rows: 1fr 1fr; justify-content: center; align-items: center; column-gap: 16px; row-gap: 6px; padding: 0; }
-  .piles { grid-row: 1 / 3; gap: 14px; }
+  .stage { grid-row: 1 / 3; width: auto; }
+  .felt { width: auto; padding-inline: calc(var(--pw) * 0.55); }
+  .piles { gap: 14px; }
   .chips { grid-column: 2; align-self: end; justify-content: flex-start; min-height: 0; }
   .calls { grid-column: 2; align-self: start; justify-content: flex-start; min-height: 0; margin-top: 0; }
-  .deck, .discard, .card--pile { --cw: clamp(54px, 19vh, 76px); width: var(--cw); }
+  .table { --pw: clamp(54px, 19vh, 76px); }
   .deck__count { right: -6px; bottom: -6px; min-width: 28px; height: 28px; font-size: 0.85rem; }
 
   /* Let the status, buttons and hand take their own places in the grid */
@@ -396,4 +433,21 @@
 .lastfx.is-low { align-items: end; padding-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) {
   .lastfx p { animation: lc-fade 0.2s ease both; }
+}
+
+/* The round is over: the result swings up, and the winner gets a shower of cards */
+.overlay--late .sheet { animation: lc-swingin 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; transform-origin: 50% 100%; }
+@keyframes lc-swingin {
+  from { opacity: 0; transform: perspective(900px) rotateX(-58deg) translateY(60px); }
+}
+.over__cards { position: fixed; left: 50%; top: 42%; width: 0; height: 0; perspective: 700px; pointer-events: none; }
+.over__cards i { position: absolute; left: -22px; top: -32px; width: 44px; height: 64px; border-radius: 6px; background: var(--dusk); border: 3px solid var(--paper); box-shadow: 0 6px 12px rgba(4, 4, 24, 0.5); opacity: 0; animation: lc-fling 1.5s cubic-bezier(0.15, 0.7, 0.3, 1) var(--t) both; }
+.over__cards i:nth-child(4n) { background: var(--sun); }
+.over__cards i:nth-child(4n + 1) { background: var(--star); }
+.over__cards i:nth-child(4n + 2) { background: var(--wave); }
+@keyframes lc-fling {
+  0% { opacity: 0; transform: translate3d(0, 30vh, 0) rotateX(0deg) rotateZ(0deg) scale(0.4); }
+  12% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--x), var(--y), 120px) rotateX(var(--rx)) rotateZ(var(--rz)) scale(1.1); }
 }

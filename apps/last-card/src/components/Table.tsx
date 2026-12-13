@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Action, Card as CardData, PlayerView, Rank, Suit, ViewCard } from '../game/types.ts'
 import { SUITS } from '../game/types.ts'
 import { SUIT_COLOR, SUIT_LABEL } from '../suits.ts'
@@ -7,6 +7,9 @@ import type { Sfx } from '../sound.ts'
 import Card, { CardBack } from './Card.tsx'
 import SuitIcon from './SuitIcon.tsx'
 import HowTo from './HowTo.tsx'
+import Flights from './Flights.tsx'
+import { FlightStore, TILT_X, centre, motionOk } from '../flights.ts'
+import type { NewFlight, Pose } from '../flights.ts'
 import { IconBot, IconFlow, IconHelp, IconLeave, IconLift, IconSmile, IconSound } from './Icons.tsx'
 import { HAND_SORTS, getHandSort, getHideLift, setHandSort, setHideLift } from '../prefs.ts'
 import type { HandSort } from '../prefs.ts'
@@ -120,10 +123,11 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
 
   // Remember the last few discards so the pile shows what was played, and who played the top card.
   const [pile, setPile] = useState<PileCard[]>(top ? [{ card: top, mine: false }] : [])
-  const [seen, setSeen] = useState({ topId, round: view.round, turnId: view.turnPlayerId })
+  const [seen, setSeen] = useState({ topId, round: view.round, turnId: view.turnPlayerId, phase: view.phase })
   const [fx, setFx] = useState<Fx | null>(null)
-  if (seen.topId !== topId || seen.round !== view.round || seen.turnId !== view.turnPlayerId) {
-    if (seen.round !== view.round) {
+  if (seen.topId !== topId || seen.round !== view.round || seen.turnId !== view.turnPlayerId || seen.phase !== view.phase) {
+    // A new game starts at round 1 again, so leaving the round-over screen marks a new round too.
+    if (seen.round !== view.round || (seen.phase === 'roundOver' && view.phase === 'playing')) {
       setPile(top ? [{ card: top, mine: false }] : [])
     } else if (seen.topId !== topId && top) {
       const mine = seen.turnId === view.youId
@@ -138,20 +142,20 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
       else if (top.rank === 'wild') setFx({ kind: 'wild', key: top.id, text: 'Wild!', skippedId: null })
       else setFx(null)
     }
-    setSeen({ topId, round: view.round, turnId: view.turnPlayerId })
+    setSeen({ topId, round: view.round, turnId: view.turnPlayerId, phase: view.phase })
     setMissed(false)
   }
 
   // When someone's hand grows, show by how much over their seat.
   const handKey = view.players.map((p) => `${p.id}:${p.cardCount}`).join(',')
-  const countKey = `${view.round}|${handKey}`
-  const [counts, setCounts] = useState(() => ({ key: countKey, round: view.round, by: parseCounts(handKey) }))
+  const countKey = `${view.round}|${view.phase}|${handKey}`
+  const [counts, setCounts] = useState(() => ({ key: countKey, round: view.round, phase: view.phase, by: parseCounts(handKey) }))
   const [gains, setGains] = useState({ key: 0, by: {} as Record<string, number> })
   const [lastFx, setLastFx] = useState<LastFx | null>(null)
   if (counts.key !== countKey) {
     const by: Record<string, number> = {}
     for (const p of view.players) by[p.id] = p.cardCount
-    if (counts.round === view.round && view.phase === 'playing') {
+    if (counts.round === view.round && counts.phase === 'playing' && view.phase === 'playing') {
       const up: Record<string, number> = {}
       for (const p of view.players) {
         const d = p.cardCount - (counts.by[p.id] ?? p.cardCount)
@@ -171,7 +175,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
     } else if (lastFx) {
       setLastFx(null)
     }
-    setCounts({ key: countKey, round: view.round, by })
+    setCounts({ key: countKey, round: view.round, phase: view.phase, by })
   }
   useEffect(() => {
     if (!fx) return
@@ -202,6 +206,112 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
   }, [timed, myTurn, timerSecs])
 
   const lastLog = view.log.length ? view.log[view.log.length - 1] : ''
+
+  // The draw pile is a real stack: it gets lower as it runs down.
+  const deckLayers = Math.max(1, Math.min(10, Math.ceil(view.deckCount / 6)))
+
+  // Cards in the air: dealt out, drawn, and played onto the pile. The real cards wait hidden until theirs lands.
+  const rootRef = useRef<HTMLDivElement>(null)
+  const deckRef = useRef<HTMLButtonElement>(null)
+  const discardRef = useRef<HTMLDivElement>(null)
+  const [flightStore] = useState(() => new FlightStore())
+  /** Where the card you just tapped was sitting, so it can fly from there. */
+  const playFrom = useRef<{ id: string; pose: Pose } | null>(null)
+  const flown = useRef<{ round: number; phase: string; topId: string | null; hand: string; counts: string; turnId: string | null } | null>(null)
+  const handIds = view.hand.map((c) => c.id).join(',')
+  const freshRound = /^Round \d+ begins/.test(lastLog)
+  useLayoutEffect(() => {
+    const prev = flown.current
+    if (prev && prev.round === view.round && prev.phase === view.phase && prev.topId === topId && prev.hand === handIds && prev.counts === handKey && prev.turnId === view.turnPlayerId) return
+    flown.current = { round: view.round, phase: view.phase, topId, hand: handIds, counts: handKey, turnId: view.turnPlayerId }
+    const root = rootRef.current
+    const deck = deckRef.current
+    const discard = discardRef.current
+    if (!root || !deck || !discard || !motionOk()) return
+    const w = discard.offsetWidth
+    if (w === 0) return
+
+    const at = (el: Element, rx: number, back: boolean, scale?: number): Pose => {
+      const c = centre(el, root)
+      return { x: c.x, y: c.y, scale: scale ?? c.w / w, rx, rz: 0, back, alpha: 1 }
+    }
+    // The piles lie on the leaning felt, so their outline on screen is not their real size. The felt turns
+    // about its own middle, where the piles sit, so their true centre is where it would be on a flat felt.
+    const stage = root.querySelector('.stage')
+    const felt = root.querySelector<HTMLElement>('.felt')
+    if (!stage || !felt) return
+    const onFelt = (el: HTMLElement, back: boolean, height: number): Pose => {
+      const c = centre(stage, root)
+      const up = height * Math.sin((TILT_X * Math.PI) / 180)
+      return { x: c.x + el.offsetLeft + el.offsetWidth / 2 - felt.offsetWidth / 2, y: c.y - up, scale: 1, rx: TILT_X, rz: 0, back, alpha: 1 }
+    }
+    const deckPose = onFelt(deck, true, deckLayers * 1.6)
+    const pilePose = (id: string): Pose => ({ ...onFelt(discard, false, 4), rz: tilt(id) / 2 })
+    const seatPose = (id: string): Pose | null => {
+      const el = root.querySelector(`[data-seat="${CSS.escape(id)}"] .seat__avatar`)
+      return el ? { ...at(el, 0, true, 0.4), alpha: 0 } : null
+    }
+    const handCard = (id: string) => root.querySelector<HTMLElement>(`.hand [data-cid="${CSS.escape(id)}"]`)
+    const handPose = (el: HTMLElement): Pose => ({ ...at(el, 0, false, el.offsetWidth / w), rz: parseFloat(el.style.getPropertyValue('--rot')) || 0 })
+    const pileTop = discard.lastElementChild as HTMLElement | null
+    const out: NewFlight[] = []
+
+    if (!prev || prev.round !== view.round || (prev.phase === 'roundOver' && view.phase === 'playing')) {
+      // A new round: deal round the table, then turn the first card over.
+      if (view.phase !== 'playing' || !freshRound) return
+      // The whole deal is over before the first player can move, however many cards there are.
+      const dealt = hand.length + others.length * Math.min(3, hand.length)
+      const step = Math.min(55, 600 / Math.max(dealt, 1))
+      let t = 0
+      for (let pass = 0; pass < hand.length; pass++) {
+        for (const p of others) {
+          const to = pass < 3 ? seatPose(p.id) : null
+          if (!to) continue
+          out.push({ card: null, from: deckPose, to, w, delay: t, duration: 340, lift: 24, hide: null })
+          t += step
+        }
+        const el = handCard(hand[pass].id)
+        if (!el) continue
+        out.push({ card: hand[pass], from: deckPose, to: handPose(el), w, delay: t, duration: 380, lift: 30, hide: el })
+        t += step
+      }
+      if (top && pileTop) out.push({ card: top, from: deckPose, to: pilePose(top.id), w, delay: t + 40, duration: 340, lift: 40, hide: pileTop })
+    } else {
+      if (prev.topId !== topId && top && pileTop) {
+        // Someone played: from your hand, or across the table from their seat, turning face up on the way.
+        const mine = prev.turnId === view.youId
+        let from: Pose | null
+        if (!mine) {
+          const seat = prev.turnId ? seatPose(prev.turnId) : null
+          from = seat && { ...seat, alpha: 0.4 }
+        } else if (playFrom.current?.id === top.id) {
+          from = playFrom.current.pose
+        } else {
+          const el = root.querySelector('.hand')
+          from = el && at(el, 0, false, 0.8)
+        }
+        if (from) out.push({ card: top, from, to: pilePose(top.id), w, delay: 0, duration: mine ? 360 : 480, lift: mine ? 26 : 44, hide: pileTop })
+      }
+      // You picked up: each new card comes off the deck and turns over into your hand.
+      const had = new Set(prev.hand.split(','))
+      let i = 0
+      for (const c of hand) {
+        if (had.has(c.id)) continue
+        const el = handCard(c.id)
+        if (el && i < 8) out.push({ card: c, from: deckPose, to: handPose(el), w, delay: i * 90, duration: 420, lift: 30, hide: el })
+        i++
+      }
+      // Someone else picked up: face down, to their seat.
+      const was = parseCounts(prev.counts)
+      for (const p of others) {
+        const d = p.cardCount - (was[p.id] ?? p.cardCount)
+        const to = d > 0 ? seatPose(p.id) : null
+        if (!to) continue
+        for (let k = 0; k < Math.min(d, 6); k++) out.push({ card: null, from: deckPose, to, w, delay: k * 90, duration: 400, lift: 26, hide: null })
+      }
+    }
+    flightStore.add(out)
+  })
 
   // Sounds and a short buzz when it becomes your turn.
   const catchable = view.catchId !== null || (view.canCall && view.hand.length === 1)
@@ -274,6 +384,16 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
 
   const playCard = (id: string, suited: boolean) => {
     setMissed(false)
+    const root = rootRef.current
+    const el = root?.querySelector<HTMLElement>(`.hand [data-cid="${CSS.escape(id)}"]`)
+    const w = discardRef.current?.offsetWidth ?? 0
+    if (root && el && w > 0) {
+      const c = centre(el, root)
+      playFrom.current = {
+        id,
+        pose: { x: c.x, y: c.y, scale: el.offsetWidth / w, rx: 0, rz: parseFloat(el.style.getPropertyValue('--rot')) || 0, back: false, alpha: 1 },
+      }
+    }
     if (suited) onAction({ type: 'play', cardId: id })
     else setPickFor(id)
   }
@@ -304,7 +424,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
   const glow = view.activeSuit ? SUIT_COLOR[view.activeSuit] : 'transparent'
 
   return (
-    <div className="table" style={{ '--glow': glow } as React.CSSProperties}>
+    <div ref={rootRef} className="table" style={{ '--glow': glow, '--tilt-x': `${TILT_X}deg` } as React.CSSProperties}>
       <header className="table__bar">
         <p className="table__room">
           <span className="table__roomword">Room</span> <strong>{view.roomCode}</strong>
@@ -354,6 +474,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
         {others.map((p) => (
           <li
             key={p.id}
+            data-seat={p.id}
             className={`seat${p.id === view.turnPlayerId ? ' is-turn' : ''}${p.connected ? '' : ' is-off'}${fx?.skippedId === p.id ? ' is-skipped' : ''}`}
             aria-current={p.id === view.turnPlayerId ? 'true' : undefined}
           >
@@ -416,18 +537,30 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
             </p>
           </div>
         )}
+        <div className="stage">
+          <div className={`felt${fx?.kind === 'storm' ? ' is-storm' : ''}`}>
+            {n > 2 && (
+              <svg className={`felt__ring${view.direction === 1 ? '' : ' is-rev'}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <ellipse cx="50" cy="50" rx="47" ry="45" pathLength="100" />
+              </svg>
+            )}
         <div className="piles">
           <button
+            ref={deckRef}
             type="button"
+            style={{ '--k': deckLayers } as React.CSSProperties}
             className={`deck${mustDraw ? ' is-nudge' : ''}`}
             onClick={() => onAction({ type: 'draw' })}
             disabled={!view.canDraw}
             aria-label={`Draw pile, ${view.deckCount} cards${view.canDraw ? '. Tap to draw' : ''}`}
           >
+            {Array.from({ length: deckLayers }, (_, i) => (
+              <i key={i} className="deck__layer" style={{ '--i': i } as React.CSSProperties} />
+            ))}
             <CardBack />
             <span className="deck__count">{view.deckCount}</span>
           </button>
-          <div className="discard" aria-live="off">
+          <div ref={discardRef} className="discard" aria-live="off">
             {pile.map((pc, i) => (
               <Card
                 key={pc.card.id}
@@ -436,11 +569,13 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
                 style={
                   {
                     '--tilt': `${i === pile.length - 1 ? tilt(pc.card.id) / 2 : tilt(pc.card.id)}deg`,
-                    '--from': pc.mine ? '150px' : '-150px',
+                    '--i': i,
                   } as React.CSSProperties
                 }
               />
             ))}
+          </div>
+        </div>
           </div>
         </div>
         <div className="chips">
@@ -531,6 +666,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
           {hand.map((c, i) => (
             <Card
               key={c.id}
+              cid={c.id}
               card={c}
               raised={hints && c.playable}
               dim={hints && myTurn && !c.playable}
@@ -568,6 +704,7 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
           </div>
         </div>
       )}
+      <Flights store={flightStore} />
       <HowTo open={help} onClose={() => setHelp(false)} rules={view.rules} />
     </div>
   )

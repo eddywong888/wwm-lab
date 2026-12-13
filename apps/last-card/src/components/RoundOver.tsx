@@ -9,6 +9,7 @@ interface Props {
 }
 
 const SPARKS = Array.from({ length: 14 }, (_, i) => i)
+const FLUNG = Array.from({ length: 14 }, (_, i) => i)
 
 export default function RoundOver({ view, isHost, onNext, onLeave }: Props) {
   const winner = view.players.find((p) => p.id === view.winnerId)
@@ -22,7 +23,7 @@ export default function RoundOver({ view, isHost, onNext, onLeave }: Props) {
   else if (winner) title = winner.id === view.youId ? 'You win the round' : `${winner.name} wins the round`
 
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="over-title">
+    <div className="overlay overlay--late" role="dialog" aria-modal="true" aria-labelledby="over-title">
       <div className={`sheet over${champion ? ' over--game' : ''}`}>
         {youWon && (
           <div className="over__burst" aria-hidden="true">
@@ -84,6 +85,24 @@ export default function RoundOver({ view, isHost, onNext, onLeave }: Props) {
           </button>
         </div>
       </div>
+      {youWon && (
+        <div className="over__cards" aria-hidden="true">
+          {FLUNG.map((i) => (
+            <i
+              key={i}
+              style={
+                {
+                  '--x': `${Math.round(Math.cos((i / FLUNG.length) * Math.PI * 2) * 42)}vw`,
+                  '--y': `${Math.round(Math.sin((i / FLUNG.length) * Math.PI * 2) * 30 - 12)}vh`,
+                  '--rx': `${360 + (i % 3) * 180}deg`,
+                  '--rz': `${(i % 2 ? -1 : 1) * (120 + i * 25)}deg`,
+                  '--t': `${0.15 + i * 0.04}s`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
