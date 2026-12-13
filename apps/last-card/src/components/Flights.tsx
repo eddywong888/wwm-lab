@@ -30,15 +30,23 @@ function FlyCard({ flight, onDone }: { flight: Flight; onDone: (id: number) => v
       alpha: 1,
     }
     let anim: Animation
+    const fades: Animation[] = []
+    const timing: KeyframeAnimationOptions = { duration: flight.duration, delay: flight.delay, easing: 'cubic-bezier(0.3, 0.6, 0.3, 1)', fill: 'both' }
     try {
       anim = el.animate(
         [
-          { transform: transform(from, w, a), opacity: from.alpha },
-          { transform: transform(mid, w, (a + b) / 2), opacity: 1, offset: 0.5 },
-          { transform: transform(to, w, b), opacity: to.alpha },
+          { transform: transform(from, w, a) },
+          { transform: transform(mid, w, (a + b) / 2), offset: 0.5 },
+          { transform: transform(to, w, b) },
         ],
-        { duration: flight.duration, delay: flight.delay, easing: 'cubic-bezier(0.3, 0.6, 0.3, 1)', fill: 'both' },
+        timing,
       )
+      // Fading the card itself would flatten it, and a flat card cannot show its back. Fade the two sides instead.
+      if (from.alpha !== 1 || to.alpha !== 1) {
+        for (const side of el.children) {
+          fades.push(side.animate([{ opacity: from.alpha }, { opacity: 1, offset: 0.5 }, { opacity: to.alpha }], timing))
+        }
+      }
     } catch {
       show()
       onDone(flight.id)
@@ -51,6 +59,7 @@ function FlyCard({ flight, onDone }: { flight: Flight; onDone: (id: number) => v
     return () => {
       anim.onfinish = null
       anim.cancel()
+      for (const f of fades) f.cancel()
       show()
     }
   }, [flight, onDone])

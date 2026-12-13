@@ -255,7 +255,10 @@ export default function Table({ view, reactions, turnEndsAt, onReact, onAction, 
     const onFelt = (el: HTMLElement, back: boolean, height: number): Pose => {
       const c = centre(stage, root)
       const up = height * Math.sin((TILT_X * Math.PI) / 180)
-      return { x: c.x + el.offsetLeft + el.offsetWidth / 2 - felt.offsetWidth / 2, y: c.y - up, scale: 1, rx: TILT_X, rz: 0, back, alpha: 1 }
+      // offsetLeft is measured from the nearest positioned or 3D parent, which need not be the felt.
+      let left = 0
+      for (let e: HTMLElement | null = el; e && e !== felt; e = e.offsetParent as HTMLElement | null) left += e.offsetLeft
+      return { x: c.x + left + el.offsetWidth / 2 - felt.offsetWidth / 2, y: c.y - up, scale: 1, rx: TILT_X, rz: 0, back, alpha: 1 }
     }
     const deckPose = onFelt(deck, true, deckLayers * SLAB)
     const pilePose = (id: string): Pose => ({ ...onFelt(discard, false, discardLayers * SLAB + 4), rz: tilt(id) / 2 })

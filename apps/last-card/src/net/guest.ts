@@ -41,6 +41,8 @@ const CLAIM_GAP_MS = 4000
 const BACKUP_STALE_MS = 100000
 /** A room we were in a moment ago may be between hosts: do not call it gone for this long. */
 const KNOWN_GRACE_MS = 80000
+/** ...but only if we heard from it this recently. An older room is most likely over, and should say so at once. */
+const RECENT_ROOM_MS = 180000
 const LAST_KEY = 'wwmlab-lastcard-last'
 const PING_MS = 2500
 /** A host that answers heartbeats and then goes quiet for this long is treated as lost. */
@@ -71,6 +73,7 @@ export class GuestRoom {
   private pingTimer: ReturnType<typeof setInterval> | null = null
   /** When the host last answered a heartbeat on the current connection; 0 until it has (older hosts never do). */
   private lastPong = 0
+  private lastBeat = 0
   private everConnected = false
   /** The deputy's copy of the whole game; memory only. */
   private backup: { state: GameState; hostPlayerId: string } | null = null
@@ -98,7 +101,7 @@ export class GuestRoom {
       safeStorageSet(key, id)
     }
     this.playerId = id
-    this.graceUntil = GuestRoom.loadLast()?.code === code ? Date.now() + KNOWN_GRACE_MS : 0
+    this.graceUntil = GuestRoom.heardRecently(code) ? Date.now() + KNOWN_GRACE_MS : 0
     this.snapshot = this.buildSnapshot()
     this.makePeer()
     this.scheduleRetry()
@@ -119,6 +122,16 @@ export class GuestRoom {
       /* corrupt */
     }
     return null
+  }
+
+  /** Whether this device had word from the room in the last few minutes. */
+  private static heardRecently(code: string): boolean {
+    try {
+      const v = JSON.parse(safeStorageGet(LAST_KEY) ?? 'null') as { code?: unknown; at?: unknown } | null
+      return v !== null && v.code === code && typeof v.at === 'number' && Date.now() - v.at < RECENT_ROOM_MS
+    } catch {
+      return false
+    }
   }
 
   static clearLast(): void {
@@ -146,10 +159,21 @@ export class GuestRoom {
 
   /** Tell the host we are still here, and notice if the host has stopped answering. */
   private beat(): void {
+    const now = Date.now()
+    // A beat that comes long after the one before means this device was asleep, not the host.
+    const slept = this.lastBeat > 0 && now - this.lastBeat > PING_MS * 3
+    this.lastBeat = now
     if (this.destroyed || this.status !== 'connected') return
-    if (this.lastPong > 0 && Date.now() - this.lastPong > HOST_QUIET_MS) {
-      // The host went quiet at its last answer, not just now.
-      this.markLost(this.lastPong)
+    if (this.lastPong > 0 && now - this.lastPong > HOST_QUIET_MS) {
+      if (slept) {
+        // We cannot tell when the host went, and our copy of the game is as old as our sleep:
+        // start the wait from now and leave any takeover to a player who stayed awake.
+        this.backup = null
+        this.markLost(now)
+      } else {
+        // The host went quiet at its last answer, not just now.
+        this.markLost(this.lastPong)
+      }
       this.lastPong = 0
       this.setStatus('reconnecting')
       this.reconnectNow()
