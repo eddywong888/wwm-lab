@@ -5,6 +5,18 @@ Version scheme: `0.<phase>.<patch>` until the full 4-phase plan is complete, the
 
 ---
 
+## v1.7.0 — Home screen redesign: the reward chart (2026-12-21)
+
+- Owner request (unslop pass): the home screen drops the purple gradient, page washes, floating
+  loops and weight-800 type for warm card neutrals, dark ink and star yellow as the one accent.
+- Shared tokens in `index.css` changed, so every screen follows the new palette. Only Home was
+  redesigned; Results, Leaderboard, Assessment and the account modal still need their own pass.
+- The daily ring is now three arcs, one per subject, filled when that subject's page is done today.
+- Topic cards always show three star slots; "New topic" is now the slots' screen-reader label.
+- New headline "Ten questions a day, Standard 4"; a larger owl drawn in code sits in the hero.
+- Checked by type check, the check suite, the full root build and screenshots at 390, 820 and
+  1440px (Chinese at 390px only).
+
 ## v1.6.5 — Daily Challenge card shows all three subjects (2026-12-07)
 
 - The Daily Challenge card lists each subject with today's score, or a dash if it is not done yet.

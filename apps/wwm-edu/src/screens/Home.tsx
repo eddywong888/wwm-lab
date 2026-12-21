@@ -32,6 +32,25 @@ interface HomeProps {
   onStartAssessment: () => void;
 }
 
+/** The owl, large, for the welcome panel. It peeks over the panel's bottom edge. */
+function WelcomeOwl() {
+  return (
+    <svg className="home__owl" viewBox="0 0 160 150" aria-hidden="true" focusable="false">
+      <path className="home__owl-body" d="M34 12c8 10 20 15 32 14 9-3 19-3 28 0 12 1 24-4 32-14 6 24 8 52 6 78-2 38-24 60-52 60s-50-22-52-60c-2-26 0-54 6-78Z" />
+      <ellipse className="home__owl-paper" cx="80" cy="122" rx="30" ry="30" />
+      <path className="home__owl-line" d="M66 106q6 6 12 0M82 106q6 6 12 0M74 120q6 6 12 0M58 120q6 6 12 0M90 120q6 6 12 0" />
+      <path className="home__owl-line" d="M30 92c4 20 12 34 24 42M130 92c-4 20-12 34-24 42" />
+      <circle className="home__owl-eye" cx="58" cy="66" r="20" />
+      <circle className="home__owl-eye" cx="102" cy="66" r="20" />
+      <circle className="home__owl-pupil" cx="51" cy="69" r="8" />
+      <circle className="home__owl-pupil" cx="95" cy="69" r="8" />
+      <circle className="home__owl-glint" cx="48" cy="66" r="2.5" />
+      <circle className="home__owl-glint" cx="92" cy="66" r="2.5" />
+      <path className="home__owl-beak" d="m80 80-7 8 7 9 7-9Z" />
+    </svg>
+  );
+}
+
 function starsForScore(score: number): number {
   if (score >= 9) return 3;
   if (score >= 7) return 2;
@@ -64,6 +83,9 @@ export default function Home({
   const todayResult = state.dailyResults?.[dailyResultKey(today, subject)];
   const dailyBooks = ([['math', UI_STRINGS.math], ['english', UI_STRINGS.englishSection], ['chinese', UI_STRINGS.chineseSection]] as const)
     .map(([id, name]) => ({ id, name, result: state.dailyResults?.[dailyResultKey(today, id)] }));
+  const dailyDone = dailyBooks.filter((book) => book.result).length;
+  const todayLabel = new Date(`${today}T00:00:00`).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-MY', { weekday: 'long', day: 'numeric', month: 'long' });
+  const subjectName = subject === 'math' ? UI_STRINGS.math : subject === 'english' ? UI_STRINGS.englishSection : UI_STRINGS.chineseSection;
   const earnedBadges = computeBadges(state).filter((badge) => badge.tier !== null).length;
 
   function handleToggleMute() {
@@ -131,12 +153,11 @@ export default function Home({
 
       <main className="home__main">
         <section className="home__welcome">
-          <p className="home__eyebrow"><Icon name="sparkles" /> {t(UI_STRINGS.learningSpace, lang)}</p>
           <h2>{t(UI_STRINGS.welcomeTitle, lang)}</h2>
           <p className="home__welcome-copy">{t(UI_STRINGS.welcomeBody, lang)}</p>
           <div className="home__welcome-actions">
             <button type="button" className="home__welcome-action" onClick={() => { playButtonTap(); onSelectTopic(MIXED_TOPIC_ID); }}>
-              <Icon name="shuffle" /> {t(UI_STRINGS.mixedPractice, lang)} <span aria-hidden="true">→</span>
+              <Icon name="shuffle" /> {t(UI_STRINGS.mixedPractice, lang)}
             </button>
             {dueReviewCount > 0 && (
               <button type="button" className="home__review-action" onClick={() => { playButtonTap(); onPracticeWeakAreas(); }}>
@@ -144,25 +165,38 @@ export default function Home({
               </button>
             )}
           </div>
-          <span className="home__welcome-orbit"><Icon name="star" /></span>
+          <WelcomeOwl />
         </section>
 
         <div className="home__quick-stack">
           <button type="button" className="home__daily-card" onClick={() => { playButtonTap(); onSelectTopic(DAILY_TOPIC_ID); }}>
-            <span className={`home__daily-ring ${todayResult ? 'home__daily-ring--done' : ''}`}><span><Icon name="calendar" /></span></span>
+            {/* One arc per subject's daily page; an arc fills when that page is done today. */}
+            <span className="home__daily-ring" role="img" aria-label={`${t(UI_STRINGS.dailyChallenge, lang)}: ${dailyDone}/${dailyBooks.length}`}>
+              <svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+                {dailyBooks.map((book, index) => (
+                  <circle
+                    key={book.id}
+                    className={book.result ? 'home__daily-arc home__daily-arc--done' : 'home__daily-arc'}
+                    cx="36" cy="36" r="30" pathLength={300}
+                    strokeDasharray="82 218" strokeDashoffset={-(index * 100 + 9)}
+                  />
+                ))}
+              </svg>
+              <span className="home__daily-count">{dailyDone}/{dailyBooks.length}</span>
+            </span>
             <span className="home__daily-copy">
-              <small>{today}</small>
+              <small>{todayLabel}</small>
               <strong>{t(UI_STRINGS.dailyChallenge, lang)}</strong>
               <span className="home__daily-status">
                 {todayResult
                   ? <>{t(UI_STRINGS.playedToday, lang)}: {todayResult.score}/{QUESTIONS_PER_SESSION} <span className="home__daily-stars" aria-label={`${starsForScore(todayResult.score)} ${t(UI_STRINGS.stars, lang)}`}>{Array.from({ length: starsForScore(todayResult.score) }, (_, item) => <Icon name="star" key={item} />)}</span></>
-                  : `${QUESTIONS_PER_SESSION} ${t(UI_STRINGS.questionsToday, lang)} · ${t(UI_STRINGS.start, lang)} →`}
+                  : <>{t(subjectName, lang)} · {QUESTIONS_PER_SESSION} {t(UI_STRINGS.questionsToday, lang)}</>}
               </span>
               {/* Each subject has its own daily page: show which are done today. */}
               <span className="home__daily-books">
                 {dailyBooks.map((book) => (
                   <span key={book.id} className={book.result ? 'home__daily-book home__daily-book--done' : 'home__daily-book'}>
-                    {t(book.name, lang)} {book.result ? `${book.result.score}/${QUESTIONS_PER_SESSION}` : '–'}
+                    {t(book.name, lang)} <span>{book.result ? `${book.result.score}/${QUESTIONS_PER_SESSION}` : '–'}</span>
                   </span>
                 ))}
               </span>
@@ -172,7 +206,7 @@ export default function Home({
           <button type="button" className="home__assessment-card" onClick={() => { playButtonTap(); onStartAssessment(); }}>
             <span className="home__assessment-icon"><Icon name="clipboard" /></span>
             <span className="home__assessment-copy">
-              <small>{subject === 'math' ? t(UI_STRINGS.math, lang) : subject === 'english' ? t(UI_STRINGS.englishSection, lang) : t(UI_STRINGS.chineseSection, lang)} · {t(UI_STRINGS[difficulty], lang)}</small>
+              <small>{t(subjectName, lang)} · {t(UI_STRINGS[difficulty], lang)}</small>
               <strong>{lang === 'zh' ? '学习评估练习' : 'Assessment Practice'}</strong>
               <span>{lang === 'zh' ? '20 题 · 交卷后查看答案与讲解' : '20 questions · answers and explanations after submission'}</span>
               <em>{lang === 'zh' ? '内部练习格式，并非官方试卷。' : 'Internal practice format; not an official paper.'}</em>
@@ -184,10 +218,7 @@ export default function Home({
 
         <section className="home__topics">
           <div className="home__topics-head">
-            <div>
-              <p className="home__eyebrow home__eyebrow--ink">{t(UI_STRINGS.practiceByTopic, lang)}</p>
-              <h2>{t(UI_STRINGS.chooseTopic, lang)}</h2>
-            </div>
+            <h2>{t(UI_STRINGS.chooseTopic, lang)}</h2>
             <div className="home__difficulty" role="group" aria-label={t(UI_STRINGS.difficulty, lang)}>
               <button type="button" aria-pressed={difficulty === 'standard'} onClick={() => { playButtonTap(); onChangeDifficulty('standard'); }}>
                 {t(UI_STRINGS.standard, lang)}

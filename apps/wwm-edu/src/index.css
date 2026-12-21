@@ -1,32 +1,37 @@
 :root {
-  --edu-bg: #fff8e9;
-  --edu-bg-2: #ffedcf;
-  --edu-surface: #ffffff;
-  --edu-surface-soft: #fff4df;
+  /* Reward chart: warm card, felt-tip ink, gold star stickers.
+     The names are kept from the old palette so every screen follows. */
+  --edu-bg: #f7f4ee;
+  --edu-bg-2: #efe9df;
+  --edu-surface: #fdfbf7;
+  --edu-surface-soft: #f1ece2;
   --edu-ink: #29233d;
-  --edu-ink-soft: #716985;
-  --edu-border: #e4def1;
-  --edu-shadow: rgba(46, 35, 80, 0.14);
-  --edu-primary: #6754e8;
-  --edu-primary-dark: #4937bd;
-  --edu-primary-soft: #efedff;
-  --edu-secondary: #f47b35;
-  --edu-secondary-dark: #bf5019;
-  --edu-accent: #24aa8d;
-  --edu-accent-dark: #14745f;
-  --edu-success: #248d67;
-  --edu-success-bg: #e6f8f0;
-  --edu-danger: #d9465f;
-  --edu-danger-bg: #fff0f3;
-  --edu-warn-bg: #fff0df;
-  --edu-star: #ffc44d;
-  --edu-bronze: #b96f37;
-  --edu-silver: #8793a6;
-  --edu-gold: #c88a0d;
-  --edu-radius-lg: 28px;
-  --edu-radius-md: 18px;
-  --edu-font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
-  --edu-font-body: 'Nunito', system-ui, sans-serif;
+  --edu-ink-soft: #625b75;
+  --edu-border: rgba(41, 35, 61, 0.14);
+  --edu-shadow: rgba(41, 35, 61, 0.1);
+  --edu-primary: #29233d;
+  --edu-primary-dark: #17132a;
+  --edu-primary-soft: #efe9df;
+  --edu-secondary: #c4551c;
+  --edu-secondary-dark: #9c3f10;
+  --edu-accent: #1f7f5c;
+  --edu-accent-dark: #14604a;
+  --edu-success: #1f7f5c;
+  --edu-success-bg: #e4f3ec;
+  --edu-danger: #c93a52;
+  --edu-danger-bg: #fbecee;
+  --edu-warn-bg: #f8ecd9;
+  --edu-star: #f6bd3c;
+  --edu-star-dark: #e9ab1f;
+  --edu-bronze: #a5622f;
+  --edu-silver: #6d7889;
+  --edu-gold: #8f6200;
+  --edu-radius-lg: 20px;
+  --edu-radius-md: 14px;
+  --edu-radius-sm: 10px;
+  --edu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --edu-font-display: 'Baloo 2', 'Nunito', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --edu-font-body: 'Nunito', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   color-scheme: light;
 }
 
@@ -46,10 +51,7 @@ html {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at 7% 4%, rgba(255, 196, 77, 0.3), transparent 25rem),
-    radial-gradient(circle at 94% 8%, rgba(103, 84, 232, 0.14), transparent 30rem),
-    var(--edu-bg);
+  background: var(--edu-bg);
   font-family: var(--edu-font-body);
   color: var(--edu-ink);
   -webkit-font-smoothing: antialiased;
@@ -64,8 +66,8 @@ textarea {
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 4px solid rgba(255, 196, 77, 0.82);
-  outline-offset: 3px;
+  outline: 3px solid var(--edu-ink);
+  outline-offset: 2px;
 }
 
 button {
@@ -85,18 +87,13 @@ button {
 }
 
 @keyframes edu-pop-in {
-  from { transform: translateY(10px) scale(0.98); opacity: 0; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 @keyframes edu-rise-in {
   from { transform: translateY(12px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes edu-mascot-float {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-5px) rotate(2deg); }
 }
 
 @keyframes edu-star-in {
@@ -106,7 +103,7 @@ button {
 
 .edu-bounce { animation: edu-bounce 0.4s ease; }
 .edu-shake { animation: edu-shake 0.38s ease; }
-.edu-pop-in { animation: edu-pop-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.edu-pop-in { animation: edu-pop-in 0.32s var(--edu-ease); }
 
 @media (prefers-reduced-motion: reduce) {
   *,
