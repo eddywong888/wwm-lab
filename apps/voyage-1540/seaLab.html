@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>新大航海1540 · 海面试验</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #12306f; overflow: hidden; }
+      body { font-family: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", STSong, serif; color: #16357c; }
+      #sea { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+      #panel { position: fixed; left: 12px; top: 12px; width: 232px; padding: 12px 14px; background: #f4f0e4; border: 2px solid #1d4396; outline: 1px solid #1d4396; outline-offset: -6px; font-size: 13px; line-height: 1.5; }
+      #panel h1 { margin: 0 0 6px; font-size: 16px; font-weight: 600; letter-spacing: 0; }
+      #panel label { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 6px; margin: 4px 0; }
+      #panel select, #panel input[type="range"] { width: 100%; font: inherit; color: inherit; background: #fbf9f1; border: 1px solid #1d4396; border-radius: 0; padding: 2px 4px; box-sizing: border-box; }
+      #panel input[type="range"] { padding: 0; accent-color: #1d4396; }
+      #stats, #picked { margin-top: 8px; padding-top: 6px; border-top: 1px solid #1d4396; font-variant-numeric: tabular-nums; white-space: pre-line; }
+      #hint { margin-top: 6px; color: #4d6eb0; }
+      body.bare #panel { display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="sea"></canvas>
+    <div id="panel">
+      <h1>海面试验</h1>
+      <label>地点<select id="place"></select></label>
+      <label>旗舰<select id="hull"></select></label>
+      <label>船队<select id="fleet"><option value="1">一艘</option><option value="3">三艘</option><option value="5">五艘</option></select></label>
+      <label>时辰<input id="hour" type="range" min="0" max="24" step="0.1" /></label>
+      <label>天气<select id="weather"><option value="clear">晴</option><option value="cloud">多云</option><option value="rain">雨</option><option value="fog">雾</option><option value="storm">暴风雨</option></select></label>
+      <label>风向<input id="wind" type="range" min="0" max="359" step="1" /></label>
+      <label>风力<input id="force" type="range" min="0" max="11" step="1" /></label>
+      <label>画质<select id="quality"><option value="low">低</option><option value="medium">中</option><option value="high">高</option></select></label>
+      <div id="hint">A / D 转舵，W / S 加减速。拖动旋转，滚轮缩放，点击查询。</div>
+      <div id="stats"></div>
+      <div id="picked"></div>
+    </div>
+    <script type="module" src="/src/world3d/seaLab.ts"></script>
+  </body>
+</html>

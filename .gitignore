@@ -20,6 +20,8 @@ apps/thane-war/src/
 apps/thane-war-2/src/
 # And Thane War III: npm run pack:thane-war-3
 apps/thane-war-3/src/
+# And 新大航海1540: npm run pack:voyage-1540
+apps/voyage-1540/src/
 
 # Browser-automation scratch output
 .playwright-mcp/

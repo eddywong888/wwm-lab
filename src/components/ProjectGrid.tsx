@@ -81,6 +81,14 @@ const PROJECTS: Project[] = [
     status: 'live',
   },
   {
+    title: '新大航海1540',
+    description:
+      'An original Age of Sail role-playing game in Simplified Chinese, set in 1540. Build a trading life across 22 ports from Japan to the Spice Islands: read the monsoon, hire officers, search for ruins and wrecks, and fight fleet battles with the odds shown before you commit. Real coastlines, a real-time 3D sea, and the first chapter of one hero, a shipwright from Yuegang. More chapters and heroes are being written.',
+    tags: ['game', 'rpg', 'three.js', 'chinese'],
+    liveUrl: '/apps/voyage-1540/',
+    status: 'wip',
+  },
+  {
     title: 'wwm-lab',
     description: 'This site: a personal lab for experiments, games, and ideas. Built with React + Vite, deployed on Cloudflare Pages.',
     tags: ['meta', 'react', 'cloudflare'],
@@ -130,7 +138,7 @@ function ProjectCard({ project }: { project: Project }) {
         {project.previewImage ? (
           <img src={project.previewImage} alt="" loading="lazy" width={1800} height={1125} />
         ) : (
-          <span className="project-card__blank">Not built yet</span>
+          <span className="project-card__blank">{isSoon ? 'Not built yet' : 'Picture to come'}</span>
         )}
       </div>
       <header className="project-card__header">

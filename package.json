@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "pack:thane-war-2": "npm run build --prefix apps/thane-war-2 && node apps/thane-war-2/scripts/pack.mjs",
-    "pack:thane-war-3": "npm run build --prefix apps/thane-war-3 && node apps/thane-war-3/scripts/pack.mjs"
+    "pack:thane-war-3": "npm run build --prefix apps/thane-war-3 && node apps/thane-war-3/scripts/pack.mjs",
+    "pack:voyage-1540": "npm run build --prefix apps/voyage-1540 && node apps/voyage-1540/scripts/pack.mjs"
   },
   "dependencies": {
     "peerjs": "^1.5.5",
