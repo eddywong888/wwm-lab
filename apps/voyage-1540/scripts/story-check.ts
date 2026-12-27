@@ -82,7 +82,7 @@ function walkConds(list: Cond[] | undefined, f: (c: Cond, negated: boolean) => v
     else f(c, negated);
   }
 }
-const WORLD = new Set(['gold', 'cargo', 'fame', 'standing', 'date', 'clock', 'visited']);
+const WORLD = new Set(['gold', 'cargo', 'fame', 'standing', 'date', 'clock', 'visited', 'at', 'ship', 'flagship', 'fleet', 'since']);
 
 function describe(c: Cond): string {
   switch (c.k) {
@@ -93,6 +93,11 @@ function describe(c: Cond): string {
     case 'date': return `date${c.from ? ' from ' + c.from.join('-') : ''}${c.before ? ' before ' + c.before.join('-') : ''}`;
     case 'clock': return `clock ${c.from}-${c.to}`;
     case 'visited': return `visited ${c.port}`;
+    case 'at': return `at ${c.port}`;
+    case 'ship': return `ship ${c.tag}`;
+    case 'flagship': return `flagship ${c.tag}`;
+    case 'fleet': return `fleet >= ${c.min}`;
+    case 'since': return `${c.days} days since ${c.scene}`;
     case 'found': return `found ${c.site}`;
     default: return c.k;
   }
@@ -114,6 +119,7 @@ function evalOne(c: Cond, w: Walk): Tri {
     case 'item': return w.items.has(c.id) === (c.has ?? true);
     case 'officer': return w.officers.has(c.id) === (c.has ?? true);
     case 'seen': return w.seen.has(c.scene) === (c.is ?? true);
+    case 'since': return w.seen.has(c.scene) ? 'world' : false;
     case 'found': return w.revealed.has(c.site) ? 'world' : false;
     case 'any': {
       let world = false;
@@ -189,6 +195,7 @@ async function check(story: HeroStory) {
       case 'standing': ref.nations.add(c.nation); break;
       case 'visited': port(c.port); break;
       case 'found': ref.sites.add(c.site); break;
+      case 'since': if (!scenes.has(c.scene)) E(`${at}: condition names unknown scene ${c.scene}`); break;
       case 'seen': if (!scenes.has(c.scene)) E(`${at}: condition names unknown scene ${c.scene}`); break;
       case 'date': if (inTrigger && mandatory && (negated ? c.from : c.before)) W(`${at}: a main-line scene has a deadline (${describe(c)}); missing it would strand the player`); break;
       case 'clock': if (c.from < 0 || c.from > 23 || c.to < 0 || c.to > 24) E(`${at}: clock hours out of range`); break;
@@ -209,6 +216,8 @@ async function check(story: HeroStory) {
         case 'loyalty': ref.officers.add(e.id); break;
         case 'standing': ref.nations.add(e.nation); break;
         case 'cargo': ref.goods.add(e.good); break;
+        case 'trust': ref.goods.add(e.good); break;
+        case 'until': if (!Number.isInteger(e.month) || e.month < 1 || e.month > 12) E(`${at}: no month ${e.month}`); if (sc.trigger.where.k === 'sea' || sc.trigger.where.k === 'site') E(`${at}: waiting for a month needs a port`); break;
         case 'ship': ref.ships.add(e.def); break;
         case 'reveal': ref.sites.add(e.site); break;
         case 'goal': goalOpen.add(e.id); if (!goalDocs.has(e.id)) E(`${at}: goal ${e.id} is not in the goal table`); break;
@@ -241,10 +250,10 @@ async function check(story: HeroStory) {
     const n = [...text].length;
     if (n === 0) E(`${at}: empty ${what}`);
     if (n > max) W(`${at}: ${what} is ${n} characters (limit ${max}): ${text.slice(0, 16)}…`);
-    if (/[,;:?!]/.test(text.replace(/\{ship\}/g, ''))) W(`${at}: half-width punctuation in ${what}: ${text.slice(0, 20)}`);
+    for (const [, tag] of text.matchAll(/\{(\w+)\}/g)) if (tag !== 'ship' && !JSON.stringify(story.scenes).includes(`"tag":"${tag}"`)) E(`${at}: {${tag}} names no ship the story gives`);
+    if (/[,;:?!]/.test(text.replace(/\{\w+\}/g, ''))) W(`${at}: half-width punctuation in ${what}: ${text.slice(0, 20)}`);
     if (/\.\.\./.test(text) || /…(?!…)(?<!……)/.test(text)) W(`${at}: use a full …… ellipsis: ${text.slice(0, 20)}`);
     if (/["']/.test(text)) W(`${at}: straight quote in ${what}`);
-    for (const m of text.matchAll(/\{(\w+)\}/g)) if (m[1] !== 'ship') E(`${at}: unknown token {${m[1]}}`);
     if (/\p{Extended_Pictographic}/u.test(text)) E(`${at}: emoji in ${what}`);
   };
 

@@ -14,6 +14,7 @@ import * as P from '../src/sim/port.ts';
 import { gateOf } from '../src/sim/route.ts';
 import { sailHour } from '../src/sim/sailing.ts';
 import { pack, unpack } from '../src/sim/save.ts';
+import { SAVE_VERSION } from '../src/sim/state.ts';
 import { buy, priceParts, quoteBuy, quoteSell, sell } from '../src/sim/trade.ts';
 
 const ok = (s: string) => console.log(`  ok  ${s}`), pct = (x: number) => `${(100 * x).toFixed(1)}%`;
@@ -21,7 +22,7 @@ const at = (port: string, hour = 10, seed = 1) => { const st = newGame('haiyue',
 
 { // saves from the first public chapter
   const old = JSON.parse(pack(newGame('haiyue', 77))) as Record<string, unknown>; for (const k of ['seed', 'level', 'jobs', 'book', 'haggle']) delete old[k]; old.version = 1;
-  const st = unpack(JSON.stringify(old)); assert.equal(st.version, 2); assert(st.jobs.length === 0 && st.level === 'normal'); st.hour = 10; offers(st, 'yuegang'); assert(P.depart(st).ok); for (let i = 0; i < 100; i++) sailHour(st, 90, () => false); assert(unpack(pack(st)));
+  const st = unpack(JSON.stringify(old)); assert.equal(st.version, SAVE_VERSION); assert(st.jobs.length === 0 && st.level === 'normal' && st.maps.length === 0); st.hour = 10; offers(st, 'yuegang'); assert(P.depart(st).ok); for (let i = 0; i < 100; i++) sailHour(st, 90, () => false); assert(unpack(pack(st)));
   ok('a version 1 save loads, trades and sails'); }
 { // the board: stable, no free money
   const kinds: Record<string, number> = {}; let n = 0, worst = Infinity, best = -Infinity; const margins: number[] = [];

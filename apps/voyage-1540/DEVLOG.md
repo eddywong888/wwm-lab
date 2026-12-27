@@ -57,6 +57,35 @@ building covered the name of the one behind it, at all 22 ports.
 
 Known gaps: no sound, one hero, and the world outside Asia is not open yet.
 
+## 2026-12-28 — The whole world, two full stories, music
+
+**Models:** Claude Opus 5.6 (lead: rules, world map and routes, screens, music, tests). Claude Fable 5.2
+subagents: the stories, all port scenes and portraits.
+
+New: 156 ports in ten seas, 126 goods, 210 places to discover, 231 items, 32 ship types, 83 officers for
+hire, and two complete hero stories with several endings each. New systems: refits, port shares, gold and
+silver exchange, chart sales, treasure maps, feasts, officers who can leave, repeatable trade routes, a
+trick-taking card game, regional charts to buy, currents, eleven tunes and a set of sounds.
+
+- Trade prices use the distance a ship really sails, not the straight line. `src/data/seaMiles.ts` holds all
+  12,090 pairs. Run `scripts/build-sea-miles.ts` (about ten minutes) after adding or moving a port.
+- Markets for dear goods are thin. Without that, one hold of cloves from the Moluccas to Europe paid for a
+  fleet, and flattening the price curve instead left beginners stuck in East Africa and Venice.
+- Every rule about a ship asks `specOf(ship)`, never the catalogue, because refits change it.
+- The music is made in the browser from written notes (`src/audio/tunes.ts`), so it costs no download.
+  `tests/sound.mjs` checks tuning, loudness and clipping. It cannot say whether a tune is good.
+- Hard captains play their best few orders through on a copy of the battle with dice of its own. They now
+  beat normal captains about 7 times in 10; before, it was little better than even.
+- Saves are version 3. Each hero has separate saves; old saves belong to 林海月.
+
+Code review (Opus subagent, read plus browser) found 17 faults, all fixed; 12 now have a check in
+`scripts/house-test.ts`. Most were in the repeatable trade route: it never autosaved, spent its last silver
+on goods too dear to resell, and could not pay its own crew. The others to remember: a hand-laid strait must
+be joinable from the middle, not only from its ends; anything bet belongs in the saved state, or walking away
+loses it; and odds worked out with every card face up are too low for hands played half blind.
+
+Known gaps: four more heroes, the shared last chapter, and real phones and Safari are untested.
+
 ## Adding text
 
 The bundled font holds only the characters the game uses. After adding story text, run

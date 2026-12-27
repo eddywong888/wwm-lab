@@ -6,7 +6,7 @@ import { SITES } from '../src/data/sites.ts';
 import { leads, MARCH_MILES, report, searchAshore } from '../src/sim/explore.ts';
 import { newGame } from '../src/sim/newGame.ts';
 import { assign, hireOfficer, skill } from '../src/sim/people.ts';
-import { CHART, findRoute, gateOf } from '../src/sim/route.ts';
+import { findRoute, gateOf } from '../src/sim/route.ts';
 import { miles } from '../src/sim/sailing.ts';
 import { STORIES } from '../src/story/index.ts';
 import { coastDistance, isLand } from '../src/world3d/coast.ts';
@@ -37,7 +37,7 @@ for (const s of SITES) {
   const reach = offered.filter((_, n) => n % step === 0).find(({ p }) => findRoute(gateOf(PORTS.reduce((a, b) => (miles(a, p) < miles(b, p) ? a : b)).id), p));
   if (!reach) far.push(`${s.name} (${spots.length} coastal spots, ${offered.length} offer it, none can be sailed to)`);
 }
-function findable(p: { lon: number; lat: number }) { return p.lon > CHART.west && p.lon < CHART.east && p.lat < CHART.north && p.lat > CHART.south; }
+function findable(p: { lon: number; lat: number }) { return p.lat < 74 && p.lat > -74; }
 console.log(`sites ${SITES.length}, unreachable: ${far.join(', ') || 'none'}`);
 assert.equal(far.length, 0, 'some sites can never be found');
 

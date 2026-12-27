@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { newGame } from '../src/sim/newGame.ts';
+import { dateOf } from '../src/sim/state.ts';
+import { sell } from '../src/sim/trade.ts';
 import { advance, choose, enter, goals, holds, sceneFor, type Step } from '../src/sim/story.ts';
-import type { HeroStory } from '../src/story/types.ts';
+import type { Effect, HeroStory, Scene } from '../src/story/types.ts';
 
 const story: HeroStory = {
   hero: 'haiyue', writtenThrough: 0, chapters: [], flags: [], cast: [{ id: 'a', name: '甲', note: '' }], goals: [{ id: 'g1', text: '试' }],
@@ -25,4 +27,9 @@ s = advance(st, story, s.at); assert(s.k === 'end'); assert.equal(st.chapter, 1)
 assert.equal(sceneFor(st, story, m), null, 'old chapter still offered');
 st.hour = 23; assert(holds(st, { k: 'clock', from: 22, to: 4 }) && !holds(st, { k: 'clock', from: 6, to: 18 }));
 assert(holds(st, { k: 'date', from: [1540, 3, 1], before: [1540, 3, 2] }) && !holds(st, { k: 'date', before: [1540, 3, 1] }));
+{ // seasons, stores, cargo in trust, and conditions on the fleet and on time passed
+  const t = newGame('haiyue', 2), one = (id: string, effects: Effect[]): Scene => ({ id, hero: 'haiyue', chapter: 0, title: '', trigger: { where: m }, start: 'x', nodes: [{ id: 'x', lines: [], effects }] }) as Scene;
+  const tale = { ...story, scenes: [one('a', [{ k: 'cargo', good: 'pepper', add: 20 }, { k: 'trust', good: 'pepper', qty: 20 }, { k: 'stores', days: 40 }, { k: 'ship', def: 'sampan', name: '小', tag: 'little' }]), one('b', [{ k: 'until', month: 11 }, { k: 'trust', good: 'pepper', qty: 0 }])] };
+  const paid = t.flags.paidHour ?? 0; enter(t, tale, { scene: 'a', node: 'x', line: 0 }); assert(t.fleet[0].water >= t.fleet[0].crew * 40); assert(holds(t, { k: 'fleet', min: 2 }) && !holds(t, { k: 'flagship', tag: 'little' }) && holds(t, { k: 'since', scene: 'a', days: 0 }) && !holds(t, { k: 'since', scene: 'a', days: 1 }) && !holds(t, { k: 'since', scene: 'b', days: 0 }));
+  assert(!sell(t, t.fleet[0], 'pepper', 5).ok, 'cargo in trust was sold'); enter(t, tale, { scene: 'b', node: 'x', line: 0 }); const d = dateOf(t.hour); assert(d.month === 11 && d.day === 1 && d.year === 1540); assert(t.flags.paidHour - paid >= 24 * 200, 'no crew wages for a season ashore'); assert(holds(t, { k: 'since', scene: 'a', days: 200 }) && sell(t, t.fleet[0], 'pepper', 5).ok); }
 console.log('story engine ok');

@@ -8,7 +8,7 @@ import type { PortDef, RegionId } from '../src/data/types.ts';
 import { newGame } from '../src/sim/newGame.ts';
 import { DAY_WAGE } from '../src/sim/port.ts';
 import { miles, shipKnots } from '../src/sim/sailing.ts';
-import { goodsFor, marketDay, quoteBuy, quoteSell } from '../src/sim/trade.ts';
+import { depthOf, goodsFor, marketDay, quoteBuy, quoteSell } from '../src/sim/trade.ts';
 import type { GameState, Ship } from '../src/sim/state.ts';
 import { combineWorld } from './world-combine.ts';
 
@@ -112,7 +112,7 @@ const show = (l: Leg) => `${l.a.name}→${l.b.name} ${GOOD[l.good].name}×${l.qt
           if (!next || !v || v.cost > purse) { stuck++; break; }
           purse -= v.cost; day += v.days + 1; here = next; been.add(next.id); continue;
         }
-        const depth = (id: string) => 160 + st.ports[id].commerce * 0.8;
+        const depth = (id: string) => depthOf(st.ports[id].commerce, l.good);
         purse += l.gain; day += l.days; trips++;
         st.ports[l.a.id].pressure[l.good] = (st.ports[l.a.id].pressure[l.good] ?? 0) + l.qty / depth(l.a.id);
         st.ports[l.b.id].pressure[l.good] = (st.ports[l.b.id].pressure[l.good] ?? 0) - l.qty / depth(l.b.id);

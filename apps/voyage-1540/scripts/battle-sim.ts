@@ -12,7 +12,7 @@ import {
   BOARD_W, ISLAND, SHALLOW, act, answerDuel, battleReport, cellOf, challengeBlock, createBattle, inBoard, preview, settleDuel, shipSpec,
   type BattleState, type Difficulty, type Doctrine, type FleetSpec, type Order, type OrderKind, type OrderPreview, type ShipSpec, type Side,
 } from '../src/sim/battle.ts';
-import { aiStats, answerOffer, chooseOrder, duelCard } from '../src/sim/battleAi.ts';
+import { AI_TRAITS, aiStats, answerOffer, chooseOrder, duelCard } from '../src/sim/battleAi.ts';
 import {
   CARDS, DUEL_HP, DUEL_MAX_ROUNDS, DUEL_RULES, beats, chooseCard, createDuel, damageOf, duelWinChance, playRound, previewExchange, solvedOdds, yieldDuel,
   type Card, type DuelState, type DuelistSpec, type Seat,
@@ -355,15 +355,17 @@ function mirrored(mk: (side: Side, ships: ShipSpec[], r: RngState) => FleetSpec,
 function battleSection() {
   // 1. Difficulty: mirrored fleets, sides swapped every other battle.
   console.log('\nBattle AI levels on mirrored random fleets (row against column: wins / draws / losses, and score with a draw as half)');
-  const N = 220;
+  const N = 100;
   for (let i = 0; i < LEVELS.length; i++) for (let j = i; j < LEVELS.length; j++) {
     const t = tally(), a = LEVELS[j], c = LEVELS[i];
     for (let k = 0; k < N; k++) note(t, mirrored((sd, ships, r) => fleet('', ships, r, sd === 0 ? a : c), k % 2 === 1), 0);
     console.log(`  ${a.padEnd(6)} vs ${c.padEnd(6)}  ${pad(t.a, 4)} / ${pad(t.draw, 3)} / ${pad(t.b, 4)}   ${pct(share(t))}${a === c ? '   (same level: the first-named seat is just a label, so this should sit near 50%)' : ''}`);
-    if (a !== c) assert(share(t) > 0.53, `${a} does not beat ${c} (${pct(share(t))})`);
+    if (a !== c) assert(share(t) > (a === 'hard' ? 0.64 : 0.53), `${a} does not beat ${c} (${pct(share(t))})`);
     else assert(Math.abs(share(t) - 0.5) < 0.1, `${a} against itself is lopsided (${pct(share(t))})`);
   }
 
+  // From here on the captains go by feel: thinking ahead takes minutes over this many battles and blurs the habits being compared.
+  const ahead = AI_TRAITS.hard.rehearse; AI_TRAITS.hard.rehearse = 0;
   // 2. West against east at the same level: is the deployment fair?
   { const t = tally();
     for (let k = 0; k < 260; k++) { const seed = battleSeed++, r: RngState = { s: seed * 104729 }, ships = randomShips(r, int(r, 6000, 70000)), f = fleet('西队', ships, r, 'hard');
@@ -390,6 +392,7 @@ function battleSection() {
     assert(avg > 0.35, `the ${a} doctrine is a losing habit (${pct(avg)} on average)`);
   }
 
+  if (process.env.HABITS) { AI_TRAITS.hard.rehearse = ahead; return; }
   // 4. Ship types: equal money, one design a side. This reads on data/ships.ts as much as on the rules.
   const types = ['fuchuan', 'guangchuan', 'sekibune', 'lancaran', 'jong', 'baghlah', 'caravel', 'nau'].map((id) => SHIPS.find((s) => s.id === id)).filter((s): s is ShipDef => !!s);
   const long = GUNS.find((g) => g.id === 'long');

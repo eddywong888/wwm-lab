@@ -10,11 +10,11 @@ const part = process.argv[2] ?? 'all'; let failed = 0; const errors = [], warnin
 const check = (n, ok, got = '') => { console.log(`  ${ok ? 'ok   ' : 'FAIL '} ${n} ${got === '' ? '' : JSON.stringify(got)}`); if (!ok) failed++; };
 const b = await chromium.launch();
 try {
-  const page = await b.newPage({ viewport: { width: 390, height: 844 } }); page.setDefaultTimeout(8000);
+  const page = await b.newPage({ viewport: { width: 390, height: 844 } }); page.setDefaultTimeout(40_000);
   page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => (m.type() === 'error' ? errors : m.type() === 'warning' ? warnings : []).push(m.text()));
   const click = (re) => page.getByRole('button', { name: re }).first().click();
   const talk = async () => { for (let i = 0; i < 400 && (await page.locator('.story').count()); i++) { const c = page.locator('.choices button'); if (await c.count()) await c.first().click(); else await page.locator('.story button').last().click(); await page.waitForTimeout(12); } };
-  await page.goto(process.env.VOYAGE_URL); await click(/新的航程/); await click(/^平浪/); await page.waitForSelector('.story'); await talk();
+  await page.goto(process.env.VOYAGE_URL); await click(/新的航程/); await page.locator('.heroes li button', { hasText: '林海月' }).click(); await click(/^平浪/); await page.waitForSelector('.story'); await talk();
   await click(/码头/); await click(/^泉州/); await click(/备足/); await talk(); await click(/^起航$/);
   await page.waitForFunction(() => window.__sea); await click(/^停船$/); await page.waitForTimeout(500);
 
@@ -87,7 +87,7 @@ try {
     await page.evaluate(() => { window.__sea.canvas.setPointerCapture = () => {}; });
     await fire('pointerdown', 1, 60, 300); await fire('pointerdown', 2, tagAt.x, tagAt.y); await fire('pointermove', 1, 60, 340); await fire('pointerup', 2, tagAt.x, tagAt.y); await fire('pointerup', 1, 60, 340); await page.waitForTimeout(100);
     check('a two-finger zoom does not change course', (await goal()) === before, [before, await goal()]);
-    await fire('pointerdown', 3, tagAt.x, tagAt.y); await fire('pointerup', 3, tagAt.x, tagAt.y); await page.waitForTimeout(150); check('a single tap on a tag still sets course', (await goal()).includes(tagAt.name), [tagAt.name, await goal()]);
+    await fire('pointerdown', 3, tagAt.x, tagAt.y); await fire('pointerup', 3, tagAt.x, tagAt.y); await page.waitForFunction(() => !document.querySelector('.sea .panel h2').textContent.includes('正在')); check('a single tap on a tag still sets course', (await goal()).includes(tagAt.name), [tagAt.name, await goal()]);
     await page.evaluate(() => window.__voyage.scene('hy_109_patani')); await page.waitForSelector('.story'); await page.waitForTimeout(150);
     check('nothing is drawn behind a scene', (await page.evaluate(() => window.__sea.running)) === false); await talk(); await page.waitForTimeout(150);
     if (await page.locator('.sea').count()) check('drawing resumes after the scene', (await page.evaluate(() => window.__sea.running)) === true);

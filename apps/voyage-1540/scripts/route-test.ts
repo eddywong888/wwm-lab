@@ -17,7 +17,7 @@ for (const [a, b] of pairs) {
   st.at = { kind: 'sea', pos: { ...from }, heading: 0, anchored: false };
   s.water = s.food = s.fresh = 1e5;
   const guess = routeDays(st, from, route), nm = routeMiles(from, route), h0 = st.hour, left = route.map((p) => ({ ...p }));
-  while (left.length && st.hour - h0 < 24 * 150) {
+  while (left.length && st.hour - h0 < 24 * 400) {
     for (const e of followHour(st, left)) if (e.kind === 'aground') ground++;
     s.hull = s.maxHull; s.fouling = 0;
     if (st.at.kind === 'sea') { hours++; if (isLand(st.at.pos.lon, st.at.pos.lat)) { ashore++; where.add(`${st.at.pos.lon.toFixed(2)},${st.at.pos.lat.toFixed(2)}`); } }

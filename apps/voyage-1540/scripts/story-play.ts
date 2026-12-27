@@ -12,7 +12,7 @@ import { advance, choose, enter, goals, openGame, sceneFor, type Moment, type St
 import { buy, roomIn, sell, sellsHere } from '../src/sim/trade.ts';
 import { STORIES } from '../src/story/index.ts';
 
-const [from, to] = [Number(process.argv[2] ?? 1), Number(process.argv[3] ?? 12)], story = STORIES[0], end = story.writtenThrough + 1;
+const [from, to] = [Number(process.argv[2] ?? 1), Number(process.argv[3] ?? 12)], story = STORIES.find((x) => x.hero === (process.argv[4] ?? 'haiyue'))!, end = story.writtenThrough + 1;
 const ports = story.needs.ports.map((p) => p.id), seenAll = new Set<string>(); let finished = 0, rescues = 0; const days: number[] = [], stuck: string[] = [], purse: number[] = [];
 for (let seed = from; seed <= to; seed++) {
   const st = newGame(story.hero, seed), r = { s: seed * 991 }; openGame(st, story);
@@ -37,15 +37,17 @@ for (let seed = from; seed <= to; seed++) {
     if (st.chapter >= end) break;
     for (const c of [...ship.cargo]) if (!sellsHere(st, here, c.good)) sell(st, ship, c.good, c.qty);
     P.dockWork(st);
-    const fresh = ports.filter((p) => p !== here && !st.ports[p].visited), goal = fresh.length && chance(r, 0.7) ? pick(r, fresh) : pick(r, ports.filter((p) => p !== here));
+    // A port where a scene is waiting draws the bot more often than chance, as an open goal draws a player.
+    const fresh = ports.filter((p) => p !== here && !st.ports[p].visited), due = ports.filter((p) => p !== here && ['dock' as const, ...PORT[p].facilities].some((f) => sceneFor(st, story, { k: 'port', port: p, place: f })));
+    const goal = fresh.length && chance(r, 0.7) ? pick(r, fresh) : due.length && chance(r, 0.6) ? pick(r, due) : pick(r, ports.filter((p) => p !== here));
     for (const a of P.supplyAdvice(st, goal)!.perShip) { const s = st.fleet.find((x) => x.uid === a.uid)!; for (const k of ['water', 'food', 'fresh'] as const) if (a[k] > s[k]) P.supply(st, s, k, Math.ceil(a[k] - s[k])); }
-    if (ship.crew < SHIP[ship.def].minCrew + 2) { if (!P.isOpen(st, 'tavern')) P.sleep(st, 11); P.hireCrew(st, ship, 4); }
+    for (const s of st.fleet) if (s.crew < SHIP[s.def].minCrew + 2) { if (!P.isOpen(st, 'tavern')) P.sleep(st, 11); P.hireCrew(st, s, 4); }
     if (!P.depart(st).ok) { if (!P.canWork(st)) for (const c of [...ship.cargo]) sell(st, ship, c.good, c.qty); P.dockWork(st); continue; }
     const left = findRoute(st.at.kind === 'sea' ? st.at.pos : gateOf(here), gateOf(goal))!;
-    for (let h = 0; st.at.kind === 'sea' && h < 24 * 90; h++) {
+    for (let h = 0; st.at.kind === 'sea' && h < 24 * 150; h++) {
       if (left.length) followHour(st, left);
       run({ k: 'quiet' });
-      const wreck = h % 6 === 0 && Object.keys(st.flags).some((k) => k.startsWith('r.') && !st.found.includes(k.slice(2))) ? leads(st).find((l) => l.site.hidden) : null;
+      const wreck = h % 6 === 0 && Object.keys(st.flags).some((k) => k.startsWith('r.') && !st.found.includes(k.slice(2))) ? leads(st).find((l) => st.flags[`r.${l.site.id}`]) : null;
       if (wreck) { const got = searchAshore(st, wreck.site.id); if (got.ok && got.found) run({ k: 'site', site: wreck.site.id }); }
       if (P.portNear(st)?.id === goal) P.dock(st);
       else if (P.inDistress(st) && P.rescue(st).ok) rescues++;

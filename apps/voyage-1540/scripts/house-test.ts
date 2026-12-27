@@ -1,0 +1,71 @@
+// The captain's own house: refits, shares, pay, gold, charts, treasure maps and repeated routes. Looks for free money and dead ends.
+import assert from 'node:assert/strict';
+import { advise, CARD_HANDS, fold, legal, myOdds, open, play, raise, startCards, TEA } from '../src/sim/cards.ts';
+import { ITEM, SHELVES } from '../src/data/items.ts';
+import { OFFICERS } from '../src/data/officers.ts';
+import { PORT, PORTS } from '../src/data/ports.ts';
+import { SHIPS } from '../src/data/ships.ts';
+import { SITES } from '../src/data/sites.ts';
+import { newMonth, buyShare, chartPrice, desert, dividend, feast, goldLeft, goldRate, payroll, sellCharts, shareOf, tradeGold } from '../src/sim/house.ts';
+import { makeShip, newGame } from '../src/sim/newGame.ts';
+import * as P from '../src/sim/port.ts';
+import { MAX_PLANK, refitCost, SAILS, SPACE, specOf } from '../src/sim/rig.ts';
+import { findRoute, followHour, gateOf } from '../src/sim/route.ts';
+import { loadRun, startRun } from '../src/sim/run.ts';
+import { currentAt } from '../src/data/currents.ts';
+import { buyMap, heard, knownPorts, knownSquares } from '../src/sim/known.ts';
+import { fleetKnots, miles, speedAt, squareOf, windAt } from '../src/sim/sailing.ts';
+import { pack, unpack } from '../src/sim/save.ts';
+import { buy, goodsFor, invest, priceParts, sell } from '../src/sim/trade.ts';
+import { dig, drawMap, hintOf, mapsHere, MAX_MAPS } from '../src/sim/treasure.ts';
+
+const ok = (s: string) => console.log(`  ok  ${s}`);
+const at = (port: string, seed = 1, gold = 50_000) => { const st = newGame('haiyue', seed, port); st.hour = 10; st.gold = gold; return st; };
+{ const old = JSON.parse(pack(at('yuegang'))) as Record<string, unknown>; for (const k of ['bullion', 'maps', 'charted', 'chartsSold', 'run', 'home', 'words']) delete old[k]; old.version = 2; const st = unpack(JSON.stringify(old)); assert(st.version === 3 && st.bullion === 0 && st.maps.length === 0 && st.run === null && st.home === 'yuegang'); ok('a version 2 save loads'); }
+for (const d of SHIPS) for (const sails of [undefined, ...Object.keys(SAILS)] as ('broad' | 'close' | undefined)[]) for (const space of [undefined, ...Object.keys(SPACE)] as ('cargo' | 'guns' | 'berths' | undefined)[]) { const x = specOf({ ...makeShip(1, d.id, ''), sails, space, plank: 2 }); assert(x.maxCrew >= x.minCrew && x.hold > 0 && x.speed > 1 && x.maxGuns >= 0 && x.windward >= 1); }
+{ const st = at('yuegang'), s = st.fleet[0], was = specOf(s), hull = s.maxHull; assert(P.refit(st, s, 'space', 'cargo').ok); st.hour = 34; assert(specOf(s).hold > was.hold && !P.refit(st, s, 'space', 'cargo').ok); for (let i = 0; i < MAX_PLANK; i++) { st.hour = 58 + i * 24; assert(P.refit(st, s, 'plank', null).ok); } st.hour = 130; assert(!P.refit(st, s, 'plank', null).ok && s.maxHull > hull); s.cargo = [{ good: 'tea', qty: specOf(s).hold - 30, paid: 1 }]; s.water = s.food = s.fresh = 0; assert(!P.refit(st, s, 'space', 'berths').ok, 'cargo went overboard'); assert(refitCost(s, 'space') > 0); ok(`refits change ${SHIPS.length} hulls within limits and never lose cargo or guns`); }
+{ // a share must pay back slowly, and never all at once
+  const st = at('guangzhou', 1, 1e6); invest(st, 'commerce', 5000); const one = dividend(st, 'guangzhou'), months = 5000 / one; assert(months > 18 && months < 80, `${months}`); for (let i = 0; i < 60; i++) buyShare(st, 'guangzhou', 5000); const total = Object.values(st.ports.guangzhou.share).reduce((a, b) => a + b!, 0); assert(shareOf(st, 'guangzhou') < 100.01 && Math.abs(total - 100) < 0.5, `${total}`); assert.equal(priceParts(st, 'guangzhou', 'silk').tax, 0); ok(`5000 silver in 广州 earns ${one} a month, back in ${months.toFixed(0)} months`); }
+{ const st = at('yuegang'); st.officers = OFFICERS.filter((o) => !o.storyOnly).slice(0, 3).map((o) => ({ id: o.id, post: null, loyalty: 60 })); const g = st.gold, pay = payroll(st); newMonth(st); assert.equal(st.gold, g - pay); st.gold = 0; for (let i = 0; i < 4; i++) newMonth(st); assert(desert(st).length === 3 && st.officers.length === 0); const u = at('yuegang'); u.hour = 13; u.officers = [{ id: OFFICERS[0].id, post: null, loyalty: 60 }]; assert(feast(u).ok && u.officers[0].loyalty === 65 && !feast(u).ok); ok('officers are paid monthly, leave after four unpaid months, and warm to a feast'); }
+{ // changing gold back and forth in one port loses; carrying it round the world is limited
+  for (const p of PORTS) { const r = goldRate(at(p.id), p.id); assert(r.sell < r.buy); }
+  const st = at('ningbo'), n = goldLeft(st, 'ningbo'), g = st.gold; assert(tradeGold(st, n).ok && !tradeGold(st, 1).ok, 'no monthly limit'); const cost = g - st.gold; st.at = { kind: 'port', port: 'venice' }; const k = Math.min(n, goldLeft(st, 'venice')); assert(tradeGold(st, -k).ok); ok(`gold: ${n} taels from 宁波 cost ${cost}, bring ${st.gold - (g - cost)} in 威尼斯`); }
+{ const st = at('yuegang'); st.charted = [1500, 1501]; assert(!sellCharts(st).ok || !PORT.yuegang.facilities.includes('palace')); st.at = { kind: 'port', port: 'guangzhou' }; st.charted = [1500, 1501, 1300, 900]; const pay = chartPrice(st, 'guangzhou'), g = st.gold; assert(sellCharts(st).ok && st.gold === g + pay && !sellCharts(st).ok); ok(`four squares of sea sell for ${pay}, once`); }
+{ // every map leads somewhere a fleet can stand, and a prize is something a good shop would sell
+  let prizes = 0, n = 0; const seen = new Set<string>();
+  for (let seed = 1; seed <= 60; seed++) for (const port of ['yuegang', 'lisbon', 'havana']) { const st = at(port, seed); while (drawMap(st)); assert.equal(st.maps.length, MAX_MAPS); for (const m of [...st.maps]) { n++; assert(!/undefined|NaN/.test(hintOf(m))); if (m.prize) { prizes++; seen.add(m.prize); assert(Object.values(SHELVES).flat().includes(m.prize) && ITEM[m.prize].price >= 700); } } }
+  let dug = 0; for (let seed = 1; seed <= 30; seed++) { const st = at('yuegang', seed), m = drawMap(st)!; let spot = null; for (let r = 0; r <= 2 && !spot; r += 0.1) for (let a = 0; a < 24 && !spot; a++) { const pos = { lon: m.lon + Math.cos((a * Math.PI) / 12) * r, lat: m.lat + Math.sin((a * Math.PI) / 12) * r }; st.at = { kind: 'sea', pos, heading: 0, anchored: true }; if (mapsHere(st).length) spot = pos; } assert(spot, `${m.site}: nowhere to land`); const g = st.gold, items = st.items.length; for (const s of st.fleet) s.water = s.food = 500; const r = dig(st, m.id); assert(r.ok && st.gold === g + m.gold && st.items.length === items + (m.prize ? 1 : 0) && st.maps.length === 0); dug++; }
+  ok(`${n} maps, ${prizes} with a prize (${seen.size} different: ${[...seen].slice(0, 5).map((i) => ITEM[i].name).join('、')}…), ${dug} dug up`); }
+{ // the crew runs a route alone for a year
+  const rows: string[] = []; for (const [a, b, out, back] of [['yuegang', 'naha', 'tea', null], ['hoian', 'yuegang', PORT.hoian.sells[0].good, PORT.yuegang.sells[0].good], ['goa', 'hormuz', PORT.goa.sells[0].good, PORT.hormuz.sells[0].good]] as const) {
+    const st = at(a, 3, 5000); st.ports[b].visited = true; const r = startRun(st, b, out, back); assert(r.ok, JSON.stringify(r)); let why = '', legs = 0; const g = st.gold;
+    while (st.hour < 24 * 365 && st.run) { const to = PORT[st.run.a].id === (st.at.kind === 'port' ? st.at.port : '') ? st.run.b : legs % 2 ? st.run.a : st.run.b, route = P.plan(legs % 2 ? b : a, legs % 2 ? a : b).map((p) => ({ ...p })); void to; let h = 0; while (st.at.kind === 'sea' && h++ < 5000) { if (P.portNear(st)?.id === (legs % 2 ? a : b)) break; if (!route.length) route.push(gateOf(legs % 2 ? a : b)); followHour(st, route); } assert(P.dock(st).ok, 'lost'); legs++; const x = loadRun(st); if (!x.ok) why = x.why; assert(st.gold >= 0); }
+    rows.push(`${PORT[a].name}⇄${PORT[b].name} ${legs} legs, ${g}→${st.gold}${why && ` (${why})`}`); }
+  ok(`routes run alone for a year: ${rows.join('; ')}`); }
+{ // cards: the money adds up, suits must be followed, and good play does not beat the house by much
+  let net = 0, sq = 0; const N = 1500; for (let seed = 1; seed <= N; seed++) { const st = at('yuegang', seed * 7919); st.hour = 13; const g = st.gold, t = startCards(st, 200).table!, p = myOdds(t); assert(st.gold === g - 200 && myOdds(t) === p); if (p >= 0.55) raise(st, t); else if (p < 0.25) fold(st, t); if (t.betting) open(st, t); const paid = t.stake; while (!t.over) { const c = advise(t), bad = t.mine.find((x) => !legal(t.mine, t.down).includes(x)); if (bad) assert(!play(st, t, bad).ok, 'broke suit'); assert(play(st, t, c).ok); } const e = st.gold - g; if (t.over === 'lost') assert.equal(e, -paid); if (t.over === 'won') assert.equal(e, Math.floor(paid * (1 - TEA))); if (t.over === 'folded') assert.equal(e, -100); if (t.over === 'refused') assert.equal(e, 100); net += e / 200; sq += (e / 200) ** 2; }
+  const edge = net / N, err = Math.sqrt(sq) / N; assert(edge < 0.01 + 2 * err && edge > -0.2, `edge ${edge}`); const st = at('yuegang'); st.hour = 13; let k = 0; while (startCards(st, 50).ok) k++; assert.equal(k, CARD_HANDS); ok(`cards: careful play keeps ${(edge * 100).toFixed(1)}% ±${(err * 200).toFixed(1)} of the stake, ${k} hands a day`); }
+{ // what the captain knows of the world
+  const st = at('yuegang'), k = knownPorts(st); assert(k.has('melaka') && k.has('sakai') && !k.has('lisbon') && !k.has('kilwa'), 'home waters'); assert(!knownSquares(st, k).has(squareOf(PORT.lisbon)));
+  const was = k.size; assert(buyMap(st, 'mediterranean').ok && !buyMap(st, 'mediterranean').ok); const more = knownPorts(st); assert(more.has('lisbon') && more.size > was + 15); st.charted.push(squareOf(PORT.kilwa)); assert(knownPorts(st).has('kilwa')); heard(st, '去哈瓦那找人。'); assert(knownPorts(st).has('havana'));
+  for (const h of ['yuegang', 'naha', 'melaka', 'kilwa', 'lisbon', 'venice']) assert(knownPorts(at(h)).size >= 15, h); ok(`from 月港 the captain knows ${was} of ${PORTS.length} ports; a chart, a voyage or a name adds more`); }
+{ // currents: real help and real hindrance, and the forecast knows about them
+  const st = at('naha'), pos = { lon: 128, lat: 28 }, c = currentAt(pos, 3)!; assert(c.name === '黑潮'); const base = fleetKnots(st, c.to, windAt(pos, st.hour)); assert(Math.abs(speedAt(st, c.to, pos, st.hour) - base - c.knots) < 1e-9);
+  let odd = 0; for (let lat = -58; lat <= 70; lat += 2) for (let lon = -180; lon < 180; lon += 2) for (const m of [1, 7]) { const x = currentAt({ lon, lat }, m); if (x && !(x.knots > 0 && x.knots < 2.5 && x.to >= 0 && x.to < 360)) odd++; } assert.equal(odd, 0); ok('currents add to and take from the speed made good'); }
+{ // a route keeps its crew paid, never buys dearer than it can sell, and touches nothing it was not asked to
+  const st = at('goa', 3, 6000); st.ports.hormuz.visited = true; st.fleet = [1, 2, 3].map((i) => Object.assign(makeShip(i, 'fuchuan', `船${i}`), { crew: 29 })); const hands = st.fleet.reduce((n, x) => n + x.crew, 0);
+  st.fleet[0].cargo = [{ good: 'silk', qty: 10, paid: 90 }]; st.fleet[2].crew = 3; assert(!startRun(st, 'hormuz', 'cotton', 'pearl').ok && st.fleet[0].cargo.length === 1 && !st.run); st.fleet[2].crew = 29;
+  assert(startRun(st, 'hormuz', 'cotton', 'pearl').ok); assert(st.fleet[0].cargo.some((c) => c.good === 'silk' && c.qty === 10), 'the first load sells nothing'); assert.equal(unpack(pack(st)).run!.next, 'hormuz');
+  for (let leg = 0; leg < 8 && st.run; leg++) { const to = st.run.next, route = findRoute((st.at as { pos: { lon: number; lat: number } }).pos, gateOf(to))!; while (route.length && P.portNear(st)?.id !== to) followHour(st, route); assert(P.dock(st).ok); loadRun(st); }
+  assert(st.run && st.morale >= 70 && st.fleet.reduce((n, x) => n + x.crew, 0) === hands, `morale ${st.morale}`); ok('a route pays its crew and leaves other cargo alone'); }
+{ // a course can be laid from anywhere on the way through the Dardanelles, and out of tight corners
+  let bad = 0, n = 0; for (const [a, b] of [['caffa', 'venice'], ['alexandria', 'constantinople']]) { const st = at(a, 5); st.at = { kind: 'sea', pos: { ...gateOf(a) }, heading: 0, anchored: false }; const route = findRoute(gateOf(a), gateOf(b))!; while (route.length && n < 2000) { followHour(st, route); n++; for (const t of [a, b]) if (!findRoute(st.at.pos, gateOf(t))) bad++; } }
+  for (const [lon, lat, to] of [[18.66, 59.34, 'stockholm'], [92.7, 20.21, 'mrauku']] as const) if (!findRoute({ lon, lat }, gateOf(to))) bad++; assert.equal(bad, 0); ok(`no dead ends at ${n} points through the straits`); }
+{ // investing after a big purchase is no profit, and one gift counts the same as five
+  const st = at('jolo', 5, 1e7), g0 = st.gold; st.fleet = [1, 2, 3, 4].map((i) => Object.assign(makeShip(i, 'nau', `船${i}`), { water: 0, food: 0, fresh: 0 })); const good = goodsFor(st, 'jolo').sort((a, b) => b.basePrice - a.basePrice)[0].id; for (const x of st.fleet) buy(st, x, good, 60); for (let i = 0; i < 6; i++) invest(st, 'commerce', 5000); for (const x of st.fleet) for (const c of [...x.cargo]) sell(st, x, c.good, c.qty); assert(st.gold - g0 < -25_000, `${st.gold - g0}`);
+  const one = at('yuegang'), five = at('yuegang'); invest(one, 'commerce', 5000); for (let i = 0; i < 5; i++) invest(five, 'commerce', 1000); assert(Math.abs(one.ports.yuegang.commerce - five.ports.yuegang.commerce) <= 3 && Math.abs((one.standing.ming ?? 0) - (five.standing.ming ?? 0)) < 1e-6); ok('investment gives no free money, split or not'); }
+{ // a treasure on an islet too small for the chart can still be dug
+  for (const id of ['ryukyuwreck', 'banda-api', 'stkilda']) { const st = at('yuegang'), x = SITES.find((y) => y.id === id)!; st.maps = [{ id: 1, site: id, lon: x.lon, lat: x.lat, prize: null, gold: 800 }]; st.at = { kind: 'sea', pos: P.offshore(x), heading: 0, anchored: true }; assert(mapsHere(st).length === 1, id); }
+  const st = at('yuegang'); st.hour = 13; const t = startCards(st, 200).table!, back = unpack(pack(st)); assert(back.cards!.mine.length === 5 && back.cards!.betting); open(back, back.cards!); assert(play(back, back.cards!, legal(back.cards!.mine, back.cards!.down)[0]).ok); void t;
+  const s0 = st.fleet[0]; s0.crew = specOf(s0).maxCrew; st.hour = 34; const r = P.refit(st, s0, 'space', 'cargo'); assert(r.ok && s0.crew === specOf(s0).maxCrew && r.text); ok('small islands, saved card hands and full crews'); }
+void miles; console.log('house ok');
