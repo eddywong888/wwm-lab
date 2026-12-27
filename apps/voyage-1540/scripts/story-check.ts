@@ -209,6 +209,7 @@ async function check(story: HeroStory) {
         case 'loyalty': ref.officers.add(e.id); break;
         case 'standing': ref.nations.add(e.nation); break;
         case 'cargo': ref.goods.add(e.good); break;
+        case 'ship': ref.ships.add(e.def); break;
         case 'reveal': ref.sites.add(e.site); break;
         case 'goal': goalOpen.add(e.id); if (!goalDocs.has(e.id)) E(`${at}: goal ${e.id} is not in the goal table`); break;
         case 'goalDone': goalDone.add(e.id); if (!goalDocs.has(e.id)) E(`${at}: goal ${e.id} is not in the goal table`); break;

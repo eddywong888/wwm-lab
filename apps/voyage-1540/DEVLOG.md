@@ -35,6 +35,28 @@ Known gaps: port scenes are menus, characters have no portraits, there is no sou
 computer opponent is only slightly better than the normal one. No test shows that the game is fun, that
 the writing is good, or how smoothly the 3D sea runs on a real phone.
 
+## 2026-12-28 — Port life, strangers at sea, portraits, chapters 2 and 3
+
+**Models:** Claude Opus 5.6 (lead: new systems, screens, fixes, tests). Claude Fable 5.2 subagents: the
+portraits and port scenes, chapters 2 and 3, and the world data (written, not switched on).
+
+New: guild jobs and court commissions, ranks and port papers, customs searches, bargaining, a night shop,
+a fortune teller, a dice game, figureheads, a price book, a captain's log, three difficulty levels, and
+meetings at sea with raiders, merchants, patrols and castaways. Every port is now a drawn harbour whose
+buildings are the menu, and every speaker has a face with thirteen moods.
+
+- Job boards, night-shop stock and similar offers come from `rollFor`, a private roll for one place and
+  date. Looking at an offer never changes the game's own dice, so reloading cannot reroll it.
+- Saves are version 2. Version 1 saves are filled in when loaded.
+- `scripts/systems-test.ts` compares every chance shown with what happens over thousands of tries, and
+  checks that no price, rank or paper makes it pay to buy and sell on the spot.
+
+Code review (high) of the art and screens found 14 faults, all fixed. The two to remember: a story choice
+appeared exactly where the player had been tapping, so choices now wait 0.4 s; and the tap area of a
+building covered the name of the one behind it, at all 22 ports.
+
+Known gaps: no sound, one hero, and the world outside Asia is not open yet.
+
 ## Adding text
 
 The bundled font holds only the characters the game uses. After adding story text, run

@@ -14,7 +14,7 @@ try {
   page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => (m.type() === 'error' ? errors : m.type() === 'warning' ? warnings : []).push(m.text()));
   const click = (re) => page.getByRole('button', { name: re }).first().click();
   const talk = async () => { for (let i = 0; i < 400 && (await page.locator('.story').count()); i++) { const c = page.locator('.choices button'); if (await c.count()) await c.first().click(); else await page.locator('.story button').last().click(); await page.waitForTimeout(12); } };
-  await page.goto(process.env.VOYAGE_URL); await click(/新的航程/); await page.waitForSelector('.story'); await talk();
+  await page.goto(process.env.VOYAGE_URL); await click(/新的航程/); await click(/^平浪/); await page.waitForSelector('.story'); await talk();
   await click(/码头/); await click(/^泉州/); await click(/备足/); await talk(); await click(/^起航$/);
   await page.waitForFunction(() => window.__sea); await click(/^停船$/); await page.waitForTimeout(500);
 

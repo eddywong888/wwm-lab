@@ -10,12 +10,13 @@ const out = process.argv[2] ?? '.', app = new URL('..', import.meta.url).pathnam
 // Vite allows one dev server per project, so VOYAGE_URL can point the test at one that is already running.
 const base = process.env.VOYAGE_URL ?? `http://localhost:${port}/apps/voyage-1540/`;
 const srv = process.env.VOYAGE_URL ? null : spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: app, stdio: 'pipe', detached: true });
-const errors = []; let failed = 0;
+const errors = []; let failed = 0, stuck = null;
 const check = (n, ok, got) => { console.log(ok ? `  ok    ${n}` : `  FAIL  ${n} ${JSON.stringify(got)}`); if (!ok) failed++; };
 try {
   if (srv) await new Promise((ok, no) => { srv.stdout.on('data', (d) => String(d).includes('Local') && ok()); srv.on('exit', () => no(new Error('dev server stopped'))); setTimeout(() => no(new Error('dev server slow')), 20000); });
   const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(8000);
+  stuck = page;
   page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   const shot = (n, fullPage = false) => page.screenshot({ path: `${out}/${n}.png`, fullPage });
   const click = (re, i = 0) => page.getByRole('button', { name: re }).nth(i).click();
@@ -31,15 +32,16 @@ try {
   };
   const open = async (re) => { await click(re); await page.waitForTimeout(80); await talk(); const wait = page.getByRole('button', { name: /去客栈等到/ }); if (await wait.count()) { await wait.click(); await page.waitForTimeout(80); await talk(); } };
   await page.goto(base);
-  await click(/新的航程/); await page.waitForSelector('.story'); await shot('s1-story');
-  while (!(await page.locator('.choices').count())) await click(/^继续$/); await shot('s2-choice');
+  await click(/新的航程/); await click(/^平浪/); await page.waitForSelector('.story'); await shot('s1-story');
+  while (!(await page.locator('.choices').count())) await click(/^继续$/);
+  await page.evaluate(() => document.querySelector('.choices button:last-child').click()); check('a choice ignores the tap that revealed it', (await page.locator('.choices').count()) === 1); check('the port behind a scene is out of reach', await page.evaluate(() => document.querySelector('.under').inert)); await shot('s2-choice');
   check('opening scene plays', (await talk()) > 5);
-  if (part !== 'fight') {
+  if (part !== 'fight' && part !== 'life') {
   check('an objective is shown', (await page.locator('.todo li').count()) > 0); await shot('s3-port', true);
   await open(/集市/); const g0 = await gold(); await click(/^买$/); check('buying costs silver', (await gold()) < g0, [g0, await gold()]); await talk();
   await open(/船厂/); check('the shipyard sells guns', (await page.getByText(/^炮位 /).count()) === 1); await shot('s14-yard', true);
-  await open(/酒馆/); await open(/庙宇/); await open(/人手/); await open(/码头/);
-  check('an officer joined through the story or tavern', (await page.getByRole('button', { name: /人手/ }).click(), await page.locator('select').count()) > 0); await shot('s4-crew', true);
+  await open(/酒馆/); await open(/庙宇/); await open(/船长室/); await open(/码头/);
+  check('an officer joined through the story or tavern', (await page.getByRole('button', { name: /船长室/ }).click(), await page.locator('select').count()) > 0); await shot('s4-crew', true);
   await open(/码头/); await click(/^泉州/); await click(/备足/); await talk(); await click(/^起航$/);
   await page.waitForSelector('.sea3d, .chart'); await page.waitForTimeout(3500); await shot('s11-sea3d');
   check('3D sea is running', (await page.locator('.sea3d canvas').count()) === 1 && (await page.getByText('海雾正在散开').count()) === 0);
@@ -58,7 +60,7 @@ try {
   check('save survives a reload', (await gold()) === g2, [g2, await gold()]);
   check('no sideways scroll on a phone', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
-  if (part !== 'open') {
+  if (part !== 'open' && part !== 'life') {
   // Jump to the plank duel through the development handle, then play it out by hand.
   await page.evaluate(() => window.__voyage.scene('hy_109_patani')); await page.waitForSelector('.story');
   for (let i = 0; i < 60 && !(await page.locator('.hand').count()); i++) { const c = page.locator('.choices button'); if (await c.count()) await c.first().click(); else await page.locator('.story button').last().click(); }
@@ -84,6 +86,28 @@ try {
   await click(/清点战损/); await page.locator('.battle').getByRole('button', { name: '继续' }).click(); await talk();
   check('story carries on after the battle', (await page.locator('.story, .battle').count()) === 0);
   }
+  if (part === 'all' || part === 'life') {
+  // Port life and strangers at sea. The clock and place are set through the development handle, everything else by hand.
+  const put = (port, hour, gold = 9000) => page.evaluate(([port, hour, gold]) => { const s = window.__voyage.state(); s.at = { kind: 'port', port }; s.hour = Math.ceil(s.hour / 24) * 24 + 24 + hour; s.gold = gold; s.chapter = 1; window.__voyage.redraw(); }, [port, hour, gold]);
+  const tab = async (re) => { await page.waitForTimeout(80); await talk(); await click(re); await page.waitForTimeout(120); await talk(); }, text = () => page.locator('.panel').innerText();
+  await put('quanzhou', 10); await tab(/^行会/); await shot('l1-guild', true); await page.locator('.panel .goods').first().getByRole('button', { name: '接' }).first().click(); check('a guild job is taken', (await text()).includes('手上的差事 1/3'), (await text()).slice(0, 200));
+  await tab(/^集市/); await page.getByRole('button', { name: /跟牙人磨价/ }).click(); check('bargaining gives an answer', /让你百分之四|多吃百分之三/.test(await text())); await shot('l2-market', true);
+  await tab(/船长室/); check('the cabin shows the job, prices and log', /差事[\s\S]*物价簿[\s\S]*航海日志[\s\S]*风浪/.test(await text())); await shot('l3-cabin', true);
+  await tab(/^官署/); check('the court shows rank and papers', /身份：[\s\S]*文引/.test(await text())); await shot('l4-court', true);
+  await tab(/^船厂/); await page.locator('.panel li', { hasText: '虎头' }).getByRole('button').click(); check('a figurehead goes on', (await text()).includes('船首：虎头'));
+  const covered = []; for (const id of await page.evaluate(() => Object.keys(window.__voyage.state().ports))) { await put(id, 10); await page.waitForTimeout(60); await talk(); covered.push(...await page.evaluate(() => { scrollTo(0, 0); return [...document.querySelectorAll('.a2-place')].flatMap((b) => { const r = b.querySelector('.a2-tag').getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.a2-place'); return hit === b ? [] : [`${document.querySelector('.a2-port').ariaLabel} ${b.dataset.place}→${hit?.dataset.place}`]; }); })); }
+  check('a tap on any name opens that place, at every port', covered.length === 0, covered.slice(0, 8));
+  await put('quanzhou', 13); await tab(/^酒馆/); const g0 = await gold(); await click(/^押20两/); check('dice cost the stake', (await gold()) === g0 - 20); for (let i = 0; i < 8 && (await page.getByRole('button', { name: '停手' }).count()); i++) await click(/停手/); check('a round of dice ends', /赢了|输了|打平/.test(await text())); await shot('l5-dice', true);
+  await put('shuangyu', 23); await tab(/^夜铺/); await shot('l6-night', true); await page.locator('.panel li', { hasText: '借来的文引' }).getByRole('button').click(); check('the night shop sells a pass', (await text()).includes('已有'));
+  await put('shuangyu', 18); await tab(/^卦摊/); await click(/问一卦/); check('the fortune teller answers', /“.+”/.test(await text()), await text()); await shot('l7-fortune', true);
+  await put('yuegang', 10); await page.evaluate(() => { window.__voyage.state().fleet[0].cargo = [{ good: 'silk', qty: 10, paid: 100 }]; window.__voyage.redraw(); }); await tab(/^码头/); await tab(/^泉州/); check('the search risk is shown before leaving', /12%会被关上搜到|不许出口/.test(await text()) || (await page.evaluate(() => !!window.__voyage.state().flags['false-pass'])));
+  await tab(/备足/); await click(/^起航$/); await page.waitForSelector('.sea3d, .chart', { timeout: 30000 }); await page.evaluate(() => { for (const t of ['停船', '看海图']) [...document.querySelectorAll('.sea button')].find((b) => b.textContent === t)?.click(); }); await page.waitForSelector('.chart', { timeout: 30000 }); await talk();
+  for (const [name, m] of [['pirate', { k: 'pirate', name: '黑帆一伙', ships: ['sampan'], k2: 0.4, toll: 100 }], ['merchant', { k: 'merchant', name: '挂着旧帆的商船', port: 'naha' }], ['patrol', { k: 'patrol', name: '巡海哨船', bribe: 90 }], ['adrift', { k: 'adrift', name: '一块船板，上头趴着人', hands: 2 }]]) {
+    await page.evaluate((m) => window.__voyage.hail(m), m); await page.waitForSelector('.story .choices button'); await page.waitForTimeout(450); await shot(`l8-${name}`); const n = await page.locator('.story .choices button').count(); await page.locator('.story .choices button').nth(name === 'pirate' ? 3 : 0).click(); await page.waitForTimeout(100);
+    check(`${name}: ${n} answers, and one settles it`, n >= 2 && (await page.locator('.story').count()) === 0 && (await page.locator('.notice').count()) === 1);
+  }
+  await page.evaluate(() => window.__voyage.hail({ k: 'pirate', name: '夜潮一伙', ships: ['sampan'], k2: 0.3, toll: 100 })); await page.waitForTimeout(450); await click(/迎上去打/); await page.waitForSelector('.battle'); check('a pirate fight opens the battle board', true); await shot('l9-clash');
+  }
   check('no page errors', errors.length === 0, errors.slice(0, 3)); await b.close();
-} catch (e) { console.log(`  FAIL  ${e.message.split('\n')[0]}`, errors.slice(0, 2)); failed++; } finally { try { if (srv) process.kill(-srv.pid); } catch { /* already gone */ } }
+} catch (e) { await stuck?.screenshot({ path: `${out}/stuck-${part}.png` }).catch(() => {}); console.log(`  FAIL  ${e.message.split('\n').slice(0, 4).join(' | ')}`, errors.slice(0, 2)); failed++; } finally { try { if (srv) process.kill(-srv.pid); } catch { /* already gone */ } }
 process.exit(failed ? 1 : 0);

@@ -26,7 +26,7 @@ for (let seed = from; seed <= to; seed++) {
   };
   run({ k: 'start' });
   let legs = 0;
-  while (st.chapter < end && legs++ < 90) {
+  while (st.chapter < end && legs++ < 45 * end) {
     if (st.at.kind !== 'port') throw new Error('expected port');
     const here = st.at.port, ship = st.fleet[0];
     for (let again = true, k = 0; again && k < 12 && st.chapter < end; k++) {
@@ -40,7 +40,7 @@ for (let seed = from; seed <= to; seed++) {
     const fresh = ports.filter((p) => p !== here && !st.ports[p].visited), goal = fresh.length && chance(r, 0.7) ? pick(r, fresh) : pick(r, ports.filter((p) => p !== here));
     for (const a of P.supplyAdvice(st, goal)!.perShip) { const s = st.fleet.find((x) => x.uid === a.uid)!; for (const k of ['water', 'food', 'fresh'] as const) if (a[k] > s[k]) P.supply(st, s, k, Math.ceil(a[k] - s[k])); }
     if (ship.crew < SHIP[ship.def].minCrew + 2) { if (!P.isOpen(st, 'tavern')) P.sleep(st, 11); P.hireCrew(st, ship, 4); }
-    if (!P.depart(st).ok) { P.dockWork(st); continue; }
+    if (!P.depart(st).ok) { if (!P.canWork(st)) for (const c of [...ship.cargo]) sell(st, ship, c.good, c.qty); P.dockWork(st); continue; }
     const left = findRoute(st.at.kind === 'sea' ? st.at.pos : gateOf(here), gateOf(goal))!;
     for (let h = 0; st.at.kind === 'sea' && h < 24 * 90; h++) {
       if (left.length) followHour(st, left);
