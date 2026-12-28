@@ -116,3 +116,29 @@ water casks and hear about places nobody has charted. Friends can fight beside t
 
 Known gaps: 萨利姆 is a draft, 马泰奥 is not written, and the shared last chapter is only outlined. No test shows that the game is fun, that the
 writing is good, or how smoothly the 3D sea runs on a real phone.
+
+## 2026-12-28 — Change of direction: walkable ports, a helm, a dashboard (preview under next/)
+
+**Models:** Claude Fable 5.2 (lead: all of it; no subagents for this step).
+
+The owner stopped new content and asked for new screens over the same rules, data, stories and saves:
+ports the player walks through, a ship steered by hand on the chart, and a dashboard always round the
+view with four menus (情报, 经营, 命令, 航海术). This first slice covers 柔佛 and 马六甲 and waits for the
+owner's approval before any other port. It is published beside the live game, under `next/`, with its
+own save database, so the live game is unchanged.
+
+- `src/town/`: `maps.ts` holds each town's layout, `engine.ts` the collision grid and path-finding (plain
+  code, tested in Node by `scripts/town-test.ts`), `figure.tsx` the walking figures, `TownView.tsx` the
+  view. Buildings are the existing harbour drawings, stood on a ground the player walks over.
+- Walking is by arrow keys or WASD, by a click, or by a tap. A building is entered by its door; what is
+  inside is the same panel as before. Townspeople's talk about prices is filled in from the port's market
+  on the day, and a port they name goes onto the chart.
+- At sea the captain sets a heading (keys, a tap on the water, or the rose) and `sailHour` does the rest.
+  Ports appear on the chart when known or when the lookout sights them; the crew furl the sails on arrival
+  off a harbour. A posted navigator can still take a known route from the 航海术 menu.
+- New rules, because the dashboard shows them: timber mends two points of hull a day at sea, and guns
+  spend one piece of shot a volley. Other fleets never run dry; old saves with guns get a full locker.
+
+Checked: the whole slice played in a browser by keys, clicks and taps at desktop and phone sizes, on the
+development build and on the packed one. Not shown by any test: whether walking and steering feel good,
+phone frame rates, and Safari or Firefox.

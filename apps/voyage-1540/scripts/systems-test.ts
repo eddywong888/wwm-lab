@@ -61,3 +61,15 @@ const at = (port: string, hour = 10, seed = 1) => { const st = newGame('haiyue',
   ok(`a meeting every ${(hours / met / 24).toFixed(1)} days ${JSON.stringify(kinds)}; ${Object.entries(tally).map(([k, t]) => `${k} shown ${pct(t.shown / t.n)} got ${pct(t.got / t.n)}`).join(', ')}; ${foes} fights ${JSON.stringify(fights)}, loot ${Math.round(loot / Math.max(1, fights.won ?? 0))} a win`);
   const st = at('yuegang'); st.at = { kind: 'sea', pos: gateOf('yuegang'), heading: 0, anchored: true }; for (let h = 0; h < 5000; h++) { st.hour++; assert.equal(meet(st), null, 'strangers in the prologue'); } }
 void GOOD; void PORT; console.log('systems ok');
+{ // timber mends at sea and shot runs out: both are real stores, bought on the quay and carried in the hold
+  const { newGame } = await import('../src/sim/newGame.ts'), { dayAtSea } = await import('../src/sim/sailing.ts'), P2 = await import('../src/sim/port.ts'), { loadOf } = await import('../src/sim/trade.ts'), { openBattle, closeBattle } = await import('../src/sim/fight.ts'), B = await import('../src/sim/battle.ts'), { unpack: un, pack: pk } = await import('../src/sim/save.ts');
+  const st = newGame('rashid', 5, 'johor'); st.hour = 10; const s = st.fleet[0], load = loadOf(s), g = st.gold;
+  assert(P2.supply(st, s, 'lumber', 8).ok && P2.supply(st, s, 'shot', 8).ok && st.gold === g - 8 * 4 - 8 * 5 && loadOf(s) === load + 4, 'stores cost silver and room');
+  s.hull = s.maxHull - 10; const had = s.lumber!; st.at = { kind: 'sea', pos: { lon: 104.2, lat: 1.2 }, heading: 0, anchored: true }; st.hour = 23; dayAtSea(st); assert(s.hull === s.maxHull - 8 && s.lumber === had - 2, 'two planks a day');
+  s.lumber = 0; dayAtSea(st); assert(s.hull === s.maxHull - 8, 'no timber, no mending');
+  s.guns = 4; s.gun = 'swivel'; s.shot = 1; const setup = { id: 't', name: 't', enemy: [{ ship: 'perahu', name: '靶船' }], difficulty: 0.2, canFlee: true };
+  const b = openBattle(st, setup, '试'); const me = b.ships[0], foe = b.ships[1]; assert.equal(me.shot, 1); me.q = foe.q - 1; me.r = foe.r; me.facing = 1; me.shot = 0;
+  assert.equal(B.shotSpec(b, me, me.q, me.r, me.facing, foe, 'broadside'), '炮弹打光了。'); assert.equal(foe.shot, undefined, 'other fleets never run dry');
+  closeBattle(st, b, setup); assert.equal(s.shot, 0);
+  const old = JSON.parse(pk(st)); for (const x of old.fleet) { delete x.shot; delete x.lumber; } assert.equal(un(JSON.stringify(old)).fleet[0].shot, 24, 'an old save with guns gets a full locker');
+  console.log('  ok  timber mends two planks a day, shot is spent by the volley, old saves get a full locker'); }

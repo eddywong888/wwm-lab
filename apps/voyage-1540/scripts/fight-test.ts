@@ -16,7 +16,7 @@ for (const setup of setups) for (const [label, guns, crew, level] of [['no guns,
   for (let seed = 1; seed <= N; seed++) {
     const st = newGame(story.hero, seed); openGame(st, story);
     st.officers.push({ id: 'zengjiugeng', post: 'navigator', loyalty: 65 });
-    const s = st.fleet[0]; s.guns = guns; s.gun = guns ? 'swivel' : null; s.crew = Math.min(SHIP[s.def].maxCrew, Math.round(SHIP[s.def].minCrew * crew));
+    const s = st.fleet[0]; s.guns = guns; s.gun = guns ? 'swivel' : null; s.shot = 24; s.crew = Math.min(SHIP[s.def].maxCrew, Math.round(SHIP[s.def].minCrew * crew));
     let b: BattleState = openBattle(st, setup, '林海月'); b.sides[0].ai = level;
     for (let i = 0; b.phase !== 'over'; i++) {
       assert(i < 4000, 'endless');

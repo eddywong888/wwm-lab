@@ -27,7 +27,7 @@ function trial(st: GameState, setup: BattleSetup) {
   const row = table.get(setup.id) ?? { name: setup.name, ch: st.chapter, n: 0, bare: [0, 0, 0], armed: [0, 0, 0], ships: 0 }; table.set(setup.id, row); row.n++; row.ships += st.fleet.length;
   for (const armed of [false, true]) for (let k = 0; k < 4; k++) {
     const t = structuredClone(st); t.rng.s = (t.rng.s ^ Math.imul(k + 1, 0x9e3779b9)) | 0;
-    for (const s of t.fleet) { const d = specOf(s); s.sick = 0; if (armed) { s.guns = Math.max(s.guns, Math.floor(d.maxGuns / 2)); if (s.guns) s.gun ??= 'swivel'; s.crew = Math.max(s.crew, Math.round(d.maxCrew * 0.75)); } }
+    for (const s of t.fleet) { const d = specOf(s); s.sick = 0; if (armed) { s.guns = Math.max(s.guns, Math.floor(d.maxGuns / 2)); if (s.guns) { s.gun ??= 'swivel'; s.shot = 24; } s.crew = Math.max(s.crew, Math.round(d.maxCrew * 0.75)); } }
     const b: BattleState = openBattle(t, setup, '船长'); b.sides[0].ai = 'normal';
     for (let i = 0; b.phase !== 'over' && i < 6000; i++) { if (b.phase === 'duel') { while (!b.duel!.result) playRound(b.duel!, duelCard(b, 0), duelCard(b, 1)); settleDuel(b); } else if (!aiStep(b)) answerDuel(b, false); }
     const o = closeBattle(t, b, setup).outcome; (armed ? row.armed : row.bare)[o === 'won' ? 0 : o === 'draw' ? 1 : 2]++;
