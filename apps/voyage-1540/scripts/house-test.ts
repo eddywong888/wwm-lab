@@ -6,7 +6,7 @@ import { OFFICERS } from '../src/data/officers.ts';
 import { PORT, PORTS } from '../src/data/ports.ts';
 import { SHIPS } from '../src/data/ships.ts';
 import { SITES } from '../src/data/sites.ts';
-import { newMonth, buyShare, chartPrice, desert, dividend, feast, goldLeft, goldRate, payroll, sellCharts, shareOf, tradeGold } from '../src/sim/house.ts';
+import { backers, holderOf, newMonth, buyShare, chartPrice, desert, dividend, feast, goldLeft, goldRate, payroll, sellCharts, shareOf, tradeGold } from '../src/sim/house.ts';
 import { makeShip, newGame } from '../src/sim/newGame.ts';
 import * as P from '../src/sim/port.ts';
 import { MAX_PLANK, refitCost, SAILS, SPACE, specOf } from '../src/sim/rig.ts';
@@ -69,3 +69,10 @@ for (const d of SHIPS) for (const sails of [undefined, ...Object.keys(SAILS)] as
   const st = at('yuegang'); st.hour = 13; const t = startCards(st, 200).table!, back = unpack(pack(st)); assert(back.cards!.mine.length === 5 && back.cards!.betting); open(back, back.cards!); assert(play(back, back.cards!, legal(back.cards!.mine, back.cards!.down)[0]).ok); void t;
   const s0 = st.fleet[0]; s0.crew = specOf(s0).maxCrew; st.hour = 34; const r = P.refit(st, s0, 'space', 'cargo'); assert(r.ok && s0.crew === specOf(s0).maxCrew && r.text); ok('small islands, saved card hands and full crews'); }
 void miles; console.log('house ok');
+{ // allegiance: parts always add up, silver can turn a port, dues follow the holder, and home ports do not drift away alone
+  const sum = (st: ReturnType<typeof at>, p: string) => Object.values(st.ports[p].share).reduce((n, v) => n + (v ?? 0), 0);
+  const st = at('guangzhou', 1, 1e7), rival = backers('guangzhou').find((n) => n !== 'ming')!; assert(!invest(st, 'commerce', 5000, rival).ok, 'a stranger cannot spend for a nation'); assert(!invest(st, 'commerce', 5000, 'venice').ok);
+  st.standing[rival] = 40; st.fame.trade = 100; st.flags[`permit-${rival}`] = 1; assert(priceParts(st, 'guangzhou', 'tea').tax > 0); let paid = 0; while (holderOf(st, 'guangzhou') === 'ming' && paid < 1e6) { assert(invest(st, 'industry', 5000, rival).ok); paid += 5000; } assert(paid >= 20_000 && paid <= 100_000, `${paid}`);
+  assert.equal(holderOf(st, 'guangzhou'), rival); assert.equal(priceParts(st, 'guangzhou', 'tea').tax, 0); assert((st.standing.ming ?? 0) < 0); assert(Math.abs(sum(st, 'guangzhou') - 100) < 1e-6); invest(st, 'industry', 5000); assert(shareOf(st, 'guangzhou') > 0 && Math.abs(sum(st, 'guangzhou') - 100) < 1e-6);
+  const w = at('yuegang', 5), dice = JSON.stringify(w.rng); for (let m = 0; m < 60; m++) { newMonth(w); w.hour += 24 * 31; } assert.equal(JSON.stringify(w.rng), dice, 'the wider world must not touch the main dice'); const turned = PORTS.filter((p) => holderOf(w, p.id) !== p.nation).length; for (const p of PORTS) assert(Math.abs(sum(w, p.id) - 100) < 1e-6, p.id); assert(turned >= 2 && turned < PORTS.length * 0.15, `${turned}`);
+  ok(`allegiance: ${paid} silver turns 广州; after five years alone ${turned} of ${PORTS.length} ports have changed hands`); }

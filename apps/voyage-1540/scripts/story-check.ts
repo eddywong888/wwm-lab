@@ -217,7 +217,7 @@ async function check(story: HeroStory) {
         case 'standing': ref.nations.add(e.nation); break;
         case 'cargo': ref.goods.add(e.good); break;
         case 'trust': ref.goods.add(e.good); break;
-        case 'until': if (!Number.isInteger(e.month) || e.month < 1 || e.month > 12) E(`${at}: no month ${e.month}`); if (sc.trigger.where.k === 'sea' || sc.trigger.where.k === 'site') E(`${at}: waiting for a month needs a port`); break;
+        case 'until': if (!Number.isInteger(e.month) || e.month < 1 || e.month > 12) E(`${at}: no month ${e.month}`); if (e.year !== undefined && (e.year < 1540 || e.year > 1550)) E(`${at}: year ${e.year} is outside the story`); if (sc.trigger.where.k === 'sea' || sc.trigger.where.k === 'site') E(`${at}: waiting for a month needs a port`); break;
         case 'ship': ref.ships.add(e.def); break;
         case 'reveal': ref.sites.add(e.site); break;
         case 'goal': goalOpen.add(e.id); if (!goalDocs.has(e.id)) E(`${at}: goal ${e.id} is not in the goal table`); break;
@@ -232,6 +232,8 @@ async function check(story: HeroStory) {
           if (e.k === 'battle') {
             ref.battles.add(e.setup.id);
             for (const s of e.setup.enemy) ref.ships.add(s.ship);
+            for (const s of e.setup.allies ?? []) { ref.ships.add(s.ship); noteConds(s.if, `${at} ally ${s.name}`, false, false); }
+            if ((e.setup.allies ?? []).length > 5) E(`${at}: more than five allies`);
             if (e.setup.enemy.length === 0) E(`${at}: battle with no enemy`);
           } else {
             ref.duels.add(e.setup.id);

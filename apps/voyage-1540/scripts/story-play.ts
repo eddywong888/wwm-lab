@@ -39,7 +39,10 @@ for (let seed = from; seed <= to; seed++) {
     P.dockWork(st);
     // A port where a scene is waiting draws the bot more often than chance, as an open goal draws a player.
     const fresh = ports.filter((p) => p !== here && !st.ports[p].visited), due = ports.filter((p) => p !== here && ['dock' as const, ...PORT[p].facilities].some((f) => sceneFor(st, story, { k: 'port', port: p, place: f })));
-    const goal = fresh.length && chance(r, 0.7) ? pick(r, fresh) : due.length && chance(r, 0.6) ? pick(r, due) : pick(r, ports.filter((p) => p !== here));
+    // Wandering stays inside the waters of the present chapter: nobody crosses an ocean to look at a port no one has mentioned.
+    const now = [...new Set(story.scenes.filter((s) => s.chapter === st.chapter).flatMap((s) => (s.trigger.where.k === 'port' ? [s.trigger.where.port] : s.trigger.where.k === 'sea' ? [s.trigger.where.near] : [])))].filter((p) => p !== here), near = fresh.filter((p) => now.includes(p));
+    const goal = due.length && chance(r, 0.75) ? pick(r, due) : near.length && chance(r, 0.7) ? pick(r, near) : pick(r, now.length ? now : ports.filter((p) => p !== here));
+    for (const s of st.fleet) if (P.repairCost(s) > 0 && P.repairCost(s) * 2 < st.gold && PORT[here].facilities.includes('shipyard')) { if (!P.isOpen(st, 'shipyard')) P.sleep(st, P.HOURS.shipyard[0]); P.repair(st, s); }
     for (const a of P.supplyAdvice(st, goal)!.perShip) { const s = st.fleet.find((x) => x.uid === a.uid)!; for (const k of ['water', 'food', 'fresh'] as const) if (a[k] > s[k]) P.supply(st, s, k, Math.ceil(a[k] - s[k])); }
     for (const s of st.fleet) if (s.crew < SHIP[s.def].minCrew + 2) { if (!P.isOpen(st, 'tavern')) P.sleep(st, 11); P.hireCrew(st, s, 4); }
     if (!P.depart(st).ok) { if (!P.canWork(st)) for (const c of [...ship.cargo]) sell(st, ship, c.good, c.qty); P.dockWork(st); continue; }

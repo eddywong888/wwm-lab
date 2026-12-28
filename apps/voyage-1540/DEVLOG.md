@@ -90,3 +90,29 @@ Known gaps: four more heroes, the shared last chapter, and real phones and Safar
 
 The bundled font holds only the characters the game uses. After adding story text, run
 `python3 scripts/build-font.py`; packing fails if a character is missing.
+
+## 2026-12-28 — 真嘉户, ports that change hands, friends ashore (in source, not in the live build)
+
+**Models:** Claude Opus 5.6 (lead: new systems, screens, balance, tests). Claude Fable 5.2 subagents: the
+third hero's story and the new portraits.
+
+Saved in the source when the owner changed the game's direction (see the next entry); the live build
+is still the release above. The rule tests pass; the last browser check and the code review of this
+work were stopped half way.
+
+New: the full story of 真嘉户 (about ninety scenes, four endings) and of 贝娅特丽丝 (ninety-five scenes,
+four endings), and a draft of 萨利姆. Merchant nations now compete for every
+port's trade: put money in under a nation's name and that nation can take the port over, which decides
+whose papers clear the market dues. Villages can be visited again once found, to swap goods, fill the
+water casks and hear about places nobody has charted. Friends can fight beside the player in story battles.
+
+- A hero's story is fetched when that hero is played, so the first download is about a quarter smaller
+  and no longer grows with each hero.
+- The calendar is held to the story. Before, a quick captain could reach events of 1544 in the summer of
+  1540, because nothing made the seasons pass. Chapters now wait for their month, and nobody is paid or
+  offended meanwhile.
+- `scripts/story-fights.ts` fights every story battle with the fleet a player really has by then. Four
+  battles turned out to be nearly unwinnable; the older test had tossed a coin for the result.
+
+Known gaps: 萨利姆 is a draft, 马泰奥 is not written, and the shared last chapter is only outlined. No test shows that the game is fun, that the
+writing is good, or how smoothly the 3D sea runs on a real phone.
